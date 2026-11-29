@@ -267,3 +267,12 @@ def test_content_hashes_are_independently_checked(
     assert run_cli(tmp_path, inputs) == 1
     assert message in capsys.readouterr().err
     assert not (tmp_path / "assets").exists()
+
+
+def test_story_contracts_retain_the_original_consumer_adoption():
+    story_adoption = "56aa9ca63ed9a28f5cb65a9a1b550222eaa92aee"
+    with pytest.raises(ValueError, match="adopted provider pin differs"):
+        release_assets.contract_files(ROOT, story_adoption)
+    _, contracts = release_assets.contract_files(ROOT, story_adoption, story_adoption)
+    assert contracts["provider"]["source_revision"] == "464d39adfab8f03efe4bc5a4aae9c9a57b10fa8b"
+    assert contracts["compatibility"]["adoption_revision"] == "fe90c945a24a999125cd02434bc967bb8541166d"

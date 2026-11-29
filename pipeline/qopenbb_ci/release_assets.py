@@ -64,7 +64,7 @@ def blob(root: Path, revision: str, path: Path) -> bytes:
     return git(root, "cat-file", "blob", entry.split(b" ", 2)[2].split(b"\t", 1)[0].decode())
 
 
-def contract_files(root: Path, revision: str) -> tuple[dict, dict]:
+def contract_files(root: Path, revision: str, provider_adoption: str | None = None) -> tuple[dict, dict]:
     consumers = {name: blob(root, revision, name) for name in (CONSUMER, PROVIDER, POLICY, CASES, FCF)}
     lock = decode(consumers[PROVIDER])
     policy = decode(consumers[POLICY])
@@ -74,7 +74,12 @@ def contract_files(root: Path, revision: str) -> tuple[dict, dict]:
         git(root, "merge-base", adoption, revision).strip().decode() == adoption,
         "consumer adoption must be an ancestor of the release",
     )
-    for path in (PROVIDER, CASES, CONSUMER):
+    provider_adoption = provider_adoption or adoption
+    commit(root, provider_adoption)
+    require(git(root, "merge-base", provider_adoption, revision).strip().decode() == provider_adoption,
+            "provider adoption must be an ancestor of the release")
+    require(consumers[PROVIDER] == blob(root, provider_adoption, PROVIDER), "adopted provider pin differs")
+    for path in (CASES, CONSUMER):
         require(
             consumers[path] == blob(root, adoption, path),
             f"adopted consumer input differs: {path}",
@@ -89,7 +94,7 @@ def contract_files(root: Path, revision: str) -> tuple[dict, dict]:
     manifest_path = BUNDLE / MANIFEST
     manifest = blob(root, revision, manifest_path)
     require(
-        manifest == blob(root, adoption, manifest_path),
+        manifest == blob(root, provider_adoption, manifest_path),
         "adopted provider manifest differs",
     )
     require(
@@ -294,7 +299,9 @@ def assets(args: argparse.Namespace) -> dict[str, bytes]:
         re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) and args.tag == f"modeling-v{version}",
         "release tag must match the Modeling package version",
     )
-    files, contracts = contract_files(args.root, args.revision)
+    files, contracts = contract_files(args.root, args.revision, args.provider_adoption)
+    if args.provider_adoption:
+        contracts["provider_adoption_revision"] = args.provider_adoption
     pins = source_pins(args.root, args.revision)
     fingerprints = modeling_fingerprints(args.root, args.revision)
     images = publication_images(decode(args.images.read_bytes()), pins, fingerprints, args)
@@ -364,13 +371,9 @@ def bundle(action: str, output: Path, expected: dict[str, bytes]) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("write", "check"))
-    parser.add_argument(
-        "--root",
-        type=Path,
-        default=Path.cwd(),
-        help="Repository with pinned Git objects",
-    )
+    parser.add_argument("--root", type=Path, default=Path.cwd(), help="Repository with pinned Git objects")
     parser.add_argument("--revision", required=True)
+    parser.add_argument("--provider-adoption", help="Reviewed commit adopting the provider bundle for this release")
     parser.add_argument("--tag", required=True)
     parser.add_argument("--registry-namespace", required=True)
     parser.add_argument("--images", type=Path, required=True)
@@ -381,11 +384,7 @@ def main(argv: list[str] | None = None) -> int:
         required=True,
         help="Reviewed path at the release revision",
     )
-    parser.add_argument(
-        "--prior-release",
-        default=PRIOR_RELEASE,
-        help="Reviewed Data API publication record",
-    )
+    parser.add_argument("--prior-release", default=PRIOR_RELEASE, help="Reviewed Data API publication record")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
