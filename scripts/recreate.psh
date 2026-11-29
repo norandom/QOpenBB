@@ -4,12 +4,14 @@ $ErrorActionPreference = 'Stop'
 Push-Location -LiteralPath $RepositoryRoot
 try {
     $arguments = @('compose', '--env-file', '.env.setup', '--env-file', '.env',
-        '--env-file', 'deploy/setup/defaults.env', '-f', 'compose.yaml', '-f', 'deploy/setup/compose.full.yaml',
-        'up', '-d', '--no-deps', '--force-recreate', '--no-build', '--pull', 'never',
-        '--wait', '--wait-timeout', '240', 'workspace')
-    & docker @arguments
+        '--env-file', 'deploy/setup/defaults.env', '-f', 'compose.yaml', '-f', 'deploy/setup/compose.full.yaml')
+    & docker @arguments up '-d' --no-deps --force-recreate --no-build --pull never --wait --wait-timeout 240 workspace
     if ($LASTEXITCODE -ne 0) {
         throw "Workspace recreation failed (Docker exit code $LASTEXITCODE)."
+    }
+    & docker @arguments exec -T workspace python /opt/qopenbb-setup/provision.py --migrate-origin-only
+    if ($LASTEXITCODE -ne 0) {
+        throw "Workspace origin migration failed (Docker exit code $LASTEXITCODE)."
     }
 } finally {
     Pop-Location

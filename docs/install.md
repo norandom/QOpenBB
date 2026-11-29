@@ -17,7 +17,11 @@ Use the URL printed by setup. Initial login details are shown on a private inter
 
 ### Apply a Workspace domain change
 
-After changing `PUBLIC_URL` in `.env`, save your work and run `bash scripts/recreate.sh` on Linux or WSL. On Windows run `powershell -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\recreate.ps1`. The script recreates only Workspace using the installed image and its existing data directory. When the health check passes, open the new URL. If saved data connections or dashboard widgets still point to the previous domain, update their URLs to the new domain.
+A first installation uses `http://127.0.0.1:23003`. For a local development hostname, set `PUBLIC_URL=http://local.example.test:23003` in `.env` and point that hostname at your machine. Open the same address in your browser. In production, set `PUBLIC_URL=https://workspace.example.com` and configure your HTTPS proxy to forward to the Workspace host port. Substitute your own hostname in each example.
+
+When moving an existing installation to another host, stop the stack before copying its private environment files, Workspace data directory and modeling storage. Preserve filesystem ownership and restore any Docker volume on the destination. Set the destination's `PUBLIC_URL` before running setup there. To change domains on the same host, edit `PUBLIC_URL` in place. Save your work and close Workspace before running `bash scripts/recreate.sh` on Linux or WSL. On Windows run `powershell -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\recreate.ps1`.
+
+The script recreates Workspace from the installed image. Once Workspace is healthy, it updates the bootstrap administrator's seeded data connection and saved widget endpoints from the previous origin to the configured one. It preserves dashboard edits and deletions. An origin change signs in as the bootstrap administrator and can expire an earlier session. Open the new URL after the script finishes. If setup identifies a customized connection or widget that requires manual migration, update its URL in Workspace and rerun the script. If the migration is interrupted, keep `PUBLIC_URL` set to the pending target and rerun the script. After it finishes, you can change domains again or roll back to the original origin. Other users manage their own saved connections and widget URLs.
 
 ### Start and stop a full installation
 

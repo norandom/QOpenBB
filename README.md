@@ -20,6 +20,8 @@ powershell -NoProfile -ExecutionPolicy RemoteSigned -File .\setup.ps1
 
 The Windows launcher runs `setup.psh`. Setup preserves an existing `.env` and stores generated settings in `.env.setup`. Both installers prompt privately for missing provider keys, pull the images, connect the data backend, and save the bundled dashboards for the initial administrator. At the end, your terminal shows the Workspace URL and initial login. A fresh local installation listens at <http://127.0.0.1:23003>.
 
+For a local hostname or a later move to HTTPS in production, set `PUBLIC_URL` to the address you open in your browser. [Move an installation to a new domain](docs/install.md#apply-a-workspace-domain-change)
+
 ## Open your first dashboard
 
 Sign in, complete the profile prompt if shown, and open **My Dashboards**. Choose **QOpenBB starter** for AAPL financials and FRED GDP, **Events and Documents** for earnings and filings, or **Commodities versus Technology** to run a model comparison. **Saved model output** takes a run ID and output ID from a model you have evaluated.

@@ -109,3 +109,130 @@ def test_full_install_uses_named_storage_and_honors_image_override(tmp_path):
     model = services()["modeling"]
     assert model["image"] == "modeling:owner-pin"
     assert model["volumes"][0]["type"] == "bind"
+
+
+@pytest.mark.parametrize("migrate_only", [True, False])
+def test_origin_change_preserves_dashboard_edits_and_retries_after_interruption(tmp_path, monkeypatch, migrate_only):
+    pytest.importorskip("fcntl")
+    monkeypatch.syspath_prepend(str(ROOT / "deploy/setup"))
+    seed = importlib.import_module("provision")
+    old, new = "https://old.example", "http://local.example:23003"
+    source = {"id": seed.seed_id("owner", "data-source"), "name": "My data", "url": old + "/data"}
+    app, catalog, _ = next(bundled())
+    dashboard = seed.make_dashboard(app, "saved", catalog, source, "root")
+    widgets = dashboard["data"]["widgets"]
+    assert all(widget["widgetId"] in catalog or widget["widgetId"] == "navigation_bar" for widget in widgets)
+    dashboard["data"]["name"] = "My customized starter"
+    widgets.extend([{"endpoint": {"url": old + "/database/custom"}},
+                    {"endpoint": {"url": "/modeling/v1/widget-results"}}])
+    original = deepcopy(dashboard)
+    rows = {"saved": {"content": dashboard}, "root": {"content": {"children": ["saved"]}}}
+    writes = []
+    expected_target = new
+
+    monkeypatch.setenv("PUBLIC_URL", new)
+    receipt = tmp_path / "state" / "qopenbb-apps-seeded-v1.json"
+    receipt.parent.mkdir()
+    previous = {"owner": "owner", "apps": [app["name"], "Model"], "count": 2,
+                "fingerprint": {"origin": old}}
+    receipt.write_text(json.dumps(previous))
+    (tmp_path / "secrets.env").touch()
+    monkeypatch.setattr(seed, "login", lambda settings: ("owner", "session"))
+    catalogs = {"/data/apps.json": [app], "/modeling/v1/models": {"models": ["example"]},
+                "/data/widgets.json": catalog, "/modeling/v1/apps.json": [{"name": "Model"}],
+                "/modeling/v1/widgets.json": {"qopenbb_saved_model_output": {}}}
+
+    def api(path, *, token=None, data=None):
+        if path in catalogs:
+            return catalogs[path]
+        if path == seed.SOURCES:
+            return [deepcopy(source)]
+        if path == seed.DASHBOARDS + "/owned":
+            return {"owned": deepcopy(rows)}
+        assert json.loads(receipt.read_text()).get("pendingOrigin") == expected_target
+        writes.append(path)
+        if path == seed.SOURCES + "/" + source["id"]:
+            source.update(data)
+        elif path == seed.DASHBOARDS:
+            if writes.count(path) == 1:
+                raise seed.ProvisionError("interrupted dashboard write")
+            assert list(data["items"]) == ["saved"]
+            rows["saved"]["content"] = deepcopy(data["items"]["saved"])
+        else:
+            pytest.fail(path)
+
+    monkeypatch.setattr(seed, "request", api)
+    with pytest.raises(seed.ProvisionError, match="interrupted"):
+        seed.provision(tmp_path, migrate_only=migrate_only)
+    assert json.loads(receipt.read_text()) == {**previous, "pendingOrigin": new}
+    assert source["url"] == new + "/data"
+    assert rows["saved"]["content"] == original
+    for different_target in (old, "https://other.example"):
+        monkeypatch.setenv("PUBLIC_URL", different_target)
+        for retry_mode in (True, False):
+            with pytest.raises(seed.ProvisionError, match=f"Set PUBLIC_URL to {new}"):
+                seed.provision(tmp_path, migrate_only=retry_mode)
+        assert json.loads(receipt.read_text()) == {**previous, "pendingOrigin": new}
+    monkeypatch.setenv("PUBLIC_URL", new)
+    seed.provision(tmp_path, migrate_only=migrate_only)
+    completed = json.loads(receipt.read_text())
+    assert completed["fingerprint"]["origin"] == new and "pendingOrigin" not in completed
+    if migrate_only:
+        previous["fingerprint"]["origin"] = new
+        assert completed == previous
+    expected = json.loads(json.dumps(original).replace(old + "/data/", new + "/data/"))
+    assert expected != original and rows["saved"]["content"] == expected
+    seed.provision(tmp_path, migrate_only=True)
+    assert writes == [seed.SOURCES + "/" + source["id"], seed.DASHBOARDS, seed.DASHBOARDS]
+    expected_target = old
+    monkeypatch.setenv("PUBLIC_URL", old)
+    seed.provision(tmp_path, migrate_only=True)
+    assert source["url"] == old + "/data"
+    assert rows["saved"]["content"] == original
+    assert json.loads(receipt.read_text())["fingerprint"]["origin"] == old
+
+
+def test_origin_change_leaves_custom_header_connections_for_manual_migration(tmp_path, monkeypatch):
+    pytest.importorskip("fcntl")
+    monkeypatch.syspath_prepend(str(ROOT / "deploy/setup"))
+    seed = importlib.import_module("provision")
+    old, new = "https://old.example", "http://local.example:23003"
+    source = {"id": seed.seed_id("owner", "data-source"), "url": old + "/data",
+              "endpointHeaders": [{"key": "X-Custom", "value": "fixture"}]}
+
+    def api(path, *, token):
+        return [source] if path == seed.SOURCES else {"owned": {}}
+
+    monkeypatch.setattr(seed, "request", api)
+    with pytest.raises(seed.ProvisionError, match="customized QOpenBB data connection"):
+        seed.migrate_origin("session", tmp_path / "receipt.json", {"owner": "owner", "fingerprint": {"origin": old}}, new)
+
+
+def test_migrate_only_updates_receipt_after_success_and_skips_login_when_current(tmp_path, monkeypatch):
+    pytest.importorskip("fcntl")
+    monkeypatch.syspath_prepend(str(ROOT / "deploy/setup"))
+    seed = importlib.import_module("provision")
+    old, new = "https://old.example", "http://local.example:23003"
+    monkeypatch.setenv("PUBLIC_URL", new)
+    monkeypatch.setattr(seed, "request", lambda *a, **kw: pytest.fail("unexpected catalog or login request"))
+    receipt = tmp_path / "state" / "qopenbb-apps-seeded-v1.json"
+    receipt.parent.mkdir()
+    seed.provision(tmp_path, migrate_only=True)
+    assert not receipt.exists()
+
+    previous = {"owner": "owner", "apps": ["edited", "removed"], "count": 2,
+                "fingerprint": {"origin": old, "identities": {"DATA_IMAGE": "old-image"}}}
+    receipt.write_text(json.dumps(previous))
+    monkeypatch.setattr(seed, "bootstrap_values", lambda directory: {})
+    monkeypatch.setattr(seed, "login", lambda settings: ("other-owner", "session"))
+    with pytest.raises(seed.ProvisionError, match="owns the seeded Apps"):
+        seed.provision(tmp_path, migrate_only=True)
+    assert json.loads(receipt.read_text()) == previous
+
+    monkeypatch.setattr(seed, "login", lambda settings: ("owner", "session"))
+    monkeypatch.setattr(seed, "request", lambda path, **kw: [] if path == seed.SOURCES else {"owned": {}})
+    seed.provision(tmp_path, migrate_only=True)
+    previous["fingerprint"]["origin"] = new
+    assert json.loads(receipt.read_text()) == previous
+    monkeypatch.setattr(seed, "login", lambda *_: pytest.fail("unchanged origin logged in"))
+    seed.provision(tmp_path, migrate_only=True)
