@@ -27,7 +27,12 @@
                 "cellRange": {"columns": ["period_ending", "revenue"]},
                 "chartOptions": {"bar": {"title": {"enabled": true, "text": "Annual revenue by fiscal year end (reported currency)"}}}
               },
-              "columnState": {"default": [{"colId": "period_ending", "sort": "asc"}, {"colId": "revenue"}, {"colId": "reported_currency"}]}
+              "columnState": {"default": [
+                {"colId": "period_ending", "sort": "asc", "width": 104},
+                {"colId": "revenue", "width": 132},
+                {"colId": "reported_currency", "width": 112},
+                {"colId": "symbol", "pinned": null, "width": 72}
+              ]}
             }
           },
           {

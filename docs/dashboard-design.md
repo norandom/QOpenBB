@@ -34,7 +34,7 @@ Stack bars when the components are mutually exclusive, measured in the same unit
 
 Use the golden ratio as a starting proportion for the usable content width. Give the chart about 62% and the table 38%. On a 40-column desktop grid that is approximately **25 columns for the chart and 15 for the table**. A native widget can use the same proportions internally and share its controls and query. Give both panels a common top edge. Size their height for the labels and the number of observations a reader must compare.
 
-Show the plotted category or date and numeric columns first in the table. Keep period, unit and currency visible where they can vary. Both panels must respond to the same issuer, date window, provider and filters. For derived results show the plotted result and enough inputs or a clear formula to reproduce it. A missing observation stays missing in both panels.
+Show the plotted category or date and first numeric value together without horizontal scrolling. Give these columns explicit widths and clear any inherited pin that consumes the space they need. Keep period, unit and currency visible where they can vary. Both panels must respond to the same issuer, date window, provider and filters. For derived results show the plotted result and enough inputs or a clear formula to reproduce it. A missing observation stays missing in both panels.
 
 At narrow widths, place the table immediately below the chart when keeping two columns would clip either panel. Keep the issuer-name and symbol inputs side by side inside their control row. Use full width for a second chart-and-table pair comparing a different unit or period. Put detailed evidence and methodology below the primary comparison.
 
