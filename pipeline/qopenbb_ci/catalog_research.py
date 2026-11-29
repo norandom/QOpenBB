@@ -1,6 +1,8 @@
 """Compose a research App without adapting away analyst-owned widget storage."""
 from copy import deepcopy
 
+from qopenbb_ci.catalog_charts import chart_defaults, lead_with_income
+
 RENDERER_ID = "company_research"
 PRIMARY = {
     "company-profile": ("equity_profile_fmp_obb", "/api/v1/equity/profile"),
@@ -29,8 +31,8 @@ def primary_layout(inventory: dict, mapping: list, widgets: dict) -> list:
             params.update(period="annual", limit=3)
             groups.append("Statement period")
         layout.append({"i": widget_id, "x": 0, "y": index * 15, "w": 40, "h": 15,
-                       "groups": groups, "state": {"params": params}})
-    return layout
+                       "groups": groups, "state": {"params": params, **chart_defaults(widget_id)}})
+    return lead_with_income(layout)
 
 
 def research_app(inventory: dict, mapping: list, widgets: dict) -> tuple[list, dict]:

@@ -235,3 +235,60 @@ def make_dashboard(template, dashboard_id, catalog, source, root_id):
             "lastUpdated": int(now.timestamp() * 1000),
         },
     }
+
+
+def upgrade_income_position(tab, dashboard_id, data):
+    targets = ("equity_profile_fmp_obb", "equity_fundamental_income_fmp_obb")
+    slots = {s["i"]: s for s in data.get("gridLayout", {}).get(tab["id"], [])}
+    widgets = {w.get("id") for w in data.get("widgets", [])}
+    rows = {}
+    for index, desired in enumerate(tab["layout"]):
+        widget_id = desired["i"]
+        if widget_id not in targets:
+            continue
+        instance = seed_id(dashboard_id, f'{tab["id"]}/{index}/{widget_id}')
+        slot = slots.get(instance)
+        original_y = 0 if widget_id == targets[0] else 15
+        if (instance not in widgets or not slot or desired["y"] != 15 - original_y
+                or any(slot.get(key) != value for key, value in
+                       {"x": 0, "y": original_y, "w": 40, "h": 15}.items())):
+            return False
+        rows[widget_id] = slot
+    if not all(widget_id in rows for widget_id in targets):
+        return False
+    rows[targets[0]]["y"], rows[targets[1]]["y"] = 15, 0
+    return True
+
+
+def upgrade_chart_defaults(template, dashboard_id, content):
+    """Apply the first curated chart to its original seeded table instance only."""
+    data = content.get("data", {})
+    widgets = {w.get("id"): w for w in data.get("widgets", [])}
+    modified = False
+    for tab in template.get("tabs", {}).values():
+        if upgrade_income_position(tab, dashboard_id, data):
+            modified = True
+        for index, layout in enumerate(tab["layout"]):
+            state = layout.get("state", {})
+            if not state.get("storage", {}).get("showSourceTable") or not state.get("chartView", {}).get("enabled"):
+                continue
+            instance = seed_id(dashboard_id, f'{tab["id"]}/{index}/{layout["i"]}')
+            widget = widgets.get(instance, {})
+            if widget.get("widgetId") != layout["i"] or widget.get("type") != "table":
+                continue
+            storage = widget.get("storage", {})
+            table = widget.get("data", {}).get("table", {})
+            if (storage.get("chartView") != {"enabled": False, "chartType": "line"}
+                    or storage.get("chartSettingsOpen") or "chartView" in table
+                    or "showSourceTable" in storage or storage.get("transpose")
+                    or any(isinstance(v, dict) and "chartModel" in v for v in storage.values())):
+                continue
+            _, defaults, definition = widget_state({"type": "table"}, state, {})
+            storage.update({key: value for key, value in defaults.items()
+                            if key not in {"params", "chartSettingsOpen"}})
+            # Existing column order, sorting and filters belong to the analyst.
+            for key in ("chartView", "columnState"):
+                if key in definition["table"]:
+                    table.setdefault(key, definition["table"][key])
+            modified = True
+    return modified

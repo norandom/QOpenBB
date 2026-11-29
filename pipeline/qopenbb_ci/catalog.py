@@ -4,6 +4,7 @@ import json
 from copy import deepcopy
 
 from qopenbb_ci.catalog_batch_b import project, validate_bindings
+from qopenbb_ci.catalog_charts import chart_defaults, lead_with_income
 from qopenbb_ci.catalog_events_documents import events_documents_app
 from qopenbb_ci.catalog_financial import (
     EXTENSION,
@@ -131,10 +132,10 @@ def supported_widgets(raw: dict, inventory: dict, prefix: str, schema: dict | No
 def starter(inventory: dict, mapping: list) -> dict:
     ids = {item["dataset"]: item["widget"] for item in mapping}
     layout = [{"i": ids[item["id"]], "x": 0, "y": index * 15, "w": 40, "h": 15,
-               "state": {"params": deepcopy(item["parameters"])}}
+               "state": {"params": deepcopy(item["parameters"]), **chart_defaults(ids[item["id"]])}}
               for index, item in enumerate(inventory["datasets"])]
     return {"name": "QOpenBB starter", "description": "FMP company data and FRED observations.",
-            "allowCustomization": True, "tabs": {"Data": {"id": "Data", "name": "Data", "layout": layout}}}
+            "allowCustomization": True, "tabs": {"Data": {"id": "Data", "name": "Data", "layout": lead_with_income(layout)}}}
 
 
 def adapt_apps(bundled: list, widgets: dict) -> tuple[list, list]:
@@ -162,11 +163,14 @@ def adapt_apps(bundled: list, widgets: dict) -> tuple[list, list]:
                                     "reason": "outside-supported-inventory"})
                     continue
                 state = item.get("state", {})
-                removed = sorted(set(state) - {"params"})
+                supported = {"params", "chartView", "chartModel", "columnState", "filterModel"} if widgets[item["i"]].get("type") == "table" else {"params"}
+                removed = sorted(set(state) - supported)
                 if removed:
                     omitted.append({"app": app["name"], "tab": key, "widget": item["i"],
-                                    "reason": "renderer-state-pending-task-2.9", "fields": removed})
-                item["state"] = {"params": state.get("params", {})}
+                                    "reason": "unsupported-renderer-state", "fields": removed})
+                item["state"] = {"params": {}, **{k: v for k, v in state.items() if k in supported}}
+                if item["i"] == "economy_fred_series_fred_obb" and state.get("chartView", {}).get("enabled"):
+                    item["state"].update(chart_defaults(item["i"]))
                 layout.append(item)
             if layout:
                 tabs[key] = {**tab, "layout": layout}
@@ -241,6 +245,6 @@ def generate(schema: dict, inventory: dict, raw: dict, bundled: list, prefix: st
             "apps.json": [starter(inventory, mapping), *apps, *curated],
             "catalog-report.json": {"schema_version": 1, "mapping": mapping, "omitted": omitted,
                                     "company_research": research_status,
-                                    "renderer_status": "pending-task-2.9",
+                                    "renderer_status": "native-table-chart-state",
                                     "served_schema_hash": digest(schema), "public_prefix": prefix,
                                     "endpoint_base": "registered-connector-base"}}

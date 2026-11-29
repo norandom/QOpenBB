@@ -108,3 +108,33 @@ def test_partial_inventory_reports_missing_research_capability(inputs):
     assert status["status"] == "unavailable"
     assert set(status["missing_datasets"]) == set(PRIMARY) - {"company-profile"}
     assert "company_research" not in output["widgets.json"]
+
+
+def test_packaged_analyst_charts_pair_one_query_with_its_ordered_source_fields():
+    widgets = json.loads((ROOT / "contracts/widgets.json").read_text())
+    apps = json.loads((ROOT / "contracts/apps.json").read_text())
+    expected = {"QOpenBB starter": 6, "Company Research": 4, "FRED": 1}
+    for app in (app for app in apps if app["name"] in expected):
+        charts = [item for tab in app["tabs"].values() for item in tab["layout"]
+                  if item.get("state", {}).get("chartView", {}).get("enabled")]
+        assert len(charts) == expected[app["name"]]
+        if app["name"] != "FRED":
+            layout = next(iter(app["tabs"].values()))["layout"]
+            assert min(layout, key=lambda slot: slot["y"])["i"] == PRIMARY["annual-income"]
+        for item in charts:
+            state = item["state"]
+            view = state["chartView"]
+            assert state["storage"]["showSourceTable"]
+            assert view["xLabel"] and view["yLabel"]
+            columns = [col["colId"] for col in state["columnState"]["default"]]
+            assert state["columnState"]["default"][0]["sort"] == "asc"
+            if item["i"] == "economy_fred_series_fred_obb":
+                assert view["ignoreCellRange"] and columns == ["date"]
+                continue
+            fields = state["chartModel"]["cellRange"]["columns"]
+            assert fields == view["cellRangeCols"][view["chartType"]] == columns[:len(fields)]
+            definitions = {col["field"]: col for col in widgets[item["i"]]["data"]["table"]["columnsDefs"]}
+            assert all(definitions[name]["cellDataType"] == "number" for name in fields[1:])
+            assert set(columns) <= definitions.keys()
+            if fields[0] == "period_ending":
+                assert "reported_currency" in columns

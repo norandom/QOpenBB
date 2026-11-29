@@ -61,9 +61,9 @@ def test_canonical_repeat_and_app_reference_adaptation(inputs):
     assert canonical(first) == canonical(generate(schema, inventory, widgets, bundled, "/data"))
     assert first["widgets.json"]["profile_fmp_obb"]["endpoint"] == "/api/v1/profile"
     assert first["apps.json"][1]["description"] == "Retained source metadata"
-    assert first["apps.json"][1]["tabs"]["Data"]["layout"][0]["state"] == {"params": {"symbol": "GDP"}}
+    assert first["apps.json"][1]["tabs"]["Data"]["layout"][0]["state"] == {"params": {"symbol": "GDP"}, "chartView": {"enabled": True}}
     report = first["catalog-report.json"]
-    assert report["renderer_status"] == "pending-task-2.9"
+    assert report["renderer_status"] == "native-table-chart-state"
     assert any(item["widget"] == "unaccepted_widget" for item in report["omitted"])
     for app in first["apps.json"]:
         for tab in app["tabs"].values():

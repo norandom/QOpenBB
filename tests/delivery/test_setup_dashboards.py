@@ -236,3 +236,65 @@ def test_migrate_only_updates_receipt_after_success_and_skips_login_when_current
     assert json.loads(receipt.read_text()) == previous
     monkeypatch.setattr(seed, "login", lambda *_: pytest.fail("unchanged origin logged in"))
     seed.provision(tmp_path, migrate_only=True)
+
+
+def test_chart_upgrade_preserves_each_analysts_inputs_visual_choices_and_missing_widgets(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "deploy/setup"))
+    render = importlib.import_module("provision_render")
+    app, catalog, source = next(bundled())
+    original = deepcopy(app)
+    layout = original["tabs"]["Data"]["layout"]
+    for item in layout:
+        item["state"] = {"params": item["state"]["params"]}
+    dashboard = render.make_dashboard(original, "saved", catalog, source, "root")
+    widgets = dashboard["data"]["widgets"]
+    by_id = {widget["widgetId"]: widget for widget in widgets}
+    income = by_id["equity_fundamental_income_fmp_obb"]
+    income["storage"]["params"].update(symbol="MSFT", period="quarter")
+    prices = by_id["equity_price_historical_fmp_obb"]
+    prices["storage"]["params"]["start_date"] = "2025-01-15"
+    prices["data"]["table"]["columnState"] = {"default": [{"colId": "volume", "sort": "desc"}]}
+    balance = by_id["equity_fundamental_balance_fmp_obb"]
+    balance["storage"]["chartView"] = {"enabled": True, "chartType": "area"}
+    original_balance = deepcopy(balance)
+    removed = by_id["equity_fundamental_cash_fmp_obb"]
+    widgets.remove(removed)
+    original_layout = deepcopy(dashboard["data"]["gridLayout"])
+    assert render.upgrade_chart_defaults(app, "saved", dashboard)
+    assert income["storage"]["params"]["period"] == "quarter"
+    assert income["storage"]["params"]["symbol"] == "MSFT"
+    assert income["storage"]["showSourceTable"] and income["storage"]["chartView"]["enabled"]
+    assert prices["storage"]["params"]["start_date"] == "2025-01-15"
+    assert prices["data"]["table"]["columnState"] == {"default": [{"colId": "volume", "sort": "desc"}]}
+    assert balance == original_balance
+    assert removed not in widgets
+    assert dashboard["data"]["gridLayout"] == original_layout
+    after = deepcopy(dashboard)
+    assert not render.upgrade_chart_defaults(app, "saved", dashboard)
+    assert dashboard == after
+
+
+@pytest.mark.parametrize("edit", ["none", "move", "resize", "delete"])
+def test_upgrade_leads_with_income_only_when_both_original_positions_survive(monkeypatch, edit):
+    monkeypatch.syspath_prepend(str(ROOT / "deploy/setup"))
+    render = importlib.import_module("provision_render")
+    app, catalog, source = next(bundled())
+    old = deepcopy(app)
+    profile, income = old["tabs"]["Data"]["layout"][:2]
+    profile["y"], income["y"] = 0, 15
+    dashboard = render.make_dashboard(old, "saved", catalog, source, "root")
+    grid = dashboard["data"]["gridLayout"]["Data"]
+    if edit == "move":
+        grid[1]["y"] = 100
+    elif edit == "resize":
+        grid[0]["h"] = 19
+    elif edit == "delete":
+        grid.pop(0)
+    before = deepcopy(grid)
+    changed = render.upgrade_chart_defaults(app, "saved", dashboard)
+    assert changed == (edit == "none")
+    if changed:
+        assert [slot["y"] for slot in grid[:2]] == [15, 0]
+        assert grid[2:] == before[2:]
+    else:
+        assert grid == before

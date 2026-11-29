@@ -2,6 +2,7 @@
 
 import argparse
 import fcntl
+import hashlib
 from http.client import HTTPConnection, HTTPException
 import json
 import os
@@ -11,7 +12,7 @@ import tempfile
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from provision_render import ProvisionError, app_template_id, make_dashboard, seed_id
+from provision_render import ProvisionError, app_template_id, make_dashboard, seed_id, upgrade_chart_defaults
 
 
 SOURCES = "/api/pro/data-connectors/api-source"
@@ -92,7 +93,7 @@ def source_for(token, owner, url):
     raise ProvisionError("Workspace did not persist the QOpenBB data connection")
 
 
-def save_apps(token, owner, bundled, previously_seeded):
+def save_apps(token, owner, bundled, previously_seeded, *, upgrade_charts=False):
     owned = request(DASHBOARDS + "/owned", token=token)["owned"]
     contents = {key: item["content"] for key, item in owned.items() if item.get("content")}
     roots = [(key, item) for key, item in contents.items() if item.get("isRoot")]
@@ -102,21 +103,29 @@ def save_apps(token, owner, bundled, previously_seeded):
                 "isFolder": True, "children": [], "data": {"name": "root"}}
     known = {item.get("data", {}).get("templateId") for item in contents.values()}
     updates = {}
+    created = []
     for template, catalog, source in bundled:
         name = template["name"]
         dashboard_id = seed_id(owner, "app/" + name)
-        if name in previously_seeded or dashboard_id in contents or app_template_id(source, name) in known:
+        existing = contents.get(dashboard_id)
+        if upgrade_charts and name in previously_seeded and existing:
+            if upgrade_chart_defaults(template, dashboard_id, existing):
+                updates[dashboard_id] = existing
+        if name in previously_seeded or existing or app_template_id(source, name) in known:
             continue
+        created.append(dashboard_id)
         updates[dashboard_id] = make_dashboard(template, dashboard_id, catalog, source, root_id)
     if not updates:
         return 0
-    new_root = {**root, "children": list(dict.fromkeys([*root["children"], *updates]))}
-    request(DASHBOARDS, token=token, data={"items": {**updates, root_id: new_root}})
+    if created:
+        updates[root_id] = {**root, "children": list(dict.fromkeys([*root["children"], *created]))}
+    request(DASHBOARDS, token=token, data={"items": updates})
     saved = request(DASHBOARDS + "/owned", token=token)["owned"]
     saved_children = saved.get(root_id, {}).get("content", {}).get("children", [])
-    if any(key not in saved or key not in saved_children for key in updates):
+    if (any(saved.get(key, {}).get("content") != item for key, item in updates.items())
+            or any(key not in saved_children for key in created)):
         raise ProvisionError("Workspace did not persist all seeded dashboards")
-    return len(updates)
+    return len(created)
 
 
 def dashboard_origin_updates(owned, source_id, former_base, new_base):
@@ -230,8 +239,13 @@ def seed_apps(data_dir, receipt, previous, origin):
         label: os.environ.get(f"QOPENBB_SETUP_{label}")
         for label in ("DATA_IMAGE", "MODEL_IMAGE", "WORKSPACE_CONTAINER", "MODEL_CONTAINER")
     }
+    chart_states = [(app["name"], tab["id"], index, layout["i"], layout["y"], layout["state"])
+                    for app in apps for tab in app.get("tabs", {}).values()
+                    for index, layout in enumerate(tab["layout"])
+                    if layout.get("state", {}).get("storage", {}).get("showSourceTable")]
+    chart_digest = hashlib.sha256(json.dumps(chart_states, sort_keys=True).encode()).hexdigest() if chart_states else None
     fingerprint = {
-        "dataApps": sorted(app["name"] for app in apps), "origin": origin,
+        "chartDefaults": chart_digest, "dataApps": sorted(app["name"] for app in apps), "origin": origin,
         "identities": identities, "admin": bootstrap.get("OPENBB_ADMIN_EMAIL"),
         "bootstrapMtime": credentials_stat.st_mtime_ns,
     }
@@ -260,13 +274,14 @@ def seed_apps(data_dir, receipt, previous, origin):
         raise ProvisionError("The packaged catalog contains duplicate App names")
     names = {app["name"] for app in all_apps}
     created = 0
-    if names - previously_seeded:
+    upgrade_charts = chart_digest and previous.get("fingerprint", {}).get("chartDefaults") != chart_digest
+    if names - previously_seeded or upgrade_charts:
         source = source_for(token, owner, origin + "/data")
         # The modeling renderer authenticates with the active user's Workspace session.
         modeling_source = {"id": "qopenbb-modeling", "name": "QOpenBB Modeling", "url": origin + "/modeling/v1"}
         bundled = [(app, catalog, source) for app in apps]
         bundled += [(app, model_catalog, modeling_source) for app in model_apps]
-        created = save_apps(token, owner, bundled, previously_seeded)
+        created = save_apps(token, owner, bundled, previously_seeded, upgrade_charts=upgrade_charts)
     # Preserve intentional deletions while allowing new catalog entries on upgrades.
     write_receipt(receipt, {"owner": owner, "apps": sorted(previously_seeded | names),
                             "count": len(names), "fingerprint": fingerprint})
