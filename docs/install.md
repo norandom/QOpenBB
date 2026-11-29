@@ -21,7 +21,7 @@ After changing `PUBLIC_URL` in `.env`, save your work and run `bash scripts/recr
 
 ### Start and stop a full installation
 
-Run these commands from the repository root after setup. Stop keeps the containers and saved data. Start resumes the three services and waits for their health checks.
+Run these commands from the repository root after setup. Stop keeps the containers and saved data. Start resumes existing containers, creates any missing service containers from the installed images, and waits for all three services to be healthy.
 
 | Action | Linux or WSL | Windows PowerShell |
 | --- | --- | --- |
