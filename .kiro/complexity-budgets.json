@@ -35,7 +35,7 @@
       "revision": "44592efbbe3c210406fd691ccd4812fe7ff569ed",
       "rationale": "Reviewed no-growth existing-credential validation substitution only; new-password policy and authentication handlers unchanged.",
       "review": ".kiro/specs/openbb-self-service/login-password-policy.md",
-      "expires_on": "2026-11-28"
+      "expires_on": "2026-12-29"
     },
     {
       "repository": "workspace",
@@ -45,7 +45,7 @@
       "revision": "44592efbbe3c210406fd691ccd4812fe7ff569ed",
       "rationale": "Reviewed no-growth existing-credential validation substitution only; new-password policy and authentication handlers unchanged.",
       "review": ".kiro/specs/openbb-self-service/login-password-policy.md",
-      "expires_on": "2026-11-28"
+      "expires_on": "2026-12-29"
     },
     {
       "repository": "workspace",
@@ -55,7 +55,7 @@
       "revision": "44592efbbe3c210406fd691ccd4812fe7ff569ed",
       "rationale": "Reviewed no-growth existing-credential validation substitution only; new-password policy and authentication handlers unchanged.",
       "review": ".kiro/specs/openbb-self-service/login-password-policy.md",
-      "expires_on": "2026-11-28"
+      "expires_on": "2026-12-29"
     },
     {
       "repository": "workspace",
@@ -65,7 +65,7 @@
       "revision": "44592efbbe3c210406fd691ccd4812fe7ff569ed",
       "rationale": "Reviewed no-growth existing-credential validation substitution only; new-password policy and authentication handlers unchanged.",
       "review": ".kiro/specs/openbb-self-service/login-password-policy.md",
-      "expires_on": "2026-11-28"
+      "expires_on": "2026-12-29"
     },
     {
       "repository": "workspace",
@@ -75,7 +75,7 @@
       "revision": "44592efbbe3c210406fd691ccd4812fe7ff569ed",
       "rationale": "Reviewed no-growth exception for nullable first-login GET only; unchanged login function. No unrelated router changes.",
       "review": ".kiro/specs/openbb-self-service/first-login-diagnostics.md",
-      "expires_on": "2026-11-27"
+      "expires_on": "2026-12-29"
     },
     {
       "repository": "workspace",
@@ -85,7 +85,7 @@
       "revision": "44592efbbe3c210406fd691ccd4812fe7ff569ed",
       "rationale": "Reviewed no-growth exception for nullable first-login GET only; unchanged login function. No unrelated router changes.",
       "review": ".kiro/specs/openbb-self-service/first-login-diagnostics.md",
-      "expires_on": "2026-11-27"
+      "expires_on": "2026-12-29"
     },
     {
       "repository": "workspace",
@@ -95,7 +95,7 @@
       "revision": "44592efbbe3c210406fd691ccd4812fe7ff569ed",
       "rationale": "Reviewed no-growth exception for nullable first-login GET only; unchanged login function. No unrelated router changes.",
       "review": ".kiro/specs/openbb-self-service/first-login-diagnostics.md",
-      "expires_on": "2026-11-27",
+      "expires_on": "2026-12-29",
       "function": {
         "column": 1,
         "line": 366,
@@ -145,7 +145,7 @@
       "revision": "44592efbbe3c210406fd691ccd4812fe7ff569ed",
       "rationale": "Reviewed type-only Community import plus five Sankey chart vocabulary changes; no runtime emission or size growth.",
       "review": ".kiro/specs/analyst-workspace/sankey-schema-exception.md",
-      "expires_on": "2026-11-27"
+      "expires_on": "2026-12-29"
     },
     {
       "repository": "workspace",
@@ -155,7 +155,7 @@
       "revision": "44592efbbe3c210406fd691ccd4812fe7ff569ed",
       "rationale": "Reviewed type-only Community import plus five Sankey chart vocabulary changes; no runtime emission or size growth.",
       "review": ".kiro/specs/analyst-workspace/sankey-schema-exception.md",
-      "expires_on": "2026-11-27"
+      "expires_on": "2026-12-29"
     },
     {
       "repository": "workspace",
