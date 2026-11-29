@@ -2,7 +2,7 @@
 
 ## Banker earnings review
 
-- [ ] Publish a versioned, owner-scoped earnings variance method with exact operands, independent reference arithmetic, explicit reporting basis, verified and withheld paths.
+- [x] Publish a versioned, owner-scoped earnings variance method with exact operands, independent reference arithmetic, explicit reporting basis, verified and withheld paths.
 - [x] Bind Workspace to its responses, with a single sequence for release selection, comparison, source investigation and conclusion. Preserve reported inputs during a modeling outage.
 - [x] Verify the chart, adjacent table, model result, coordinates of the original source observations and supporting documents on a real release. Change the issuer or date and reopen the saved review. Exercise missing and incompatible operands separately.
 
