@@ -15,6 +15,10 @@ Setup reads your existing `.env` without changing its contents or permissions. I
 
 Use the URL printed by setup. Initial login details are shown on a private interactive terminal. For unattended installations, retrieve them locally with `docker compose --env-file .env.setup --env-file .env --env-file deploy/setup/defaults.env exec workspace credentials`. Use your configured browser URL if the credentials command also lists a container address.
 
+### Apply a Workspace domain change
+
+After changing `PUBLIC_URL` in `.env`, save your work and run `bash recreate.sh` on Linux or WSL. On Windows run `powershell -NoProfile -ExecutionPolicy RemoteSigned -File .\recreate.ps1`. The script recreates only Workspace using the installed image and its existing data directory. When the health check passes, open the new URL. If saved data connections or dashboard widgets still point to the previous domain, update their URLs to the new domain.
+
 ### Update or stop a full installation
 
 Rerun the installer in the same checkout and Compose project. Ask users to save their work and close Workspace during setup. Provisioning a new catalog signs in as the bootstrap administrator and can expire that account’s earlier browser session. Existing dashboards keep their edits. Keep `.env`, `.env.setup`, `data/workspace/` and the modeling storage. Linux stores model runs in `data/modeling/` with owner 10001 and mode 0700. On Windows, a fresh installation uses the Compose project's `model-runs` Docker volume so saved runs have Linux ownership and permissions. Preserve that volume when updating Docker Desktop. An existing model bind directory must retain its Linux ownership and permissions. Workspace stores its data in `data/workspace/` on both platforms.
