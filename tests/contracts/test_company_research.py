@@ -132,9 +132,14 @@ def test_packaged_analyst_charts_pair_one_query_with_its_ordered_source_fields()
                 assert view["ignoreCellRange"] and columns == ["date"]
                 continue
             fields = state["chartModel"]["cellRange"]["columns"]
-            assert fields == view["cellRangeCols"][view["chartType"]] == columns[:len(fields)]
+            assert fields == view["cellRangeCols"][view["chartType"]]
+            assert [field for field in columns if field in fields] == fields
+            assert columns[:2] == fields[:2]
+            widths = {col["colId"]: col.get("width") for col in state["columnState"]["default"]}
+            assert widths[fields[0]] + widths[fields[1]] <= 250
             definitions = {col["field"]: col for col in widgets[item["i"]]["data"]["table"]["columnsDefs"]}
             assert all(definitions[name]["cellDataType"] == "number" for name in fields[1:])
             assert set(columns) <= definitions.keys()
             if fields[0] == "period_ending":
-                assert "reported_currency" in columns
+                assert columns[2] == "reported_currency"
+                assert state["columnState"]["default"][-1]["pinned"] is None

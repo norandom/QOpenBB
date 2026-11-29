@@ -260,6 +260,31 @@ def upgrade_income_position(tab, dashboard_id, data):
     return True
 
 
+def upgrade_source_columns(widget, state):
+    table = widget.get("data", {}).get("table", {})
+    storage = widget.get("storage", {})
+    saved = table.get("columnState")
+    desired = state.get("columnState")
+    if not desired or desired == saved or storage.get("chartView") != state.get("chartView"):
+        return False
+    if widget["widgetId"].startswith("qopenbb_gallery_"):
+        if saved:
+            return False
+    elif storage.get("showSourceTable"):
+        fields = state.get("chartModel", {}).get("cellRange", {}).get("columns", ["date"])
+        current_range = storage.get("default", {}).get("chartModel", {}).get("cellRange", {}).get("columns")
+        if current_range and current_range != fields:
+            return False
+        audit_fields = fields + ["reported_currency"] if fields[0] == "period_ending" else fields
+        old = [{"colId": fields[0], "sort": "asc"}, *({"colId": f} for f in audit_fields[1:])]
+        if saved != {"default": old}:
+            return False
+    else:
+        return False
+    table["columnState"] = deepcopy(desired)
+    return True
+
+
 def upgrade_chart_defaults(template, dashboard_id, content):
     """Apply the first curated chart to its original seeded table instance only."""
     data = content.get("data", {})
@@ -270,11 +295,13 @@ def upgrade_chart_defaults(template, dashboard_id, content):
             modified = True
         for index, layout in enumerate(tab["layout"]):
             state = layout.get("state", {})
-            if not state.get("storage", {}).get("showSourceTable") or not state.get("chartView", {}).get("enabled"):
-                continue
             instance = seed_id(dashboard_id, f'{tab["id"]}/{index}/{layout["i"]}')
             widget = widgets.get(instance, {})
             if widget.get("widgetId") != layout["i"] or widget.get("type") != "table":
+                continue
+            if upgrade_source_columns(widget, state):
+                modified = True
+            if not state.get("storage", {}).get("showSourceTable") or not state.get("chartView", {}).get("enabled"):
                 continue
             storage = widget.get("storage", {})
             table = widget.get("data", {}).get("table", {})

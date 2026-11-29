@@ -298,3 +298,22 @@ def test_upgrade_leads_with_income_only_when_both_original_positions_survive(mon
         assert grid[2:] == before[2:]
     else:
         assert grid == before
+
+
+def test_compact_source_columns_upgrade_only_the_seeded_widths(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "deploy/setup"))
+    render = importlib.import_module("provision_render")
+    app, catalog, source = next(bundled())
+    dashboard = render.make_dashboard(app, "saved", catalog, source, "root")
+    income = next(w for w in dashboard["data"]["widgets"] if w["widgetId"] == "equity_fundamental_income_fmp_obb")
+    table = income["data"]["table"]
+    expected = deepcopy(table["columnState"])
+    legacy = [{"colId": "period_ending", "sort": "asc"},
+              *({"colId": field} for field in ("revenue", "gross_profit", "total_operating_income", "reported_currency"))]
+    table["columnState"] = {"default": deepcopy(legacy)}
+    assert render.upgrade_chart_defaults(app, "saved", dashboard)
+    assert table["columnState"] == expected
+    legacy[0]["width"] = 209
+    table["columnState"] = {"default": legacy}
+    assert not render.upgrade_chart_defaults(app, "saved", dashboard)
+    assert table["columnState"]["default"][0]["width"] == 209

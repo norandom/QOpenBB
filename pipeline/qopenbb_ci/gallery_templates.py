@@ -36,11 +36,20 @@ def widget(chart_type, chart, columns):
                                  "chartDataType": chart_types[col["type"]]} for col in columns]}}}
 
 
+def gallery_state(chart):
+    state = deepcopy(chart["state"])
+    model = state.get("chartModel") or state["storage"]["default"]["chartModel"]
+    fields = model["cellRange"]["columns"]
+    state["columnState"] = {"default": [
+        {"colId": field, "width": 104 if field == "date" else 132} for field in fields]}
+    return state
+
+
 def tab(name, chart_types, contract, columns):
     width = 40 // columns
     layout = [{"i": "qopenbb_gallery_" + chart_type, "x": (index % columns) * width,
                "y": (index // columns) * 18, "w": width, "h": 18,
-               "state": deepcopy(contract["charts"][chart_type]["state"])}
+               "state": gallery_state(contract["charts"][chart_type])}
               for index, chart_type in enumerate(chart_types)]
     return {"id": name, "name": name, "layout": layout}
 

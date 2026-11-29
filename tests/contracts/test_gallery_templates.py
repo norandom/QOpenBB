@@ -61,7 +61,12 @@ def test_all_layouts_copy_frozen_native_states_without_instance_ids_or_invention
     for tab in CATALOG["apps"][0]["tabs"].values():
         for row in tab["layout"]:
             chart_type = row["i"].removeprefix("qopenbb_gallery_")
-            assert row["state"] == CONTRACT["charts"][chart_type]["state"]
+            state = deepcopy(row["state"])
+            table_columns = state.pop("columnState")["default"]
+            assert state == CONTRACT["charts"][chart_type]["state"]
+            model = state.get("chartModel") or state["storage"]["default"]["chartModel"]
+            assert [c["colId"] for c in table_columns] == model["cellRange"]["columns"]
+            assert sum(c["width"] for c in table_columns[:2]) <= 265
     catalog = build_catalog(CONTRACT)
     a = catalog["apps"][0]["tabs"]["Overview"]["layout"][0]["state"]
     a["chartView"]["enabled"] = False

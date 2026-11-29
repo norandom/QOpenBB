@@ -22,7 +22,7 @@ def chart_defaults(widget_id: str) -> dict:
         # The FRED adapter names each value column after the selected series.
         return {"storage": {"showSourceTable": True}, "chartView": {"enabled": True, "chartType": "line", "ignoreCellRange": True,
                               "xLabel": "Observation date", "yLabel": "Published series units"},
-                "columnState": {"default": [{"colId": "date", "sort": "asc"}]}}
+                "columnState": {"default": [{"colId": "date", "sort": "asc", "width": 104}]}}
     if widget_id not in CHARTS:
         return {}
     family, title, fields = CHARTS[widget_id]
@@ -30,7 +30,13 @@ def chart_defaults(widget_id: str) -> dict:
     date_label = "Period ending" if fields[0] == "period_ending" else "Trading date"
     value_label = "Reported currency" if fields[0] == "period_ending" else (
         "Quote currency per share" if fields[-1] == "close" else "Market capitalization")
-    audit_fields = [*fields, "reported_currency"] if fields[0] == "period_ending" else fields
+    columns = [{"colId": fields[0], "sort": "asc", "width": 104},
+               {"colId": fields[1], "width": 132}]
+    if fields[0] == "period_ending":
+        columns.append({"colId": "reported_currency", "width": 112})
+    columns.extend({"colId": field, "width": 132} for field in fields[2:])
+    if fields[0] == "period_ending" or fields[-1] == "market_cap":
+        columns.append({"colId": "symbol", "pinned": None, "width": 72})
     return {
         "storage": {"showSourceTable": True},
         "chartView": {"enabled": True, "chartType": family, "ignoreCellRange": False,
@@ -38,8 +44,7 @@ def chart_defaults(widget_id: str) -> dict:
         "chartModel": {"modelType": "range", "chartType": family,
                        "cellRange": {"columns": list(fields)}, "categoryAxisType": "category",
                        "chartOptions": {series: {"title": {"enabled": True, "text": title}}}},
-        "columnState": {"default": [{"colId": fields[0], "sort": "asc"},
-                                    *({"colId": field} for field in audit_fields[1:])]},
+        "columnState": {"default": columns},
     }
 
 
