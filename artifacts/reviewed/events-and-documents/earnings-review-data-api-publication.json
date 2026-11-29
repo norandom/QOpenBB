@@ -1,0 +1,26 @@
+{
+  "release": "alpha-46284756505-1",
+  "status": "VERIFIED",
+  "release_url": "https://github.com/norandom/QOpenBB/releases/tag/alpha-46284756505-1",
+  "root_sha": "87a9368d8030e7047979aa61b01fbafd436b2dc4",
+  "workflow_run": 46284756505,
+  "jobs": {
+    "candidate": "success",
+    "publish-alpha": "success"
+  },
+  "manifest_sha256": "737e538141d6a1bc8bee2650a620f026209514946901e38596695852b66ad51d",
+  "sources": {
+    "data_api": "5efa7b6d24aae219a9dd80d4f61e0c6290f3368d"
+  },
+  "images": {
+    "data-api": {
+      "reference": "ghcr.io/norandom/qopenbb-data-api@sha256:d40c01019b9753353444416b642e9d86efe11f8f044944d496a79e5a1261c73c",
+      "tag_reference": "ghcr.io/norandom/qopenbb-data-api:alpha-46284756505-1",
+      "manifest_digest": "sha256:d40c01019b9753353444416b642e9d86efe11f8f044944d496a79e5a1261c73c",
+      "config_digest": "sha256:9beeb09d85765b162704be7626900ad3bfdc3c4b99c09eff87f799dab4b16080",
+      "platform": "linux/amd64"
+    }
+  },
+  "anonymous_digest_pull": true,
+  "registry_manifest_and_image_labels_verified": true
+}
