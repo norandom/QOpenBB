@@ -14,7 +14,7 @@
 
 | Analyst question | Guide |
 | --- | --- |
-| How do I select the same listing across widgets and inspect its financial statements? | [Company selection](company-selection.md) · [Company Research](company-research.md) |
+| How do I select the same listing across widgets and inspect its financial statements? | [Company selection](company-selection.md) · [Company Research](company-research.md) · [Starter statement charts checked against FMP](../verification/starter-layout.md) |
 | Where did reported earnings differ from FMP estimates, and which documents explain the release? | [Earnings Review](dashboard-design.md#earnings-review) · [Earnings input evidence](../verification/earnings-calendar/README.md) · [Provider coverage](provider-coverage.md) |
 | What do the reporting period and source fields mean? | [Statement-period provenance](reference/statement-period-provenance.md) |
 | Which chart suits my data, and what does it show? | [36 historical financial chart examples](chart-gallery.md) |
