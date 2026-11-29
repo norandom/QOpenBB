@@ -1,5 +1,7 @@
 # Financial modeling foundation requirements
 
+**Horizon amendment, 2026-11-29.** The owner set five completed historical fiscal years and three forecast fiscal years for the issuer analysis. This supersedes the earlier horizon recorded below. [Equity analysis storybook requirements](../equity-analysis-storybook/requirements.md)
+
 ## Introduction
 
 Financial engineers need independently extensible house calculations whose validity can be inspected and whose API contracts remain compatible with widgets and later consumers. The installed model API and its verified methods are documented in the [runtime contract](../../../docs/modeling-contract.md). For banker deliverables, the [financial modeling skill](../../../.agents/skills/qopenbb-financial-modeling/SKILL.md) owns the trace and independent numerical check. The [dashboard skill](../../../.agents/skills/qopenbb-dashboard/SKILL.md) presents the same observations and evidence in one Workspace App.

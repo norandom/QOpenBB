@@ -1,5 +1,7 @@
 # Financial modeling repository stub
 
+**Horizon amendment, 2026-11-29.** The owner set five completed historical fiscal years and three forecast fiscal years for the issuer analysis. This supersedes the earlier horizon recorded below. [Equity analysis storybook requirements](../equity-analysis-storybook/requirements.md)
+
 2026-10-28 owner direction: broad FMP acquisition first; house financial modeling second, in a separate Git repository. This session establishes the specification and repository blueprint only. No remote repository, calculation implementation, deployable stub service or image is created.
 
 ## Intended outcome

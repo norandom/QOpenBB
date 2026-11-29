@@ -1,5 +1,7 @@
 # Investment analysis and valuation dashboards
 
+**Horizon amendment, 2026-11-29.** The owner set five completed historical fiscal years and three forecast fiscal years for the issuer analysis. This supersedes the earlier horizon recorded below. [Equity analysis storybook requirements](../equity-analysis-storybook/requirements.md)
+
 Owner direction, 2026-10-28: deliver professional investment-analysis workflows, with CFA-level analytical discipline as a quality target, not a certification claim. A company selector supports the work; it is not the deliverable. Reuse existing OpenBB controls, layouts, charts and saved state. An embedded browser is out of scope.
 
 This bounded contract extends the initialized analyst specification under the prototype-first workflow. The owner approved the direction; detailed implementation designs and completed functionality are not implied. Provider adapters and entitlement verification belong to `market-data-integrations`.

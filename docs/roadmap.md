@@ -1,5 +1,7 @@
 # Roadmap
 
+**Proposed equity analysis storybook.** Review the five-year historical balance sheet, three-year linked forecast, FCF yield construction and peer equity factor requirements. [Follow-up specification](../.kiro/specs/equity-analysis-storybook/requirements.md)
+
 The current banker dashboard follows one earnings release through selection, checked variances, document review and a conclusion. [Microsoft example and packaged evidence](../artifacts/reviewed/events-and-documents/earnings-review.md) · [Dashboard design](dashboard-design.md#earnings-review)
 
 [alpha-46047645104-1](https://github.com/norandom/QOpenBB/releases/tag/alpha-46047645104-1) publishes the Events and Documents earnings view and preserves the captured observations when switching between Range Bar and Range Area. [Published image and browser verification](../verification/earnings-calendar/README.md#published-alpha)

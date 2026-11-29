@@ -1,5 +1,7 @@
 # House financial modeling: requirements reflection and architecture amendment
 
+**Horizon amendment, 2026-11-29.** The owner set five completed historical fiscal years and three forecast fiscal years for the issuer analysis. This supersedes the earlier horizon recorded below. [Equity analysis storybook requirements](../equity-analysis-storybook/requirements.md)
+
 2026-10-28. Status: proposed requirements and architecture direction for owner review; no modeling implementation or numerical acceptance is claimed. The owner requires independent data-acquisition and financial-modeling concerns, loose module/plugin coupling, and eventually three historical years alongside five forecast years. A separate modeling container is an option, not a requirement to route every data request through it.
 
 ## Conclusion

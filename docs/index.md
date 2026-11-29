@@ -1,5 +1,7 @@
 # QOpenBB documentation
 
+**Proposed equity analysis storybook.** Review the five-year historical balance sheet, three-year linked forecast, FCF yield construction and peer equity factor requirements. [Follow-up specification](../.kiro/specs/equity-analysis-storybook/requirements.md)
+
 ## Install and operate
 
 | What you need to do | Where to start |
