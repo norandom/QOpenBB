@@ -31,37 +31,15 @@ pipeline/.venv/bin/python verification/modeling-journey/run.py \
 
 The generated evidence directory holds the three Playwright reports, dashboard/run checkpoint and before/after container IDs. The checked-in numerical fixtures and the saved-run widget work offline. The outage proof requires access to the FMP profile endpoint.
 
-## Verify the commodities versus technology story
+## Verify packaged images
 
-Select the story suite after Dagger builds and loads the three local candidate images. Set the image variables to the full local content IDs and use the private environment file for FMP and FRED.
+Run the same FCF yield journey against three local image IDs or three immutable registry references. Use `--local-images` with local image IDs.
 
 ```bash
-export PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright"
-mkdir -p artifacts/modeling-journey
 pipeline/.venv/bin/python verification/modeling-journey/packaged.py \
-  --suite story --local-images --workspace-image "$WORKSPACE_IMAGE" \
-  --data-image "$DATA_IMAGE" --modeling-image "$MODELING_IMAGE" \
+  --local-images --workspace-image "$WORKSPACE_IMAGE" \
+  --data-image "$DATA_API_IMAGE" --modeling-image "$MODELING_IMAGE" \
   --evidence artifacts/modeling-journey
 ```
 
-The story smoke checks the packaged app catalog and opens its default DBC/XLK selection while modeling is stopped. It starts the same modeling container, retries the comparison on the open dashboard and checks that the verified spread reaches the verdict. The runner records container identities and Playwright evidence under the run directory. Omit `--local-images` to use immutable registry references. The issuer suite remains the default.
-
-Use `--suite story-selection` with the same images and an ignored evidence directory for the financial evidence journey. On Ubuntu, one headless Chromium worker changes the proxy roles and date by keyboard. The journey compares the charts and dated drill-downs with the immutable runs read back through the authenticated bridge. It checks the January 13 short window and recovery, both Workspace themes, the spread verdict, and the November 13 DFII10 withholding. If the saved FRED run has eligible endpoint observations, it checks the endpoint chart and its dated rows.
-
-The browser writes a credential-free `story-selection.json` summary and representative FMP price and risk chart PNGs inside its run directory. The summary contains run IDs, counts, dates, value spreads and hashes. Screenshots contain only chart figures. The verdict and source checks use real provider acquisitions from the candidate.
-
-Run the preflight against a disposable Compose candidate built with Dagger and published only on a loopback port. The candidate needs the research story catalog, the authenticated modeling bridge and configured FMP and FRED entitlements. Set `STORY_ORIGIN` to the candidate's loopback HTTP origin with its explicit port. Pass the disposable login through `OPENBB_ADMIN_EMAIL` and `OPENBB_ADMIN_PASSWORD`.
-
-```bash
-STORY_ORIGIN=http://127.0.0.1:8601 \
-STORY_EVIDENCE=artifacts/research-stories/story-preflight.json \
-  python3 verification/modeling-journey/story_preflight.py
-```
-
-The preflight reopens each run through the bridge. It checks DBC/XLK, GLD/XLK and DBC/VGT over the 64 NYSE Arca sessions from August 17 to November 13, 2026. It recalculates percent price changes, sample annualized volatility from 63 adjacent returns and left-minus-right spreads in percentage points. The FMP rows represent split-adjusted USD closes with dividends excluded on a retrieved-history basis. The November 13 DFII10 context must carry a dated blocking check for the unavailable endpoint. The verified price spread still determines the verdict. [Source qualification](../../.kiro/specs/research-stories/source-qualification.md)
-
-The JSON report links run IDs to calendar and source-row digests, receipts, output values, check results and reference fingerprints. A blocked input or verification mismatch exits nonzero and records the failure and prior completed checks. The report omits raw provider rows and login credentials. [Preflight acceptance criteria](../../.kiro/specs/research-stories/design.md#requirements-traceability-and-verification)
-
-Use `--suite story-persistence` with the same image arguments to verify saved stories. The runner provisions two ordinary users inside the disposable Workspace and starts one fresh authenticated Chromium process per phase. The owner saves a real DBC/XLK comparison, changes the input and result chart types and series, and downloads the App through the dashboard menu. The check compares the complete exported document with the allowlisted story configuration.
-
-For the controlled revision, a temporary data API fixture replaces the provider service on the disposable network. It serves the original 128 dated closes with one dollar added to the ending DBC close. The second analyst evaluates the same acquisition through the authenticated bridge and checks the updated rows and verified spread. The runner then restores the original data API container. Fresh reopen reads both original immutable runs, compares their full hashes and checks the displayed price, volatility, DFII10 and chart settings. A final login checks an actual other-owner comparison and a deleted macro run. Each phase records its browser evaluation count. The private checkpoint labels the real acquisitions and the controlled cases separately.
+Add `--earnings-review` to exercise the July 30, 2025 Microsoft release through Events and Documents. This mode requires FMP access to the selected earnings calendar, filings, transcript and news. The browser compares the live calendar fields with the chart marks and table, opens the filing and transcript, and checks the signed model outputs against their independent verification. It changes issuer, saves the restored selection, reopens it after container recreation and retrieves the earlier saved evaluation. With modeling stopped, the release figures remain inspectable and the App withholds the finding.

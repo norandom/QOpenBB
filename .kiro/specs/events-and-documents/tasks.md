@@ -1,5 +1,15 @@
 # Events and Documents implementation plan
 
+## Banker earnings review
+
+- [ ] Publish a versioned, owner-scoped earnings variance method with exact operands, independent reference arithmetic, explicit reporting basis, verified and withheld paths.
+- [x] Bind Workspace to its responses, with a single sequence for release selection, comparison, source investigation and conclusion. Preserve reported inputs during a modeling outage.
+- [x] Verify the chart, adjacent table, model result, coordinates of the original source observations and supporting documents on a real release. Change the issuer or date and reopen the saved review. Exercise missing and incompatible operands separately.
+
+[Packaged Microsoft release, chart sample and signed-run evidence](../../../artifacts/reviewed/events-and-documents/earnings-review.md) · [Missing operands, incompatible contexts and independent disagreement tests](../../../tests/factors/test_earnings_variance.py)
+
+## Original four-input delivery
+
 Deliver one catalog App that answers the approved earnings question using the four installed FMP inputs. Each numbered subtask is a 1–3 hour work unit. The [design](design.md) identifies the exact source files and the [requirements](requirements.md) define acceptance. Checked tasks have passed independent review.
 
 The controller freezes shared interfaces, fixtures and ownership before fan-out, stages reviewed changes selectively, and serializes commits, source pins and joins. Use fresh Sol implementers and independent reviewers; use Astra for financial semantics and difficult integration. Dispatch only the marked pairs together, with at most two implementers. Give each worker its named files, frozen inputs, focused checks and the [combined complexity command](../../../docs/complexity.md) with actual base/head revisions or explicit change manifests for both forks. Measure whole maintained files against 400 physical lines, 300 logical units per file and 50 per function. One heavy suite or build runs at a time. Require fresh verification after independent review. Workspace test paths below are relative to `vendor/workspace/terminalpro/`. Reserve the shared Events and Documents unit and integration suites named in the design for sequential joins. [Delegation](../../steering/delegation.md) · [Testing](../../steering/testing.md)

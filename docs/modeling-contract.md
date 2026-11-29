@@ -2,11 +2,15 @@
 
 The internal analytics listener serves the v1 modeling API under `/modeling/v1`. QOpenBB records the provider and Workspace consumer contracts in this repository. The provider bundle describes the saved-output widget and the installed factor method versions at its pinned source revision. [Provider bundle](../contracts/modeling/v1/manifest.json) · [Consumer mapping](../contracts/consumers/financial-modeling/saved-output.v1.json) · [Adopted provider](../contracts/consumers/financial-modeling/provider.lock.json)
 
+For a banker-facing App, use the [financial modeling skill](../.agents/skills/qopenbb-financial-modeling/SKILL.md) to produce the source-linked calculation and its independent check. The [dashboard author](../.agents/skills/qopenbb-dashboard/SKILL.md) binds that result to the chart, table and explanation. The copied [house methods](../.agents/skills/qopenbb-financial-modeling/references/house-methods.md) cover EBITDA, working capital, ratios, statement linkages and valuation.
+
 ## Evaluate a registered factor
 
 Use signed discovery at `GET /modeling/v1/models` to obtain each method's model ID, versions, inputs, assumptions and output definitions. Submit a dated snapshot and its assumptions to `POST /modeling/v1/evaluations`. The owner can reopen the immutable response at `GET /modeling/v1/runs/{run_id}` and select a saved output through `GET /modeling/v1/widget-results` using its run and output IDs.
 
-The six methods cover ETF momentum, annualized realized volatility, the DFII10 real-yield regime, company FCF yield, ordered proxy comparison and regime-conditioned timing diagnostics. For company FCF yield the numerator is trailing operating cash flow less capital expenditure. A negative numerator and positive market value produce a negative percentage. Missing eligible inputs withhold the result. An amended filing supplies a new input snapshot and evaluation, while the original run keeps the figures and filing evidence available at its cutoff.
+The installed methods cover earnings variance, company FCF yield, ETF momentum, annualized realized volatility, the DFII10 real-yield regime, ordered proxy comparison and regime-conditioned timing diagnostics. Earnings Review evaluates `issuer_earnings_variance@1` for a single announcement. It passes the original EPS and revenue operands and shows the signed differences only when the model’s independent calculations agree. [Release review sequence](dashboard-design.md#earnings-review)
+
+For company FCF yield the numerator is trailing operating cash flow less capital expenditure. A negative numerator and positive market value produce a negative percentage. Missing eligible inputs withhold the result. An amended filing supplies a new input snapshot and evaluation, while the original run keeps the figures and filing evidence available at its cutoff.
 
 The timing study evaluates one-session open-to-open returns across the supplied study calendar. The execution worker caps the whole snapshot at 10,000 observation rows across all tables. Each saved output retains its applicable checks and independent verification status. A mismatch keeps the displayed value withheld.
 

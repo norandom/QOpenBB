@@ -134,10 +134,11 @@ Use the origin you actually opened in your browser. For a proxied deployment, ap
 
 | App | What it opens |
 | --- | --- |
-| **QOpenBB starter** | Live AAPL company profile and annual income, plus FRED GDP observations |
+| **QOpenBB starter** | Three annual income statements for Apple, company profile and peer candidates, cash flow, then balance sheet |
+| **Events and Documents** | An earnings review from announcement selection through checked EPS and revenue differences to filings, transcript and the final finding |
 | **QOpenBB Historical Chart Gallery - January 2025** | The populated 36-chart showcase using fixed historical FMP observations |
 
-Select an app card to open its dashboard. The starter demonstrates working components; it is not yet the curated investment-research dashboard planned in the [analyst workstream](../.kiro/specs/analyst-workspace/investment-analysis-contract.md).
+Select an App card to open its dashboard. In Starter, change the listing or switch between annual and quarterly statements on the Data tab. Open Macro and lookup for FRED observations. [Dashboard design and earnings review](dashboard-design.md#earnings-review)
 
 ### Choose companies and economic series
 

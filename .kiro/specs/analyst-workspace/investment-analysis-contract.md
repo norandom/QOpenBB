@@ -19,6 +19,10 @@ Owner clarification, 2026-10-28: data acquisition and house financial modeling a
 | Capital costs and macro | Has required return changed, or have business expectations changed? | Cost-of-capital components, dated rates/spreads, ROIC versus WACC and separate operating/discount-rate scenarios |
 | Thesis and catalysts | What could change the investment conclusion? | Inline news and earnings-call transcripts, estimates/revisions, dated thesis assumptions, catalysts and risks |
 
+## Authoring and delivery
+
+Use the [financial modeling skill](../../../.agents/skills/qopenbb-financial-modeling/SKILL.md) to choose the method and produce source-linked figures with independent checks. Use the [dashboard skill](../../../.agents/skills/qopenbb-dashboard/SKILL.md) to present those figures and the underlying evidence. Acceptance requires a named banker question, one interpretable conclusion or a reason it is withheld, and a chart and source table that agree after an issuer or period change.
+
 ## Acceptance criteria
 
 - IA1: When an analyst changes the company, the dashboard shall update linked company views using a readable company name and stable identity. Macro series retain their own identifiers. Company, observation-date and fiscal-period controls shall have distinct meanings.

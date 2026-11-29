@@ -124,7 +124,17 @@ def events_documents_app(inventory: dict, mapping: list, widgets: dict) -> list:
         return []
     if not expected <= selected:
         raise ValueError("Missing Events and Documents bindings")
-    state = selections(inventory, mapping, widgets)
+    selected_defaults = selections(inventory, mapping, widgets)
+    # The July 30 release has calendar, filing, transcript and news coverage on record.
+    window = {"start_date": "2025-07-28", "end_date": "2025-08-04"}
+    state = {
+        "version": 1, "symbol": "MSFT",
+        "calendar": {"start_date": "2025-07-30", "end_date": "2025-07-30"},
+        "filings": {**selected_defaults["filings"], **window},
+        "transcript": {"year": 2025, "quarter": 4},
+        "news": {**selected_defaults["news"], **window},
+        "charts": {"eps": "bar", "revenue": "bar"},
+    }
     grid = {"w": 40, "h": 24}
     widgets[RENDERER_ID] = {
         "widgetId": RENDERER_ID, "type": RENDERER_ID, "name": TITLE,
@@ -136,6 +146,6 @@ def events_documents_app(inventory: dict, mapping: list, widgets: dict) -> list:
         "state": {"storage": {"eventsDocuments": state}},
     }
     return [{
-        "name": TITLE, "description": QUESTION, "allowCustomization": True,
-        "tabs": {"Research": {"id": "Research", "name": "Research", "layout": [layout]}},
+        "name": TITLE, "description": "Compare reported EPS and revenue with FMP estimates and inspect the issuer’s filings and earnings call.", "allowCustomization": True,
+        "tabs": {"Research": {"id": "Research", "name": "Earnings Review", "layout": [layout]}},
     }]

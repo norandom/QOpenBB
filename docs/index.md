@@ -15,10 +15,9 @@
 | Analyst question | Guide |
 | --- | --- |
 | How do I select the same listing across widgets and inspect its financial statements? | [Company selection](company-selection.md) · [Company Research](company-research.md) |
-| Which earnings figures, filings, transcripts and news can I inspect? | [Events and Documents earnings example](../verification/earnings-calendar/README.md) · [Provider coverage](provider-coverage.md) |
+| Where did reported earnings differ from FMP estimates, and which documents explain the release? | [Earnings Review](dashboard-design.md#earnings-review) · [Earnings input evidence](../verification/earnings-calendar/README.md) · [Provider coverage](provider-coverage.md) |
 | What do the reporting period and source fields mean? | [Statement-period provenance](reference/statement-period-provenance.md) |
 | Which chart suits my data, and what does it show? | [36 historical financial chart examples](chart-gallery.md) |
-| How are ETF returns compared with dated real yields? | [Commodities versus Technology worked example](../artifacts/reviewed/research-stories/packaged-acceptance.md) |
 
 ## Evaluate scope and evidence
 
@@ -30,6 +29,7 @@
 
 | What you want to do | Where to start |
 | --- | --- |
+| Build one banker review from a verified calculation and present its source rows | [Modeling skill](../.agents/skills/qopenbb-financial-modeling/SKILL.md) · [Visualization skill](../.agents/skills/qopenbb-dashboard/SKILL.md) |
 | Choose a chart and pair it with an evidence table | [Dashboard design standard](dashboard-design.md) · [Chart gallery](chart-gallery.md) |
 | Create a personal dashboard or share a reusable App template | [Dashboard authoring guide](custom-dashboards.md) · [Authoring skill](../.agents/skills/qopenbb-dashboard/SKILL.md) |
 | Look up widget IDs, financial parameters and response shapes | [Data API interfaces and Swagger UI](reference/dashboard-data-api.md) |

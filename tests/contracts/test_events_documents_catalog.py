@@ -27,9 +27,18 @@ def assert_story(outputs):
     widget = EXAMPLE["catalog"]["widget"]
     assert outputs["widgets.json"][widget["widgetId"]] == widget
     app, = [app for app in outputs["apps.json"] if app["name"] == widget["name"]]
-    assert app["description"] == widget["description"]
+    assert "FMP estimates" in app["description"]
     tab, = app["tabs"].values()
-    assert tab["layout"] == [EXAMPLE["layout"]]
+    original = EXAMPLE["layout"]
+    layout, = tab["layout"]
+    assert {k: v for k, v in layout.items() if k != "state"} == {k: v for k, v in original.items() if k != "state"}
+    choices = layout["state"]["storage"]["eventsDocuments"]
+    assert choices["symbol"] == "MSFT"
+    assert choices["transcript"] == {"year": 2025, "quarter": 4}
+    assert choices["calendar"] == {"start_date": "2025-07-30", "end_date": "2025-07-30"}
+    assert choices["charts"] == {"eps": "bar", "revenue": "bar"}
+    for slot in ("filings", "news"):
+        assert (choices[slot]["start_date"], choices[slot]["end_date"]) == ("2025-07-28", "2025-08-04")
     for binding in EXAMPLE["catalog"]["bindings"].values():
         source = outputs["widgets.json"][binding["widgetId"]]
         assert "/data" + source["endpoint"] == binding["route"]
@@ -82,8 +91,7 @@ def test_existing_declaration_defaults_seed_independent_choices():
     filings["parameters"].update(page=2, limit=50)
     app, = events_documents_app(inventory, mapping, raw)
     defaults = app["tabs"]["Research"]["layout"][0]["state"]["storage"]["eventsDocuments"]
-    expected = EXAMPLE["layout"]["state"]["storage"]["eventsDocuments"]
-    assert defaults == {**expected, "filings": {**expected["filings"], "page": 2, "limit": 50}}
+    assert defaults["filings"] == {"start_date": "2025-07-28", "end_date": "2025-08-04", "page": 2, "limit": 50}
 
 
 @pytest.mark.parametrize(("symbols", "expected"), [
@@ -93,7 +101,7 @@ def test_existing_declaration_defaults_seed_independent_choices():
     (("brk.b", "BRK.B", "Brk.b"), "BRK.B"),
     (("MSFT", "brk.b", "AAPL"), "BRK.B"),
 ])
-def test_public_generation_validates_native_listings_and_seeds_from_transcript(symbols, expected):
+def test_public_generation_validates_native_listings_and_opens_historical_review(symbols, expected):
     schema, inventory, raw = inputs()
     if expected is None:
         inventory["datasets"] = [dataset for dataset in inventory["datasets"] if dataset["id"] in BINDINGS]
@@ -113,8 +121,9 @@ def test_public_generation_validates_native_listings_and_seeds_from_transcript(s
     outputs = generate(schema, inventory, raw, [], "/data")
     app, = [app for app in outputs["apps.json"] if app["name"] == EXAMPLE["catalog"]["widget"]["name"]]
     layout, = app["tabs"]["Research"]["layout"]
-    assert layout["state"]["storage"]["eventsDocuments"]["symbol"] == expected
-    native = {item["i"]: item["state"]["params"] for item in outputs["apps.json"][0]["tabs"]["Data"]["layout"]}
+    assert layout["state"]["storage"]["eventsDocuments"]["symbol"] == "MSFT"
+    native = {item["i"]: item["state"]["params"] for tab in outputs["apps.json"][0]["tabs"].values()
+              for item in tab["layout"]}
     for slot in ("filings", "transcript", "news"):
         binding = EXAMPLE["catalog"]["bindings"][slot]
         assert native[binding["widgetId"]]["symbol"] == listings[binding["dataset"]]

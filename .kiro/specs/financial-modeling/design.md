@@ -2,7 +2,7 @@
 
 ## Overview
 
-Financial engineers will maintain house calculations in a separate repository and release them independently of OpenBB. The foundation provides supplied-input models, executable financial contracts and a stable consumer boundary. This session produces design documents only; the repository, validators, models and service remain unimplemented.
+Financial engineers will maintain house calculations in a separate repository and release them independently of OpenBB. The foundation provides supplied-input models, executable financial contracts and a stable consumer boundary. For the installed implementation and saved-output path, see the [modeling contract](../../../docs/modeling-contract.md). The [house modeling skill](../../../.agents/skills/qopenbb-financial-modeling/SKILL.md) defines the source and verification handoff to the Workspace author.
 
 ### Goals
 

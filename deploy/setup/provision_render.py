@@ -117,9 +117,6 @@ def widget_for(definition, layout, identity, source, groups):
         "name": definition["name"], "params": params, "storage": storage,
         "showTitle": definition.get("showTitle", True),
     }
-    if widget_id == "research_story":
-        return {**widget, "disableRetrievalForCopilot": True,
-                "storage": {"researchStory": storage["researchStory"]}}
     widget.update(external=True, sourceId=source["id"], sourceName=source["name"],
                   connectionType="advanced-backend")
     if widget_id == "events_documents_story":
@@ -285,11 +282,58 @@ def upgrade_source_columns(widget, state):
     return True
 
 
+def upgrade_earnings_review(template, dashboard_id, data):
+    if template.get("name") != "Events and Documents" or data.get("name") != template["name"]:
+        return False
+    renderer = "events_documents_story"
+    instance = seed_id(dashboard_id, "Research/0/" + renderer)
+    layout = template.get("tabs", {}).get("Research", {}).get("layout", [])
+    widgets = data.get("widgets", [])
+    if len(layout) != 1 or layout[0]["i"] != renderer or len(widgets) != 1:
+        return False
+    widget = widgets[0]
+    if widget.get("widgetId") != renderer or widget.get("id") != instance:
+        return False
+    legacy = {
+        "version": 1, "symbol": "AAPL", "calendar": {"start_date": "2026-11-16", "end_date": "2026-11-22"},
+        "filings": {"start_date": "2026-01-01", "end_date": "2026-11-18", "page": 0, "limit": 20},
+        "transcript": {"year": 2025, "quarter": 1}, "news": {"page": 0, "limit": 10},
+        "charts": {"eps": "bar", "revenue": "point"},
+    }
+    desired = layout[0]["state"]["storage"]
+    if widget.get("storage") != {"eventsDocuments": legacy} or widget["storage"] == desired:
+        return False
+    widget["storage"] = deepcopy(desired)
+    return True
+
+
+def upgrade_chart_widget(widget, state):
+    """Install the first chart on a seeded table while preserving reader choices."""
+    modified = upgrade_source_columns(widget, state)
+    if not state.get("storage", {}).get("showSourceTable") or not state.get("chartView", {}).get("enabled"):
+        return modified
+    storage = widget.get("storage", {})
+    table = widget.get("data", {}).get("table", {})
+    if (storage.get("chartView") != {"enabled": False, "chartType": "line"}
+            or storage.get("chartSettingsOpen") or "chartView" in table
+            or "showSourceTable" in storage or storage.get("transpose")
+            or any(isinstance(v, dict) and "chartModel" in v for v in storage.values())):
+        return modified
+    _, defaults, definition = widget_state({"type": "table"}, state, {})
+    storage.update({key: value for key, value in defaults.items()
+                    if key not in {"params", "chartSettingsOpen"}})
+    # Existing column order, sorting and filters belong to the analyst.
+    for key in ("chartView", "columnState"):
+        if key in definition["table"]:
+            table.setdefault(key, definition["table"][key])
+    return True
+
+
 def upgrade_chart_defaults(template, dashboard_id, content):
     """Apply the first curated chart to its original seeded table instance only."""
     data = content.get("data", {})
     widgets = {w.get("id"): w for w in data.get("widgets", [])}
-    modified = False
+    modified = upgrade_earnings_review(template, dashboard_id, data)
     for tab in template.get("tabs", {}).values():
         if upgrade_income_position(tab, dashboard_id, data):
             modified = True
@@ -299,23 +343,6 @@ def upgrade_chart_defaults(template, dashboard_id, content):
             widget = widgets.get(instance, {})
             if widget.get("widgetId") != layout["i"] or widget.get("type") != "table":
                 continue
-            if upgrade_source_columns(widget, state):
+            if upgrade_chart_widget(widget, state):
                 modified = True
-            if not state.get("storage", {}).get("showSourceTable") or not state.get("chartView", {}).get("enabled"):
-                continue
-            storage = widget.get("storage", {})
-            table = widget.get("data", {}).get("table", {})
-            if (storage.get("chartView") != {"enabled": False, "chartType": "line"}
-                    or storage.get("chartSettingsOpen") or "chartView" in table
-                    or "showSourceTable" in storage or storage.get("transpose")
-                    or any(isinstance(v, dict) and "chartModel" in v for v in storage.values())):
-                continue
-            _, defaults, definition = widget_state({"type": "table"}, state, {})
-            storage.update({key: value for key, value in defaults.items()
-                            if key not in {"params", "chartSettingsOpen"}})
-            # Existing column order, sorting and filters belong to the analyst.
-            for key in ("chartView", "columnState"):
-                if key in definition["table"]:
-                    table.setdefault(key, definition["table"][key])
-            modified = True
     return modified

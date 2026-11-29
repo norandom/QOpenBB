@@ -2,6 +2,8 @@
 
 The opening view should answer one research question. Give the main finding a chart and put the observations that support it in a table beside it. For example, annual revenue calls for fiscal-year columns next to the fiscal period ends, reported currency and revenues. Put issuer identity and links to filings below that pair. A screen of statement fields makes the reader reconstruct the comparison.
 
+For a modeled finding, start with the verified output, its date and its trace. For an earnings variance, put actual, estimate and signed difference on the same row. For free cash flow yield, show the cash-flow period and the market-value date. The chart and its adjacent table use the same rows. [Financial modeling skill](../.agents/skills/qopenbb-financial-modeling/SKILL.md) · [Dashboard authoring skill](../.agents/skills/qopenbb-dashboard/SKILL.md)
+
 ## Choose a visualization by question
 
 | Research question | Default visual | What the adjacent table must show |
@@ -29,6 +31,32 @@ A sunburst works when the reader needs to follow a path through levels. A treema
 A Sankey needs measured transfers or a reproducible allocation rule. For example, revenue can branch into cost of revenue and gross profit for the same issuer and fiscal period. Label this as a derived revenue allocation. Verify incoming and outgoing amounts at every intermediate node and identify rounding or unallocated amounts. Keep direction explicit and link widths nonnegative. The gallery includes working [Sankey](chart-gallery.md#sankey), [sunburst](chart-gallery.md#sunburst) and [treemap](chart-gallery.md#treemap) examples.
 
 Stack bars when the components are mutually exclusive, measured in the same units and add to a meaningful total. Keep series order and colors stable across periods. Use ordinary stacks when the size of the total matters and 100% stacks when the question is about mix. Show the absolute total beside every normalized stack and leave a zero-denominator share undefined. Use separate lines for prices, yields or returns over time. For component-by-component comparisons across periods, grouped bars give each series a common baseline.
+
+## Organize the analysis in calculation order
+
+Before laying out an App, walk one issuer through the proposed model. For each step, write down what the analyst has learned and which decision that enables next. A step earns space on the opening tab when a later decision uses its output. Put reference material on a named secondary tab.
+
+| Step | What supplies the answer | What the analyst sees |
+| --- | --- | --- |
+| Fix the comparison | Listing, announcement or fiscal period, source and units | A common selection and an explicit comparison question |
+| Establish what happened | The reported and comparison observations that the calculation consumes | A chart suited to the comparison, beside the exact source values |
+| Measure and investigate | A verified model output and evidence for the same issuer and period | Signed difference, formula and check status, followed by the relevant filing or transcript |
+| State the finding | The verified result and what the cited evidence supports | A bounded conclusion. If a required input or check is missing, show the specific open item |
+
+Repeat the walk after changing the issuer. Every dependent chart, table, document lookup and finding must carry the new selection or show why evidence is unavailable. For an independent control such as a transcript quarter, keep its effective period visible.
+
+## Earnings Review
+
+Open **My Dashboards → Events and Documents** and follow the release through four decisions.
+
+1. **Select the release.** Confirm the issuer and report date. The historical Microsoft example opens on July 30, 2025. The transcript’s fiscal quarter is a separate selection.
+2. **Measure the difference.** Compare reported EPS and revenue with the FMP estimates. Read the model’s signed difference beside its source inputs. A missing estimate leaves the difference unavailable.
+3. **Investigate the difference.** Inspect the filing and call transcript for a supported explanation. Check the issuer, fiscal period and document date. A nearby headline alone does not establish the cause.
+4. **State the finding.** Report which measure exceeded or fell short of the estimate, by how much, and what the evidence leaves open. The exact figures, units and source rows stay available in this view.
+
+In the Microsoft example, reported EPS of 3.65 exceeded the FMP estimate of 3.37 by 0.28 per share. The revenue comparison uses its own axis and carries the original source amounts through the same calculation. [Exact inputs, chart sample and independent checks](../artifacts/reviewed/events-and-documents/earnings-review.md)
+
+To exercise this sequence on a packaged deployment, run `verification/modeling-journey/packaged.py` with `--earnings-review` and the three image identities. The browser checks source values and chart marks, the model run, document selection, save and reopen, and what the analyst sees during a model outage. [Packaged verification](../verification/modeling-journey/README.md)
 
 ## Lay out the chart and its evidence
 

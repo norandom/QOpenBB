@@ -28,7 +28,7 @@ STORY = FIXTURES / "story.v1.json"
 RUN_CASES = FIXTURES / "runs.v1.json"
 
 
-def test_generated_research_story_catalog(tmp_path):
+def test_retired_story_is_absent_from_published_and_regenerated_catalogs(tmp_path):
     def read_contract(name):
         return json.loads((ROOT / "contracts" / name).read_text(encoding="utf-8"))
 
@@ -42,30 +42,19 @@ def test_generated_research_story_catalog(tmp_path):
         json.loads((source / ASSET).read_text(encoding="utf-8")),
         "/data",
     )
-    apps_path = tmp_path / "apps.json"
-    apps_path.write_bytes(canonical(output["apps.json"]))
-    apps = json.loads(apps_path.read_text(encoding="utf-8"))
     frozen = json.loads(STORY.read_text(encoding="utf-8"))["catalog"]
     widget_id = frozen["widget"]["widgetId"]
     app_name = frozen["widget"]["name"]
-    existing = [app for app in apps if app["name"] != app_name]
-    assert existing == [app for app in published_apps if app["name"] != app_name]
-    story, = [app for app in apps if app["name"] == app_name]
-    assert story["description"] == (
-        "Did the selected commodity proxy outperform the selected technology proxy "
-        "over the 63 trading sessions ending at the observation date?"
-    )
-    tab, = story["tabs"].values()
-    layout, = tab["layout"]
-    assert layout["i"] == widget_id
-    assert layout["view_order"] == frozen["view_order"]
-    assert layout["state"] == {"storage": {"researchStory": frozen["default_state"]}}
-    assert output["widgets.json"][widget_id] == frozen["widget"]
-    (tmp_path / "widgets.json").write_bytes(canonical(output["widgets.json"]))
+    assert app_name not in {app["name"] for app in published_apps}
+    assert app_name not in {app["name"] for app in output["apps.json"]}
+    assert widget_id not in read_contract("widgets.json")
+    assert widget_id not in output["widgets.json"]
+    for name in ("apps.json", "widgets.json"):
+        (tmp_path / name).write_bytes(canonical(output[name]))
     shutil.copytree(ROOT / "contracts/gallery", tmp_path / "gallery")
     gallery = load_gallery(tmp_path)
-    assert gallery.apps() == apps + read_contract("gallery/catalog.json")["apps"]
-    assert gallery.widgets()[widget_id] == frozen["widget"]
+    assert app_name not in {app["name"] for app in gallery.apps()}
+    assert widget_id not in gallery.widgets()
 
 
 @pytest.fixture

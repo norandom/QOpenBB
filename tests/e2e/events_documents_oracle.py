@@ -205,6 +205,7 @@ CONTROLLED_GROUPS = {
        for theme in ("light", "dark") for stage in ("away", "back")},
 }
 CONTROLLED_SCENARIOS = {
+    "native-catalog-seeded-through-workspace-controls",
     "empty-transcript", "partial-conclusion", "denied-input", "mismatched-transcript",
     "clipped-calendar", "duplicate-report-dates", "zero-and-missing-marks",
     "literal-and-safe-document-details", "save-fresh-authenticated-reopen-safe-export",

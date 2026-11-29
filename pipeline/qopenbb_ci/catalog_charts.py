@@ -55,3 +55,30 @@ def lead_with_income(layout):
     if income and profile and income["y"] > profile["y"]:
         income["y"], profile["y"] = profile["y"], income["y"]
     return layout
+
+
+def starter_issuer_context(layout):
+    profile = "equity_profile_fmp_obb"
+    peers = "equity_compare_peers_fmp_obb"
+    slots = {slot["i"]: slot for slot in layout}
+    if profile not in slots or peers not in slots:
+        return layout
+
+    y = layout[0]["y"]
+    for slot in layout:
+        if slot["i"] == peers:
+            continue
+        slot["y"] = y
+        if slot["i"] == profile:
+            slot.update(w=24, h=7)
+            slots[peers].update(x=24, y=y, w=16, h=7)
+        y += slot["h"]
+
+    for widget, columns in (
+        (profile, [("symbol", 72), ("name", 140), ("sector", 106), ("stock_exchange", 118)]),
+        (peers, [("symbol", 72), ("name", 135), ("exchange_short_name", 104)]),
+    ):
+        slots[widget]["state"]["columnState"] = {"default": [
+            {"colId": field, "width": width} for field, width in columns
+        ]}
+    return layout

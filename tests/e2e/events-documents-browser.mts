@@ -72,8 +72,17 @@ export async function connect(page: Page, origin: string) {
 
 const fieldLabels = { start_date: 'Start date', end_date: 'End date', page: 'Page', limit: 'Limit', year: 'Year', quarter: 'Quarter' };
 
+export async function openDisclosure(story: Locator, label: string) {
+  const trigger = story.locator('summary').filter({ hasText: label });
+  if (await trigger.locator('..').getAttribute('open') === null) await trigger.click();
+}
+
 export async function edit(story: Locator, slot: Slot, bounds = plan.edits) {
   const group = story.getByRole('group', { name: titles[slot], exact: true });
+  if (slot === 'news' && !('start_date' in bounds.news)) {
+    await group.getByLabel('Start date', { exact: true }).fill('');
+    await group.getByLabel('End date', { exact: true }).fill('');
+  }
   for (const [field, value] of Object.entries(bounds[slot])) {
     await group.getByLabel(fieldLabels[field as keyof typeof fieldLabels], { exact: true }).fill(String(value));
   }
@@ -81,8 +90,9 @@ export async function edit(story: Locator, slot: Slot, bounds = plan.edits) {
 }
 
 export async function restoredChoices(story: Locator, choices = finalChoices) {
-  if (supplemental) await expect(story.getByText(`Company ${choices.symbol} · Query symbol ${choices.symbol}`, { exact: true })).toBeVisible();
-  else await expect(story.getByRole('button', { name: 'Microsoft (MSFT)', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await openDisclosure(story, 'Select issuer and report window');
+  if (!['MSFT', 'AAPL'].includes(choices.symbol)) await expect(story.getByText(`Company ${choices.symbol} · Query symbol ${choices.symbol}`, { exact: true })).toBeVisible();
+  else await expect(story.getByRole('button', { name: choices.symbol === 'MSFT' ? 'Microsoft (MSFT)' : 'Apple (AAPL)', exact: true })).toHaveAttribute('aria-pressed', 'true');
   for (const slot of Object.keys(plan.edits) as Slot[]) {
     const group = story.getByRole('group', { name: titles[slot], exact: true });
     for (const [field, value] of Object.entries(choices[slot])) {

@@ -70,7 +70,7 @@ def test_proposal_retains_baseline_widget_ids_and_complete_native_mapping(propos
     mapping = proposal["catalog-report.json"]["mapping"]
     endpoint_widgets = {key: value for key, value in widgets.items() if "endpoint" in value}
     assert len(endpoint_widgets) == len(mapping) == len(datasets) == 30
-    assert set(widgets) - set(endpoint_widgets) == {"company_research", "research_story", "events_documents_story"}
+    assert set(widgets) - set(endpoint_widgets) == {"company_research", "events_documents_story"}
     assert {item["path"]: item["provider"] for item in mapping} == ACCEPTED
     assert {item["dataset"] for item in mapping} == {item["id"] for item in datasets}
     for path, provider, widget_id in BASELINE.values():
@@ -140,7 +140,7 @@ def test_native_queries_accept_non_example_company_or_series(proposal, path):
     assert params.keys() <= widget_params.keys()
     identity_parameter = "query" if path.endswith("/search") else "symbol" if "symbol" in params else "start_date"
     assert widget_params[identity_parameter].get("show", True) is True
-    layout = regenerated["apps.json"][0]["tabs"]["Data"]["layout"]
+    layout = [item for tab in regenerated["apps.json"][0]["tabs"].values() for item in tab["layout"]]
     state = next(item["state"]["params"] for item in layout if item["i"] == mapping["widget"])
     assert state == params
     assert state.get("symbol", state.get("query")) not in {"AAPL", "GDP"}
@@ -179,7 +179,7 @@ def test_proposal_reproduction_preserves_values_metadata_and_source_identity(pro
     assert provenance["files_sha256"]
     assert provenance["maintained_generator_sha256"]
     assert {"catalog.py", "catalog_financial.py", "catalog_upstream.py",
-            "catalog_cli.py", "catalog_story.py"} <= set(
+            "catalog_cli.py"} <= set(
         provenance["maintained_generator_sha256"])
     for checksum in [*provenance["files_sha256"].values(), *provenance["maintained_generator_sha256"].values()]:
         assert re.fullmatch(r"[0-9a-f]{64}", checksum)

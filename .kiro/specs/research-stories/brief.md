@@ -1,5 +1,7 @@
 # Brief: research-stories
 
+The Commodities versus Technology dashboard described in this historical specification was retired on November 29, 2026. Its underlying model methods have separate contracts. Current banker dashboard scope is specified in [Earnings Review](../events-and-documents/brief.md).
+
 ## Problem
 
 Quants and portfolio managers judge a research tool by whether its reasoning can be followed and checked. QOpenBB's shipped Apps are collections of tables: the starter App lists 30 widgets on one tab, and Company Research groups statements without leading anywhere. Nothing takes an analyst from a question, through evidence, to a conclusion.

@@ -73,7 +73,8 @@ def test_batch_a_generated_contract_retains_metadata_units_and_consumer_associat
     assert {column["field"] for column in widget["data"]["table"]["columnsDefs"]} == set(row["properties"])
     inventory = next(item for item in read(ROOT / "contracts/datasets.json")["datasets"] if item["id"] == dataset_id)
     starter = read(ROOT / "contracts/apps.json")[0]
-    state, = [item["state"]["params"] for item in starter["tabs"]["Data"]["layout"] if item["i"] == match["widget"]]
+    state, = [item["state"]["params"] for tab in starter["tabs"].values() for item in tab["layout"]
+              if item["i"] == match["widget"]]
     assert state == inventory["parameters"]
 
 

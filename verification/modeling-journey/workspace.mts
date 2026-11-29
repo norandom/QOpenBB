@@ -67,13 +67,3 @@ export async function connectDataSource(page: Page, name: string) {
   }
   await expect(dialog).not.toBeVisible();
 }
-
-export async function openStory(page: Page) {
-  await page.getByRole("link", { name: "Apps", exact: true }).click();
-  const app = page.getByRole("button").filter({ has: page.getByText("Commodities versus Technology", { exact: true }) });
-  await expect(app).toHaveCount(1);
-  await app.click();
-  const story = page.locator("#workarea .widget-research_story");
-  await expect(story.getByRole("heading", { name: /Did the selected commodity proxy outperform/ })).toBeVisible();
-  return story;
-}

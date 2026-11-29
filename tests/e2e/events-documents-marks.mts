@@ -26,7 +26,7 @@ export async function observeChartCanvas(context: BrowserContext) {
   });
 }
 
-async function renderedGeometry(canvas: Locator) {
+export async function renderedGeometry(canvas: Locator) {
   return canvas.evaluate((element, palette) => {
     const image = element as HTMLCanvasElement;
     const { width, height } = image;
@@ -38,10 +38,15 @@ async function renderedGeometry(canvas: Locator) {
     const categories = Object.fromEntries(
       ['Actual', 'Estimate'].map(name => [name.toLowerCase(), text.findLast(label => label.text === name)?.x]),
     );
-    const ticks = Array.from(new Map(text.filter(label => /^-?\d[\d,.]*(?:e[+-]?\d+)?$/i.test(label.text))
+    function tickValue(label: string) {
+      const match = /^(-?[\d,.]+)([KMBT])$/.exec(label);
+      if (!match) return label.replaceAll(',', '');
+      return String(Number(match[1].replaceAll(',', '')) * 10 ** ({ K: 3, M: 6, B: 9, T: 12 }[match[2]] ?? 0));
+    }
+    const ticks = Array.from(new Map(text.filter(label => /^-?\d[\d,.]*(?:e[+-]?\d+|[KMBT])?$/i.test(label.text))
       .filter(label => label.x < Math.min(categories.actual ?? 0, categories.estimate ?? 0))
       .map(label => [label.text, label])).values(), label => ({
-      value: label.text.replaceAll(',', ''), y: label.y,
+      value: tickValue(label.text), y: label.y,
     }));
     const marks: { category: string; left: number; right: number; top: number; bottom: number }[] = [];
     const classes = new Uint8Array(width * height);

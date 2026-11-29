@@ -47,12 +47,118 @@ def test_seed_preserves_authored_widgets_and_layouts(monkeypatch):
                 if "chartModel" in state:
                     assert any(isinstance(obj, dict) and obj.get("chartModel") == state["chartModel"]
                                for obj in widget["storage"].values())
-                if widget["widgetId"] == "research_story":
-                    assert widget["storage"]["researchStory"] == state["storage"]["researchStory"]
                 if widget["widgetId"] == "qopenbb_saved_model_output":
                     assert widget["endpoint"]["url"] == "/modeling/v1/widget-results"
                     assert not widget.get("sourceId")
         assert app == original
+
+
+@pytest.mark.parametrize("legacy_layout", [
+    "profile_first", "income_first", "browser_serialized", "table_only", "custom_geometry", "custom_symbol", "custom_title",
+])
+def test_upgrade_starter_issuer_context(monkeypatch, legacy_layout):
+    from qopenbb_ci.catalog import starter
+    from qopenbb_ci.catalog_charts import chart_defaults
+
+    monkeypatch.syspath_prepend(str(ROOT / "deploy/setup"))
+    render = importlib.import_module("provision_render")
+    migrate = importlib.import_module("provision_starter")
+    inventory = read("datasets.json")
+    mapping = read("catalog-report.json")["mapping"]
+    app = starter(inventory, mapping)
+    dashboard_id = render.seed_id("owner", "app/" + app["name"])
+    catalog = read("widgets.json")
+    desired = render.make_dashboard(app, dashboard_id, catalog, CONNECTION, "root")["data"]
+    ids = {item["dataset"]: item["widget"] for item in mapping}
+    old_layout = [
+        {"i": ids[row["id"]], "x": 0, "y": index * 15, "w": 40, "h": 15,
+         "state": {"params": row["parameters"], **chart_defaults(ids[row["id"]])}}
+        for index, row in enumerate(inventory["datasets"])
+    ]
+    if legacy_layout in {"income_first", "browser_serialized"}:
+        profile, income, *_ = old_layout
+        profile["y"], income["y"] = income["y"], profile["y"]
+    if legacy_layout == "table_only":
+        for slot in old_layout:
+            slot["state"] = {"params": slot["state"]["params"]}
+    old_app = {"name": app["name"], "tabs": {"Data": {"id": "Data", "name": "Data", "layout": old_layout}}}
+    saved = render.make_dashboard(old_app, dashboard_id, catalog, CONNECTION, "root")
+    data = saved["data"]
+    profile_widget = next(widget for widget in data["widgets"] if widget["widgetId"] == ids["company-profile"])
+    custom_order = {"default": [{"colId": "stock_exchange", "width": 151}]}
+    profile_widget["data"]["table"]["columnState"] = custom_order
+    if legacy_layout == "custom_geometry":
+        data["gridLayout"]["Data"][-1]["h"] += 1
+    if legacy_layout == "custom_symbol":
+        profile_widget["storage"]["params"]["symbol"] = "NVDA"
+    if legacy_layout == "custom_title":
+        data["name"] = "Analyst's Starter"
+    if legacy_layout == "browser_serialized":
+        data["numberOfChanges"] = 13
+        cash = next(widget for widget in data["widgets"] if widget["widgetId"] == ids["annual-cash-flow"])
+        cash["storage"]["params"]["unused"] = None
+        cash["storage"]["companySelection"] = {"symbol": "MSFT", "name": "Microsoft Corp."}
+        cash["storage"]["chartView"]["chartType"] = "line"
+    before = deepcopy(saved)
+
+    overview = app["tabs"]["Data"]["layout"]
+    assert [slot["i"] for slot in overview] == [ids[key] for key in (
+        "annual-income", "company-profile", "company-peers", "annual-cash-flow", "annual-balance-sheet",
+    )]
+    assert [(slot["x"], slot["y"], slot["w"], slot["h"]) for slot in overview[1:3]] == [
+        (0, 17, 24, 7), (24, 17, 16, 7),
+    ]
+    assert overview[3]["y"] == 24
+    assert all(slot["state"]["params"]["symbol"] == "AAPL" for slot in overview)
+    assert all(slot["state"]["params"] == {"symbol": "AAPL", "period": "annual", "limit": 3, "provider": "fmp"}
+               for slot in (overview[0], *overview[3:]))
+    if legacy_layout.startswith("custom_"):
+        assert not migrate.upgrade_starter_layout(app, dashboard_id, saved)
+        assert saved == before
+    else:
+        if legacy_layout == "table_only":
+            seed = importlib.import_module("provision")
+            owned = {dashboard_id: {"content": deepcopy(saved)}}
+
+            def sync(path, *, token, data=None):
+                if path == seed.DASHBOARDS + "/owned":
+                    return {"owned": deepcopy(owned)}
+                assert path == seed.DASHBOARDS
+                for key, content in data["items"].items():
+                    owned[key] = {"content": content}
+
+            monkeypatch.setattr(seed, "request", sync)
+            assert seed.save_apps("session", "owner", [(app, catalog, CONNECTION)], {app["name"]}, upgrade_charts=True) == 0
+            data = owned[dashboard_id]["content"]["data"]
+            saved = owned[dashboard_id]["content"]
+            inherited = [widget for widget in data["widgets"] if widget["storage"].get("showSourceTable")]
+            assert len(inherited) == 6
+            assert all(widget["storage"]["chartView"]["enabled"] for widget in inherited)
+        else:
+            assert migrate.upgrade_starter_layout(app, dashboard_id, saved)
+        assert {slot["i"] for slots in data["gridLayout"].values() for slot in slots} == {
+            *(widget["id"] for widget in before["data"]["widgets"]), render.seed_id(dashboard_id, "navigation"),
+        }
+        assert data["groups"] == desired["groups"]
+        assert profile_widget["data"]["table"]["columnState"] == custom_order
+        if legacy_layout == "browser_serialized":
+            assert cash["storage"]["chartView"]["chartType"] == "line"
+            assert "companySelection" not in cash["storage"]
+            assert data["numberOfChanges"] == 13
+        assert {widget["innerTab"] for widget in data["widgets"]} == set(app["tabs"])
+        assert set(data["gridLayout"]) == set(app["tabs"])
+        for tab in app["tabs"].values():
+            widgets = {widget["id"]: widget for widget in data["widgets"]}
+            slots = data["gridLayout"][tab["id"]]
+            assert widgets[slots[0]["i"]]["widgetId"] == "navigation_bar"
+            for slot, expected in zip(slots[1:], tab["layout"], strict=True):
+                widget = widgets[slot["i"]]
+                assert widget["innerTab"] == tab["id"] and widget["widgetId"] == expected["i"]
+                assert all(slot[key] == expected[key] for key in ("x", "y", "w", "h"))
+                assert widget["storage"]["params"] | expected["state"]["params"] == widget["storage"]["params"]
+        migrated = deepcopy(saved)
+        assert not migrate.upgrade_starter_layout(app, dashboard_id, saved)
+        assert saved == migrated
 
 
 def test_setup_preserves_edits_and_deletions_when_a_new_app_arrives(monkeypatch):
@@ -79,6 +185,83 @@ def test_setup_preserves_edits_and_deletions_when_a_new_app_arrives(monkeypatch)
     before = deepcopy(rows)
     assert seed.save_apps("session", "owner", apps, {app[0]["name"] for app in apps}) == 0
     assert rows == before
+
+
+@pytest.mark.parametrize("condition", ["untouched", "stale_link", "renamed", "repurposed"])
+def test_install_retires_only_the_seeded_story_and_cleans_its_folder(tmp_path, monkeypatch, condition):
+    pytest.importorskip("fcntl")
+    monkeypatch.syspath_prepend(str(ROOT / "deploy/setup"))
+    seed = importlib.import_module("provision")
+    owner, origin = "owner", "http://local.example:23003"
+    retired = seed.seed_id(owner, "app/" + seed.RETIRED_APP)
+    custom = {"data": {"name": seed.RETIRED_APP, "widgets": [{"widgetId": "research_story"}]}}
+    rows = {"folder": {"content": {"isFolder": True, "children": ["user-dashboard", retired]}},
+            "user-dashboard": {"content": custom}}
+    if condition != "stale_link":
+        historical = read("consumers/research-stories/story.v1.json")["catalog"]
+        instance = seed.seed_id(retired, "Research/0/research_story")
+        row = {"isFolder": False, "data": {
+            "name": "Renamed seeded app" if condition == "renamed" else seed.RETIRED_APP,
+            "numberOfChanges": 0, "type": "template", "currentTab": "Research",
+            "widgets": [{"id": instance, "type": "research_story", "widgetId": "research_story",
+                         "storage": {"researchStory": historical["default_state"]}}],
+            "gridLayout": {"Research": [
+                {"i": instance, "x": 0, "y": 0, "w": 40, "h": 24, "minW": 8, "minH": 4}
+            ]},
+        }}
+        if condition == "repurposed":
+            row["data"]["widgets"][0]["storage"]["researchStory"]["selection"]["technology_symbol"] = "VGT"
+        rows[retired] = {"content": row}
+    original_rows = deepcopy(rows)
+    monkeypatch.setenv("PUBLIC_URL", origin)
+    for label in ("DATA_IMAGE", "MODEL_IMAGE", "WORKSPACE_CONTAINER", "MODEL_CONTAINER"):
+        monkeypatch.setenv(f"QOPENBB_SETUP_{label}", "candidate")
+    (tmp_path / "secrets.env").touch()
+    receipt = tmp_path / "state" / "qopenbb-apps-seeded-v1.json"
+    receipt.parent.mkdir()
+    apps = ["Other Data App", "Model", seed.RETIRED_APP]
+    previous = {"owner": owner, "apps": apps, "count": 3, "fingerprint": {"origin": origin}}
+    receipt.write_text(json.dumps(previous))
+    monkeypatch.setattr(seed, "login", lambda settings: (owner, "session"))
+    responses = {
+        "/data/apps.json": [{"name": "Other Data App"}, {"name": seed.RETIRED_APP}],
+        "/data/widgets.json": {"other": {}},
+        "/modeling/v1/models": {"models": ["example"]},
+        "/modeling/v1/apps.json": [{"name": "Model"}],
+        "/modeling/v1/widgets.json": {"qopenbb_saved_model_output": {}},
+    }
+    writes = []
+
+    def api(path, *, token=None, data=None):
+        if path in responses:
+            return responses[path]
+        if path == seed.DASHBOARDS + "/owned":
+            return {"owned": deepcopy(rows)}
+        assert path == seed.DASHBOARDS and token == "session"
+        writes.append(data)
+        if len(writes) == 1:
+            return
+        for key, item in data["items"].items():
+            if item == "DELETE":
+                del rows[key]
+            else:
+                rows[key] = {"content": item}
+
+    monkeypatch.setattr(seed, "request", api)
+    if condition in {"renamed", "repurposed"}:
+        seed.provision(tmp_path)
+        seed.provision(tmp_path)
+        assert rows == original_rows and writes == []
+        return
+    with pytest.raises(seed.ProvisionError, match="did not remove"):
+        seed.provision(tmp_path)
+    assert json.loads(receipt.read_text()) == previous
+    seed.provision(tmp_path)
+    assert rows == {"folder": {"content": {"isFolder": True, "children": ["user-dashboard"]}},
+                    "user-dashboard": {"content": custom}}
+    assert json.loads(receipt.read_text())["apps"] == ["Model", "Other Data App"]
+    seed.provision(tmp_path)
+    assert len(writes) == 2
 
 
 def test_full_install_uses_named_storage_and_honors_image_override(tmp_path):
@@ -243,9 +426,9 @@ def test_chart_upgrade_preserves_each_analysts_inputs_visual_choices_and_missing
     render = importlib.import_module("provision_render")
     app, catalog, source = next(bundled())
     original = deepcopy(app)
-    layout = original["tabs"]["Data"]["layout"]
-    for item in layout:
-        item["state"] = {"params": item["state"]["params"]}
+    for tab in original["tabs"].values():
+        for item in tab["layout"]:
+            item["state"] = {"params": item["state"]["params"]}
     dashboard = render.make_dashboard(original, "saved", catalog, source, "root")
     widgets = dashboard["data"]["widgets"]
     by_id = {widget["widgetId"]: widget for widget in widgets}
@@ -278,12 +461,12 @@ def test_chart_upgrade_preserves_each_analysts_inputs_visual_choices_and_missing
 def test_upgrade_leads_with_income_only_when_both_original_positions_survive(monkeypatch, edit):
     monkeypatch.syspath_prepend(str(ROOT / "deploy/setup"))
     render = importlib.import_module("provision_render")
-    app, catalog, source = next(bundled())
+    app, catalog, source = next(row for row in bundled() if row[0]["name"] == "Company Research")
     old = deepcopy(app)
-    profile, income = old["tabs"]["Data"]["layout"][:2]
+    profile, income = old["tabs"]["Research"]["layout"][:2]
     profile["y"], income["y"] = 0, 15
     dashboard = render.make_dashboard(old, "saved", catalog, source, "root")
-    grid = dashboard["data"]["gridLayout"]["Data"]
+    grid = dashboard["data"]["gridLayout"]["Research"]
     if edit == "move":
         grid[1]["y"] = 100
     elif edit == "resize":
@@ -317,3 +500,21 @@ def test_compact_source_columns_upgrade_only_the_seeded_widths(monkeypatch):
     table["columnState"] = {"default": legacy}
     assert not render.upgrade_chart_defaults(app, "saved", dashboard)
     assert table["columnState"]["default"][0]["width"] == 209
+
+
+@pytest.mark.parametrize("custom", [False, True])
+def test_upgrade_earnings_review_preserves_analyst_choices(monkeypatch, custom):
+    monkeypatch.syspath_prepend(str(ROOT / "deploy/setup"))
+    render = importlib.import_module("provision_render")
+    app, catalog, source = next(item for item in bundled() if item[0]["name"] == "Events and Documents")
+    saved = render.make_dashboard(app, "d", catalog, source, "root")
+    widget, = saved["data"]["widgets"]
+    wanted = deepcopy(widget["storage"])
+    fixture = ROOT / "tests/contracts/fixtures/events_documents/story.v1.json"
+    before = json.loads(fixture.read_text())["layout"]["state"]["storage"]
+    if custom:
+        before["eventsDocuments"]["filings"]["page"] = 1
+    widget["storage"] = deepcopy(before)
+    assert render.upgrade_chart_defaults(app, "d", saved) is (not custom)
+    assert widget["storage"] == (before if custom else wanted)
+    assert not render.upgrade_chart_defaults(app, "d", saved)

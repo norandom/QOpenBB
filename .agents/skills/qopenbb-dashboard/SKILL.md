@@ -5,9 +5,13 @@ description: Author or customize a QOpenBB financial research dashboard using th
 
 Design the opening tab around a chart that answers the analyst's question. Identify the observation, listing or series, period, provider and comparison the dashboard must support. For a personal dashboard, give the Workspace steps and exact widget settings. For a reusable dashboard, produce an App template JSON file the adopter can serve from their data connector. Work in the QOpenBB checkout when available.
 
+## Consume the financial analysis
+
+When a dashboard states a derived conclusion, use the [financial modeling skill](../qopenbb-financial-modeling/SKILL.md) first. Take its verified result or qualified missing value, underlying rows, units, periods and evidence locators. Bind the chart and table to those same rows. Keep the model’s signs, precision, as-of date and verification status when formatting. For an earnings review, put the actual, estimate and signed difference together, and make the supporting filing reachable from the finding. Test one visible number against its source and model check. Arrange an earnings review as release selection, checked variance, corroborating evidence and finding. A changed input restarts the dependent steps and clears any prior conclusion while new evidence is pending. Deliver one usable App.
+
 ## Match the installed interfaces
 
-Use the browser-facing origin from the request or the running Workspace. A default local install uses `http://127.0.0.1:23003`. Fetch `/data/widgets.json` for available widget IDs and their parameters, and `/data/apps.json` for layouts that run on that installation. For example, the QOpenBB starter places FMP company financials beside a FRED series. The historical chart gallery supplies chart-state examples backed by fixed observations.
+Use the browser-facing origin from the request or the running Workspace. A default local install uses `http://127.0.0.1:23003`. Fetch `/data/widgets.json` for available widget IDs and their parameters, and `/data/apps.json` for layouts that run on that installation. The QOpenBB starter opens with income, company context, cash flow and balance sheet for one listing. Its macro series live on a separate tab. The historical chart gallery supplies chart-state examples backed by fixed observations.
 
 For each proposed data widget, check its catalog key, endpoint, parameter names, hidden defaults and row binding. Consult `/data/openapi.json` for the operation's HTTP contract and `/data/datasets.json` for annotated financial semantics. Join the connector base `<origin>/data` with the catalog endpoint exactly once. Preserve explicit provider selections, dates, units, currencies, and missing values. Keep provider keys in server configuration. When working offline, use the checkout's contracts and identify the installed catalog checks still needed.
 

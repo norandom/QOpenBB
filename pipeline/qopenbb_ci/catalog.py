@@ -4,7 +4,7 @@ import json
 from copy import deepcopy
 
 from qopenbb_ci.catalog_batch_b import project, validate_bindings
-from qopenbb_ci.catalog_charts import chart_defaults, lead_with_income
+from qopenbb_ci.catalog_charts import chart_defaults, starter_issuer_context
 from qopenbb_ci.catalog_events_documents import events_documents_app
 from qopenbb_ci.catalog_financial import (
     EXTENSION,
@@ -15,7 +15,6 @@ from qopenbb_ci.catalog_financial import (
     validate_parameters,
 )
 from qopenbb_ci.catalog_research import research_app
-from qopenbb_ci.catalog_story import story_app
 
 
 def canonical(value: object) -> bytes:
@@ -129,13 +128,55 @@ def supported_widgets(raw: dict, inventory: dict, prefix: str, schema: dict | No
     return widgets, mapping
 
 
+STARTER_TABS = {
+    "Data": ("annual-income", "company-profile", "company-peers", "annual-cash-flow", "annual-balance-sheet"),
+    "Estimates and segments": ("analyst-estimates", "price-target", "price-target-consensus",
+                               "revenue-business-line", "revenue-geographic"),
+    "Events": ("fmp_calendar_earnings", "fmp_company_filings", "fmp_earnings_call_transcript",
+               "fmp_company_news", "fmp_historical_dividends", "fmp_historical_splits",
+               "fmp_calendar_dividend", "fmp_calendar_splits"),
+    "Macro and lookup": ("gdp", "company-search"),
+    "Valuation and market": ("daily-prices", "equity-quote", "historical-market-cap", "enterprise-values",
+                             "periodic-key-metrics", "periodic-financial-ratios", "share-statistics",
+                             "income-statement-growth", "cash-flow-growth", "balance-sheet-growth"),
+}
+STARTER_STATEMENTS = {"annual-income", "annual-cash-flow", "annual-balance-sheet"}
+
+
 def starter(inventory: dict, mapping: list) -> dict:
     ids = {item["dataset"]: item["widget"] for item in mapping}
-    layout = [{"i": ids[item["id"]], "x": 0, "y": index * 15, "w": 40, "h": 15,
-               "state": {"params": deepcopy(item["parameters"]), **chart_defaults(ids[item["id"]])}}
-              for index, item in enumerate(inventory["datasets"])]
-    return {"name": "QOpenBB starter", "description": "FMP company data and FRED observations.",
-            "allowCustomization": True, "tabs": {"Data": {"id": "Data", "name": "Data", "layout": lead_with_income(layout)}}}
+    datasets = {item["id"]: item["parameters"] for item in inventory["datasets"]}
+    complete_overview = set(STARTER_TABS["Data"]) <= datasets.keys()
+    placed = {dataset for members in STARTER_TABS.values() for dataset in members}
+    custom = tuple(dataset for dataset in datasets if dataset not in placed)
+    definitions = {**STARTER_TABS, "Other datasets": custom}
+    tabs = {}
+    for name, members in definitions.items():
+        layout = []
+        for dataset in members:
+            if dataset not in datasets:
+                continue
+            widget = ids[dataset]
+            params = deepcopy(datasets[dataset])
+            groups = []
+            if name == "Data" and complete_overview:
+                params["symbol"] = "AAPL"
+                groups.append("Symbol")
+                if dataset in STARTER_STATEMENTS:
+                    params.update(limit=3, period="annual")
+                    groups.append("Statement period")
+            layout.append({"i": widget, "x": 0, "y": 2 + len(layout) * 15, "w": 40, "h": 15,
+                           "groups": groups, "state": {"params": params, **chart_defaults(widget)}})
+        if layout:
+            tabs[name] = {"id": name, "name": name,
+                          "layout": starter_issuer_context(layout) if name == "Data" else layout}
+    groups = [
+        {"name": "Symbol", "type": "param", "paramName": "symbol", "defaultValue": "AAPL"},
+        {"name": "Statement period", "type": "param", "paramName": "period", "defaultValue": "annual"},
+    ] if complete_overview else []
+    return {"name": "QOpenBB starter", "description": "Review a company’s income, peers, cash flow and balance "
+            "sheet, then explore valuation, estimates, events and macro context.",
+            "allowCustomization": True, "tabs": tabs, "groups": groups}
 
 
 def adapt_apps(bundled: list, widgets: dict) -> tuple[list, list]:
@@ -237,8 +278,6 @@ def generate(schema: dict, inventory: dict, raw: dict, bundled: list, prefix: st
     widgets, mapping = supported_widgets(raw, inventory, prefix, schema)
     apps, omitted = adapt_apps(bundled, widgets)
     curated, research_status = research_app(inventory, mapping, widgets)
-    if {"daily-prices", "gdp"} <= {item["dataset"] for item in mapping}:
-        curated.append(story_app(widgets))
     curated.extend(events_documents_app(inventory, mapping, widgets))
     return {"openapi.json": deepcopy(schema), "routes.json": routes, "widgets.json": widgets,
             "datasets.json": installed,

@@ -3,7 +3,7 @@ import { join, relative, resolve } from 'node:path';
 import { test, expect } from '../../verification/node_modules/@playwright/test/index.mjs';
 import type { BrowserContext, Locator, Page } from '../../verification/node_modules/@playwright/test/index.mjs';
 import { leakedPaths, licensedStrings, renameAndSave } from './fmp-batch-b-helpers.mts';
-import { arm, connect, downloadTemplate, edit, fields, finalChoices, fourInputs, login, plan, query, restoredChoices, supplemental, symbols } from './events-documents-browser.mts';
+import { arm, connect, downloadTemplate, edit, fields, finalChoices, fourInputs, login, openDisclosure, plan, query, restoredChoices, supplemental, symbols } from './events-documents-browser.mts';
 import type { Slot } from './events-documents-browser.mts';
 import { controlledDiagnostics } from './events-documents-diagnostics.mts';
 import { observeChartCanvas, readCalendarChart } from './events-documents-marks.mts';
@@ -262,6 +262,8 @@ test('Events and Documents acquires the frozen listing, edits and fresh reopen',
         diagnostics?.blockExternal(target);
         return route.abort();
       }
+      // This guard owns provider traffic. The three-image Earnings Review journey exercises signed model evaluation.
+      if (target.pathname === '/modeling/v1/evaluations') return route.fulfill({ json: {} });
       if (!target.pathname.startsWith('/data/api/v1/')) return route.continue();
       if (seeding) {
         seedAborts++;
@@ -365,7 +367,7 @@ test('Events and Documents acquires the frozen listing, edits and fresh reopen',
     await apply(story, 'calendar', 'Start date', '2025-07-29', true);
     await settled(story, 'MSFT');
     await expect(detail).toHaveCount(0);
-    await expect(section.getByRole('heading', { name: 'FMP earnings calendar' })).toBeFocused();
+    await expect(section.getByRole('heading', { name: 'Compare reported earnings with estimates' })).toBeFocused();
     await expect(section.getByText('Empty market calendar for this window.', { exact: true })).toBeVisible();
     await expect(section.getByRole('article')).toHaveCount(0);
     await outcome(story, 'Partial evidence', 3);
@@ -470,8 +472,10 @@ test('Events and Documents acquires the frozen listing, edits and fresh reopen',
     await expect(app).toHaveCount(1);
     await app.click();
     const story = storyWidget(seed);
+    await openDisclosure(story, "Select issuer and report window");
     await applySymbol(story, symbols.launch);
     for (const slot of Object.keys(plan.initial) as Slot[]) await edit(story, slot, plan.initial);
+    await story.getByLabel("Revenue chart display").selectOption("point");
     const choices = { ...finalChoices, ...plan.initial, symbol: symbols.launch, charts: { eps: 'bar', revenue: 'point' } };
     await restoredChoices(story, choices);
     const id = new URL(seed.url()).pathname.split('/').at(-1)!;
@@ -484,8 +488,8 @@ test('Events and Documents acquires the frozen listing, edits and fresh reopen',
   }
 
   try {
-    const start = supplemental ? await prepareSupplement() : undefined;
-    if (seedPreflight && start) {
+    const start = await prepareSupplement();
+    if (seedPreflight) {
       const checked = await contextPage(true, true);
       await login(checked, origin, credentials);
       if (new URL(checked.url()).pathname !== '/app/' + start.id) await checked.goto(origin + '/app/' + start.id);
@@ -496,21 +500,14 @@ test('Events and Documents acquires the frozen listing, edits and fresh reopen',
       return;
     }
     const page = await contextPage();
-    if (start) await advance('launch');
+    await advance('launch');
     await login(page, origin, credentials);
-    if (start) {
-      if (new URL(page.url()).pathname !== '/app/' + start.id) await page.goto(origin + '/app/' + start.id);
-      await restoredChoices(storyWidget(page), start.choices);
-    } else {
-      await connect(page, origin);
-      const app = appButton(page);
-      await expect(app).toHaveCount(1);
-      await advance('launch');
-      await app.click();
-      await expect(storyWidget(page).getByRole('button', { name: 'Apple (AAPL)', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    }
+    if (new URL(page.url()).pathname !== '/app/' + start.id) await page.goto(origin + '/app/' + start.id);
     const story = storyWidget(page);
-    await expect(story.getByRole('heading', { name: /What earnings figures does FMP report/ })).toBeVisible();
+    await restoredChoices(story, start.choices);
+    await openDisclosure(story, 'Calendar coverage and retrieval');
+    await openDisclosure(story, 'Inspect evidence by source');
+    await expect(story.getByRole('heading', { name: 'Earnings Review', exact: true })).toBeVisible();
     if (replay) {
       const connectionToast = page.locator('[data-sonner-toast]').filter({ hasText: 'Backend added successfully' });
       if (await connectionToast.isVisible()) await connectionToast.getByRole('button', { name: 'Close toast' }).click();
@@ -607,6 +604,8 @@ test('Events and Documents acquires the frozen listing, edits and fresh reopen',
     if (new URL(reopened.url()).pathname !== '/app/' + id) await reopened.goto(origin + '/app/' + id);
     const fresh = reopened.locator('#workarea .widget-events_documents_story');
     await restoredChoices(fresh);
+    await openDisclosure(fresh, 'Calendar coverage and retrieval');
+    await openDisclosure(fresh, 'Inspect evidence by source');
     if (mode === 'live') scenarios.push('fresh-authenticated-reopen-choices');
     await settled(fresh, symbols.later);
     if (mode === 'live') {

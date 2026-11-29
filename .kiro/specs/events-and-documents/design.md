@@ -1,12 +1,14 @@
 # Events and Documents App design
 
-Open one native Workspace story for one selected listing. The analyst reads FMP earnings figures beside their source rows, inspects filings, a transcript and news under separate queries, then reads a conclusion computed from currently usable evidence. Each chart mark and availability claim resolves to the response that supplied it. [Approved requirements](requirements.md) · [Integration findings](research.md)
+The current delivery opens with an Earnings Review. The [current requirements](requirements.md) govern its signed actual-minus-estimate comparison, historical example, supporting evidence and two-skill handoff.
+
+Open one native Workspace story for one selected listing. The analyst reads FMP earnings figures beside their source rows, inspects filings, a transcript and news under separate queries, then reads the verified financial finding and its limitations. Each chart mark and availability claim resolves to the response that supplied it. [Approved requirements](requirements.md) · [Integration findings](research.md)
 
 ## Boundary commitments
 
 **This spec owns** the curated App declaration, listing and query choices, four transient evidence slots, chart and document views, conclusion, choices-only persistence and composed browser journey.
 
-**Out of boundary.** Batch B owns normalization, entitlement and provider limits. Modeling, fiscal-period inference, earnings surprises, document retrieval from external sites and storage of licensed results remain outside this App.
+**Ownership.** Batch B owns normalization, entitlement and provider limits. The modeling service owns signed earnings differences, reference recalculation and verification state. Workspace owns the reading order, source displays and navigation. Fiscal-period inference and retrieval of third-party document bodies are outside this App.
 
 **Allowed dependencies.** Use the generated Batch B catalog, installed data API, current Workspace permission and session transport, financial envelope parser, document renderer and ECharts host. Use the existing React/TypeScript shell and its validated layout. No additional service, database or library is required.
 
@@ -21,16 +23,19 @@ flowchart LR
     Controller --> Reader[Authorized Batch B reader]
     Reader --> Data[Installed data API]
     Data --> Decoder[Bound financial response]
+    Decoder --> Model[Authenticated earnings variance evaluation]
+    Model --> Checked[Verified or withheld outputs and trace]
+    Checked --> Controller
     Decoder --> Controller
     Controller --> Views[Charts, documents and conclusion]
     Widget --> Encoder[Choices-only save and export]
 ```
 
-Declare a dedicated endpointless native type and ID, `events_documents_story`, when all four Batch B declarations resolve to their expected types, policies and FMP source. Keep the existing Apps and individual widgets. Reject aliases, endpoint overrides, missing bindings and stale cached declarations using the normal catalog admission path. The widget renders the question, calendar, filings, transcript, news and conclusion in that order, inside the dashboard frame.
+Declare a dedicated endpointless native type and ID, `events_documents_story`, when all four Batch B declarations resolve to their expected types, policies and FMP source. Keep the existing Apps and individual widgets. Reject aliases, endpoint overrides, missing bindings and stale cached declarations using the normal catalog admission path. The dashboard opens with the issuer and release, presents the checked comparison, offers filings and call evidence, and ends with the quantified finding or its withholding reason.
 
 ### Selection and transport
 
-Use a versioned selection with a listing symbol, calendar date pair, filing dates/page/limit, transcript year/quarter, news dates or neither plus page/limit, and a chart display setting per measure. Seed each set of query bounds from its generated catalog defaults. The initial App listing comes from the transcript example (currently AAPL), so its fiscal period and issuer agree. The standalone filings and news widgets retain their own example listings. Expose the initial transcript period as its own selector. Use a keyboard-operable company picker with local labeled AAPL and MSFT choices and an explicit validated listing-symbol entry for other companies. The custom choice identifies the company by its listing symbol. Preserve exchange suffixes and show the exact query symbol. A choice requires explicit selection or Apply, so edit keystrokes do not send requests.
+Use a versioned selection with a listing symbol, calendar date pair, filing dates/page/limit, transcript year/quarter, news dates or neither plus page/limit, and a chart display setting per measure. Seed the dated MSFT example from the curated App declaration. Its July 30, 2025 report date and FY2025 Q4 transcript are independently identified. The standalone filings and news widgets retain their own example listings. Expose the initial transcript period as its own selector. Use a keyboard-operable company picker with local labeled AAPL and MSFT choices and an explicit validated listing-symbol entry for other companies. The custom choice identifies the company by its listing symbol. Preserve exchange suffixes and show the exact query symbol. A choice requires explicit selection or Apply, so edit keystrokes do not send requests.
 
 Resolve four fixed dataset declarations on the installed connection. Do not accept user URLs or serialize headers. Explicitly check access to the dashboard and each underlying source/widget before dispatch or reuse, using Workspace's normal permission and origin-bound session header logic. Permission revocation clears affected evidence immediately. Validate each tuple against its own generated query policy, including date validity, inclusive lengths, ordering, scalar types and numeric bounds. Show the offending field and actual limit. Suppress only the invalid input. All four story routes receive the selected listing. The earnings adapter requests the market window from FMP using dates alone. Route paths below are relative to the installed `/data/api/v1/` mount.
 
@@ -53,7 +58,7 @@ Pair each matching row with independent EPS and revenue charts when their measur
 
 For documents, validate issuer and applicable period against the dispatched tuple. A duplicate or mismatched transcript or blank required content is a validation failure. Preserve verbatim content including whitespace, source timestamps at supplied precision and the adapter's content status. Attribute each item to its own effective query, source, retrieval time and fresh receipt. A full page leaves later coverage unknown. Reuse literal text rendering and validated HTTP(S) link actions with no prefetch, embeds or HTML evaluation. Retain delivered metadata when a link fails presentation validation. Where the adapter rejects an entire response, surface the typed failure. Selecting a calendar row never changes document bounds or asserts an event relationship.
 
-Derive the conclusion from the current slots on every transition. Calendar contributes with at least one supplied figure on a matching row; filings/news contribute with valid metadata; transcript contributes with valid exact-period text. Four usable inputs give **Evidence available**, one through three give **Partial evidence**, none with an outstanding request gives **Pending**, otherwise **Insufficient evidence**. Include each limiting condition and missing field, clipping or content qualification even when all four contribute. Cite the slot and source row/field or the scoped empty/failure result. Announce status changes politely, name FMP at each step, and return keyboard focus from details to the invoking row or to its section heading if that row disappears. Use the existing theme tokens and visible focus states.
+Lead the conclusion with current verified model outputs or their explicit withholding reasons. Recompute evidence availability from the current slots on every transition. Calendar contributes with at least one supplied figure on a matching row; filings/news contribute with valid metadata; transcript contributes with valid exact-period text. Four usable inputs give **Evidence available**, one through three give **Partial evidence**, none with an outstanding request gives **Pending**, otherwise **Insufficient evidence**. Include each limiting condition and missing field, clipping or content qualification even when all four contribute. Cite the slot and source row/field or the scoped empty/failure result. Announce status changes politely, name FMP at each step, and return keyboard focus from details to the invoking row or to its section heading if that row disappears. Use the existing theme tokens and visible focus states.
 
 ### Saved state
 

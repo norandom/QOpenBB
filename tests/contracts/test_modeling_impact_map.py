@@ -224,10 +224,11 @@ def maintained_repo(tmp_path_factory):
     selectors = {
         selector.split("::")[0] for row in rows for selector in row["selectors"]
     }
+    removed = set(git(root, "ls-files", "--deleted", "-z").split("\0"))
     for path in git(
         root, "ls-files", "--cached", "--others", "--exclude-standard", "-z"
     ).split("\0"):
-        if path in selectors or (path and matches(path, patterns)):
+        if path not in removed and (path in selectors or matches(path, patterns)):
             write(repo, path, (root / path).read_text(encoding="utf-8"))
     return repo, commit(repo)
 

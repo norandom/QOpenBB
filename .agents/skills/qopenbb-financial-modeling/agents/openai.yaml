@@ -1,0 +1,4 @@
+interface:
+  display_name: "QOpenBB Financial Modeling"
+  short_description: "Build and verify the analysis behind a banker dashboard"
+  default_prompt: "Use $qopenbb-financial-modeling to trace and verify a financial comparison, then use $qopenbb-dashboard to present its finding and evidence together."

@@ -1,11 +1,10 @@
-# Events and Documents story brief
+# Earnings Review
 
-What earnings figures does FMP report for this company, and which filings, transcript or news items can I inspect?
+The banker needs to explain how an issuer performed against the FMP estimates for one earnings announcement. Deliver a single review in this order:
 
-The next curated Workspace App will answer this question for one selected company. It will show the FMP earnings calendar rows returned for the selected window, visually distinguish reported amounts from estimates for each available measure, then let the analyst inspect independently queried SEC filing metadata, an earnings-call transcript for the selected year and quarter, and company news. The conclusion will cite the available evidence and identify inputs with empty results, missing fields or acquisition failures.
+1. Select the company and announcement. Show the period and date basis for every comparison.
+2. Evaluate the signed EPS and revenue differences in the modeling service. Display its checked results beside the actuals and estimates. Withhold any difference whose inputs or verification are insufficient.
+3. Inspect the matching issuer’s filing and transcript to investigate the result. Distinguish attributable explanations from contextual news and unproven causes.
+4. Conclude with the quantified differences and remaining open questions. Let the banker trace each number back to the exact inputs and model check.
 
-Batch B supplies all four inputs. Its market-wide earnings calendar can be clipped before issuer filtering, and a bounded lookup cannot establish complete coverage. A filing or article near the calendar report date does not establish a link to an earnings event. The transcript period comes from its own query. The App will preserve separate query bounds and show their source, dates, retrieval time and limits at the point of inspection. [Batch B provider coverage](../../../docs/provider-coverage.md)
-
-The story reuses the catalog, Workspace controls and evidence drill-down from the research-story workflow. Saved dashboards and app-template exports carry query and chart configuration only. Reopening reacquires evidence for the saved choices. Provider expansion, calculated earnings surprises, valuation and the Company Research redesign are outside this delivery. [Research story brief](../research-stories/brief.md)
-
-Review the App against provider responses acquired through the same browser journey. A result fails review if the chosen issuer or query bounds cannot be traced to the displayed rows, figures or document states, or if the conclusion promises coverage beyond those results. Controlled cases exercise empty, clipped, partial and failed results. The real-provider journey establishes live acceptance for the recorded inputs and installed candidate.
+The model skill owns the arithmetic and independent verification. The visualization skill owns the reading order, chart choices, adjacent table and links to evidence. Changing the release invalidates the previous finding. Workspace preserves the established App identity for existing users. [Requirements](requirements.md) · [Modeling skill](../../../.agents/skills/qopenbb-financial-modeling/SKILL.md) · [Dashboard skill](../../../.agents/skills/qopenbb-dashboard/SKILL.md)

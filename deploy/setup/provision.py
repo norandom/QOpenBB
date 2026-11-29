@@ -13,10 +13,13 @@ from urllib.parse import urlsplit
 from uuid import UUID
 
 from provision_render import ProvisionError, app_template_id, make_dashboard, seed_id, upgrade_chart_defaults
+from provision_starter import STARTER_NAME, upgrade_starter_layout
 
 
 SOURCES = "/api/pro/data-connectors/api-source"
 DASHBOARDS = "/api/pro/dash/sync"
+RETIRED_APP = "Commodities versus Technology"
+RETIRED_STORY_STATE = "afb66880c1dfb80bc85c63d08d43ee807f558ea9466088f67f17587dfadd0f7f"
 
 
 def request(path, *, data=None, token=None):
@@ -109,7 +112,8 @@ def save_apps(token, owner, bundled, previously_seeded, *, upgrade_charts=False)
         dashboard_id = seed_id(owner, "app/" + name)
         existing = contents.get(dashboard_id)
         if upgrade_charts and name in previously_seeded and existing:
-            if upgrade_chart_defaults(template, dashboard_id, existing):
+            upgrade = upgrade_starter_layout if name == STARTER_NAME else upgrade_chart_defaults
+            if upgrade(template, dashboard_id, existing):
                 updates[dashboard_id] = existing
         if name in previously_seeded or existing or app_template_id(source, name) in known:
             continue
@@ -126,6 +130,56 @@ def save_apps(token, owner, bundled, previously_seeded, *, upgrade_charts=False)
             or any(key not in saved_children for key in created)):
         raise ProvisionError("Workspace did not persist all seeded dashboards")
     return len(created)
+
+
+def untouched_story(dashboard_id, content):
+    data = content.get("data") or {}
+    widgets = data.get("widgets") or []
+    instance = seed_id(dashboard_id, "Research/0/research_story")
+    if (
+        content.get("isFolder") is not False or data.get("name") != RETIRED_APP
+        or data.get("numberOfChanges") != 0 or data.get("type") != "template"
+        or len(widgets) != 1 or data.get("currentTab") != "Research"
+        or data.get("storedFileUUIDs") or data.get("groups")
+    ):
+        return False
+    widget = widgets[0]
+    if (widget.get("id"), widget.get("type"), widget.get("widgetId")) != (
+        instance, "research_story", "research_story"
+    ):
+        return False
+    state = widget.get("storage", {}).get("researchStory")
+    # The authored state distinguishes installations from reused grids or saved selections.
+    state_digest = hashlib.sha256(json.dumps(state, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    original_grid = {"Research": [
+        {"i": instance, "x": 0, "y": 0, "w": 40, "h": 24, "minW": 8, "minH": 4}
+    ]}
+    return state_digest == RETIRED_STORY_STATE and data.get("gridLayout") == original_grid
+
+
+def retire_seeded_story(token, owner):
+    dashboard_id = seed_id(owner, "app/" + RETIRED_APP)
+    owned = request(DASHBOARDS + "/owned", token=token)["owned"]
+    seeded = owned.get(dashboard_id)
+    if seeded is not None and not untouched_story(dashboard_id, seeded.get("content") or {}):
+        return
+    updates = {}
+    for key, row in owned.items():
+        content = row.get("content") or {}
+        if key == dashboard_id:
+            updates[key] = "DELETE"
+        elif content.get("isFolder") and dashboard_id in (content.get("children") or []):
+            updates[key] = {**content, "children": [
+                child for child in content["children"] if child != dashboard_id
+            ]}
+    if not updates:
+        return
+    request(DASHBOARDS, token=token, data={"items": updates})
+    saved = request(DASHBOARDS + "/owned", token=token)["owned"]
+    if dashboard_id in saved or any(
+        dashboard_id in ((row.get("content") or {}).get("children") or []) for row in saved.values()
+    ):
+        raise ProvisionError("Workspace did not remove the retired seeded dashboard")
 
 
 def dashboard_origin_updates(owned, source_id, former_base, new_base):
@@ -233,6 +287,7 @@ def seed_apps(data_dir, receipt, previous, origin):
     apps = request("/data/apps.json")
     if not isinstance(apps, list) or not apps:
         raise ProvisionError("Workspace did not return the packaged data Apps")
+    apps = [app for app in apps if app["name"] != RETIRED_APP]
     bootstrap = bootstrap_values(data_dir)
     credentials_stat = (data_dir / "secrets.env").stat()
     identities = {
@@ -242,12 +297,14 @@ def seed_apps(data_dir, receipt, previous, origin):
     chart_states = [(app["name"], tab["id"], index, layout["i"], layout["y"], layout["state"])
                     for app in apps for tab in app.get("tabs", {}).values()
                     for index, layout in enumerate(tab["layout"])
-                    if layout.get("state", {}).get("storage", {}).get("showSourceTable")]
+                    if layout.get("state", {}).get("storage", {}).get("showSourceTable")
+                    or layout["i"] == "events_documents_story"]
     chart_digest = hashlib.sha256(json.dumps(chart_states, sort_keys=True).encode()).hexdigest() if chart_states else None
     fingerprint = {
         "chartDefaults": chart_digest, "dataApps": sorted(app["name"] for app in apps), "origin": origin,
         "identities": identities, "admin": bootstrap.get("OPENBB_ADMIN_EMAIL"),
         "bootstrapMtime": credentials_stat.st_mtime_ns,
+        "retiredApps": [RETIRED_APP],
     }
     previous_origin = previous.get("fingerprint", {}).get("origin")
     if all(identities.values()) and fingerprint == previous.get("fingerprint"):
@@ -259,6 +316,7 @@ def seed_apps(data_dir, receipt, previous, origin):
     if previous.get("owner") == owner and previous_origin and previous_origin != origin:
         migrate_origin(token, receipt, previous, origin)
     previously_seeded = set(previous.get("apps", [])) if previous.get("owner") == owner else set()
+    previously_seeded.discard(RETIRED_APP)
     modeling = request("/modeling/v1/models", token=token)
     if not isinstance(modeling.get("models"), list) or not modeling["models"]:
         raise ProvisionError("Workspace returned no registered modeling descriptors")
@@ -272,6 +330,7 @@ def seed_apps(data_dir, receipt, previous, origin):
     all_apps = [*apps, *model_apps]
     if len({app["name"] for app in all_apps}) != len(all_apps):
         raise ProvisionError("The packaged catalog contains duplicate App names")
+    retire_seeded_story(token, owner)
     names = {app["name"] for app in all_apps}
     created = 0
     upgrade_charts = chart_digest and previous.get("fingerprint", {}).get("chartDefaults") != chart_digest
