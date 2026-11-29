@@ -1,0 +1,15 @@
+param([Parameter(Mandatory = $true)][string]$RepositoryRoot)
+
+$ErrorActionPreference = 'Stop'
+Push-Location -LiteralPath $RepositoryRoot
+try {
+    $arguments = @('compose', '--env-file', '.env.setup', '--env-file', '.env',
+        '--env-file', 'deploy/setup/defaults.env', '-f', 'compose.yaml', '-f', 'deploy/setup/compose.full.yaml',
+        'stop')
+    & docker @arguments
+    if ($LASTEXITCODE -ne 0) {
+        throw "QOpenBB stop failed (Docker exit code $LASTEXITCODE)."
+    }
+} finally {
+    Pop-Location
+}
