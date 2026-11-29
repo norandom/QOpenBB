@@ -1,6 +1,6 @@
 # Roadmap
 
-**Proposed equity analysis storybook.** Review the five-year historical balance sheet, three-year linked forecast, FCF yield construction and peer equity factor requirements. [Follow-up specification](../.kiro/specs/equity-analysis-storybook/requirements.md)
+**Proposed equity analysis storybook.** Review the five-year historical balance sheet, three-year linked forecast, FCF yield construction and peer equity factor requirements. [Requirements](../.kiro/specs/equity-analysis-storybook/requirements.md) · [Modeling-layer design for review](../.kiro/specs/equity-analysis-storybook/design.md)
 
 The current banker dashboard follows one earnings release through selection, checked variances, document review and a conclusion. [Microsoft example and packaged evidence](../artifacts/reviewed/events-and-documents/earnings-review.md) · [Dashboard design](dashboard-design.md#earnings-review)
 
