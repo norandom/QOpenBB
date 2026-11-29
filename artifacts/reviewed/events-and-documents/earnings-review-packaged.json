@@ -1,0 +1,46 @@
+{
+  "model": "issuer_earnings_variance@1",
+  "provider_revision": "b165ab99974f0884dcc22ca47ab29647bbdd0a86",
+  "adoption_revision": "35341c0a3698408ab31c383804baf3e32f860339",
+  "environment": "Disposable local Docker image set and isolated Chromium",
+  "source": "FMP earnings-calendar",
+  "phase_reports": {
+    "evaluate": {
+      "status": "passed",
+      "duration_ms": 24145,
+      "sha256": "8f2d69ad0ea90c00fa86dcf2b35c9e31a3f86377c5e7d501cad750345e9f618b"
+    },
+    "reopen": {
+      "status": "passed",
+      "duration_ms": 12703,
+      "sha256": "f77fd56d3e636e7a8833703072bc2ae160b5c8f1d2d56c311f9c92c65c2cb917"
+    },
+    "unavailable": {
+      "status": "passed",
+      "duration_ms": 7667,
+      "sha256": "6f0e8e5552951f1a594722118e6cca87113277b3f643f772412ee3eb5dfde2d9"
+    }
+  },
+  "reviewed_chart_sample": {
+    "workspace_source": "23d18aa9653603be062de2977723500ed149a7d0",
+    "workspace_image": "sha256:c8f749451aac9f5f54db25ca07622a8490ff7b04a5178239a916bb5be71a5e6e",
+    "sample_path": "artifacts/reviewed/events-and-documents/earnings-review-msft.png",
+    "sample_sha256": "7f337c1e1c9d79aeac15843ca2b2cf6c9df36a4e072a82f7bbaefcd09601a4d9",
+    "review_path": "artifacts/reviewed/events-and-documents/earnings-review.md",
+    "review_sha256": "95c13c3b74fcf29e4ed492aeffc51646b6a1c8e24f817d82c7e4105c962d231f"
+  },
+  "workspace_source": "61025471ece2e5432e9a7c418b86e01f7fec527c",
+  "data_api_source": "5efa7b6d24aae219a9dd80d4f61e0c6290f3368d",
+  "verified_images": {
+    "workspace": "sha256:36c63d29f09a14b36f73bb06d991b78b3d940e0b35daa8a3020ce7024a037d3b",
+    "data-api": "sha256:73e96cd9233c2f450bb15c31ca3987fdb3badb836ba4f800c0fb4c1c7a3a5061",
+    "modeling": "sha256:6257007c639ad4d9c97eac3aee51c255ffa188b3731aad31ef7986220d42d42e"
+  },
+  "checked": [
+    "EPS and revenue actuals and estimates",
+    "model verification status and source details",
+    "chart marks and source table",
+    "saved selection after service recreation",
+    "withheld findings with source values available during modeling outage"
+  ]
+}
