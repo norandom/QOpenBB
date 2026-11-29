@@ -11,7 +11,7 @@ from qopenbb_ci.publication import DIGEST, publication_inputs, publish, target_r
 from qopenbb_ci.images import sha256
 
 SERVICES = ('workspace', 'modeling')
-ASSETS = {f'{service}{suffix}' for service in SERVICES for suffix in ('.tar', '-load.json')}
+ASSETS = {f'{service}{suffix}' for service in SERVICES for suffix in ('.tar', '-load.json')} | {'data-api-image.txt'}
 
 
 def verify_transfer(directory: Path, checksum: str) -> None:
@@ -41,7 +41,7 @@ def promote(directory: Path, output: Path, namespace: str, tag: str,
     if not tag.startswith('modeling-'):
         raise ValueError('modeling release tag required')
     data_repo, separator, digest = data_api.partition('@')
-    if not separator or not data_repo.endswith('/qopenbb-data-api') or not re.fullmatch(DIGEST, digest):
+    if not separator or data_repo != f'{namespace}/qopenbb-data-api' or not re.fullmatch(DIGEST, digest):
         raise ValueError('immutable QOpenBB data API reference required')
     target_reference(data_repo, tag)
     repositories = {service: f'{namespace}/qopenbb-{service}' for service in SERVICES}
@@ -49,6 +49,8 @@ def promote(directory: Path, output: Path, namespace: str, tag: str,
         target_reference(repository, tag)
     output.mkdir(parents=True)
     verify_transfer(directory, checksum)
+    if (directory / 'data-api-image.txt').read_bytes() != (data_api + '\n').encode('ascii'):
+        raise ValueError('data API reference differs from the accepted transfer')
     loads = {service: json.loads((directory / f'{service}-load.json').read_text(encoding='utf-8'))
              for service in SERVICES}
     for service in SERVICES:

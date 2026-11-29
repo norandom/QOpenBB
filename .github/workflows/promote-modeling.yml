@@ -37,7 +37,6 @@ jobs:
       ACCEPTED_INPUTS_SHA256: ${{ inputs.accepted_inputs_sha256 }}
       ACCEPTED_REVISION: ${{ inputs.accepted_revision }}
       DATA_API_IMAGE: ${{ inputs.data_api_image }}
-      PRIOR_DATA_API_IMAGE: ghcr.io/norandom/qopenbb-data-api@sha256:79d46d09a913a1b6583ae823961ca87b9e4a6bb112739ca738567b131ca79a73
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -47,7 +46,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$DATA_API_IMAGE" = "$PRIOR_DATA_API_IMAGE"
           [[ "$RELEASE_TAG" =~ ^modeling-[A-Za-z0-9_.-]+$ ]]
           [[ "$ACCEPTED_REVISION" =~ ^[0-9a-f]{40}$ ]]
           draft="$(gh release view --json isDraft,targetCommitish -- "$RELEASE_TAG")"
@@ -60,7 +58,7 @@ jobs:
           fi
           gh release download --dir "$RUNNER_TEMP/modeling-transfer" \
             --pattern transfer-SHA256SUMS --pattern workspace.tar --pattern workspace-load.json \
-            --pattern modeling.tar --pattern modeling-load.json -- "$RELEASE_TAG"
+            --pattern data-api-image.txt --pattern modeling.tar --pattern modeling-load.json -- "$RELEASE_TAG"
       - name: Verify accepted transfer
         run: |
           python3 -c 'import sys; from pathlib import Path; from qopenbb_ci.publish_model_images import verify_transfer; verify_transfer(Path(sys.argv[1]), sys.argv[2])' \
@@ -73,6 +71,8 @@ jobs:
           set -euo pipefail
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$REGISTRY_USER" --password-stdin
           unset GHCR_TOKEN
+          [[ "$DATA_API_IMAGE" =~ ^ghcr\.io/norandom/qopenbb-data-api@sha256:[0-9a-f]{64}$ ]]
+          docker manifest inspect "$DATA_API_IMAGE" >/dev/null
           python3 -m qopenbb_ci.publish_model_images --input "$RUNNER_TEMP/modeling-transfer" --output "$RUNNER_TEMP/modeling-publication" \
             --registry-namespace ghcr.io/norandom --tag "$RELEASE_TAG" \
             --data-api-image "$DATA_API_IMAGE" --accepted-inputs-sha256 "$ACCEPTED_INPUTS_SHA256"

@@ -49,6 +49,7 @@ def checksum(directory):
 def transfer(tmp_path, monkeypatch):
     directory = tmp_path / 'transfer'
     directory.mkdir()
+    (directory / 'data-api-image.txt').write_text(DATA + '\n', encoding='ascii')
     workspace = {'org.qopenbb.service': 'workspace', 'org.qopenbb.provenance.sha256': 'b' * 64}
     for name in ('workspace', 'data_api'):
         workspace[f'org.qopenbb.source.{name}'] = 'c' * 40
@@ -94,7 +95,7 @@ def test_promotion_reuses_shared_publisher_and_retains_data_pin(transfer):
         assert report['loaded_image_id'] != report['accepted_load_image_id']
 
 
-@pytest.mark.parametrize('mutation', ['manifest', 'asset', 'service', 'load-id', 'data-pin'])
+@pytest.mark.parametrize('mutation', ['manifest', 'asset', 'service', 'load-id', 'data-pin', 'other-data-digest', 'foreign-data-repo'])
 def test_invalid_candidate_prevents_both_pushes(transfer, mutation):
     directory, output, commands = transfer
     digest = checksum(directory)
@@ -112,6 +113,10 @@ def test_invalid_candidate_prevents_both_pushes(transfer, mutation):
         content['loaded_image_id'] = 'sha256:' + '0' * 64
         path.write_text(json.dumps(content))
         digest = checksum(directory)
+    elif mutation == 'other-data-digest':
+        data = DATA.replace('a' * 64, 'c' * 64)
+    elif mutation == 'foreign-data-repo':
+        data = DATA.replace('norandom', 'other')
     else:
         data = NAMESPACE + '/qopenbb-data-api:latest'
     with pytest.raises(ValueError):
