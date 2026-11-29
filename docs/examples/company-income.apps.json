@@ -1,0 +1,30 @@
+[
+  {
+    "name": "Issuer income review",
+    "description": "Identify the issuer and inspect its three most recent annual income statements.",
+    "allowCustomization": true,
+    "groups": [
+      {"name": "Issuer", "type": "param", "paramName": "symbol", "defaultValue": "MSFT"}
+    ],
+    "tabs": {
+      "Issuer": {
+        "id": "Issuer",
+        "name": "Issuer",
+        "layout": [
+          {
+            "i": "equity_profile_fmp_obb",
+            "x": 0, "y": 0, "w": 40, "h": 15,
+            "groups": ["Issuer"],
+            "state": {"params": {"provider": "fmp", "symbol": "MSFT"}}
+          },
+          {
+            "i": "equity_fundamental_income_fmp_obb",
+            "x": 0, "y": 15, "w": 40, "h": 15,
+            "groups": ["Issuer"],
+            "state": {"params": {"provider": "fmp", "symbol": "MSFT", "period": "annual", "limit": 3}}
+          }
+        ]
+      }
+    }
+  }
+]

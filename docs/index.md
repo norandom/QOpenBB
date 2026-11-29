@@ -26,6 +26,13 @@
 - Check which images were published and what passed on those images. [Release history](prototype-delivery.md) · [Published earnings and Range checks](../verification/earnings-calendar/README.md#published-alpha)
 - Trace an individual result to its test or supporting data. [Evidence conventions](evidence.md) · [Reviewed artifacts](../artifacts/reviewed/README.md)
 
+## Build your own dashboards
+
+| What you want to do | Where to start |
+| --- | --- |
+| Create a personal dashboard or share a reusable App template | [Dashboard authoring guide](custom-dashboards.md) · [Authoring skill](../.agents/skills/qopenbb-dashboard/SKILL.md) |
+| Look up widget IDs, financial parameters and response shapes | [Data API interfaces and Swagger UI](reference/dashboard-data-api.md) |
+
 ## Develop and extend
 
 - Find planned work, dependencies and the specification that owns a change. [Roadmap](roadmap.md) · [Milestone checklists and workstreams](delivery-history.md) · [Specification ownership](../.kiro/spec-ownership.toml)

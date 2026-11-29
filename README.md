@@ -28,4 +28,10 @@ Sign in, complete the profile prompt if shown, and open **My Dashboards**. Choos
 
 Run setup again from the same directory to pull updates. Workspace and the data API default to `latest`. You can set `WORKSPACE_IMAGE`, `DATA_API_IMAGE`, and `MODELING_IMAGE` to select specific images. [Installation, storage and troubleshooting](docs/install.md)
 
+## Build your own dashboard
+
+The bundled dashboards are working examples. Start with a saved copy in Workspace, or share an App template that arranges the same data widgets around your team's research question. The data API publishes its widget catalog and OpenAPI schema on your Workspace origin.
+
+Follow the [custom dashboard guide](docs/custom-dashboards.md), explore the [data API in Swagger UI](docs/reference/dashboard-data-api.md#browse-the-schema-with-swagger-ui), or open this checkout in Codex and ask `$qopenbb-dashboard` to create a template. [Dashboard-authoring skill](.agents/skills/qopenbb-dashboard/SKILL.md)
+
 [Documentation by concern](docs/index.md) · [Company research](docs/company-research.md) · [Chart gallery](docs/chart-gallery.md)

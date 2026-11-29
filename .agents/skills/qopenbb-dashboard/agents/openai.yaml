@@ -1,0 +1,4 @@
+interface:
+  display_name: "QOpenBB Dashboard Author"
+  short_description: "Build financial dashboards from QOpenBB data widgets"
+  default_prompt: "Use $qopenbb-dashboard to build a reusable dashboard that compares a company's annual income with a FRED series."
