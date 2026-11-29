@@ -94,7 +94,7 @@ def test_full_install_uses_named_storage_and_honors_image_override(tmp_path):
                QOPENBB_SETUP_MODELING_IMAGE="modeling:from-checkout")
     dotenv = tmp_path / "empty.env"
     dotenv.touch()
-    command = ["docker", "compose", "--env-file", str(dotenv), "-f", "compose.yaml",
+    command = ["docker", "compose", "--env-file", str(dotenv), "--env-file", "deploy/setup/defaults.env", "-f", "compose.yaml",
                "-f", "deploy/setup/compose.full.yaml", "config", "--format", "json"]
     def services():
         return json.loads(subprocess.check_output(command, env=env, cwd=ROOT))["services"]
