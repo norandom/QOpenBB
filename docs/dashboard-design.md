@@ -38,6 +38,10 @@ Show the plotted category or date and first numeric value together without horiz
 
 At narrow widths, place the table immediately below the chart when keeping two columns would clip either panel. Keep the issuer-name and symbol inputs side by side inside their control row. Use full width for a second chart-and-table pair comparing a different unit or period. Put detailed evidence and methodology below the primary comparison.
 
+The Company Research Income widget shows the same three fiscal years in both panes. In the desktop capture, Apple's fiscal 2024 revenue column corresponds to the September 28 row and its USD 391.04 billion revenue. The narrow layout puts those rows directly below the chart. [Narrow-screen capture](../artifacts/reviewed/dashboard-design/company-income-mobile.png)
+
+![Company Research annual income chart beside its dated source values in USD](../artifacts/reviewed/dashboard-design/company-income-desktop.png)
+
 ## Accept a dashboard in Workspace
 
 Open the actual saved Research tab at desktop and narrow widths. Check that the chart paints, its title identifies the measure, the table is visible alongside or directly below it, and the controls fit. Compare a tooltip against the matching table row and the API response. Change the listing or period once and verify both views update. Save, reopen, and confirm the style, units and selection survive. A model dashboard must complete an actual evaluation and display the returned observations, including any explicitly withheld series.

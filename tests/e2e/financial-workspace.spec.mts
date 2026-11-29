@@ -23,14 +23,19 @@ const incomePath = "/data/api/v1/equity/fundamental/income";
 
 async function revenueCell(widget: Locator, field: string, rowIndex = 0) {
   const cell = widget.locator(`.ag-row[row-index="${rowIndex}"] [col-id="${field}"]`).first();
-  // Column virtualization requires moving the real viewport, not reading grid internals.
-  for (let step = 0; step < 25 && !(await cell.count()); step++) {
-    await widget
-      .locator(".ag-body-horizontal-scroll-viewport")
-      .evaluate((element, position) => {
-        element.scrollLeft = position;
-      }, step * 450);
-    await widget.page().waitForTimeout(60);
+  const viewport = widget.locator(".ag-center-cols-viewport");
+  // Sweep the real table viewport so AG Grid mounts offscreen columns at any card width.
+  const { width, total } = await viewport.evaluate(el => ({ width: el.clientWidth, total: el.scrollWidth }));
+  const increment = Math.max(1, Math.floor(width / 2));
+  for (let left = 0; left < total + increment; left += increment) {
+    if (await cell.isVisible()) {
+      await cell.scrollIntoViewIfNeeded();
+      if (await cell.isVisible()) break;
+    }
+    await viewport.evaluate(async (el, offset) => {
+      el.scrollLeft = offset;
+      await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    }, left);
   }
   await expect(cell).toBeVisible();
   await cell.scrollIntoViewIfNeeded();
@@ -148,39 +153,48 @@ function statementMetadata(payload: any, period: string) {
   return metadata;
 }
 
+async function displayedFiscalRow(widget: Locator, payload: any) {
+  const date = await revenueCell(widget, "period_ending");
+  const sourceDates = payload.results.map((entry: { period_ending: string }) => entry.period_ending);
+  // A saved or curated sort can display fiscal periods in a different order from FMP.
+  const readDate = async () => {
+    const observed = new Date(await date.innerText());
+    return Number.isFinite(observed.getTime()) ? observed.toISOString().slice(0, 10) : "";
+  };
+  await expect.poll(async () => sourceDates.includes(await readDate())).toBe(true);
+  const displayedDate = await readDate();
+  return payload.results.find((entry: { period_ending: string }) => entry.period_ending === displayedDate);
+}
+
 async function verifyNativeStatement(widget: Locator, payload: any, dataset: string, field: string, period: string) {
   const metadata = statementMetadata(payload, period);
   expect(metadata).toMatchObject({ dataset: `equity/fundamental/${dataset}`, provider: "fmp",
     effective_query: { symbol: "AAPL", period }, source: { endpoint: dataset === "balance" ? "balance-sheet-statement" : "cash-flow-statement" } });
   expect(metadata.fields[field]).toMatchObject({ unit: "currency", scale: 1, currency_field: "reported_currency",
     period_basis: dataset === "balance" ? "instant" : null, value_origin: "provider_observation" });
-  const row = payload.results[0];
+  const row = await displayedFiscalRow(widget, payload);
   expect(row).toMatchObject({ symbol: "AAPL", reported_currency: "USD" });
   expect(Number.isFinite(row[field])).toBe(true);
   await expect(widget.getByPlaceholder("Symbol", { exact: true })).toHaveValue("AAPL");
   await expect(widget.getByRole("button", { name: period, exact: true })).toBeVisible();
   await expect(await revenueCell(widget, "symbol")).toHaveText(row.symbol);
   await expect(await revenueCell(widget, "reported_currency")).toHaveText(row.reported_currency);
-  const date = await revenueCell(widget, "period_ending");
-  await expect.poll(async () => new Date(await date.innerText()).toISOString().slice(0, 10)).toBe(row.period_ending);
   await displayedNumber(await revenueCell(widget, field), row[field]);
   return { dataset, period, value: row[field], metadata };
 }
 
 async function verifyNativeIncome(widget: Locator, payload: any, symbol: string, period: string) {
   const metadata = incomeMetadata(payload, symbol, period);
-  const row = payload.results[0];
+  await expect(widget.getByPlaceholder("Symbol", { exact: true })).toHaveValue(symbol);
+  await expect(widget.getByRole("button", { name: period, exact: true })).toBeVisible();
+  await expect(await revenueCell(widget, "symbol")).toHaveText(symbol);
+  const row = await displayedFiscalRow(widget, payload);
   expect(row).toMatchObject({ symbol, reported_currency: "USD" });
   expect(row.fiscal_period).toMatch(period === "annual" ? /^FY$/ : /^Q[1-4]$/);
   expect(row.period_ending).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   expect(Number.isFinite(row.revenue)).toBe(true);
   expect(row.revenue).toBeGreaterThan(0);
-  await expect(widget.getByPlaceholder("Symbol", { exact: true })).toHaveValue(symbol);
-  await expect(widget.getByRole("button", { name: period, exact: true })).toBeVisible();
-  await expect(await revenueCell(widget, "symbol")).toHaveText(symbol);
   await expect(await revenueCell(widget, "reported_currency")).toHaveText(row.reported_currency);
-  const date = await revenueCell(widget, "period_ending");
-  await expect.poll(async () => new Date(await date.innerText()).toISOString().slice(0, 10)).toBe(row.period_ending);
   const revenue = await revenueCell(widget, "revenue");
   await expect.poll(async () => {
     const text = (await revenue.innerText()).replace(/[,\s$]/g, "").toUpperCase();

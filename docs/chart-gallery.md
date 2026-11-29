@@ -2,7 +2,9 @@
 
 Start with the research question, then check the units and transformation beside the chart. This gallery uses fixed historical FMP observations around January 2025 so that the same view can be inspected again. A price path, a revenue partition and an income bridge answer different questions even when their shapes look similar.
 
-The screenshots below show all 36 native chart configurations in the local candidate, using the retained historical datasets. The gallery is included in [alpha-40652638534-1](https://github.com/norandom/QOpenBB/releases/tag/alpha-40652638534-1). First-open editing, save/reopen and retained-state container recreation passed on the local candidate; see the [capture and persistence evidence](../artifacts/reviewed/chart-gallery/verification.md). Chart availability and renderer acceptance are tracked separately in [chart status](echarts-status.md).
+For a new dashboard, choose the visual and its companion table together using the [dashboard design standard](dashboard-design.md).
+
+The screenshots below show all 36 native chart configurations in the local candidate, using the retained historical datasets. The [gallery publication record](../artifacts/reviewed/chart-gallery/publication-review.md) identifies the first alpha that shipped these examples. First-open editing, save/reopen and retained-state container recreation passed on the local candidate; see the [capture and persistence evidence](../artifacts/reviewed/chart-gallery/verification.md). Chart availability and renderer acceptance are tracked separately in [chart status](echarts-status.md).
 
 | Your question | Start here |
 |---|---|
