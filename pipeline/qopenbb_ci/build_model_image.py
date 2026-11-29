@@ -26,10 +26,10 @@ def stage_modeling(root, stage):
     return copy_inputs(root, stage, MODELING_FILES)
 
 
-def build(output, cli, sdk_python):
+def build(output, cli, sdk_python, engine_container=None):
     tools = json.loads((ROOT / "pipeline/tools.lock.json").read_bytes())
     reference = tools["base_images"]["dagger_engine"]
-    env = build_environment(None, reference)
+    env = build_environment(engine_container, reference)
     with tempfile.TemporaryDirectory(prefix="qopenbb-modeling-build-") as home:
         env.update(HOME=home, USERPROFILE=home, DOCKER_CONFIG=home, XDG_CONFIG_HOME=home)
         version = subprocess.check_output([cli, "version"], env=env, text=True)
@@ -48,9 +48,10 @@ def build(output, cli, sdk_python):
         manifest = {"base": base, "runtime_inputs": inputs}
         (stage / "inputs.json").write_text(json.dumps(manifest, sort_keys=True) + "\n")
         (output / "inputs.json").write_bytes((stage / "inputs.json").read_bytes())
+        initial = verify_engine(reference, engine_container, env) if engine_container else None
         subprocess.run([cli, "run", "--", sdk_python, "-m", "qopenbb.modeling_export",
                         "--stage", stage, "--archive", archive], env=env, check=True)
-    engine = verify_engine(reference)
+        engine = verify_engine(reference, engine_container, env, initial["container_id"] if initial else None)
     observed = inspect_archive(archive)
     fingerprint = hashlib.sha256((json.dumps(inputs, sort_keys=True) + "\n").encode()).hexdigest()
     if observed["labels"].get("org.qopenbb.runtime-inputs.sha256") != fingerprint:
@@ -65,10 +66,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--dagger-cli", default="dagger")
+    parser.add_argument("--engine-container", help="Existing owner-labeled, digest-pinned Dagger engine")
     parser.add_argument("--sdk-python", default=str(ROOT / ".dagger/.venv/bin/python"))
     args = parser.parse_args()
     print(build(args.output.resolve(), str(resolve_executable(args.dagger_cli)),
-                str(resolve_executable(args.sdk_python, preserve_symlinks=True))))
+                str(resolve_executable(args.sdk_python, preserve_symlinks=True)), args.engine_container))
 
 
 if __name__ == "__main__":
