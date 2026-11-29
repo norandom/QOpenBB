@@ -30,6 +30,7 @@
 
 | What you want to do | Where to start |
 | --- | --- |
+| Choose a chart and pair it with an evidence table | [Dashboard design standard](dashboard-design.md) · [Chart gallery](chart-gallery.md) |
 | Create a personal dashboard or share a reusable App template | [Dashboard authoring guide](custom-dashboards.md) · [Authoring skill](../.agents/skills/qopenbb-dashboard/SKILL.md) |
 | Look up widget IDs, financial parameters and response shapes | [Data API interfaces and Swagger UI](reference/dashboard-data-api.md) |
 

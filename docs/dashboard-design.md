@@ -1,0 +1,43 @@
+# Design a financial dashboard
+
+The opening view should answer one research question. Give the main finding a chart and put the observations that support it in a table beside it. For example, annual revenue calls for fiscal-year columns next to the fiscal period ends, reported currency and revenues. Put issuer identity and links to filings below that pair. A screen of statement fields makes the reader reconstruct the comparison.
+
+## Choose a visualization by question
+
+| Research question | Default visual | What the adjacent table must show |
+| --- | --- | --- |
+| How did a price, yield or macro series move over time? | Line, with dates in chronological order and gaps for missing observations | Date, series, value, units and any adjustment basis |
+| How do quarterly or annual results compare? | Grouped columns for discrete periods and comparable series | Fiscal period end, metric, reported amount and currency |
+| Which issuers or strategies ranked highest? | Horizontal bars sorted by the metric, with a zero baseline | Rank, issuer, value and comparison window |
+| How is a holding nested within a portfolio? | Sunburst for a meaningful path such as portfolio → sector → holding. Each ring adds one level | Full path, leaf exposure, parent total and share of parent |
+| Where is portfolio exposure concentrated at one date? | Treemap sized by nonnegative exposure or weight. Color may encode a separately labeled return or valuation ratio | Holding, group, exposure, portfolio weight, as-of date and color metric |
+| Where did money or an allocation go? | Sankey when each link has a source, destination and amount in a common unit. Label calculated allocations explicitly | Source, destination, amount, period and any residual needed to reconcile a node |
+| How did composition or mix change? | Stacked columns for additive amounts, or 100% stacked columns for shares | Component amounts, totals and the denominator used for shares |
+| What explains the change between two totals? | Waterfall when opening value plus signed contributions equals closing value | Opening value, each signed contribution and closing value |
+| How dispersed are outcomes? | Histogram for one distribution, box plot for comparisons, range bars for explicit low/high pairs | Bin bounds and counts, quantiles and sample size, or the actual low/high values |
+| Is there a relationship between two measurements? | Scatter; use bubbles only for a meaningful third nonnegative measure | Observation ID, both coordinates, units and optional size measure |
+| Where are unusually large or small values concentrated? | Heatmap for a rectangular matrix with a common color scale | Row key, column key and numeric cell value |
+| How does a model's conclusion follow from its inputs? | Lines for indexed paths or daily returns; bars for a common-window difference | Run or selection, observation dates, inputs and matching output values |
+| Which filings or events explain a change? | Dated event markers or an ordered event list alongside the financial series | Event date, description, issuer and document link |
+
+Use area for a magnitude whose baseline matters. For a single market quote use a labeled value and timestamp; a trend needs multiple observations. Different units generally deserve separate aligned charts. Label both axes explicitly if a combination chart genuinely needs a second scale. The [chart gallery](chart-gallery.md) shows native styles, sample data and interpretations.
+
+## Choose the denominator before choosing the shape
+
+A sunburst works when the reader needs to follow a path through levels. A treemap works when the reader needs to spot the largest allocations across many holdings. Give each leaf one parent and size it once. In a $100m long-only portfolio, a $12m holding occupies 12% of the treemap. If its sector totals $30m, that same holding is 40% of its sector. Label the denominator in the table and tooltip. A P/E multiple or profit margin can drive a labeled color scale. Use a sorted bar or dot plot when comparing those ratios is the main question. For a long/short book, label gross absolute exposure explicitly or split the long and short sides.
+
+A Sankey needs measured transfers or a reproducible allocation rule. For example, revenue can branch into cost of revenue and gross profit for the same issuer and fiscal period. Label this as a derived revenue allocation. Verify incoming and outgoing amounts at every intermediate node and identify rounding or unallocated amounts. Keep direction explicit and link widths nonnegative. The gallery includes working [Sankey](chart-gallery.md#sankey), [sunburst](chart-gallery.md#sunburst) and [treemap](chart-gallery.md#treemap) examples.
+
+Stack bars when the components are mutually exclusive, measured in the same units and add to a meaningful total. Keep series order and colors stable across periods. Use ordinary stacks when the size of the total matters and 100% stacks when the question is about mix. Show the absolute total beside every normalized stack and leave a zero-denominator share undefined. Use separate lines for prices, yields or returns over time. For component-by-component comparisons across periods, grouped bars give each series a common baseline.
+
+## Lay out the chart and its evidence
+
+Use the golden ratio as a starting proportion for the usable content width. Give the chart about 62% and the table 38%. On a 40-column desktop grid that is approximately **25 columns for the chart and 15 for the table**. A native widget can use the same proportions internally and share its controls and query. Give both panels a common top edge. Size their height for the labels and the number of observations a reader must compare.
+
+Show the plotted category or date and numeric columns first in the table. Keep period, unit and currency visible where they can vary. Both panels must respond to the same issuer, date window, provider and filters. For derived results show the plotted result and enough inputs or a clear formula to reproduce it. A missing observation stays missing in both panels.
+
+At narrow widths, place the table immediately below the chart when keeping two columns would clip either panel. Keep the issuer-name and symbol inputs side by side inside their control row. Use full width for a second chart-and-table pair comparing a different unit or period. Put detailed evidence and methodology below the primary comparison.
+
+## Accept a dashboard in Workspace
+
+Open the actual saved Research tab at desktop and narrow widths. Check that the chart paints, its title identifies the measure, the table is visible alongside or directly below it, and the controls fit. Compare a tooltip against the matching table row and the API response. Change the listing or period once and verify both views update. Save, reopen, and confirm the style, units and selection survive. A model dashboard must complete an actual evaluation and display the returned observations, including any explicitly withheld series.

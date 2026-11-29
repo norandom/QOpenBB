@@ -464,6 +464,36 @@ async function comparisonTerms(widget: Locator, value: string, label: string) {
   await input.press("Escape");
 }
 
+async function expectAdjacentCompanyFields(widget: Locator) {
+  const row = widget.locator("[data-company-fields]");
+  const page = widget.page();
+  const viewport = page.viewportSize()!;
+  try {
+    await page.setViewportSize({ width: 320, height: viewport.height });
+    await widget.scrollIntoViewIfNeeded();
+    await expect(async () => {
+      const geometry = await row.evaluate(element => {
+        const rectangles = (selector: string) => Array.from(element.querySelectorAll(selector),
+          node => node.getBoundingClientRect().toJSON());
+        return { width: element.clientWidth, contentWidth: element.scrollWidth,
+          labels: rectangles("label"), fields: rectangles("input[role=combobox]") };
+      });
+      expect(geometry.width).toBeGreaterThan(0);
+      expect(geometry.width).toBeLessThan(320);
+      expect(geometry.contentWidth).toBe(geometry.width);
+      for (const pair of [geometry.labels, geometry.fields]) {
+        expect(pair).toHaveLength(2);
+        expect(pair[0].width).toBeGreaterThan(0);
+        expect(pair[1].width).toBeGreaterThan(0);
+        expect(pair[0].right).toBeLessThanOrEqual(pair[1].left);
+        expect(Math.abs(pair[0].top - pair[1].top)).toBeLessThan(1);
+      }
+    }).toPass({ timeout: 10000 });
+  } finally {
+    await page.setViewportSize(viewport);
+  }
+}
+
 async function symbolGroup(widget: Locator, create: boolean, name = "Group 1") {
   // Scope to Symbol: Income also retains independent Period/Limit group triggers.
   const host = widget.locator("[data-company-fields]");
@@ -1230,6 +1260,7 @@ test("Company Research real FMP analyst choices template portability and retaine
       await expect(widget(page, "company_research").getByLabel("Peer period", { exact: true })).toBeVisible();
       url = page.url();
       const profile = widget(page, profileId);
+      await expectAdjacentCompanyFields(page.locator("#workarea [data-widget-id]").first());
       const originalAapl = new Map<string, any>();
       for (const id of primaryIds) {
         const panel = widget(page, id);

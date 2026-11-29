@@ -89,7 +89,8 @@ function points(value: string) {
 
 async function datedTable(region: Locator, label: string, headers: string[], expected: string[][]) {
   const summary = region.locator("summary").filter({ hasText: new RegExp("^" + label + "$") });
-  await summary.press("Enter");
+  await expect(summary.locator("..")).toHaveAttribute("open", "");
+  await summary.focus();
   await expect(summary).toBeFocused();
   const scroll = region.getByRole("region", { name: label, exact: true });
   await summary.press("Tab");
@@ -102,6 +103,8 @@ async function datedTable(region: Locator, label: string, headers: string[], exp
     elements.map(row => Array.from(row.querySelectorAll("th,td"), cell => cell.textContent)))).toEqual(expected);
   await summary.press("Enter");
   await expect(table).toBeHidden();
+  await summary.press("Enter");
+  await expect(table).toBeVisible();
 }
 
 type ChartSeries = { label: string; rows: [string, string, string][] };
@@ -109,6 +112,20 @@ type ChartSeries = { label: string; rows: [string, string, string][] };
 async function chart(region: Locator, label: string, source: string, unit: string, expected: ChartSeries[]) {
   const figure = region.getByRole("figure", { name: label, exact: true });
   await expect(figure.locator("figcaption")).toContainText(source);
+  const pair = figure.locator("../..");
+  await expect(pair.getByRole("table").first()).toBeVisible();
+  const geometry = await pair.evaluate(element => {
+    const [plot, evidence] = Array.from(element.children, child => child.getBoundingClientRect());
+    const breakpoint = parseFloat(getComputedStyle(document.documentElement).fontSize) * 48;
+    return { wide: element.clientWidth >= breakpoint, sideBySide: evidence.left >= plot.right,
+      stacked: evidence.top >= plot.bottom, ratio: plot.width / evidence.width };
+  });
+  if (geometry.wide) {
+    expect(geometry.sideBySide).toBe(true);
+    expect(geometry.ratio).toBeCloseTo(1.618, 1);
+  } else {
+    expect(geometry.stacked).toBe(true);
+  }
   if (expected.length > 1) {
     const type = region.getByRole("combobox", { name: label + " type", exact: true });
     await type.press("Tab");

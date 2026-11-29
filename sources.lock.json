@@ -4,7 +4,7 @@
   "workspace": {
     "repository": "https://github.com/norandom/openbb-workspace.git",
     "upstream": "https://github.com/OpenBB-finance/workspace.git",
-    "revision": "0fc574652aa588aeadebc3e7c3c190db6a702564",
+    "revision": "44592efbbe3c210406fd691ccd4812fe7ff569ed",
     "branch_at_acquisition": "main",
     "build_variant": "full",
     "local_checkout": "vendor/workspace",

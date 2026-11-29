@@ -1,7 +1,7 @@
 [
   {
     "name": "Issuer income review",
-    "description": "Identify the issuer and inspect its three most recent annual income statements.",
+    "description": "Compare the last three reported annual revenues in a column chart. Inspect the listing and underlying statements for context.",
     "allowCustomization": true,
     "groups": [
       {"name": "Issuer", "type": "param", "paramName": "symbol", "defaultValue": "MSFT"}
@@ -12,16 +12,29 @@
         "name": "Issuer",
         "layout": [
           {
-            "i": "equity_profile_fmp_obb",
-            "x": 0, "y": 0, "w": 40, "h": 15,
+            "i": "equity_fundamental_income_fmp_obb",
+            "x": 0, "y": 0, "w": 40, "h": 18,
             "groups": ["Issuer"],
-            "state": {"params": {"provider": "fmp", "symbol": "MSFT"}}
+            "state": {
+              "params": {"provider": "fmp", "symbol": "MSFT", "period": "annual", "limit": 3},
+              "storage": {"showSourceTable": true},
+              "chartView": {
+                "enabled": true, "chartType": "groupedColumn", "ignoreCellRange": false,
+                "cellRangeCols": {"groupedColumn": ["period_ending", "revenue"]}
+              },
+              "chartModel": {
+                "modelType": "range", "chartType": "groupedColumn",
+                "cellRange": {"columns": ["period_ending", "revenue"]},
+                "chartOptions": {"bar": {"title": {"enabled": true, "text": "Annual revenue by fiscal year end (reported currency)"}}}
+              },
+              "columnState": {"default": [{"colId": "period_ending", "sort": "asc"}, {"colId": "revenue"}, {"colId": "reported_currency"}]}
+            }
           },
           {
-            "i": "equity_fundamental_income_fmp_obb",
-            "x": 0, "y": 15, "w": 40, "h": 15,
+            "i": "equity_profile_fmp_obb",
+            "x": 0, "y": 18, "w": 40, "h": 12,
             "groups": ["Issuer"],
-            "state": {"params": {"provider": "fmp", "symbol": "MSFT", "period": "annual", "limit": 3}}
+            "state": {"params": {"provider": "fmp", "symbol": "MSFT"}}
           }
         ]
       }

@@ -69,6 +69,7 @@ PROBE = '''
 import json
 import os
 import time
+import sys
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -90,7 +91,8 @@ token = jwt.encode(
     headers={"kid": "smoke", "typ": "qfm-identity"},
 )
 with urlopen(Request(url, headers={"Authorization": "Bearer " + token}), timeout=2) as response:
-    assert len(json.load(response)["models"]) == 6
+    methods = [(item["model_id"], item["method_version"]) for item in json.load(response)["models"]]
+assert sorted(methods) == sorted(tuple(item) for item in json.loads(sys.argv[1]))
 assert (os.getuid(), os.getgid()) == (10001, 10001)
 assert not {"FMP_API_KEY", "FRED_API_KEY"}.intersection(os.environ)
 assert os.environ["QOPENBB_MODEL_DATA_ORIGIN"] == "http://data-api:6900"
@@ -110,13 +112,15 @@ def test_loaded_modeling_image_serves_authenticated_discovery():
     assert config['Labels']['org.qopenbb.runtime-lock.sha256'] == hashlib.sha256(
         (ROOT / PACKAGING / 'uv.lock').read_bytes()).hexdigest()
 
+    catalog = json.loads((ROOT / 'contracts/modeling/v1/descriptors.json').read_bytes())
+    expected_methods = json.dumps([(item['model_id'], item['method_version']) for item in catalog['models']])
     cid = docker('run', '-d', '--network', 'none', '-e', 'QFM_IDENTITY_CURRENT_KID=smoke', '-e',
                  'QFM_IDENTITY_CURRENT_SECRET=disposable-modeling-image-check-secret', IMAGE).stdout.strip()
     try:
         deadline = time.monotonic() + 20
         while True:
             try:
-                docker('exec', cid, 'python', '-c', PROBE)
+                docker('exec', cid, 'python', '-c', PROBE, expected_methods)
                 break
             except subprocess.CalledProcessError as error:
                 if time.monotonic() >= deadline:
