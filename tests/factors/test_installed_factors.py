@@ -18,7 +18,7 @@ from qopenbb_data.modeling.service.run_store import FileRunStore
 
 def test_production_registry_binds_all_six_exact_versions():
     registry, bindings = installed_methods()
-    keys = {(name, "1") for name in EXAMPLES} | {("proxy_comparison", "2")}
+    keys = {(name, "1") for name in EXAMPLES} | {("proxy_comparison", "2"), ("issuer_earnings_variance", "1")}
     assert {
         (item.model_id, item.method_version) for item in registry.descriptors()
     } == keys

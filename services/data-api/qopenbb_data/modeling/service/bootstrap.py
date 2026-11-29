@@ -12,6 +12,7 @@ from ..contracts.descriptors import OutputDescriptor
 from ..contracts.inputs import AssumptionSet, InputSnapshot
 from ..models.factors.comparison import ProxyComparisonModel
 from ..models.factors.diagnostics import TimingStudyModel
+from ..models.factors.earnings_variance import EarningsVarianceModel
 from ..models.factors.fcf_yield import FcfYieldModel, resolve_fcf_inputs
 from ..models.factors.method_inputs import price_window
 from ..models.factors.momentum import MomentumModel
@@ -23,6 +24,7 @@ from ..models.protocol import Model
 from ..models.registry import ModelRegistry
 from ..validation.lifecycle import Calculate
 from ..validation.rules import Rule, RuleContext
+from ..verification.factors.earnings_variance_reference import earnings_variance_reference
 from ..verification.factors.etf import (
     comparison_reference,
     momentum_reference,
@@ -175,6 +177,7 @@ def _factor(
 _COMPARISON = ProxyComparisonModel()
 _RETROSPECTIVE = RetrospectiveComparisonModel()
 _TIMING = TimingStudyModel()
+_EARNINGS = EarningsVarianceModel()
 _INSTALLED_METHODS = (
     _factor(
         MomentumModel(),
@@ -192,6 +195,10 @@ _INSTALLED_METHODS = (
         RealYieldModel(), regime_reference, WINDOW_SIZE - 1, select=resolve_yield_inputs
     ),
     _factor(FcfYieldModel(), issuer_reference, 1, select=resolve_fcf_inputs),
+    _factor(
+        _EARNINGS, earnings_variance_reference, 1,
+        input_issues=_EARNINGS.input_issues, calculate=_EARNINGS.calculate_subset,
+    ),
     _factor(
         _COMPARISON,
         comparison_reference,

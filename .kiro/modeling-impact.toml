@@ -143,6 +143,29 @@ selectors = ["tests/factors/test_retrospective.py::test_saved_run_replays_exact_
   "tests/factors/test_story_preflight.py::test_preflight_verifies_live_wire_shape"]
 
 [[mapping]]
+ids = ["model:issuer_earnings_variance@1", "rule:eligible_inputs.eps_variance@1", "rule:eligible_inputs.revenue_variance@1"]
+criteria = ["1.1", "1.2", "2.1", "2.3", "2.5", "5.1", "5.2", "6.2"]
+paths = [
+  "services/data-api/qopenbb_data/modeling/models/factors/earnings_variance.py",
+  "services/data-api/qopenbb_data/modeling/verification/factors/earnings_variance_reference.py",
+  "services/data-api/qopenbb_data/modeling/models/factors/method_inputs.py",
+  "services/data-api/qopenbb_data/modeling/models/protocol.py",
+  "services/data-api/qopenbb_data/modeling/models/registry.py",
+  "services/data-api/qopenbb_data/modeling/contracts/*.py",
+  "services/data-api/qopenbb_data/modeling/validation/*.py",
+  "services/data-api/qopenbb_data/modeling/verification/reference.py",
+  "services/data-api/qopenbb_data/modeling/service/bootstrap.py",
+  "tests/factors/test_earnings_variance.py",
+]
+selectors = [
+  "tests/factors/test_earnings_variance.py::test_signed_earnings_variance_saves_exact_outputs_and_owner_scope",
+  "tests/factors/test_earnings_variance.py::test_earnings_variance_withholds_a_mismatched_candidate",
+  "tests/factors/test_earnings_variance.py::test_earnings_variance_withholds_when_the_selected_source_cannot_be_bound",
+  "tests/factors/test_earnings_variance.py::test_earnings_variance_withholds_an_invalid_pair_independently",
+  "tests/factors/test_earnings_variance.py::test_decimal_bounds_and_sign",
+]
+
+[[mapping]]
 ids = ["model:timing_study@1", "rule:eligible_inputs.rising_hit_rate@1", "rule:eligible_inputs.rising_slugging@1", "rule:eligible_inputs.falling_hit_rate@1", "rule:eligible_inputs.falling_slugging@1", "rule:eligible_inputs.study_drawdown@1"]
 criteria = ["1.1", "1.2", "2.1", "2.3", "2.5", "5.1", "5.2", "6.2"]
 paths = [
