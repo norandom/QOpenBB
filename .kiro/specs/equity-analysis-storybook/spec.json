@@ -1,9 +1,9 @@
 {
   "feature_name": "equity-analysis-storybook",
   "created_at": "2026-11-29T18:44:49+00:00",
-  "updated_at": "2026-11-29T18:57:17+00:00",
+  "updated_at": "2026-11-30T00:00:00+00:00",
   "language": "en",
-  "phase": "design-generated",
+  "phase": "tasks-generated",
   "approvals": {
     "requirements": {
       "generated": true,
@@ -11,12 +11,49 @@
     },
     "design": {
       "generated": true,
-      "approved": false
+      "approved": true
     },
     "tasks": {
-      "generated": false,
+      "generated": true,
       "approved": false
     }
   },
-  "ready_for_implementation": false
+  "ready_for_implementation": false,
+  "requirements_approval": {
+    "date": "2026-11-30",
+    "source": "Owner confirmed approval of the requirements in conversation."
+  },
+  "requirements_amendment": {
+    "status": "approved",
+    "date": "2026-11-30",
+    "section": "requirements.md, First-delivery scope",
+    "source": "Owner approved in conversation: 4.2 yield history and 5.3 projected comparison deferred; 4.3 attribution fixture-only; 4.5 trailing period is the latest completed fiscal year."
+  },
+  "design_review": {
+    "status": "go with conditions; 9 conditions applied; confirmation check found 2 partly applied and 9 leftovers, since corrected; corrections not re-checked",
+    "date": "2026-11-30",
+    "mode": "independent",
+    "rounds": 3,
+    "reviewer_model": "Claude subagent, fresh context; gpt-6.2-astra unavailable in this harness",
+    "record": "design-review.md"
+  },
+  "design_approval": {
+    "date": "2026-11-30",
+    "scope": "Owner approved the third design draft in conversation, knowing the final corrections were not independently re-checked; task generation only, no implementation authorization."
+  },
+  "tasks_review": {
+    "status": "passed",
+    "date": "2026-11-30",
+    "mode": "independent",
+    "rounds": 2,
+    "reviewer_model": "Claude subagent, fresh context; gpt-6.2-astra unavailable in this harness",
+    "record": "First round NEEDS_FIXES with 16 plan-local fixes; second round PASS. Five non-blocking wording nits from the second round were applied afterwards and not re-reviewed."
+  },
+  "acceptance_issuer": {
+    "listing": "SAP.DE",
+    "date": "2026-11-30",
+    "peers": ["Oracle", "Salesforce", "Workday", "ServiceNow"],
+    "second_issuer": "ExxonMobil",
+    "source": "Owner decisions in conversation; recorded in design.md."
+  }
 }

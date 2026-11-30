@@ -65,6 +65,17 @@ The method follows the corporate-finance skill's sequence of identifying the dec
 5. For each material result, the saved analysis shall identify the snapshot, method, assumptions and rule versions and expose the independently calculated value, production value, difference and unit-specific tolerance before display rounding. An unresolved arithmetic mismatch shall withhold verification even if an analyst approves a policy exception. Changes to evidence, method or assumptions shall produce a new run for affected results.
 6. When the modeling service or a refresh fails, the analyst shall see which source observations are still available, the dates of any stale observations and which findings require reevaluation. A fresh authenticated reopen after service recreation shall restore the frozen run, assumptions, linking groups and analyst-owned peer identities, order and rationales. Reopening a configuration alone shall not establish that its underlying observations were frozen.
 
+## First-delivery scope
+
+**Amendment approved by the owner on 2026-11-30.** In the first delivery a real issuer shows a current-date FCF yield only. Two clauses are deferred and two are narrowed.
+
+1. **Deferred: the historical yield series in 4.2.** No populated historical series is delivered or tested. Each real historical point shows a specific withholding reason, normally missing publication evidence for the market value. A year-end price paired with a filing published later is withheld, not labeled retrospective.
+2. **Deferred: the projected peer comparison in 5.3.** Peers receive no forecast, and the forecast benchmark is withheld with that reason.
+3. **Narrowed: the attribution of a change in yield in 4.3.** It is verified on a controlled fixture of two dated yields and is not populated for real issuers, which have a single dated yield.
+4. **Narrowed: the trailing twelve-month period in 4.5.** It means the issuer's latest completed fiscal year. Trailing periods built from interim filings are verified on one retained half-year and first-quarter pair.
+
+The five historical and three forecast fiscal years in 6.4 apply to the statements, drivers and scenario yields of the subject issuer. The deferred clauses need publication evidence for historical market value, or a separately approved retrospective method, and peer forecasts; they belong to a later delivery. [Design scope and reviews](design.md)
+
 ## Ownership and release boundary
 
 This specification governs the integrated equity research journey. The provider layer supplies source facts and availability evidence, the versioned modeling service owns calculations and independent checks, and the dashboard skill organizes the model outputs into a single deliverable. Earnings releases, transcripts and news can qualify a driver or assumption when linked to the issuer and relevant period. The existing DCF/WACC, transaction valuation, and specialized sector requirements retain their own scope. Issuer selection, peer examples and scenario assumptions for acceptance are design decisions subject to the approved requirements. [Investment-analysis contract](../analyst-workspace/investment-analysis-contract.md) · [Input readiness](../analyst-workspace/research-readiness-reconciliation.md) · [Modeling contract](../../../docs/modeling-contract.md)
