@@ -23,7 +23,7 @@ Lanes B and D may overlap the others. Lane D tasks start when their declared dep
 
 ## Tasks
 
-- [ ] 1. Foundation: ownership inventory and frozen contracts
+- [x] 1. Foundation: ownership inventory and frozen contracts
 - [x] 1.1 Register storybook ownership and planned checks
   - Add the new modeling paths, the v2 pipeline generator, the evidence directory and the Workspace widget directory to the maintained inventory with this specification as owner, and record documented exclusions for tests, evidence files and generated v2 documents.
   - Add planned capability entries for the six requirement sections to the breadth map, each marked planned and linked to its criteria.
@@ -50,7 +50,7 @@ Lanes B and D may overlap the others. Lane D tasks start when their declared dep
   - Caps: evidence contracts.
   - _Requirements: 1.3_
 
-- [ ] 1.5 Define the revision, peer, finding and chapter row contracts
+- [x] 1.5 Define the revision, peer, finding and chapter row contracts
   - A revision stores owner, parent, bundle, decision instant, ordered peers, scenario drivers, rule versions, child references, status and dependency fingerprints.
   - A peer entry stores listing and share class, rationale, operating comparability, financial period, accounting basis, as-of date and its comparability qualifiers. A finding stores links to the separating factor's benchmark row, the spread, one statement-level driver row and a counter-explanation or open question.
   - A row stores issuer, period, actual or forecast status, measure, basis, value or withholding reason, unit, checks, qualifiers, trace and evidence references, and its origin.
@@ -593,4 +593,7 @@ The populated historical yield series in 4.2 and the projected peer comparison i
 - Task 5.5: the source ID of a never-evaluated parent has the same form as an output fingerprint. Resolve drill-down through the request or manifest, not the run store. The plan must generate withholding reasons deterministically from the failed check, since the wording enters the row identity.
 - Tasks 2.1 and 2.2: the candidate class is fixed to `CandidateResult` in `validation/lifecycle.py`, `service/execution_worker.py` and `service/execution.py` (`result_type=CandidateResult`), so both tasks must parameterise it, not only the run and output classes. The installed `resolve_outputs` builds v1 outputs and drops the context; only `verify_outputs` keeps it. Task 2.2 should also test that a context the candidate stated survives withholding by a rule and by a reference mismatch.
 - Task 3.3: a withheld v2 output may have a null context. Build the null row's context from the descriptor unit and the parent slice, with quantity "unknown". Scenario and actual-or-forecast status are not in a run or its output context; read them from the child's slice.
-
+- Contract freeze, 2026-12-05: `modeling_v2_inputs@2`, `modeling_v2_results@2`, `equity_evidence@1` and `equity_revision@1` are frozen. `tests/factors/test_frozen_contract_versions.py` pins each family's schema digest; a shape change fails it until the family's version moves, and that is a controller decision. Row and fact identities are pinned by golden IDs.
+- Every new modeling `.py` file must be added to `RUNTIME_FILES` in `pipeline/qopenbb_ci/runtime_inputs.py` in the same task, or the packaged modeling service fails on import. `tests/delivery/test_modeling_image.py` and `tests/delivery/test_data_image.py` check this and are part of the regression run.
+- Importing the worker now loads the v2 contract modules, which adds about 80 ms to each child start, v1 evaluations included (measured in the task 2.1 review). Accepted as a known cost.
+- Tasks 5.2 and 8.9 must call `require_explained_peer_removals` with the real parent revision before saving an edit and test the refusal. A revision holds at most base, upside and downside scenarios, so the unfunded shortfall of task 7.10 is a driver edit inside one of them. Task 3.3 must build predecessor rows through validation, not `model_copy`, or the transport refuses the row.
