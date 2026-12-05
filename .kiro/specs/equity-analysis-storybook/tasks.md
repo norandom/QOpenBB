@@ -96,7 +96,7 @@ Lanes B and D may overlap the others. Lane D tasks start when their declared dep
   - _Requirements: 6.5_
 
 - [ ] 3. Frozen evidence resolution and verified predecessors
-- [ ] 3.1 Store immutable owner-scoped evidence bundles
+- [x] 3.1 Store immutable owner-scoped evidence bundles
   - Save and load a bundle by ID under its owner, reusing the exclusive-publication primitive of the run store.
   - Done: a saved bundle reloads identically; a second write to the same ID fails; another owner receives the same error as for a missing bundle.
   - Caps: evidence store.
@@ -599,3 +599,4 @@ The populated historical yield series in 4.2 and the projected peer comparison i
 - Tasks 5.2 and 8.9 must call `require_explained_peer_removals` with the real parent revision before saving an edit and test the refusal. A revision holds at most base, upside and downside scenarios, so the unfunded shortfall of task 7.10 is a driver edit inside one of them. Task 3.3 must build predecessor rows through validation, not `model_copy`, or the transport refuses the row.
 - Task 2.2 left the installed child job v1-only on purpose: `service/evaluation.py` calls `evaluate_run` with the v1 classes, so a v2 method through it ends in `execution_failed` (pinned by `test_installed_v1_job_refuses_a_v2_method_instead_of_downgrading_it`). Task 3.2 needs its own child job that passes `CandidateResultV2`, `OutputResultV2` and `ModelRunV2`, and a v2 form of the partial-eligibility withheld candidates. The reference checks only the value; the context is stated by the method and sealed by the fingerprint.
 - Task 2.3 names v2 run files `{run id}.v2.json` and v1 files `{run id}.json`, so the two stores cannot collide even on one directory. Task 2.5 must still build the v2 store on its own directory, `FileRunStore(<QOPENBB_MODEL_RUN_DIR>/v2, ModelRunV2)`, and test that directory. The v1 root must already exist, because missing parents are created without mode 0700.
+- Task 3.1 wiring for later tasks: build the store as `FileEvidenceStore(<QOPENBB_MODEL_RUN_DIR>/evidence)` with the parent already present, and test that directory at application start. Each owner has a separate bundle ID space, so always load a bundle under the calling principal. Map `BundleNotFound` to 404 like `RunNotFound`, catch `BundleExists` before `EvidenceStoreError`, and keep the blocking write (up to 64 MiB with fsync) off the event loop.
