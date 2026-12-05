@@ -39,8 +39,10 @@ from .acquisition import DataApiSnapshotSource
 from .execution import CapacityGate, ExecutionLimits
 from .http import create_model_app
 from .identity import IdentityVerifier
+from .issuer_bootstrap import installed_issuer_methods, open_v2_run_store
 from .orchestrator import MethodBinding, Orchestrator
 from .run_store import FileRunStore
+from .runs_v2_http import create_v2_app
 
 
 def _restore_reference(
@@ -235,15 +237,18 @@ def installed_methods() -> tuple[ModelRegistry, dict[tuple[str, str], MethodBind
 def create_app() -> FastAPI:
     """Serve installed methods on a listener reserved for the Workspace bridge."""
     registry, bindings = installed_methods()
-    store = FileRunStore(os.environ.get("QOPENBB_MODEL_RUN_DIR", "./data/modeling"))
+    run_root = os.environ.get("QOPENBB_MODEL_RUN_DIR", "./data/modeling")
+    store = FileRunStore(run_root)
+    v2_store = open_v2_run_store(run_root)
     source = DataApiSnapshotSource(
         os.environ.get("QOPENBB_MODEL_DATA_ORIGIN", "http://data-api:6900")
     )
     # Every executor this listener mounts must receive this gate, so v1 and v2 children share one slot.
     gate = CapacityGate()
     service = Orchestrator(registry, bindings, store, snapshot_source=source, gate=gate)
+    verifier = IdentityVerifier.from_env()
     app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
-    app.mount(
-        "/modeling/v1", create_model_app(service, registry, IdentityVerifier.from_env())
-    )
+    app.mount("/modeling/v1", create_model_app(service, registry, verifier))
+    # v2 only lists methods and reopens saved runs; no route accepts a resolved request.
+    app.mount("/modeling/v2", create_v2_app(v2_store, installed_issuer_methods()[0], verifier))
     return app

@@ -31,6 +31,9 @@ RUNTIME_FILES = frozenset('services/data-api/' + name for name in (
     'qopenbb_data/modeling/service/run_store_transport.py',
     'qopenbb_data/modeling/service/run_store_worker.py',
     'qopenbb_data/modeling/service/evidence_store.py',
+    'qopenbb_data/modeling/service/issuer_bootstrap.py',
+    'qopenbb_data/modeling/service/v2_discovery.py',
+    'qopenbb_data/modeling/service/runs_v2_http.py',
     'qopenbb_data/modeling/service/widget_projection.py',
     'qopenbb_data/modeling/service/widget_discovery.py',
     'qopenbb_data/modeling/service/__init__.py',
@@ -54,6 +57,8 @@ RUNTIME_FILES = frozenset('services/data-api/' + name for name in (
     'qopenbb_data/modeling/models/protocol.py',
     'qopenbb_data/modeling/models/protocol_v2.py',
     'qopenbb_data/modeling/models/registry.py',
+    'qopenbb_data/modeling/models/issuer/__init__.py',
+    'qopenbb_data/modeling/models/issuer/fixture_sum.py',
     'qopenbb_data/modeling/models/factors/__init__.py',
     'qopenbb_data/modeling/models/factors/sessions.py',
     'qopenbb_data/modeling/models/factors/method_inputs.py',
@@ -83,7 +88,9 @@ RUNTIME_FILES = frozenset('services/data-api/' + name for name in (
     'qopenbb_data/modeling/verification/factors/regime_reference.py',
     'qopenbb_data/modeling/verification/factors/timing_inputs.py',
     'qopenbb_data/modeling/verification/factors/timing_reference.py',
-    'qopenbb_data/modeling/verification/factors/__init__.py')) | frozenset({
+    'qopenbb_data/modeling/verification/factors/__init__.py',
+    'qopenbb_data/modeling/verification/issuer/__init__.py',
+    'qopenbb_data/modeling/verification/issuer/fixture_sum_reference.py')) | frozenset({
         'contracts/widgets.json', 'contracts/apps.json',
         'contracts/gallery/data.json', 'contracts/gallery/catalog.json',
         'docs/reference/provider-coverage.json'})
