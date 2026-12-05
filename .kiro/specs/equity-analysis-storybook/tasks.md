@@ -1,6 +1,6 @@
 # Equity analysis storybook tasks
 
-Task plan generated on 2026-11-30 from the approved [requirements](requirements.md) and [design](design.md). It awaits owner approval. No task is authorized for implementation until then. The plan delivers the five slices of the design in order: the v2 prototype with its disproof tests, evidence capture and storage, the reconciled historical issuer, drivers and forecast, then yields and peer review.
+Task plan generated on 2026-11-30 from the approved [requirements](requirements.md) and [design](design.md). The owner approved it on 2026-12-05 and authorized implementation by Claude Opus subagents at high or xhigh effort. The plan delivers the five slices of the design in order: the v2 prototype with its disproof tests, evidence capture and storage, the reconciled historical issuer, drivers and forecast, then yields and peer review.
 
 ## Completion rules and execution lanes
 
