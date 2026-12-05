@@ -8,19 +8,36 @@ import sys
 from pydantic import ValidationError
 
 from ..contracts.inputs import AssumptionSet, InputSnapshot
+from ..contracts.v2.inputs import InputSnapshotV2
 from ..models.protocol import CandidateResult, Model
+from ..models.protocol_v2 import CandidateResultV2
 from .execution import _WORKER_FAILURES, ExecutionError
 from .execution_decimal import UnsupportedNumericConversion
 from .execution_transport import MAX_RESULT_BYTES
 
 _EXIT_CODES = {code: status for status, code in _WORKER_FAILURES.items()}
 
+# Version "1" is a caller-supplied or service-acquired snapshot. Version "2" is
+# resolved by the analysis service from a frozen evidence bundle, and its method
+# must state the financial context of every candidate it returns.
+_SNAPSHOTS = {"1": InputSnapshot, "2": InputSnapshotV2}
+_CANDIDATES = {"1": CandidateResult, "2": CandidateResultV2}
+
+
+def _snapshot_class(inputs: object) -> type[InputSnapshot]:
+    # Validate by the version the payload declares, so a well-formed snapshot of
+    # the other version reaches the descriptor comparison below and fails as an
+    # input schema mismatch instead of as a malformed snapshot. A missing version
+    # takes the v1 default; an unknown one fails v1 validation as malformed.
+    version = inputs.get("schema_version") if type(inputs) is dict else None
+    return _SNAPSHOTS.get(version, InputSnapshot) if type(version) is str else InputSnapshot
+
 
 def _validate_inputs(
     model: Model, inputs: object, assumptions: object
 ) -> tuple[InputSnapshot, AssumptionSet]:
     try:
-        inputs = InputSnapshot.model_validate(inputs)
+        inputs = _snapshot_class(inputs).model_validate(inputs)
     except ValidationError:
         raise ExecutionError("invalid_input_snapshot") from None
     try:
@@ -58,9 +75,10 @@ def main() -> int:
 
     try:
         if job is None:
-            result = CandidateResult.model_validate(
-                model.calculate(inputs, assumptions)
-            )
+            # The schema check makes the snapshot version the descriptor's declared
+            # version. A v2 method that omits a context fails here, in the child.
+            candidate = _CANDIDATES[inputs.schema_version]
+            result = candidate.model_validate(model.calculate(inputs, assumptions))
         else:
             result = job(model, inputs, assumptions, json.loads(stream.readline()))
     except UnsupportedNumericConversion:

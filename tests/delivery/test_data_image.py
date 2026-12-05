@@ -50,6 +50,85 @@ def test_runtime_python_dependencies_are_packaged():
                 assert {dependency + ".py", dependency + "/__init__.py"} & RUNTIME_FILES, (name, dependency)
 
 
+def runtime_import_gaps(runtime_files, root=ROOT):
+    """List (importer, module) pairs whose source exists but is missing from the image.
+
+    Relative imports are resolved against the importing module's package, and each
+    imported name that is itself a module (`from . import x`, `from .pkg import x`)
+    is checked as well, as is every enclosing package, so a module reached only by
+    a relative import cannot be left out of `RUNTIME_FILES` unnoticed.
+    """
+    prefix = "services/data-api/"
+
+    def module_files(module):
+        path = module.replace(".", "/")
+        return {prefix + path + ".py", prefix + path + "/__init__.py"}
+
+    def exists(module):
+        return any((root / name).is_file() for name in module_files(module))
+
+    gaps = set()
+    for name in sorted(runtime_files):
+        if not name.endswith(".py") or not name.startswith(prefix):
+            continue
+        package = ".".join(Path(name[len(prefix):]).parts[:-1])
+        tree = ast.parse((root / name).read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                modules = [alias.name for alias in node.names if alias.name.startswith("qopenbb_data.")]
+            elif isinstance(node, ast.ImportFrom) and (node.level or (node.module or "").startswith("qopenbb_data.")):
+                base = importlib.util.resolve_name("." * node.level + (node.module or ""), package)
+                modules = [base] + [f"{base}.{alias.name}" for alias in node.names if exists(f"{base}.{alias.name}")]
+            else:
+                continue
+            # Importing a module also executes every enclosing package's __init__.py.
+            parents = {module.rsplit(".", depth)[0] for module in modules for depth in range(1, module.count(".") + 1)}
+            modules += [parent for parent in sorted(parents) if exists(parent)]
+            gaps.update((name, module) for module in modules if not module_files(module) & runtime_files)
+    return sorted(gaps)
+
+
+def test_import_check_resolves_relative_package_and_submodule_imports(tmp_path):
+    package = tmp_path / "services/data-api/qopenbb_data/pkg"
+    (package / "sub").mkdir(parents=True)
+    sources = {
+        "__init__.py": "", "sibling.py": "", "sub/__init__.py": "", "sub/leaf.py": "",
+        "importer.py": "from . import sibling\nfrom .sub import leaf\n",
+    }
+    for relative, text in sources.items():
+        (package / relative).write_text(text)
+    (tmp_path / "services/data-api/qopenbb_data/__init__.py").write_text("")
+    listed = {"services/data-api/qopenbb_data/" + name for name in (
+        "__init__.py", "pkg/__init__.py", "pkg/importer.py")}
+    importer = "services/data-api/qopenbb_data/pkg/importer.py"
+    assert runtime_import_gaps(listed, tmp_path) == [
+        (importer, "qopenbb_data.pkg.sibling"),
+        (importer, "qopenbb_data.pkg.sub"),
+        (importer, "qopenbb_data.pkg.sub.leaf"),
+    ]
+    complete = listed | {"services/data-api/qopenbb_data/pkg/" + name for name in (
+        "sibling.py", "sub/__init__.py", "sub/leaf.py")}
+    assert runtime_import_gaps(complete, tmp_path) == []
+
+
+def test_runtime_relative_and_submodule_imports_are_packaged():
+    from qopenbb_ci.runtime_inputs import RUNTIME_FILES
+
+    assert runtime_import_gaps(RUNTIME_FILES) == []
+
+
+def test_import_check_finds_a_relatively_imported_module_left_out_of_the_image():
+    # The execution worker and transport reach the v2 snapshot module only through
+    # relative imports; the absolute-import check above cannot see that dependency.
+    from qopenbb_ci.runtime_inputs import RUNTIME_FILES
+
+    omitted = "services/data-api/qopenbb_data/modeling/contracts/v2/inputs.py"
+    gaps = runtime_import_gaps(RUNTIME_FILES - {omitted})
+    importers = {importer for importer, module in gaps if module == "qopenbb_data.modeling.contracts.v2.inputs"}
+    assert "services/data-api/qopenbb_data/modeling/service/execution_worker.py" in importers
+    assert "services/data-api/qopenbb_data/modeling/service/execution_transport.py" in importers
+
+
 def runtime(tmp_path):
     root = tmp_path / 'runtime-root'
     for name in FILES:

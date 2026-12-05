@@ -18,11 +18,22 @@ from ..contracts.inputs import (
     SourceProvenance,
     Transformation,
 )
+from ..contracts.v2.inputs import (
+    InputSnapshotV2,
+    ObservationTableV2,
+    ObservationV2,
+    ResolvedProvenance,
+)
 
 CHUNK_BYTES = 64 * 1024
 MAX_REQUEST_BYTES = 64 * 1024 * 1024
 MAX_RESULT_BYTES = 16 * 1024 * 1024
 
+# Exact classes only, so a caller subclass cannot reach the child. The v2 entries
+# are the classes a v2 snapshot holds; everything else it nests is a v1 class, and
+# a validated row context is always a plain `FinancialContext`. Admission is not
+# acceptance: the child validates each snapshot against the class of its declared
+# `schema_version`, so a v2 value inside a v1 snapshot is still rejected there.
 _CONTRACT_TYPES = (
     Assumption,
     AssumptionSet,
@@ -33,6 +44,10 @@ _CONTRACT_TYPES = (
     ObservationTable,
     SourceProvenance,
     Transformation,
+    InputSnapshotV2,
+    ObservationTableV2,
+    ObservationV2,
+    ResolvedProvenance,
 )
 
 

@@ -59,7 +59,7 @@ Lanes B and D may overlap the others. Lane D tasks start when their declared dep
   - _Requirements: 5.1, 5.5, 6.1, 6.3_
 
 - [ ] 2. The v2 execution path beside an unchanged v1
-- [ ] 2.1 Admit v2 snapshots in the worker and its transport
+- [x] 2.1 Admit v2 snapshots in the worker and its transport
   - The worker selects the snapshot class from the descriptor's declared input schema version, and the transport admits the v2 contract types.
   - Done: a test-only v2 method receives a v2 snapshot in the child process; a v1 method still rejects a v2 snapshot with the installed schema mismatch error; existing v1 execution tests pass unchanged.
   - Caps: the worker and transport files as whole files.
