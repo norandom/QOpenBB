@@ -38,7 +38,7 @@ Lanes B and D may overlap the others. Lane D tasks start when their declared dep
   - Caps: v2 input contracts.
   - _Requirements: 1.3, 3.4, 6.5_
 
-- [ ] 1.3 Define the v2 candidate output, output result and run
+- [x] 1.3 Define the v2 candidate output, output result and run
   - A v2 candidate output and output result carry currency, scale, period and stock or flow. The v2 run holds a v2 snapshot and v2 outputs.
   - Done: a v2 run round-trips with its context; the output fingerprint changes when the context changes; v1 result types are untouched.
   - Caps: v2 result contracts and v2 protocol.
@@ -591,3 +591,6 @@ The populated historical yield series in 4.2 and the projected peer comparison i
 - Task 2.1: choose the snapshot class so that a v1 method given a v2 payload returns the installed `input_schema_mismatch` error. Validating by the payload's `schema_version` achieves this; selecting only by the method's declared version returns `invalid_input_snapshot` instead.
 - Tasks 3.3 and 8.7: two share classes of one issuer are two valid predecessor references, but rows with the same `entity_id` collide on the inherited table key. In multi-issuer tables, key the row by the parent slice's listing and take the economic issuer from the analyst-owned peer entries.
 - Task 5.5: the source ID of a never-evaluated parent has the same form as an output fingerprint. Resolve drill-down through the request or manifest, not the run store. The plan must generate withholding reasons deterministically from the failed check, since the wording enters the row identity.
+- Tasks 2.1 and 2.2: the candidate class is fixed to `CandidateResult` in `validation/lifecycle.py`, `service/execution_worker.py` and `service/execution.py` (`result_type=CandidateResult`), so both tasks must parameterise it, not only the run and output classes. The installed `resolve_outputs` builds v1 outputs and drops the context; only `verify_outputs` keeps it. Task 2.2 should also test that a context the candidate stated survives withholding by a rule and by a reference mismatch.
+- Task 3.3: a withheld v2 output may have a null context. Build the null row's context from the descriptor unit and the parent slice, with quantity "unknown". Scenario and actual-or-forecast status are not in a run or its output context; read them from the child's slice.
+

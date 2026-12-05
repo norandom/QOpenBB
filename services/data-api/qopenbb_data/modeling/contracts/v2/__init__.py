@@ -16,6 +16,7 @@ from .inputs import (
     ResolvedProvenance,
     ResolvedSource,
 )
+from .results import ModelRunV2, OutputContext, OutputResultV2, Quantity
 
 __all__ = [
     "Capture",
@@ -23,9 +24,13 @@ __all__ = [
     "EvidenceSlice",
     "Fingerprint",
     "InputSnapshotV2",
+    "ModelRunV2",
     "ObservationTableV2",
     "ObservationV2",
+    "OutputContext",
+    "OutputResultV2",
     "PredecessorReference",
+    "Quantity",
     "ResolvedProvenance",
     "ResolvedSource",
 ]
