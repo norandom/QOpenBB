@@ -10,7 +10,7 @@ Task plan generated on 2026-11-30 from the approved [requirements](requirements.
 - **Roles.** Follow [delegation](../../steering/delegation.md): at most four active slots including the controller, one heavy build or suite at a time, and bounded xdist and browser workers under [testing](../../steering/testing.md). The controller owns the frozen contracts of task 1, the files listed under "Existing files changed for v2" in the design, the v2 registration file, the v2 contract bundle and consumer mapping, the evidence pin, joins and commits.
 - **Evidence.** A failed, missing or skipped check is never accepted evidence. Tests use recorded or synthetic inputs unless a task says otherwise. A live provider run happens only through the recording harness of task 4.2, whose independently reviewed acceptance record states its allowlist, request budget and outputs.
 - **Slice close.** Tasks 3.5, 4.13, 6.12, 7.10 and 8.10 close a slice. Each updates the breadth map with the tests actually executed, regenerates the v2 contract bundle if it changed, and builds an image only if the slice changed one.
-- **Frozen first.** The contracts of task 1 freeze before any lane fans out. The adopted v1 bundle must stay byte-identical throughout; a task that changes it stops and returns to design.
+- **Frozen first.** The contracts of task 1 freeze before any lane fans out. The 14 adopted v1 payload documents and their hashes must stay byte-identical throughout; a task that changes one stops and returns to design. Owner amendment, 2026-12-05: `tests/factors/test_financial_compat_cases.py` pins all modeling source to the revision in the v1 manifest, so after each accepted task that changes source under `services/data-api/qopenbb_data/` or `pipeline/qopenbb_ci/modeling_*.py` the controller adds a re-adoption commit that moves only `source_revision` in `contracts/modeling/v1/manifest.json` and `contracts/consumers/financial-modeling/provider.lock.json` to that task's commit. Until that commit exists, the 12 compat cases fail on the uncommitted source; workers run the rest of the suite and the controller runs the compat cases after re-adoption.
 
 | Lane | Opens after | Exclusive writable scope | Joins at |
 | --- | --- | --- | --- |
@@ -583,3 +583,8 @@ Lanes B and D may overlap the others. Lane D tasks start when their declared dep
 ## Deferred by the approved first-delivery scope
 
 The populated historical yield series in 4.2 and the projected peer comparison in 5.3 have no task. Tasks 8.1 and 8.7 record their withholding reasons. The attribution in 4.3 is verified on a fixture in task 8.3. The trailing period in 4.5 is the latest completed fiscal year, and task 4.7 verifies interim derivation on one recorded pair.
+
+## Implementation Notes
+
+- Put Node 24.22.1 first on PATH (`/home/mc/.nvm/versions/node/v24.22.1/bin` on the Linux host); the size gate and `tests/quality` fail without it. The pipeline pytest configuration rejects `--no-cov`.
+- A new or changed modeling source file fails the 12 cases of `tests/factors/test_financial_compat_cases.py` until the controller re-adopts the v1 source pin after the task commit. Run the full regression suite, not only focused files, and report that file separately.

@@ -11,7 +11,7 @@ The analyst selects a listing, and the service fixes the cutoff when it freezes 
 | Subject issuer SAP.DE | Five completed fiscal years, FY2021 to FY2025, and three forecast years. Only FY2025 cash flow is evidenced today. |
 | Peers Oracle, Salesforce, Workday and ServiceNow | Four nominations, so removing one leaves a three-peer median. All report under US GAAP with fiscal year ends that differ from SAP's. |
 | Second issuer ExxonMobil, revenue from price and volume | Exercises inventory, heavy reinvestment and the second revenue driver. It has no nominated peers, so its benchmark is withheld. |
-| v2 contract beside v1 | The adopted v1 bundle, its digest, its registry and its consumers stay byte-identical. |
+| v2 contract beside v1 | The adopted v1 documents, their hashes, the v1 registry and its consumers stay byte-identical. Owner amendment, 2026-12-05: the v1 manifest pins every modeling source file to one revision, so each accepted task that changes modeling source is followed by a re-adoption commit that moves only `source_revision` in the v1 manifest and the consumer `provider.lock.json`, as commit 56aa9ca did. A change to any of the 14 v1 payload documents still stops the work. |
 | Publication times and missing lines from reviewed capture | Publication receipts and filing facts are captured by hand and independently reviewed. No second provider and no filings reader. |
 | Historical yields withheld | Real issuers show one verified current-date yield. Historical points show a withholding reason. |
 | Peers on historical factors only | Peers receive no forecast, and the forecast benchmark is withheld. |
