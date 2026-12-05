@@ -22,11 +22,17 @@ def publish(
     principal: Principal,
     deadline: float,
     cancel: Event | None,
+    run_schema: str = "1",
 ) -> str:
+    """Publish one run of the class the calling store holds.
+
+    `run_schema` is the schema version of the store's run class. It is not
+    checked here: the worker maps it to a class itself and refuses any other.
+    """
     _remaining(deadline, cancel)
     run_id = _new_run_id()
     header = (
-        json.dumps((str(root), principal.subject, run_id, len(wire))).encode("ascii")
+        json.dumps((str(root), principal.subject, run_id, run_schema, len(wire))).encode("ascii")
         + b"\n"
     )
     try:

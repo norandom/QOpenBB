@@ -71,7 +71,7 @@ Lanes B and D may overlap the others. Lane D tasks start when their declared dep
   - Caps: the lifecycle and output validation files as whole files.
   - _Requirements: 6.5_
 
-- [ ] 2.3 Store v2 runs separately
+- [x] 2.3 Store v2 runs separately
   - Give the run store and its worker process a run class, and place v2 runs in their own directory.
   - Done: a v2 run saves and reopens under its owner; a v2 run ID at the v1 reader and a v1 run ID at the v2 reader both return not found; another owner cannot read it.
   - Caps: the run store, its transport and its worker as whole files.
@@ -598,3 +598,4 @@ The populated historical yield series in 4.2 and the projected peer comparison i
 - Importing the worker now loads the v2 contract modules, which adds about 80 ms to each child start, v1 evaluations included (measured in the task 2.1 review). Accepted as a known cost.
 - Tasks 5.2 and 8.9 must call `require_explained_peer_removals` with the real parent revision before saving an edit and test the refusal. A revision holds at most base, upside and downside scenarios, so the unfunded shortfall of task 7.10 is a driver edit inside one of them. Task 3.3 must build predecessor rows through validation, not `model_copy`, or the transport refuses the row.
 - Task 2.2 left the installed child job v1-only on purpose: `service/evaluation.py` calls `evaluate_run` with the v1 classes, so a v2 method through it ends in `execution_failed` (pinned by `test_installed_v1_job_refuses_a_v2_method_instead_of_downgrading_it`). Task 3.2 needs its own child job that passes `CandidateResultV2`, `OutputResultV2` and `ModelRunV2`, and a v2 form of the partial-eligibility withheld candidates. The reference checks only the value; the context is stated by the method and sealed by the fingerprint.
+- Task 2.3 names v2 run files `{run id}.v2.json` and v1 files `{run id}.json`, so the two stores cannot collide even on one directory. Task 2.5 must still build the v2 store on its own directory, `FileRunStore(<QOPENBB_MODEL_RUN_DIR>/v2, ModelRunV2)`, and test that directory. The v1 root must already exist, because missing parents are created without mode 0700.
