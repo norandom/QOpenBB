@@ -44,7 +44,7 @@ Lanes B and D may overlap the others. Lane D tasks start when their declared dep
   - Caps: v2 result contracts and v2 protocol.
   - _Requirements: 6.1, 6.5_
 
-- [ ] 1.4 Define the evidence contracts
+- [x] 1.4 Define the evidence contracts
   - Evidence bundle, publication receipt and filing fact, with stable fact identity, original label and value, locator, period or balance date, publication and retrieval times, perimeter, currency, scale and sign.
   - Done: examples round-trip; a receipt without an acceptance time, and a filing fact whose capturer equals its reviewer, are rejected.
   - Caps: evidence contracts.
