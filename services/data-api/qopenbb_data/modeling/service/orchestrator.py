@@ -19,7 +19,7 @@ from ..validation.rules import Rule
 from ..verification.reference import Reference
 from .acquisition import AcquisitionError
 from .evaluation import EvaluationRequest, _evaluate_in_child, _RunContext
-from .execution import ExecutionError, ExecutionLimits, ModelExecutor, _remaining
+from .execution import CapacityGate, ExecutionError, ExecutionLimits, ModelExecutor, _remaining
 from .ports import Principal, RunStore, SnapshotSource
 from .run_store import FileRunStore, RunPublishedError
 
@@ -46,7 +46,8 @@ class Orchestrator:
         story_calendar: Callable[[EvaluationCutoff, str, str], None] | None = None,
         polars_threads: int = 1,
         timeout_seconds: float = 60,
-        capacity: int = 1,
+        capacity: int | None = None,
+        gate: CapacityGate | None = None,
     ) -> None:
         self._store = run_store
         self._source = snapshot_source
@@ -62,6 +63,7 @@ class Orchestrator:
             polars_threads=polars_threads,
             timeout_seconds=timeout_seconds,
             capacity=capacity,
+            gate=gate,
         )
         self._registry = registry
 

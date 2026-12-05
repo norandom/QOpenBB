@@ -36,7 +36,7 @@ from ..verification.factors.retrospective_reference import retrospective_referen
 from ..verification.factors.timing_reference import timing_reference
 from ..verification.reference import Reference
 from .acquisition import DataApiSnapshotSource
-from .execution import ExecutionLimits
+from .execution import CapacityGate, ExecutionLimits
 from .http import create_model_app
 from .identity import IdentityVerifier
 from .orchestrator import MethodBinding, Orchestrator
@@ -239,7 +239,9 @@ def create_app() -> FastAPI:
     source = DataApiSnapshotSource(
         os.environ.get("QOPENBB_MODEL_DATA_ORIGIN", "http://data-api:6900")
     )
-    service = Orchestrator(registry, bindings, store, snapshot_source=source)
+    # Every executor this listener mounts must receive this gate, so v1 and v2 children share one slot.
+    gate = CapacityGate()
+    service = Orchestrator(registry, bindings, store, snapshot_source=source, gate=gate)
     app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
     app.mount(
         "/modeling/v1", create_model_app(service, registry, IdentityVerifier.from_env())

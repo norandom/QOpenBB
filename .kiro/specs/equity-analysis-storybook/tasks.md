@@ -77,7 +77,7 @@ Lanes B and D may overlap the others. Lane D tasks start when their declared dep
   - Caps: the run store, its transport and its worker as whole files.
   - _Requirements: 6.3, 6.5_
 
-- [ ] 2.4 Share one capacity gate across both executors
+- [x] 2.4 Share one capacity gate across both executors
   - Create the gate once at application start and inject it into the v1 and v2 executors.
   - Done: while a v2 child runs, a v1 evaluation receives the installed capacity refusal, and the reverse; after the child ends the next request is admitted.
   - Caps: the execution and orchestrator files as whole files.
@@ -600,3 +600,4 @@ The populated historical yield series in 4.2 and the projected peer comparison i
 - Task 2.2 left the installed child job v1-only on purpose: `service/evaluation.py` calls `evaluate_run` with the v1 classes, so a v2 method through it ends in `execution_failed` (pinned by `test_installed_v1_job_refuses_a_v2_method_instead_of_downgrading_it`). Task 3.2 needs its own child job that passes `CandidateResultV2`, `OutputResultV2` and `ModelRunV2`, and a v2 form of the partial-eligibility withheld candidates. The reference checks only the value; the context is stated by the method and sealed by the fingerprint.
 - Task 2.3 names v2 run files `{run id}.v2.json` and v1 files `{run id}.json`, so the two stores cannot collide even on one directory. Task 2.5 must still build the v2 store on its own directory, `FileRunStore(<QOPENBB_MODEL_RUN_DIR>/v2, ModelRunV2)`, and test that directory. The v1 root must already exist, because missing parents are created without mode 0700.
 - Task 3.1 wiring for later tasks: build the store as `FileEvidenceStore(<QOPENBB_MODEL_RUN_DIR>/evidence)` with the parent already present, and test that directory at application start. Each owner has a separate bundle ID space, so always load a bundle under the calling principal. Map `BundleNotFound` to 404 like `RunNotFound`, catch `BundleExists` before `EvidenceStoreError`, and keep the blocking write (up to 64 MiB with fsync) off the event loop.
+- Task 2.4 gives the gate from `create_app` only to the v1 orchestrator, because no v2 executor exists yet. The task that first builds the v2 executor (2.5 or 3.2) must pass that same gate, extend `test_create_app_creates_one_gate_and_gives_it_to_the_v1_orchestrator` to assert the v2 executor holds the same object, and add one v1 against v2 collision through the application. The gate is process-local; the image starts one listener process. v1 data acquisition runs while the slot is held, so a slow v1 acquisition also refuses v2 children, bounded by the 60 second deadline.

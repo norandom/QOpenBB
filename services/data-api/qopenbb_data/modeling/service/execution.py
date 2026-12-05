@@ -59,6 +59,30 @@ def _positive_timeout(value: float) -> bool:
     return type(value) in (float, int) and 0 < value and isfinite(value)
 
 
+class CapacityGate:
+    """Process-local admission for child evaluations, shared by every executor.
+
+    The listener's host is sized for a fixed number of concurrent children, not
+    for a number per executor. Every executor `create_app` builds must receive its
+    one gate, so that a v2 child occupies the same slot a v1 evaluation needs.
+    A request that finds no free slot is refused with `capacity` instead of
+    queued: the caller retries, and the 60 second child timeout bounds the wait.
+    """
+
+    def __init__(self, capacity: int = 1) -> None:
+        if not _positive_int(capacity):
+            raise ValueError("capacity must be a positive integer")
+        self._slots = BoundedSemaphore(capacity)
+
+    def admit(self) -> None:
+        """Take a slot without waiting, or raise the installed `capacity` refusal."""
+        if not self._slots.acquire(blocking=False):
+            raise ExecutionError("capacity")
+
+    def release(self) -> None:
+        self._slots.release()
+
+
 @dataclass(frozen=True)
 class ExecutionLimits:
     """Execution metadata declared alongside an installed model version.
@@ -98,7 +122,7 @@ class ExecutionLimits:
 
 
 class ModelExecutor:
-    """One shared instance per service process owns its evaluation slots.
+    """Evaluate installed methods in child processes admitted by a capacity gate.
 
     Installed methods and sizing callbacks must be importable and picklable.
     The child measures the same validated inputs and assumptions it supplies
@@ -112,12 +136,17 @@ class ModelExecutor:
         *,
         polars_threads: int = 1,
         timeout_seconds: float = 60,
-        capacity: int = 1,
+        capacity: int | None = None,
+        gate: CapacityGate | None = None,
     ) -> None:
-        if not _positive_int(polars_threads) or not _positive_int(capacity):
+        if not _positive_int(polars_threads) or (
+            capacity is not None and not _positive_int(capacity)
+        ):
             raise ValueError("thread budget and capacity must be positive integers")
         if not _positive_timeout(timeout_seconds):
             raise ValueError("service timeout must be finite and positive")
+        if gate is not None and capacity is not None:
+            raise ValueError("an injected gate sets its own capacity")
         self._registry = registry
         self._methods = {
             key: (
@@ -128,7 +157,9 @@ class ModelExecutor:
         }
         self._polars_threads = polars_threads
         self._timeout_seconds = timeout_seconds
-        self._slots = BoundedSemaphore(capacity)
+        # Without an injected gate this executor keeps its own slot, as before
+        # the v2 path existed; `create_app` injects the one gate it shares.
+        self._gate = gate if gate is not None else CapacityGate(1 if capacity is None else capacity)
 
     def evaluate(
         self,
@@ -163,8 +194,7 @@ class ModelExecutor:
         context: dict | None = None,
         capture_result: Callable[[bytearray, float], None] | None = None,
     ) -> _Result:
-        if not self._slots.acquire(blocking=False):
-            raise ExecutionError("capacity")
+        self._gate.admit()
         try:
             _remaining(started + self._timeout_seconds, cancel)
             configured = self._methods.get((model_id, method_version))
@@ -190,7 +220,7 @@ class ModelExecutor:
                 capture_result=capture_result,
             )
         finally:
-            self._slots.release()
+            self._gate.release()
 
     def _execute(
         self,
