@@ -65,7 +65,7 @@ Lanes B and D may overlap the others. Lane D tasks start when their declared dep
   - Caps: the worker and transport files as whole files.
   - _Requirements: 6.5_
 
-- [ ] 2.2 Build v2 runs through the lifecycle
+- [x] 2.2 Build v2 runs through the lifecycle
   - Make the run class and output class parameters of the lifecycle and output resolution, and write each v2 output's financial context before verification takes the fingerprint.
   - Done: the test-only method produces a verified v2 run whose output fingerprint covers its context; a perturbed reference yields a mismatch and a withheld display value; v1 lifecycle tests pass unchanged.
   - Caps: the lifecycle and output validation files as whole files.
@@ -597,3 +597,4 @@ The populated historical yield series in 4.2 and the projected peer comparison i
 - Every new modeling `.py` file must be added to `RUNTIME_FILES` in `pipeline/qopenbb_ci/runtime_inputs.py` in the same task, or the packaged modeling service fails on import. `tests/delivery/test_modeling_image.py` and `tests/delivery/test_data_image.py` check this and are part of the regression run.
 - Importing the worker now loads the v2 contract modules, which adds about 80 ms to each child start, v1 evaluations included (measured in the task 2.1 review). Accepted as a known cost.
 - Tasks 5.2 and 8.9 must call `require_explained_peer_removals` with the real parent revision before saving an edit and test the refusal. A revision holds at most base, upside and downside scenarios, so the unfunded shortfall of task 7.10 is a driver edit inside one of them. Task 3.3 must build predecessor rows through validation, not `model_copy`, or the transport refuses the row.
+- Task 2.2 left the installed child job v1-only on purpose: `service/evaluation.py` calls `evaluate_run` with the v1 classes, so a v2 method through it ends in `execution_failed` (pinned by `test_installed_v1_job_refuses_a_v2_method_instead_of_downgrading_it`). Task 3.2 needs its own child job that passes `CandidateResultV2`, `OutputResultV2` and `ModelRunV2`, and a v2 form of the partial-eligibility withheld candidates. The reference checks only the value; the context is stated by the method and sealed by the fingerprint.

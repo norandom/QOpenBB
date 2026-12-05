@@ -63,8 +63,14 @@ def _authorized_exceptions(
 def resolve_outputs(
     descriptor: ModelDescriptor, candidate: CandidateResult, checks: tuple[CheckOutcome, ...], *,
     inputs: InputSnapshot, exceptions: tuple[PolicyException, ...] = (),
+    output_class: type[OutputResult] = OutputResult,
 ) -> tuple[OutputResult, ...]:
-    """Project candidate values before independent verification."""
+    """Project candidate values before independent verification.
+
+    `output_class` selects the result version. A v2 output carries the financial
+    context its candidate stated, written here so that `verify_outputs` hashes it
+    into the output fingerprint. The v1 default builds exactly the v1 outputs.
+    """
     blocked = blocked_outputs(descriptor, checks, exceptions)
     definitions = {item.output_id for item in descriptor.outputs}
     candidates = {item.output_id: item for item in candidate.outputs}
@@ -76,7 +82,8 @@ def resolve_outputs(
         output_id = definition.output_id
         item = candidates.get(output_id)
         reason = _withholding_reason(definition, item, blocked, input_ids, resolved)
-        resolved[output_id] = OutputResult(
+        resolved[output_id] = output_class(
+            **_stated_fields(output_class, item),
             output_id=output_id, semantic_definition=definition.semantic_definition,
             unit=definition.unit, value_type=definition.value_type,
             value=item.value if reason is None and item is not None else None,
@@ -87,6 +94,23 @@ def resolve_outputs(
             exception_ids=tuple(item.exception_id for item in exceptions if output_id in item.output_ids),
         )
     return tuple(resolved[item.output_id] for item in descriptor.outputs)
+
+
+def _stated_fields(output_class: type[OutputResult], candidate: CandidateOutput | None) -> dict[str, object]:
+    """Copy the fields a result version adds, such as the v2 context, from the candidate.
+
+    The candidate must add exactly those fields: a v1 output would silently drop a
+    stated context, and a v2 output built from a v1 candidate would have none to
+    copy. A withheld output keeps a context its candidate stated even after a rule
+    or a reference mismatch withholds the value, so the reader still sees what was
+    withheld; an output that was never calculated has none.
+    """
+    added = output_class.model_fields.keys() - OutputResult.model_fields.keys()
+    if candidate is None:
+        return dict.fromkeys(added)
+    if type(candidate).model_fields.keys() - CandidateOutput.model_fields.keys() != added:
+        raise ValueError("candidate fields differ from those of the output version")
+    return {name: getattr(candidate, name) for name in added}
 
 
 def _withholding_reason(

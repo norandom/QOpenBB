@@ -7,7 +7,7 @@ from ..contracts.checks import CheckOutcome, PolicyException
 from ..contracts.common import require_subset
 from ..contracts.descriptors import ModelDescriptor
 from ..contracts.inputs import AssumptionSet, InputSnapshot
-from ..contracts.results import ModelRun
+from ..contracts.results import ModelRun, OutputResult
 from ..models.protocol import CandidateResult
 from ..verification.reference import Reference, verify_outputs
 from .outputs import blocked_outputs, ordered_outputs, resolve_outputs
@@ -21,11 +21,19 @@ def evaluate_run(
     run_id: str, owner_id: str, created_at: datetime, rules: tuple[Rule, ...],
     calculate: Calculate, reference: Reference | None = None,
     exceptions: tuple[PolicyException, ...] = (),
+    candidate_class: type[CandidateResult] = CandidateResult,
+    output_class: type[OutputResult] = OutputResult,
+    run_class: type[ModelRun] = ModelRun,
 ) -> ModelRun:
     """Run an installed method using the supplied snapshot and accepted policy exceptions.
 
     The calculator receives an ordered subset of output IDs and may return partial results.
     Calculator exceptions propagate so the caller can preserve its execution failure semantics.
+
+    The three classes select the contract version and default to v1. A v2 run passes
+    `CandidateResultV2`, `OutputResultV2` and `ModelRunV2`, so each output's financial
+    context is written before verification fingerprints it. Mixed versions fail
+    validation instead of downgrading: each class rejects the other version's objects.
     """
     if (inputs.schema_id, inputs.schema_version) != (
         descriptor.input_schema_id, descriptor.input_schema_version
@@ -35,19 +43,21 @@ def evaluate_run(
     eligible = _eligible_outputs(descriptor, inputs, checks, exceptions)
     candidate = None
     if eligible:
-        candidate = CandidateResult.model_validate(calculate(inputs, assumptions, eligible))
+        candidate = candidate_class.model_validate(calculate(inputs, assumptions, eligible))
         require_subset(tuple(item.output_id for item in candidate.outputs), set(eligible), "eligible candidate outputs")
         require_subset(tuple(item.output_id for item in candidate.trace), set(eligible), "eligible trace outputs")
 
     context = RuleContext(inputs, assumptions, candidate)
     checks += evaluate_stage(descriptor, rules, "invariant", context)
     checks += evaluate_stage(descriptor, rules, "postcondition", context)
-    candidate = candidate if candidate is not None else CandidateResult(outputs=())
-    outputs = resolve_outputs(descriptor, candidate, checks, inputs=inputs, exceptions=exceptions)
+    candidate = candidate if candidate is not None else candidate_class(outputs=())
+    outputs = resolve_outputs(
+        descriptor, candidate, checks, inputs=inputs, exceptions=exceptions, output_class=output_class,
+    )
     outputs, evidence, trace = verify_outputs(
         descriptor, inputs, assumptions, outputs, candidate.trace, checks, reference,
     )
-    return ModelRun(
+    return run_class(
         run_id=run_id, owner_id=owner_id, created_at=created_at, descriptor=descriptor,
         inputs=inputs, assumptions=assumptions, outputs=outputs, trace=trace,
         checks=checks, exceptions=exceptions, verification=evidence,
