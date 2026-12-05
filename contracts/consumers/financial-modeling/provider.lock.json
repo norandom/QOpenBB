@@ -1,7 +1,7 @@
 {
   "contract_version": 1,
   "repository": "norandom/QOpenBB",
-  "source_revision": "aa129e8da35a109a5c7936c23c793cbd882469be",
+  "source_revision": "af401f0b0e49fbcf0011f8d733111c4cd74e0eb5",
   "bundle": "contracts/modeling/v1",
-  "manifest_sha256": "3b93b6998d030172dc4a57d315e4bcde019df82ac1b701647ef48ad97eda2982"
+  "manifest_sha256": "1a9c3a7b76d19cd114b5ac3086028c60e49fc598861b925a89ab8cab7544bd79"
 }
