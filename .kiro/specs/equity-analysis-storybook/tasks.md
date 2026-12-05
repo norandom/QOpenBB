@@ -31,7 +31,7 @@ Lanes B and D may overlap the others. Lane D tasks start when their declared dep
   - Caps: configuration only; production caps do not apply.
   - _Requirements: 6.4_
 
-- [ ] 1.2 Define the v2 snapshot, resolved source and predecessor reference
+- [x] 1.2 Define the v2 snapshot, resolved source and predecessor reference
   - Version "2" snapshot with origin `service_resolved`, row category `house_verified`, and a capture label per row of `provider_api` or `reviewed_filing`.
   - A resolved source holding bundle, slice and predecessors; a predecessor reference holding parent run, output, method identity and output fingerprint.
   - Done: round-trip examples pass; a v1 snapshot is unchanged and still rejects the new literals; a request with two sources is rejected.
@@ -588,3 +588,6 @@ The populated historical yield series in 4.2 and the projected peer comparison i
 
 - Put Node 24.22.1 first on PATH (`/home/mc/.nvm/versions/node/v24.22.1/bin` on the Linux host); the size gate and `tests/quality` fail without it. The pipeline pytest configuration rejects `--no-cov`.
 - A new or changed modeling source file fails the 12 cases of `tests/factors/test_financial_compat_cases.py` until the controller re-adopts the v1 source pin after the task commit. Run the full regression suite, not only focused files, and report that file separately.
+- Task 2.1: choose the snapshot class so that a v1 method given a v2 payload returns the installed `input_schema_mismatch` error. Validating by the payload's `schema_version` achieves this; selecting only by the method's declared version returns `invalid_input_snapshot` instead.
+- Tasks 3.3 and 8.7: two share classes of one issuer are two valid predecessor references, but rows with the same `entity_id` collide on the inherited table key. In multi-issuer tables, key the row by the parent slice's listing and take the economic issuer from the analyst-owned peer entries.
+- Task 5.5: the source ID of a never-evaluated parent has the same form as an output fingerprint. Resolve drill-down through the request or manifest, not the run store. The plan must generate withholding reasons deterministically from the failed check, since the wording enters the row identity.
