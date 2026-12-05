@@ -58,7 +58,7 @@ Lanes B and D may overlap the others. Lane D tasks start when their declared dep
   - Caps: revision contracts.
   - _Requirements: 5.1, 5.5, 6.1, 6.3_
 
-- [ ] 2. The v2 execution path beside an unchanged v1
+- [x] 2. The v2 execution path beside an unchanged v1
 - [x] 2.1 Admit v2 snapshots in the worker and its transport
   - The worker selects the snapshot class from the descriptor's declared input schema version, and the transport admits the v2 contract types.
   - Done: a test-only v2 method receives a v2 snapshot in the child process; a v1 method still rejects a v2 snapshot with the installed schema mismatch error; existing v1 execution tests pass unchanged.
@@ -89,7 +89,7 @@ Lanes B and D may overlap the others. Lane D tasks start when their declared dep
   - Caps: v2 registration, discovery and transport modules, and the application start file as a whole file.
   - _Requirements: 6.1, 6.5_
 
-- [ ] 2.6 Generate and adopt the v2 contract bundle
+- [x] 2.6 Generate and adopt the v2 contract bundle
   - A v2 document generator and adoption test beside the v1 ones, producing the v2 provider bundle and its consumer mapping. The controller owns both from here on; later tasks that add methods or routes regenerate them through this generator.
   - Done: the v2 adoption test passes on the generated bundle, and the existing v1 adoption test still passes with the v1 documents byte-identical.
   - Caps: the v2 generator; generated documents are a recorded exclusion.
@@ -607,3 +607,5 @@ The populated historical yield series in 4.2 and the projected peer comparison i
 - Task 3.3 owes three items from the 3.2 review. (1) `resolve_slice` wraps every snapshot validation error as `SliceUnavailable`, which would present a service defect as a caller error: check plan invariants when the method is bound (the tables of one plan select disjoint rows, each description fits the query) and map any other snapshot validation error to a service-side kind such as `ExecutionError("invalid_input_snapshot")`. (2) Add tests that a scenario target adds no fiscal year end and that the total row bound refuses a slice. (3) Do not date a predecessor from the latest receipt among its cited records while ignoring an undated one: rows without a receipt reach the child by design, and only a method's eligibility rules stop them. Predecessor rows enter through `predecessor_rows=`; a table that only receives predecessor rows is a `SliceTable` with no statements.
 - Task 3.4 owes: the yield method's tables in `installed_slice_tables()`, a v1 output path (the v2 binding refuses a version "1" method), `context.basis` on the capex row equal to the `capex_sign` assumption, and a selector by perimeter, segment or share class, because two captures of one line in one table are refused.
 - Mapping tasks 4.x: the resolver decides that a balance is annual from the issuer's `fiscal_year` facts and the listing's fiscal year end. A `fiscal_year` fact with a wrong start date, a segment fact on another fiscal calendar or a wrong listing year end would let a quarter-end balance count as annual, so the mappings must emit `fiscal_year` only for consolidated periods about one year long.
+- Task 2.6: the v2 bundle in `contracts/modeling/v2/` has no source revision pin. `python -m qopenbb_ci.modeling_documents_v2 check --output contracts/modeling/v2` regenerates from the tree and fails on any drift, and `tests/contracts/test_modeling_v2_adoption.py` is in `pipeline/ci.sh check`. A task that adds a v2 method or route must add the route to `ROUTES` in `modeling_documents_v2_schemas.py` and a request recipe to `OBSERVATIONS` in the adoption test; the controller then regenerates the bundle after the task commit. Workers do not edit `contracts/modeling/v2/`; until the controller regenerates, the v2 adoption test fails on the changed documents and that is expected.
+- Owed at slice close 3.5: a v2 section in `docs/modeling-contract.md`, breadth map entries for the new test files, and rows in `.kiro/modeling-impact.toml` for `contracts/modeling/v2/**`, the v2 adoption test and every v2 source and test path added since 50020c7. That gate (the "Verify affected modeling contracts" step) is not part of `pipeline/ci.sh check` and reported unmapped paths before task 2.6.
