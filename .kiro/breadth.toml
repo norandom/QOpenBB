@@ -1898,3 +1898,51 @@ planned_checks = ["catalog admission and independent query validation", "exact e
 test_paths = ["tests/factors/test_earnings_variance.py", "verification/modeling-journey/earnings-review.spec.mts", "vendor/workspace/terminalpro/tests/unit/events-documents-variance.test.ts", "tests/contracts/test_events_documents_examples.py", "tests/contracts/test_events_documents_catalog.py", "tests/e2e/test_events_documents_verification.py", "tests/e2e/events-documents-workspace.spec.mts", "vendor/workspace/terminalpro/tests/unit/events-documents-admission.test.ts", "vendor/workspace/terminalpro/tests/unit/events-documents-conclusion.test.ts", "vendor/workspace/terminalpro/tests/unit/events-documents-controller.test.ts", "vendor/workspace/terminalpro/tests/unit/events-documents-evidence.test.ts", "vendor/workspace/terminalpro/tests/unit/events-documents-reader.test.ts", "vendor/workspace/terminalpro/tests/unit/events-documents-selection.test.ts", "vendor/workspace/terminalpro/tests/integration/eventsDocuments.test.tsx", "vendor/workspace/terminalpro/tests/integration/eventsDocumentsDetails.test.tsx", "vendor/workspace/terminalpro/tests/integration/eventsDocumentsEarnings.test.tsx"]
 status = "passed"
 evidence = ["Signed Microsoft EPS and revenue comparisons, bar marks, document drill-down, issuer switch, saved run retrieval after recreation and withholding during a modeling outage passed in the three-image browser. See artifacts/reviewed/events-and-documents/earnings-review.md.", "Controlled packaged verification passed 18 cases and 34 browser acquisitions with zero provider sends. Coverage includes stale and superseded results, typed recovery, zero and missing figures, safe documents, keyboard focus in both themes, save, reopen and export. See artifacts/reviewed/events-and-documents/controlled.md.", "Live Chromium verified source rows, actual and estimated EPS and revenue, plotted marks, source details, and two missing estimate labels against raw FMP bytes. Three guarded schedules used 34 provider sends with zero denials. In the earlier market-wide slice, MSFT fell beyond the 250-row limit; DRQ had missing estimates; MORN had an empty transcript; CVNA supplied all four usable inputs. Actual-field missing labels remain controlled-only. See artifacts/reviewed/events-and-documents/supplemental.md.", "The listing-scoped calendar returned MSFT from position 1,334 of 1,440 in two live responses. All four figures matched the source on edit and authenticated reopen. See verification/earnings-calendar/README.md."]
+
+[[capabilities]]
+id = "equity-storybook-scope-and-historical-record"
+requirements = ["equity-analysis-storybook/requirements.md:1.1", "equity-analysis-storybook/requirements.md:1.2", "equity-analysis-storybook/requirements.md:1.3", "equity-analysis-storybook/requirements.md:1.4", "equity-analysis-storybook/requirements.md:1.5"]
+planned_checks = ["replay of original publication receipts", "provider filing date equal to period end flagged as placeholder", "restatement published after cutoff excluded", "missing opening balance shown as a gap", "bank or insurer sector exclusion", "interim derivation within installed selector constraints", "fiscal gaps and share class identity"]
+test_paths = []
+status = "planned"
+evidence = ["2026-12-05: Registered by equity-analysis-storybook task 1.1. No implementation, test or evidence capture is claimed."]
+
+[[capabilities]]
+id = "equity-storybook-balance-sheet-reconciliation"
+requirements = ["equity-analysis-storybook/requirements.md:2.1", "equity-analysis-storybook/requirements.md:2.2", "equity-analysis-storybook/requirements.md:2.3", "equity-analysis-storybook/requirements.md:2.4", "equity-analysis-storybook/requirements.md:2.5"]
+planned_checks = ["independent balance sheet, closing cash and schedule ties for SAP.DE and ExxonMobil", "one tie in each of the pass, within-rounding and fail bands", "outputs withheld by a failed tie", "no balancing line or cash plug"]
+test_paths = []
+status = "planned"
+evidence = ["2026-12-05: Registered by equity-analysis-storybook task 1.1. No implementation, test or evidence capture is claimed."]
+
+[[capabilities]]
+id = "equity-storybook-performance-and-forecast"
+requirements = ["equity-analysis-storybook/requirements.md:3.1", "equity-analysis-storybook/requirements.md:3.2", "equity-analysis-storybook/requirements.md:3.3", "equity-analysis-storybook/requirements.md:3.4", "equity-analysis-storybook/requirements.md:3.5", "equity-analysis-storybook/requirements.md:3.6"]
+planned_checks = ["three scenario years recomputed from frozen actuals for SAP.DE and ExxonMobil", "one-unit receivables collections shock", "unfunded shortfall carried forward", "ExxonMobil realized price change", "SBC bases that include and exclude the charge"]
+test_paths = []
+status = "planned"
+evidence = ["2026-12-05: Registered by equity-analysis-storybook task 1.1. No implementation, test or evidence capture is claimed."]
+
+[[capabilities]]
+id = "equity-storybook-fcf-yield"
+requirements = ["equity-analysis-storybook/requirements.md:4.1", "equity-analysis-storybook/requirements.md:4.2", "equity-analysis-storybook/requirements.md:4.3", "equity-analysis-storybook/requirements.md:4.4", "equity-analysis-storybook/requirements.md:4.5"]
+planned_checks = ["retained 2026-11-26 SAP.DE yield reproduced as its own analysis", "retained Apple case withheld", "negative and zero FCF, incomplete target period, missing capex and contradictory units", "filing without a receipt and filing published after its market observation withheld", "attribution of two dated yields on a fixture", "withholding reason on each real historical point", "distinct method identities for forecast and actual yields"]
+test_paths = []
+status = "planned"
+evidence = ["2026-12-05: Registered by equity-analysis-storybook task 1.1. No implementation, test or evidence capture is claimed. First-delivery scope defers the populated yield history in 4.2 and narrows 4.3 and 4.5."]
+
+[[capabilities]]
+id = "equity-storybook-peer-factors"
+requirements = ["equity-analysis-storybook/requirements.md:5.1", "equity-analysis-storybook/requirements.md:5.2", "equity-analysis-storybook/requirements.md:5.3", "equity-analysis-storybook/requirements.md:5.4", "equity-analysis-storybook/requirements.md:5.5", "equity-analysis-storybook/requirements.md:5.6", "equity-analysis-storybook/requirements.md:5.7"]
+planned_checks = ["2%, 4%, 6% peer median before and after removal with the subject 5% unchanged", "peer without lease disclosure and nonpositive EBITDA", "ranking ties, single peer and empty set", "duplicate share class excluded from the median", "lease qualifier on yield and margin", "withheld forecast benchmark", "signed enterprise value claims bridge"]
+test_paths = []
+status = "planned"
+evidence = ["2026-12-05: Registered by equity-analysis-storybook task 1.1. No implementation, test or evidence capture is claimed. First-delivery scope defers the projected peer comparison in 5.3."]
+
+[[capabilities]]
+id = "equity-storybook-reproducible-finding"
+requirements = ["equity-analysis-storybook/requirements.md:6.1", "equity-analysis-storybook/requirements.md:6.2", "equity-analysis-storybook/requirements.md:6.3", "equity-analysis-storybook/requirements.md:6.4", "equity-analysis-storybook/requirements.md:6.5", "equity-analysis-storybook/requirements.md:6.6"]
+planned_checks = ["packaged trace of SAP.DE and four peers from filings to finding on the common trading day", "peer removal and switch to ExxonMobil", "plotted marks compared with exact rows", "save and reopen after service recreation", "acquisition and listener outages", "stale concurrent revision, capacity collision and ownership isolation", "perturbed calculation refused by its independent check", "adopted v1 bundle byte-identical", "independent reviewer reproduction of ties, drivers, yield, medians and visible values"]
+test_paths = []
+status = "planned"
+evidence = ["2026-12-05: Registered by equity-analysis-storybook task 1.1. No implementation, test or evidence capture is claimed. Passing an endpoint or rendering chart marks alone leaves analytical acceptance open."]

@@ -24,7 +24,7 @@ Lanes B and D may overlap the others. Lane D tasks start when their declared dep
 ## Tasks
 
 - [ ] 1. Foundation: ownership inventory and frozen contracts
-- [ ] 1.1 Register storybook ownership and planned checks
+- [x] 1.1 Register storybook ownership and planned checks
   - Add the new modeling paths, the v2 pipeline generator, the evidence directory and the Workspace widget directory to the maintained inventory with this specification as owner, and record documented exclusions for tests, evidence files and generated v2 documents.
   - Add planned capability entries for the six requirement sections to the breadth map, each marked planned and linked to its criteria.
   - Done: the complexity gate resolves the new scope without an unmapped path, and the breadth map lists the storybook capabilities as planned with no test claimed.
