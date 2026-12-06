@@ -133,7 +133,9 @@ def test_v2_discovery_is_signed_and_lists_only_v2_methods(app):
     models = json.loads(body)["models"]
     keys = {(item["model_id"], item["method_version"]) for item in models}
     registry, _ = installed_issuer_methods()
-    assert models == [item.model_dump(mode="json") for item in registry.descriptors()]
+    # The registry also binds the installed v1 yield (task 3.4); discovery lists only the v2 methods.
+    assert models == [item.model_dump(mode="json") for item in registry.descriptors()
+                      if item.input_schema_version == "2"]
     assert FIXTURE in keys and not keys & V1_METHODS
     assert {item["input_schema_version"] for item in models} == {"2"}
     fixture = next(item for item in models if item["model_id"] == FIXTURE[0])

@@ -80,13 +80,15 @@ def test_installed_v1_list_is_unchanged_and_holds_no_v2_method():
     assert FIXTURE not in bindings
 
 
-def test_issuer_registry_holds_only_v2_methods_and_labels_its_fixture():
+def test_issuer_registry_holds_v2_methods_beside_only_the_installed_yield_and_labels_its_fixture():
     registry, bindings = installed_issuer_methods()
     keys = {(item.model_id, item.method_version) for item in registry.descriptors()}
     assert FIXTURE in keys
     assert set(bindings) == keys
-    assert not keys & V1_METHODS
-    assert {item.input_schema_version for item in registry.descriptors()} == {"2"}
+    # Task 3.4: the installed v1 FCF yield is bound for analyses; every other method reads v2 snapshots.
+    assert keys & V1_METHODS == {("issuer_fcf_yield", "1")}
+    assert {item.input_schema_version for item in registry.descriptors()
+            if (item.model_id, item.method_version) not in V1_METHODS} == {"2"}
     fixture = registry.resolve(*FIXTURE).describe()
     assert fixture.model_id.startswith("test-only-")
     assert fixture.input_schema_id.startswith("test-only-")

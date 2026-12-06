@@ -27,8 +27,9 @@ Every row keeps its capture and cites its fact: `record_id` is the bundle fact I
 one filing share a source as `issuer_fcf_yield@1` expects. Rows are ordered by fact
 ID, so the snapshot bytes and its input fingerprint do not depend on bundle order.
 
-A method's table plan is service code, checked when the method is bound
-(`check_plan`): its tables select disjoint facts and each selection fits the
+A method's table plan is service code (`SliceTable` in `evidence_slice_tables.py`
+selects by statement, capture, line, perimeter, segment and share class), checked
+when the method is bound (`check_plan`): its tables select disjoint facts and each selection fits the
 provenance query. A snapshot that still fails validation is therefore a service
 defect (`invalid_input_snapshot`), not a request the caller could correct.
 Verified parent outputs enter only tables that declare `predecessors`, through the
@@ -38,16 +39,14 @@ Verified parent outputs enter only tables that declare `predecessors`, through t
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
-from typing import Annotated, Protocol, Self
+from typing import Protocol
 
-from pydantic import Field, StrictBool, StringConstraints, ValidationError, model_validator
+from pydantic import ValidationError
 
-from ..contracts.common import Contract, Identifier, require_unique
-from ..contracts.equity_capture import FilingFact, ProviderFact, Statement
+from ..contracts.equity_capture import FilingFact, ProviderFact
 from ..contracts.equity_evidence import EvidenceBundle, ListingProfile
 from ..contracts.inputs import FinancialContext
 from ..contracts.v2.inputs import (
-    Capture,
     EvidenceSlice,
     InputSnapshotV2,
     ObservationTableV2,
@@ -55,14 +54,14 @@ from ..contracts.v2.inputs import (
     ResolvedProvenance,
     ResolvedSource,
 )
+from .evidence_slice_tables import SliceTable
 from .execution import ExecutionError
 from .ports import Principal
 
 Fact = FilingFact | ProviderFact
 # Two captures of one line from one filing would share every key; the resolver
-# refuses that table instead of choosing between them (see `SliceTable.captures`).
+# refuses that table instead of choosing between them (see `SliceTable.selects`).
 _KEYS = ("entity_id", "metric_id", "observation_date", "published_at")
-_CAPTURES: tuple[Capture, ...] = ("provider_api", "reviewed_filing")
 _SOURCE = "evidence_bundle"
 # The snapshot contract's bounds, checked first so an oversized slice is refused by name.
 _MAX_ROWS = 10_000
@@ -71,62 +70,10 @@ _MAX_TABLES = 64
 _MAX_DESCRIPTION = 4_096
 # The query entries that identify a slice; a parent run is matched to its reference by them.
 SLICE_FIELDS = ("entity_id", "listing_id", "grain", "fiscal_period", "period_end", "scenario_id", "observation_date")
-# Short enough that the provenance query name `table.<id>` is still an identifier.
-TableId = Annotated[str, StringConstraints(strict=True, min_length=1, max_length=122, pattern=r"\S")]
 
 
 class SliceUnavailable(ValueError):
     """The slice cannot be resolved from this bundle as requested."""
-
-
-class SliceTable(Contract):
-    """One named input table of a child and the bundle facts it selects.
-
-    `statements` names the bundle statements the table reads; `market` selects the
-    listing's market value on the cutoff date and is not combined with statements.
-    `captures` selects provider rows, reviewed filing lines or both. A table that
-    selects both must not receive two captures of one line from one filing; the
-    issuer mapping decides between them, not the resolver. `metric_ids`, when given,
-    restricts the table to those lines.
-
-    `predecessors` opens the table to `house_verified` rows of parent outputs; a
-    table without statements receives only those. `nullable` then also admits a
-    withheld parent as a null row with its reason, so a method such as
-    `peer_benchmark` can count and list exclusions; every other method's parents
-    must be verified.
-    """
-
-    table_id: TableId
-    statements: Annotated[tuple[Statement, ...], Field(max_length=8)] = ()
-    captures: Annotated[tuple[Capture, ...], Field(min_length=1, max_length=2)] = _CAPTURES
-    metric_ids: Annotated[tuple[Identifier, ...], Field(min_length=1, max_length=256)] | None = None
-    predecessors: StrictBool = False
-    nullable: StrictBool = False
-
-    @model_validator(mode="after")
-    def validate_selection(self) -> Self:
-        require_unique(self.statements, "statement")
-        require_unique(self.captures, "capture")
-        require_unique(self.metric_ids or (), "metric")
-        if "market" in self.statements and len(self.statements) > 1:
-            raise ValueError("a market value table reads no statement rows")
-        if not self.statements and not self.predecessors:
-            raise ValueError("a table without statements must receive predecessor rows")
-        return self
-
-    def describe(self) -> str:
-        captures = ",".join(sorted(self.captures))
-        metrics = ",".join(sorted(self.metric_ids)) if self.metric_ids else "all"
-        described = f"statements={','.join(self.statements) or 'none'}; captures={captures}; metrics={metrics}"
-        if self.predecessors:
-            described += f"; predecessors={'nullable' if self.nullable else 'required'}"
-        return described
-
-    def overlaps(self, other: "SliceTable") -> bool:
-        """Whether both tables could select one bundle fact, which would repeat its record ID."""
-        if set(self.captures).isdisjoint(other.captures) or set(self.statements).isdisjoint(other.statements):
-            return False
-        return self.metric_ids is None or other.metric_ids is None or not set(self.metric_ids).isdisjoint(other.metric_ids)
 
 
 def check_plan(tables: Sequence[SliceTable]) -> None:
@@ -291,18 +238,15 @@ def _table(
     table: SliceTable, scope: _Scope, predecessors: tuple[ObservationV2, ...],
 ) -> ObservationTableV2:
     candidates = scope.market_rows if "market" in table.statements else scope.statement_rows
-    rows = [
-        row for fact, row in candidates
-        if fact.statement in table.statements and fact.capture in table.captures
-        and (table.metric_ids is None or fact.metric_id in table.metric_ids)
-    ]
+    rows = [row for fact, row in candidates if table.selects(fact)]
     rows = sorted((*rows, *predecessors), key=lambda row: row.record_id)
     if len(rows) > _MAX_ROWS:
         raise SliceUnavailable(f"table {table.table_id} holds more than {_MAX_ROWS:,} observations")
     keys = [tuple(getattr(row, key) for key in _KEYS) for row in rows]
     if len(set(keys)) != len(keys):
         raise SliceUnavailable(
-            f"table {table.table_id} holds two rows for one line, date and publication; select one capture"
+            f"table {table.table_id} holds two rows for one line, date and publication; "
+            "select one capture, perimeter, segment or share class"
         )
     grain = (
         "The listing's market value rows on the cutoff date." if "market" in table.statements
