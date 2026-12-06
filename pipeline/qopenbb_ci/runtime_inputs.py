@@ -35,6 +35,7 @@ RUNTIME_FILES = frozenset('services/data-api/' + name for name in (
     'qopenbb_data/modeling/service/resolved_orchestrator.py',
     'qopenbb_data/modeling/service/issuer_evaluation.py',
     'qopenbb_data/modeling/service/issuer_bootstrap.py',
+    'qopenbb_data/modeling/service/predecessor_rows.py',
     'qopenbb_data/modeling/service/v2_discovery.py',
     'qopenbb_data/modeling/service/runs_v2_http.py',
     'qopenbb_data/modeling/service/widget_projection.py',

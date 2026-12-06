@@ -13,6 +13,11 @@ are the v2 classes (each output carries the financial context its fingerprint
 covers) and the source: the snapshot is resolved from the caller's own bundle, so
 a foreign bundle is the same `BundleNotFound` as a missing one.
 
+Predecessor references are resolved inside the same step: each parent run is read
+from the v1 or v2 store under the principal (`service/predecessor_rows.py`) and
+refused there, before any child starts, unless it may enter the child. Within the
+slot this adds only file reads, as v1 acquisition does.
+
 The executor must receive the listener's one `CapacityGate`, so a v2 child and a
 v1 evaluation never run together on a host sized for one child. Resolution reads
 the bundle file and publication writes the run with fsync; both block, so an
@@ -36,14 +41,15 @@ from ..contracts.v2.results import ModelRunV2
 from ..models.protocol_v2 import ModelV2
 from ..models.registry import ModelRegistry
 from .evaluation import _RunContext
-from .evidence_resolver import EvidenceSource, PredecessorRows, SliceTable, resolve_owned_slice
+from .evidence_resolver import EvidenceSource, PredecessorRows, SliceTable, check_plan, resolve_owned_slice
 from .evidence_store import FileEvidenceStore
 from .execution import CapacityGate, ExecutionError, ModelExecutor, _remaining
 from .issuer_bootstrap import installed_issuer_methods, open_v2_run_store
 from .issuer_evaluation import evaluate_v2_in_child
 from .orchestrator import MethodBinding, _bind, _principal, _validate_exceptions
 from .ports import Principal
-from .run_store import RunStoreError
+from .predecessor_rows import PredecessorResolver
+from .run_store import FileRunStore, RunStoreError
 
 EVIDENCE_DIRECTORY = "evidence"
 _FIXTURE = ("test-only-context-sum", "1")
@@ -87,9 +93,12 @@ class ResolvedOrchestrator:
         )
         self._registry = registry
         self._evidence = evidence
-        self._predecessor_rows = predecessor_rows
         self._run_root = Path(run_root)
         self._store = open_v2_run_store(self._run_root)
+        # v1 parents live in the installed v1 store on the run root, v2 parents beside it in `v2`.
+        self._predecessor_rows = predecessor_rows or PredecessorResolver(
+            FileRunStore(self._run_root), self._store, registry,
+        )
 
     def evaluate(
         self, request: EvaluationRequestV2, principal: Principal, *, cancel: Event | None = None,
@@ -175,6 +184,7 @@ def _bind_v2(
         raise ValueError(f"{key[0]}@{key[1]} does not read version 2 snapshots")
     if not tables:
         raise ValueError(f"{key[0]}@{key[1]} has no slice table plan")
+    check_plan(tables)
     require_subset(tuple(table.table_id for table in tables), set(descriptor.input_ids), "slice tables")
     job = partial(evaluate_v2_in_child, rules=binding.rules, reference=binding.reference, calculate=binding.calculate)
     return descriptor, tables, pickle.dumps(job)

@@ -33,8 +33,10 @@ from qopenbb_data.modeling.service.evidence_resolver import (
     PredecessorRow,
     SliceTable,
     SliceUnavailable,
+    check_plan,
     resolve_slice,
 )
+from qopenbb_data.modeling.service.execution import ExecutionError
 from qopenbb_data.modeling.service.execution_worker import _validate_inputs
 from test_equity_evidence_contracts import (
     SAP_20F,
@@ -347,9 +349,9 @@ def test_duplicate_table_names_are_refused():
         resolve(tables=(TABLES[0], TABLES[0]))
 
 
-def house_verified_row(record_id="parent-total", value="4400000000"):
+def house_verified_row(record_id="parent-total", value="4400000000", metric_id="test-only-context-sum.total"):
     return ObservationV2(
-        record_id=record_id, entity_id="SAP", metric_id="test-only-context-sum.total",
+        record_id=record_id, entity_id="SAP", metric_id=metric_id,
         observation_date=date(2024, 12, 31), value=value, category="house_verified", capture=None,
         context={"unit": "currency", "currency": "EUR", "quantity": "flow", "period_start": "2024-01-01",
                  "period_end": "2024-12-31"},
@@ -359,12 +361,14 @@ def house_verified_row(record_id="parent-total", value="4400000000"):
 
 def test_predecessor_rows_enter_their_named_table_through_the_typed_seam():
     evidence = synthetic_bundle()
-    tables = (*TABLES, SliceTable(table_id="parents", nullable=True))
+    tables = (*TABLES, SliceTable(table_id="parents", predecessors=True, nullable=True))
     rows = (PredecessorRow(table_id="parents", row=house_verified_row()),)
     snapshot = resolve_slice(evidence, source(evidence), tables, schema_id=FIXTURE_SCHEMA, predecessor_rows=rows)
     assert input_rows(snapshot, "parents") == (house_verified_row(),)
     for wrong in (
         PredecessorRow(table_id="elsewhere", row=house_verified_row()),
+        # A statement table of the plan does not receive predecessor rows.
+        PredecessorRow(table_id="cash_flows", row=house_verified_row()),
         PredecessorRow(table_id="parents", row=house_verified_row().model_copy(update={"category": "provider"})),
     ):
         with pytest.raises(SliceUnavailable):
@@ -435,9 +439,96 @@ def test_a_slice_beyond_the_snapshot_bounds_is_refused_by_name():
             update={"metric_id": f"parent.output-{index}"}))
         for index in range(10_001)
     )
-    tables = (*TABLES, SliceTable(table_id="parents", nullable=True))
+    tables = (*TABLES, SliceTable(table_id="parents", predecessors=True, nullable=True))
     with pytest.raises(SliceUnavailable, match="10,000"):
         resolve_slice(evidence, source(evidence), tables, schema_id=FIXTURE_SCHEMA, predecessor_rows=rows)
     many = tuple(SliceTable(table_id=f"table-{index:02d}", statements=("cash_flow",)) for index in range(65))
     with pytest.raises(SliceUnavailable, match="64"):
         resolve(tables=many)
+
+
+def test_a_scenario_target_adds_no_fiscal_year_end():
+    # No actual balance is dated at a forecast target, so the target must not make the
+    # interim balance dated there count as annual, as a fiscal year slice would refuse it.
+    changes = {"period": "FY2024", "period_end": "2024-06-30"}
+    with pytest.raises(SliceUnavailable, match="not a fiscal year end"):
+        resolve(**changes)
+    snapshot = resolve(grain="scenario_year", scenario_id="base", **changes)
+    assert table_facts(snapshot)["balances"] == []
+    assert facts()["cash_h1_2024"].period_end == date(2024, 6, 30)
+
+
+def test_the_total_row_bound_refuses_a_slice_whose_tables_each_fit():
+    evidence = synthetic_bundle()
+    tables = (*TABLES, *(SliceTable(table_id=f"parents_{side}", predecessors=True) for side in "ab"))
+    rows = tuple(
+        PredecessorRow(table_id=f"parents_{side}", row=house_verified_row(
+            record_id=f"parent-{side}-{index}", metric_id=f"parent.output-{index}"))
+        for side in "ab" for index in range(5_000)
+    )
+    with pytest.raises(SliceUnavailable, match="the slice holds more than 10,000"):
+        resolve_slice(evidence, source(evidence), tables, schema_id=FIXTURE_SCHEMA, predecessor_rows=rows)
+
+
+OVERLAPPING = (
+    SliceTable(table_id="cash_a", statements=("cash_flow",)),
+    SliceTable(table_id="cash_b", statements=("cash_flow", "balance_sheet"), captures=("provider_api",)),
+)
+
+
+def test_a_snapshot_the_plan_should_have_prevented_is_a_service_defect_not_a_caller_error():
+    # Two tables selecting one fact give one record ID twice; no request could cause that.
+    with pytest.raises(ExecutionError) as error:
+        resolve(tables=OVERLAPPING)
+    assert error.value.code == "invalid_input_snapshot"
+
+
+@pytest.mark.parametrize(
+    ("tables", "reason"),
+    [
+        (OVERLAPPING, "same bundle rows"),
+        ((SliceTable(table_id="quote", statements=("market",)), SliceTable(table_id="price", statements=("market",))),
+         "same bundle rows"),
+        ((SliceTable(table_id="wide", statements=("cash_flow",), metric_ids=tuple(f"m{index:03d}" + "x" * 60
+                                                                              for index in range(64))),),
+         "described"),
+        ((), "1 to 64"),
+        ((TABLES[0], TABLES[0]), "1 to 64"),
+    ],
+    ids=["shared-statement", "two-market-tables", "long-description", "empty", "duplicate"],
+)
+def test_a_plan_that_could_not_form_a_snapshot_is_refused_when_bound(tables, reason):
+    with pytest.raises(ValueError, match=reason):
+        check_plan(tables)
+
+
+def test_disjoint_captures_or_metrics_keep_two_tables_of_one_statement_apart():
+    check_plan((
+        SliceTable(table_id="provided", statements=("cash_flow",), captures=("provider_api",)),
+        SliceTable(table_id="filed", statements=("cash_flow",), captures=("reviewed_filing",)),
+        SliceTable(table_id="capex", statements=("balance_sheet",), metric_ids=("capital_expenditures",)),
+        SliceTable(table_id="cash", statements=("balance_sheet",), metric_ids=("cash_and_equivalents",)),
+        SliceTable(table_id="parents", predecessors=True, nullable=True),
+    ))
+
+
+def test_a_table_without_statements_must_receive_predecessor_rows():
+    with pytest.raises(ValueError, match="predecessor"):
+        SliceTable(table_id="empty")
+    assert SliceTable(table_id="parents", predecessors=True).describe().endswith("predecessors=required")
+    assert SliceTable(table_id="parents", predecessors=True, nullable=True).describe().endswith("predecessors=nullable")
+    assert "predecessors" not in TABLES[0].describe()
+
+
+def test_a_service_without_a_predecessor_resolver_refuses_references_by_name():
+    from qopenbb_data.modeling.service.evidence_resolver import resolve_owned_slice
+
+    class Store:
+        def load(self, bundle_id, principal):
+            return evidence
+
+    evidence = synthetic_bundle()
+    with_parent = ResolvedSource(bundle_id=evidence.bundle_id, slice=evidence_slice(evidence),
+                                 predecessors=(predecessor_reference(),))
+    with pytest.raises(SliceUnavailable, match="resolves no predecessor references"):
+        resolve_owned_slice(Store(), None, with_parent, TABLES, schema_id=FIXTURE_SCHEMA)

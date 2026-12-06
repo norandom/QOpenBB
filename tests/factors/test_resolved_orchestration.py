@@ -199,12 +199,29 @@ def test_a_foreign_and_a_missing_bundle_are_the_same_not_found_and_nothing_runs(
     assert v2_files(run_root) == []
 
 
-def test_predecessor_references_are_refused_until_a_predecessor_resolver_is_installed(monkeypatch, run_root, saved_bundle):
+def test_a_reference_to_a_table_the_installed_plan_keeps_closed_is_refused(monkeypatch, run_root, saved_bundle):
+    from qopenbb_data.modeling.service.predecessor_rows import PredecessorRefused
+
     refuse_children(monkeypatch)
     resolved = request(saved_bundle).resolved.model_copy(update={"predecessors": (predecessor_reference(),)})
-    with pytest.raises(ValueError, match="predecessor"):
+    with pytest.raises(PredecessorRefused) as refused:
         orchestrator(run_root).evaluate(request(resolved=ResolvedSource.model_validate(resolved.model_dump())), OWNER)
+    assert refused.value.code == "predecessor_table"
     assert v2_files(run_root) == []
+
+
+def test_a_plan_whose_tables_select_one_fact_twice_is_not_bound(run_root):
+    from qopenbb_data.modeling.service.evidence_resolver import SliceTable
+
+    limits = ExecutionLimits(FIXTURE_MAX_ROWS, 1, 1, measure_dimensions=one_period)
+    overlapping = (SliceTable(table_id="observations", statements=("cash_flow",)),
+                   SliceTable(table_id="cash_again", statements=("cash_flow",)))
+    model = ContextSumFixture()
+    with pytest.raises(ValueError, match="same bundle rows"):
+        ResolvedOrchestrator(
+            ModelRegistry((model,)), {FIXTURE: MethodBinding(limits)}, {FIXTURE: overlapping},
+            FileEvidenceStore(run_root / EVIDENCE_DIRECTORY), run_root, gate=CapacityGate(),
+        )
 
 
 def test_a_method_without_a_table_plan_or_reading_v1_snapshots_is_not_bound(run_root):
@@ -474,6 +491,6 @@ def test_the_child_job_module_imports_neither_the_orchestrator_nor_the_stores():
     assert "qopenbb_data.modeling.service.issuer_evaluation" in loaded
     forbidden = {service + name for name in (
         "resolved_orchestrator", "orchestrator", "evidence_resolver", "evidence_store", "run_store",
-        "acquisition", "acquisition_http", "issuer_bootstrap",
+        "acquisition", "acquisition_http", "issuer_bootstrap", "predecessor_rows",
     )} | {"qopenbb_data.modeling.contracts.equity_evidence"}
     assert loaded & forbidden == set()
