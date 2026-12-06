@@ -202,6 +202,7 @@ selectors = [
   "tests/factors/test_validation_lifecycle.py::test_rule_outcomes",
   "tests/factors/test_validation_run_lifecycle.py::test_evaluate_run_gates_calculation_and_verifies_independent_sibling",
   "tests/factors/test_import_boundaries.py::test_production_modeling_import_boundaries",
+  "tests/factors/test_v2_path_disproof_conditions.py::test_no_v1_type_or_installed_helper_was_edited_for_v2",
 ]
 
 [[mapping]]
@@ -278,6 +279,7 @@ selectors = [
   "tests/factors/test_modeling_contract_listener.py::test_adopted_documents_accept_saved_output_evidence",
   "tests/factors/test_modeling_bundle.py::test_bundle_reproduces_canonical_bytes_and_hashes",
   "tests/contracts/test_modeling_adoption.py::test_pinned_bundle_reproduces_from_pinned_and_current_sources",
+  "tests/factors/test_v2_path_disproof_conditions.py::test_the_adopted_v1_bundle_is_byte_identical_to_its_state_before_the_feature",
 ]
 
 [[mapping]]
@@ -397,4 +399,116 @@ paths = [".github/workflows/promote-modeling.yml", ".github/workflows/finalize-m
 selectors = [
   "tests/delivery/test_modeling_publish.py::test_promotion_reuses_shared_publisher_and_retains_data_pin",
   "tests/delivery/test_release_assets.py::test_cli_reproducible_archive_and_manifest",
+]
+
+# Equity storybook v2 path, task 3.5 slice close. Criteria in this map are those of
+# financial-modeling/requirements.md; the storybook criteria (requirements 1.3, 3.4,
+# 4.1, 4.5, 5.6, 6.1, 6.3 and 6.5) are traced in .kiro/breadth.toml. The v2 bundle has
+# no source pin, so a v2 change selects its adoption test rather than the v1 compat cases.
+[[mapping]]
+ids = ["capability:modeling-v2-contract-bundle"]
+criteria = ["1.2", "4.1", "4.2", "5.1", "5.2"]
+paths = [
+  "contracts/modeling/v2/**",
+  "tests/contracts/test_modeling_v2_adoption.py",
+  "pipeline/qopenbb_ci/modeling_documents_v2*.py",
+  "services/data-api/qopenbb_data/modeling/service/v2_discovery.py",
+  "services/data-api/qopenbb_data/modeling/service/runs_v2_http.py",
+  "tests/factors/test_v2_discovery_and_run_reader.py",
+]
+selectors = [
+  "tests/contracts/test_modeling_v2_adoption.py::test_adopted_v2_bundle_is_exactly_what_the_generator_produces",
+  "tests/contracts/test_modeling_v2_adoption.py::test_manifest_digests_cover_exactly_the_payload_documents",
+  "tests/contracts/test_modeling_v2_adoption.py::test_consumer_mapping_pins_the_manifest_and_binds_exported_operations",
+  "tests/contracts/test_modeling_v2_adoption.py::test_every_documented_operation_answers_exactly_its_declared_statuses_and_bodies",
+  "tests/factors/test_v2_discovery_and_run_reader.py::test_v2_discovery_is_signed_and_lists_only_v2_methods",
+  "tests/factors/test_v2_discovery_and_run_reader.py::test_v1_discovery_is_byte_identical_to_baseline_and_names_no_v2_method",
+  "tests/factors/test_v2_discovery_and_run_reader.py::test_saved_v2_run_returns_to_its_owner_with_each_output_context",
+  "tests/factors/test_v2_discovery_and_run_reader.py::test_no_route_accepts_a_v2_shaped_evaluation",
+  "tests/factors/test_v2_path_disproof_conditions.py::test_v1_discovery_and_documents_name_no_v2_method_or_route",
+]
+
+[[mapping]]
+ids = ["capability:modeling-v2-runs"]
+criteria = ["2.1", "2.2", "2.3", "2.7", "3.1", "3.2", "3.3", "3.4", "3.6", "5.1", "5.2"]
+paths = [
+  "services/data-api/qopenbb_data/modeling/contracts/v2/*.py",
+  "services/data-api/qopenbb_data/modeling/contracts/equity_*.py",
+  "services/data-api/qopenbb_data/modeling/models/protocol_v2.py",
+  "services/data-api/qopenbb_data/modeling/models/issuer/*.py",
+  "services/data-api/qopenbb_data/modeling/verification/issuer/*.py",
+  "services/data-api/qopenbb_data/modeling/service/issuer_bootstrap.py",
+  "services/data-api/qopenbb_data/modeling/service/issuer_evaluation.py",
+  "services/data-api/qopenbb_data/modeling/service/execution*.py",
+  "services/data-api/qopenbb_data/modeling/service/run_store*.py",
+  "services/data-api/qopenbb_data/modeling/validation/*.py",
+  "tests/factors/test_resolved_input_contracts.py",
+  "tests/factors/test_resolved_result_contracts.py",
+  "tests/factors/test_execution_v2_snapshots.py",
+  "tests/factors/test_v2_run_output_context.py",
+  "tests/factors/test_v2_run_store_separation.py",
+  "tests/factors/test_shared_capacity_gate.py",
+  "tests/factors/test_issuer_method_registry.py",
+  "tests/factors/test_frozen_contract_versions.py",
+  "tests/factors/test_equity_evidence_contracts.py",
+  "tests/factors/test_analysis_revision_contracts.py",
+  "tests/factors/test_chapter_row_contracts.py",
+]
+selectors = [
+  "tests/factors/test_resolved_input_contracts.py::test_v1_snapshot_contract_is_unchanged",
+  "tests/factors/test_resolved_input_contracts.py::test_v1_snapshot_rejects_resolved_provenance_version_and_v2_instances",
+  "tests/factors/test_resolved_result_contracts.py::test_output_fingerprint_changes_when_any_context_field_changes",
+  "tests/factors/test_execution_v2_snapshots.py::test_v1_method_given_a_v2_snapshot_returns_the_installed_schema_mismatch",
+  "tests/factors/test_execution_v2_snapshots.py::test_transport_writes_a_v2_snapshot_that_validates_back_unchanged",
+  "tests/factors/test_v2_run_output_context.py::test_method_produces_a_verified_v2_run_with_each_output_context",
+  "tests/factors/test_v2_run_output_context.py::test_installed_rule_and_reference_helpers_process_v2_rows_unchanged",
+  "tests/factors/test_v2_run_store_separation.py::test_run_ids_of_one_store_are_not_found_at_the_other",
+  "tests/factors/test_shared_capacity_gate.py::test_a_running_child_on_one_executor_refuses_the_other_until_it_finishes",
+  "tests/factors/test_issuer_method_registry.py::test_installed_v1_list_is_unchanged_and_holds_no_v2_method",
+  "tests/factors/test_issuer_method_registry.py::test_perturbed_fixture_value_fails_its_independent_reference",
+  "tests/factors/test_frozen_contract_versions.py::test_frozen_family_shape_matches_its_version",
+  "tests/factors/test_equity_evidence_contracts.py::test_bundle_round_trips_through_json_and_python_with_typed_values",
+  "tests/factors/test_analysis_revision_contracts.py::test_published_revision_round_trips_with_ordered_peers_and_finding",
+  "tests/factors/test_chapter_row_contracts.py::test_row_identity_matches_the_documented_version_1_payload",
+  "tests/factors/test_v2_path_disproof_conditions.py::test_the_installed_rules_and_reference_helpers_judge_a_resolved_v2_snapshot_in_a_child",
+  "tests/factors/test_v2_path_disproof_conditions.py::test_the_installed_helpers_refuse_a_v2_result_they_cannot_accept",
+  "tests/factors/test_v2_path_disproof_conditions.py::test_no_v1_type_or_installed_helper_was_edited_for_v2",
+]
+
+[[mapping]]
+ids = ["capability:modeling-v2-evidence-chain"]
+criteria = ["1.1", "2.5", "3.1", "3.3", "3.4", "3.6", "5.1", "5.2", "6.3"]
+paths = [
+  "services/data-api/qopenbb_data/modeling/service/evidence_*.py",
+  "services/data-api/qopenbb_data/modeling/service/predecessor_rows.py",
+  "services/data-api/qopenbb_data/modeling/service/resolved_orchestrator.py",
+  "tests/factors/test_evidence_store.py",
+  "tests/factors/test_evidence_slice_resolution.py",
+  "tests/factors/test_bundle_slice_as_v1_snapshot.py",
+  "tests/factors/test_predecessor_rows.py",
+  "tests/factors/test_predecessor_chain.py",
+  "tests/factors/test_resolved_orchestration.py",
+  "tests/factors/test_resolved_capacity_through_app.py",
+  "tests/factors/test_installed_yield_from_bundle_slice.py",
+  "tests/factors/test_public_route_refuses_resolved_carriers.py",
+  "tests/factors/test_v2_path_disproof_conditions.py",
+]
+selectors = [
+  "tests/factors/test_evidence_store.py::test_saved_bundle_reloads_identically_under_its_owner",
+  "tests/factors/test_evidence_store.py::test_another_owner_receives_the_error_of_a_missing_bundle",
+  "tests/factors/test_evidence_slice_resolution.py::test_slice_keeps_annual_rows_to_the_target_end_and_the_cutoff_date_market_value",
+  "tests/factors/test_evidence_slice_resolution.py::test_the_snapshot_is_a_valid_v2_snapshot_that_the_worker_and_rule_helpers_accept",
+  "tests/factors/test_bundle_slice_as_v1_snapshot.py::test_the_capex_row_states_the_sign_convention_of_its_printed_layout",
+  "tests/factors/test_bundle_slice_as_v1_snapshot.py::test_the_snapshot_is_service_acquired_on_the_bundle_acquisition_at_the_slice_cutoff",
+  "tests/factors/test_predecessor_rows.py::test_a_verified_v2_parent_becomes_one_house_verified_row_with_its_value_and_context",
+  "tests/factors/test_predecessor_rows.py::test_a_v1_parent_outside_the_bundle_acquisition_or_with_a_dimension_is_refused",
+  "tests/factors/test_predecessor_chain.py::test_a_two_child_chain_yields_a_verified_child_whose_trace_cites_the_predecessor_row",
+  "tests/factors/test_predecessor_chain.py::test_a_caller_supplied_v1_run_is_refused_as_a_parent",
+  "tests/factors/test_resolved_orchestration.py::test_a_resolved_request_yields_a_verified_v2_run_that_its_owner_reopens",
+  "tests/factors/test_resolved_orchestration.py::test_a_foreign_and_a_missing_bundle_are_the_same_not_found_and_nothing_runs",
+  "tests/factors/test_resolved_capacity_through_app.py::test_a_held_v2_child_refuses_a_v1_evaluation_through_the_application",
+  "tests/factors/test_installed_yield_from_bundle_slice.py::test_a_bundle_slice_yields_a_verified_v1_fcf_yield_its_owner_and_the_widget_read",
+  "tests/factors/test_installed_yield_from_bundle_slice.py::test_the_run_is_admitted_as_a_v1_parent_and_a_public_run_on_the_same_inputs_is_not",
+  "tests/factors/test_public_route_refuses_resolved_carriers.py::test_the_public_evaluation_route_refuses_each_carrier_and_evaluates_nothing",
+  "tests/factors/test_v2_path_disproof_conditions.py::test_only_a_service_resolved_yield_enters_a_chain_and_no_public_path_forges_one",
 ]

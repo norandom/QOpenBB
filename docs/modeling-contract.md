@@ -2,6 +2,8 @@
 
 The internal analytics listener serves the v1 modeling API under `/modeling/v1`. QOpenBB records the provider and Workspace consumer contracts in this repository. The provider bundle describes the saved-output widget and the installed factor method versions at its pinned source revision. [Provider bundle](../contracts/modeling/v1/manifest.json) · [Consumer mapping](../contracts/consumers/financial-modeling/saved-output.v1.json) · [Adopted provider](../contracts/consumers/financial-modeling/provider.lock.json)
 
+The same listener also serves a read-only v2 API under `/modeling/v2` for the equity analysis storybook. The v1 API, its adopted documents and every saved v1 run are unchanged. [Read the v2 issuer-analysis path](#read-the-v2-issuer-analysis-path)
+
 For a banker-facing App, use the [financial modeling skill](../.agents/skills/qopenbb-financial-modeling/SKILL.md) to produce the source-linked calculation and its independent check. The [dashboard author](../.agents/skills/qopenbb-dashboard/SKILL.md) binds that result to the chart, table and explanation. The copied [house methods](../.agents/skills/qopenbb-financial-modeling/references/house-methods.md) cover EBITDA, working capital, ratios, statement linkages and valuation.
 
 ## Evaluate a registered factor
@@ -83,3 +85,61 @@ The bridge forwards to `http://modeling:6901/modeling/v1` on the private network
 In a Workspace dashboard, open **Add widgets** and select **Issuer FCF yield**. Paste the input snapshot object into **Input snapshot JSON**, enter the assumption version and effective date, and select the CapEx sign convention used by the filing. **Evaluate FCF yield** creates an owner-scoped run. The result shows the exact percentage, saved run ID, assumptions, checks, independent verification and calculation trace. Editing an input marks the previous result stale. An ineligible observation produces a withheld result with an explanation.
 
 Add **Saved model output** to the dashboard for a read-only view. Enter the saved run ID and the output ID `fcf_yield`, then save the dashboard. Refreshing or reopening reads that run. The [acceptance inputs](../verification/financial-real-inputs/README.md) include a same-session SAP example and an Apple example with insufficient publication evidence. The [Linux journey](../verification/modeling-journey/README.md) exercises both through the real session bridge.
+
+## Read the v2 issuer-analysis path
+
+The v2 API lists v2 methods and returns saved v2 runs to their owner. It accepts no evaluation request. Only the analysis service will build a v2 request, resolving the inputs from a frozen evidence bundle stored under the owner. A number a caller types in therefore never reaches an analysis labelled as a service result. The first storybook slice delivers this path with a test-only method.
+
+The listener does not yet mount the analysis service. No route saves a bundle or runs an analysis, so a deployed listener returns not found for every v2 run ID. The resolved path, from bundle to verified v2 run, runs only in tests until the analysis-runner task wires it into the listener. No issuer analysis, chapter or Workspace App is available yet. [Design](../.kiro/specs/equity-analysis-storybook/design.md#the-v2-path) · [Tasks](../.kiro/specs/equity-analysis-storybook/tasks.md)
+
+### Routes
+
+| Route | What it returns |
+| --- | --- |
+| `GET /modeling/v2/models` | Signed discovery of the v2 methods. Installed v1 methods do not appear here, and v1 discovery names no v2 method. |
+| `GET /modeling/v2/runs/{run_id}` | The saved v2 run, to its owner only. A foreign, missing, malformed or v1 run ID returns the same not-found response. |
+
+Both routes use the same signed identity assertion as v1. Until the Workspace App adds bridge routing, `/modeling/v2` is reachable only on the internal listener. When an analysis runs the installed FCF yield, the result is an ordinary v1 run under `issuer_fcf_yield@1`. Its owner reads it at `GET /modeling/v1/runs/{run_id}` and through the saved-output widget.
+
+### What a v2 run states
+
+A v2 run reads a snapshot resolved from one slice of a bundle: one issuer and listing, one target period and the cutoff of the decision. Its provenance is `service_resolved` with the bundle ID. Each statement row keeps its capture, `provider_api` or `reviewed_filing`, and cites its fact and filing.
+
+Every v2 output states its financial context: currency (null for a percent or count), power-of-ten scale, period end, period start for a flow, and whether the value is a stock, a flow or a rate. A later child reads a verified output as an input row, so the context must travel with the number. The output fingerprint covers the context. A saved EUR million figure relabelled as USD thousand, or an FY2025 flow presented as FY2024, fails verification instead of entering a chain with a new meaning. A withheld output may carry a null context when its method could not state one.
+
+A verified parent output enters a child as one `house_verified` row. It carries the parent's value and context and cites the parent output fingerprint, so evaluating the parent twice leaves the child's input fingerprint unchanged. A historical parent is dated at its period end. A forecast parent is dated at the cutoff date with the forecast year in its context. A v1 parent contributes only dimensionless outputs such as `fcf_yield`, and only when the service acquired its inputs on the bundle's acquisition. A verified v1 run computed on caller inputs through `POST /modeling/v1/evaluations` is refused as a parent with `parent_source`.
+
+`test-only-context-sum@1` appears in v2 discovery. It sums same-context currency amounts to prove the path end to end and is not a financial result. Do not present it as an issuer figure.
+
+Two constraints matter when you add a v2 issuer method. The installed FCF yield reference returns no value for a v2 snapshot, so a v1 reference reused on v2 rows leaves the output unverified rather than verified. Register an independent v2 reference with each v2 method. A resolved v2 slice does not state the sign convention on the capex row. The v1 emission of the installed yield derives it from the captured layout, so a v2 method reusing the installed filing selector must obtain the same basis from the slice.
+
+### Verify the v2 bundle
+
+`contracts/modeling/v2/` holds the OpenAPI document, the v2 method listing, the schemas of the snapshot, run, output, output context, descriptor, listing and safe error, a manifest of their SHA-256 digests and frozen contract families, and the consumer mapping of `workspace.equity-analysis`. The mapping pins the manifest digest and binds the two read operations. `pipeline/qopenbb_ci/modeling_documents_v2.py` generates the bundle from the v2 registry and the mounted application.
+
+```bash
+PYTHONPATH=pipeline:services/data-api pipeline/.venv/bin/python -m qopenbb_ci.modeling_documents_v2 \
+  check --output contracts/modeling/v2
+PYTHONPATH=services/data-api pipeline/.venv/bin/python -m pytest -c pipeline/pyproject.toml -q \
+  tests/contracts/test_modeling_v2_adoption.py
+```
+
+To adopt a changed bundle, run `write` with the same arguments from a clean clone of the commit to adopt, so uncommitted work cannot enter the documents. `check` fails on any missing, differing or unexpected file.
+
+The v2 manifest has no source revision pin. The v1 pin lets another repository replay the v1 export from a named commit, and saved dashboards bind to that export. Nothing replays v2 yet, and its documents change whenever a task adds a method or a route. Regenerating from the same tree proves the bundle instead. The v1 source pin still moves with each accepted change to the modeling source, while the 14 v1 payload documents stay byte for byte as adopted.
+
+### Check that v1 is unchanged
+
+`tests/factors/test_v2_path_disproof_conditions.py` tests the three disproof conditions of the design. It compares the 14 v1 payload documents with their SHA-256 at commit 50020c7, before storybook implementation began. It refuses a caller-supplied yield as a parent through the real application and checks that the public route and the public acquisition path cannot forge a service result. It runs the installed rules, cutoff test and tolerance comparison on a resolved v2 snapshot in a real child. The test also pins every v1 module to its 50020c7 digest, except the ten files the design allows v2 to change. A failure means the change edited v1 and must return to design. `bash pipeline/ci.sh check` runs it with the rest of `tests/factors`.
+
+### Storage and start-up
+
+All state lives under `QOPENBB_MODEL_RUN_DIR`, the `./data/modeling` bind in Compose.
+
+| Path | Content |
+| --- | --- |
+| `<run dir>/<run_id>.json` | v1 runs, unchanged |
+| `<run dir>/v2/<run_id>.v2.json` | v2 runs, written only once the analysis service is mounted. The service creates `v2` with mode 0700 at the first v2 save. |
+| `<run dir>/evidence/<digest>.evidence.json` | Frozen evidence bundles, written only once the analysis service is mounted. At most 64 MiB each. The name is a digest of owner and bundle ID, so each owner has a separate ID space. A bundle is never replaced. |
+
+A missing run directory still lets the listener start, as before. A run directory that is a file or cannot be entered (no search permission) now stops the listener at start, as does an existing `v2` directory that another user owns or that group or others can access. The resolved orchestrator, once mounted, refuses a run directory that is missing, owned by another user or writable by group or others before it writes anything; today only tests exercise that check. [Deployment](modeling-deployment.md)

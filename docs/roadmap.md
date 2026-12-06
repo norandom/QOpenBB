@@ -1,6 +1,6 @@
 # Roadmap
 
-**Proposed equity analysis storybook.** Review the five-year historical balance sheet, three-year linked forecast, FCF yield construction and peer equity factor requirements. [Requirements](../.kiro/specs/equity-analysis-storybook/requirements.md) · [Modeling-layer design for review](../.kiro/specs/equity-analysis-storybook/design.md)
+**Equity analysis storybook, in implementation.** The owner approved the requirements and design on 2026-11-30 and the five-slice task plan on 2026-12-05. The first slice mounts the read-only v2 modeling API. It also adds frozen evidence bundles, verified predecessor rows and an installed FCF yield run on a bundle slice, which so far run only in tests: the listener does not yet mount the analysis service. Its disproof checks keep the adopted v1 bundle byte-identical. Evidence capture, the reconciled historical issuer, the forecast and the peer review remain open. [Requirements](../.kiro/specs/equity-analysis-storybook/requirements.md) · [Design](../.kiro/specs/equity-analysis-storybook/design.md) · [Tasks](../.kiro/specs/equity-analysis-storybook/tasks.md) · [v2 modeling path](modeling-contract.md#read-the-v2-issuer-analysis-path)
 
 The current banker dashboard follows one earnings release through selection, checked variances, document review and a conclusion. [Microsoft example and packaged evidence](../artifacts/reviewed/events-and-documents/earnings-review.md) · [Dashboard design](dashboard-design.md#earnings-review)
 

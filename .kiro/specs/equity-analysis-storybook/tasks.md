@@ -95,7 +95,7 @@ Lanes B and D may overlap the others. Lane D tasks start when their declared dep
   - Caps: the v2 generator; generated documents are a recorded exclusion.
   - _Requirements: 6.5_
 
-- [ ] 3. Frozen evidence resolution and verified predecessors
+- [x] 3. Frozen evidence resolution and verified predecessors
 - [x] 3.1 Store immutable owner-scoped evidence bundles
   - Save and load a bundle by ID under its owner, reusing the exclusive-publication primitive of the run store.
   - Done: a saved bundle reloads identically; a second write to the same ID fails; another owner receives the same error as for a missing bundle.
@@ -122,7 +122,7 @@ Lanes B and D may overlap the others. Lane D tasks start when their declared dep
   - Caps: v2 orchestrator and resolver.
   - _Requirements: 4.1, 4.5_
 
-- [ ] 3.5 Prove the three disproof conditions of the v2 path
+- [x] 3.5 Prove the three disproof conditions of the v2 path
   - One integration check covering: the adopted v1 bundle is byte-identical; no caller-supplied number enters a chain as a service result; the installed rule and reference helpers process a v2 snapshot without edits to v1 types.
   - Done: the check passes and is wired into the portable verification gate; the slice-close updates are made. If any condition fails, stop and return to design before starting task 4.
   - Caps: tests only; production caps do not apply.
@@ -615,3 +615,7 @@ The populated historical yield series in 4.2 and the projected peer comparison i
 - Task 3.4 amends the earlier capex note. The capex row's `context.basis` comes from how the capture presents the line (added into the total gives `cash_outflow_negative`, deducted gives `spending_positive`), not from the `capex_sign` assumption; copying the assumption would verify a capex inflow as spending. Tasks 5.3 and 8.1 must set `capex_sign` from each issuer's capex layout, or the installed rule withholds the yield.
 - Task 3.4: the yield plan selects the consolidated perimeter and the listing's share class. A provider row and a reviewed filing line for one consolidated operating cash flow or capex line of one filing still refuse the yield slice as ambiguous. Owner decision, 2026-12-06: the yield reads the reviewed filing line when one exists and falls back to the provider figure otherwise. Task 4.8 implements that preference in the yield plan (a capture order on `SliceTable`, not a caller choice), keeps the refusal for two captures of the same kind, and tests both orders and the fallback; the unused provider value stays in the bundle.
 - The contract tests `tests/contracts/test_fmp_batch_b_coverage.py` (2 failures) and `test_fmp_batch_b_consumers.py` (14 errors, no `openbb_core` module) failed before this feature started, belong to another spec and are not part of `pipeline/ci.sh check`.
+- Slice close 3.5 (2026-12-06). The three disproof conditions hold, so task 4 may start. Evidence: `tests/factors/test_v2_path_disproof_conditions.py` in `pipeline/ci.sh check` (exit 0, 2774 passed, 13 skipped); the modeling image built through Dagger with the pinned 0.21.8 CLI and the engine container `qopenbb-dagger-engine-events-mtu`, and `tests/delivery/test_modeling_image.py` passed against the loaded image (records under `artifacts/equity-analysis-storybook/task-3.5/image-build-r2/`). A build with a freshly started engine fails on a TLS timeout to GitHub; later slice closes pass `--engine-container`.
+- Owner decision, 2026-12-06: `.kiro/modeling-impact.toml` is acceptance metadata outside the size caps, like `.kiro/breadth.toml`. Each task that adds a modeling path adds its map row; the selection from base 50020c7 must report no unmapped path before a push.
+- The test of task 3.5 pins 53 v1 modeling files to their digests at 50020c7 and leaves out only the ten files the design lets v2 change. A later task, of this or another spec, that must edit a pinned v1 file returns to design first.
+- Handoffs from the 3.5 review. The installed `issuer_reference` refuses snapshot versions other than "1" and leaves the run unverified: every v2 method registers its own independent reference. A resolved v2 slice leaves `context.basis` unset on the capex row; tasks 6.x and 8.1 derive it from the captured presentation as `evidence_v1_snapshot.py` does. The freezing step of task 4 mints the bundle's acquisition identity on the server and never takes it from a request; the parent gate rests on that.

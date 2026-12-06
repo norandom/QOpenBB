@@ -26,6 +26,12 @@ mount is `./data/modeling`, used for owner-scoped saved runs. The helper
 checks the host owner and mode before pulling. The commands assume a
 local, rootful Docker daemon without user namespace remapping.
 
+Once the analysis service is mounted, the same mount will hold v2 runs
+in `v2/` and frozen evidence bundles in `evidence/`; the current
+listener creates neither. If `./data/modeling` is a file or the service
+user cannot enter it, the listener now stops at start instead of failing
+on the first request. [Storage and start-up](modeling-contract.md#storage-and-start-up)
+
 Edit `candidate.env` in place. Set all three image variables to the
 approved `registry/repository@sha256:…` references. Keep the approved
 data API digest when evaluating a Workspace and Modeling candidate
