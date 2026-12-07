@@ -1,27 +1,32 @@
 # Equity analysis storybook tasks
 
-**Reopened December 6.** This document records the earlier design and execution plan. Resume FCF work from [the annual valuation requirements](requirements.md#4-model-annual-fcf-and-interpret-yield) and the [calculation example under review](annual-fcf-example.md). The previous approval covers the earlier revision.
+**Regenerated on 2026-12-07** from the approved [requirements](requirements.md) and the approved [annual FCF design revision](design-annual-fcf.md), whose 38 owner decisions it follows. The owner approved both on 2026-12-07. This plan is not approved: no task from 4 onward starts before the owner approves it.
 
-Task plan generated on 2026-11-30 from the approved [requirements](requirements.md) and [design](design.md). The owner approved it on 2026-12-05 and authorized implementation by Claude Opus subagents at high or xhigh effort. The plan delivers the five slices of the design in order: the v2 prototype with its disproof tests, evidence capture and storage, the reconciled historical issuer, drivers and forecast, then yields and peer review.
+**Review record.** Three independent task-graph reviews on 2026-12-07 (fresh Claude subagents; the gpt-6.2-astra reviewer of the delegation policy is not available in this harness) each returned "needs fixes" and none asked for a return to design. All findings are applied. The fixes of the third round were not re-reviewed: the input tables of the valuation and the yield (tasks 4.2, 8.1, 9.1 and 10.1), the closing price in the bundle of task 11.2, share counts in the anchor parser (task 6.1) and the implementation notes. The owner chose to review the plan in this state.
+
+The plan delivers the calculation core first: annual FCF, its report checks, the valuation and the equity yield, each on issuer-neutral supplied tables with an independent recalculation (tasks 4 to 10). The owner accepts the core before registration (task 11) and the removal of SEC sources from FCF work (task 12). Tasks 1 to 3 are the completed first slice and stay as recorded.
+
+The [plan of 2026-11-30](tasks-2026-11-30.md) is superseded. Its tasks 4.1 to 10.6 rest on the stopped method and must not be implemented. A reference to task 4 or later in a commit, review or handover dated before 2026-12-07 means that earlier plan.
 
 ## Completion rules and execution lanes
 
 - **Size.** Each sub-task is bounded to about 1 to 3 hours of focused work. If inspection shows it is larger, split the responsibility before editing.
-- **Caps.** Every production task registers its files in the maintained inventory and passes whole-file limits of 400 physical lines, 300 logical units and 50 units per function, using the gate in [complexity checks](../../../docs/complexity.md) with a changed-file manifest for each fork. The line "Caps" in a task names the scope it must pass. If an edit would take an existing file past a cap, extract a cohesive part first.
-- **Review.** Each task needs fresh verification and an independent review before its checkbox and commit. A method reaches verified status only once its independent reference is registered, and the reference must not import the method's expressions.
-- **Roles.** Follow [delegation](../../steering/delegation.md): at most four active slots including the controller, one heavy build or suite at a time, and bounded xdist and browser workers under [testing](../../steering/testing.md). The controller owns the frozen contracts of task 1, the files listed under "Existing files changed for v2" in the design, the v2 registration file, the v2 contract bundle and consumer mapping, the evidence pin, joins and commits.
-- **Evidence.** A failed, missing or skipped check is never accepted evidence. Tests use recorded or synthetic inputs unless a task says otherwise. A live provider run happens only through the recording harness of task 4.2, whose independently reviewed acceptance record states its allowlist, request budget and outputs.
-- **Slice close.** Tasks 3.5, 4.13, 6.12, 7.10 and 8.10 close a slice. Each updates the breadth map with the tests actually executed, regenerates the v2 contract bundle if it changed, and builds an image only if the slice changed one.
-- **Frozen first.** The contracts of task 1 freeze before any lane fans out. The 14 adopted v1 payload documents and their hashes must stay byte-identical throughout; a task that changes one stops and returns to design. Owner amendment, 2026-12-05: `tests/factors/test_financial_compat_cases.py` pins all modeling source to the revision in the v1 manifest, so after each accepted task that changes source under `services/data-api/qopenbb_data/` or `pipeline/qopenbb_ci/modeling_*.py` the controller adds a re-adoption commit that moves only `source_revision` in `contracts/modeling/v1/manifest.json` and `contracts/consumers/financial-modeling/provider.lock.json` to that task's commit. Until that commit exists, the 12 compat cases fail on the uncommitted source; workers run the rest of the suite and the controller runs the compat cases after re-adoption.
+- **Caps.** Every production task registers its files in the maintained inventory and passes whole-file limits of 400 physical lines, 300 logical units and 50 units per function, using the gate in [complexity checks](../../../docs/complexity.md) with a changed-file manifest for each fork. The line "Caps" in a task names the scope it must pass. The design fixes seven new modules; if an edit would take one past a cap, extract a cohesive part first and report the new file to the controller, who updates the inventory and the packaged runtime file list.
+- **Review.** Each task needs fresh verification and an independent review before its checkbox and commit. A method reaches verified status only once its independent reference is registered, and a reference imports nothing from the method modules.
+- **Two words kept apart.** "Verified" means the independent recalculation agrees with the method. "Validated" means a fiscal year ties to anchors typed from the issuer's own annual report. A test or a status that mixes them fails review.
+- **Roles.** Follow [delegation](../../steering/delegation.md): at most four active slots including the controller, one heavy build or suite at a time, and bounded xdist workers under [testing](../../steering/testing.md). The controller owns the input mapping of task 4.2, the method descriptors once frozen in tasks 5.3, 6.4, 8.1 and 9.1, the packaged runtime file list, the v2 registration file, the v2 contract bundle, the frozen contract families, the v1 source pin, joins and commits.
+- **Evidence.** A failed, missing or skipped check is never accepted evidence. Tasks 4 to 11 use synthetic issuer-neutral inputs only: no provider request, no real issuer and no figure copied from a provider. The [example](annual-fcf-net-income-example.md) supplies the expected figures.
+- **No SEC source.** No task adds an SEC or EDGAR source, form name or accession number to FCF or valuation work. The events and company-filings document features are outside this plan.
+- **Frozen first.** The 14 adopted v1 payload documents stay byte-identical throughout; a task that changes one stops and returns to design. After each accepted task that changes modeling source, the controller re-adopts the v1 source pin as the notes below describe. The frozen contract families change only in task 12.2, by the controller.
+- **Slice close.** Tasks 10.2, 11.3 and 12.3 close a slice. Each updates the breadth map with the tests actually executed, the inventory and the modeling impact map, and reconciles the checkboxes of the maintained documentation.
 
 | Lane | Opens after | Exclusive writable scope | Joins at |
 | --- | --- | --- | --- |
-| A. Mapping | 4.3 | The two statement mapping modules and the interim derivation module | 4.8 |
-| B. Evidence capture | 4.3 | One issuer directory under `verification/issuer-evidence/` per task | 4.13 |
-| C. Historical schedules | 6.1 | One schedule module and its tests per task | 6.7 |
-| D. Workspace App | 2.6 | The Workspace fork widget directory and bridge registration | 10.2 |
+| A. Annual FCF and report checks | 4.2 | The annual FCF method, the report checks, the annual FCF reference and their tests | 10.1 |
+| B. Valuation | 5.3 | The valuation method, its reference and their tests | 10.1 |
+| C. Equity yield | 6.4 | The yield method, its reference and their tests | 10.1 |
 
-Lanes B and D may overlap the others. Lane D tasks start when their declared dependencies are met. Outside these lanes, work is sequential. A `(P)` task outside a lane (5.2, 6.10, 8.4, 8.5) may run beside its preceding peer within the slot limit, inside the boundary it names.
+Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C needs the validation status as well, which task 6.4 fixes. Inside a lane and outside these lanes, work is sequential. Lanes B and C share no writable file with lane A or with each other. The table builder of task 4.2 and the anchor parser of task 6.1 are read-only for them, and task 4.1 has already listed every new module for packaging.
 
 ## Tasks
 
@@ -131,493 +136,239 @@ Lanes B and D may overlap the others. Lane D tasks start when their declared dep
   - _Depends: 2.6, 3.3, 3.4_
   - _Requirements: 6.5_
 
-- [ ] 4. Reviewed evidence, acquisition and freezing
-- [ ] 4.1 Load the reviewed evidence set
-  - Read receipts and filing facts from an evidence directory at a stated digest, which task 4.13 later fixes as the image pin, each with capturer, a different reviewer and a review record. Convert the retained SAP and Apple captures, including the SAP quote receipt and decision time, into the same format.
-  - Done: the retained SAP and Apple evidence loads; a file with a missing review record, a matching capturer and reviewer, or a digest mismatch is rejected with a named reason.
-  - Caps: reviewed evidence loader.
-  - _Requirements: 1.3_
-
-- [ ] 4.2 Deliver the recording harness and its acceptance record
-  - A bounded script that calls only allowlisted data API statement, share and quote reads for named listings, enforces a stated request budget, and writes responses with endpoint, parameters, retrieval time and hashes and without credentials. An independent reviewer inspects it before any live run and records the acceptance.
-  - Done: the harness passes a dry run against a stub; the acceptance record names the allowlist, the budget and the output location; a request outside the allowlist or above the budget is refused.
-  - Caps: verification tooling only; production caps do not apply.
+- [ ] 4. Foundation for the annual FCF revision
+- [ ] 4.1 Register the annual FCF modules and their planned checks
+  - Create the seven new modules of the design (three methods, the report checks and three references) as files that hold only their purpose statement, and add them to the packaged runtime file list, so that the image tests pass from the first lane task on and no lane edits that list. The controller re-adopts the v1 source pin once after this task.
+  - Add the modules and the issuer anchor folder to the maintained inventory with this specification as owner, and record the anchor files and tests as documented exclusions. Add rows for the new paths to the modeling impact map.
+  - Replace the breadth map's planned entries for requirement 4 with the three method identities, each marked planned with no test claimed. The retained v1 yield evidence stays recorded as the legacy factor.
+  - Add criterion 4.6 (terminal value) to the breadth map and move the inventory test's criterion count from 34 to 35. That test has failed since the requirements gained 4.6 on 2026-12-06 (`test_breadth_map_covers_every_storybook_criterion_in_six_sections`), before this plan.
+  - Done: the complexity gate, the inventory test and the image tests pass with the new files; the impact selection reports no unmapped path.
+  - Caps: the seven new modules, which hold no logic yet.
   - _Requirements: 6.4_
 
-- [ ] 4.3 Record provider statement responses for the six issuers
-  - With the accepted harness, record annual balance sheet, income, cash flow and share responses for SAP.DE, Oracle, Salesforce, Workday, ServiceNow and ExxonMobil, and one cumulative half-year and first-quarter cash flow pair for SAP.DE.
-  - Done: the recordings exist as test inputs with their hashes and request count; the search for lease, restricted cash, impairment and disposal fields in the vendored provider source is repeated and its result recorded; an entitlement failure is recorded as a blocker for the affected issuer and not replaced by synthetic data.
-  - Caps: no production code; production caps do not apply.
+- [ ] 4.2 Fix how supplied tables, anchors and the status are carried by the frozen v2 rows
+  - State, for the controller's acceptance, how the frozen v2 input rows carry each input of the design: the house line name; balance, flow or expense; the printed sign; opening and closing balances; report type and publication date; the report identity, with two reports' versions of one line kept apart; an optional line stated absent; projected lines with their assumption identity and owner; the anchor figures of a year; and the validation status and tie codes as decimal codes. State also that annual FCF results reach the valuation and the yield as `house_verified` rows in exactly the shape predecessor admission builds, with the fiscal year read from the row context, and that the parsed anchor figures enter as anchor rows which the references read.
+  - Deliver the shared synthetic table builder that produces the example's three actual years, their anchors and the five projected years under that mapping. The builder also emits annual FCF results as predecessor rows of that shape, and builds each snapshot's provenance from a bundle identity and slice the way the service does (`slice_restriction()` and the bundle's cutoff for the listing), so task 11.2 can reuse it and its parents pass admission. If the mapping needs an owner erratum, the builder is not started until the mapping is accepted. Lanes read the builder and do not edit it.
+  - This task writes no production module. If any input cannot be carried without changing a frozen contract family or mislabelling how a value was captured, stop and bring the finding to the owner as a design erratum before task 5 starts.
+  - Done: the controller accepts the written mapping; the builder's snapshots validate against the frozen v2 contracts for every year of the example; the frozen contract digests are unchanged.
+  - Caps: tests only; production caps do not apply.
+  - _Requirements: 4.1, 1.3_
+
+- [ ] 5. Annual FCF from house statement lines
+- [ ] 5.1 Read one year's house-line table and state the method's inputs
+  - Declare the method identity `issuer_annual_fcf@1` with its grain (one actual or projected year), input tables, house line names and units, as section 2 and section 8 of the design list them.
+  - Each row declares whether it is a balance, a flow or an expense and its printed sign; convert it once to cash effect. A sign that contradicts the declared kind withholds FCF and is never flipped. Rows of one year that differ in currency or scale withhold FCF.
+  - Net income, D&A, the opening and closing operating balances and capex are required. Stock compensation, cash-settled awards, deferred taxes, impairments, lease principal and other named items are optional and count as zero only when the input states the report has no such line; a simply absent line withholds FCF and names the line. A lump "other non-cash items" row without a named item is refused.
+  - Read the rows under the mapping accepted in task 4.2.
+  - Done: tests on the example's year one read every line with its cash effect; a contradicting sign, a mixed currency, a missing required line, an optional line simply absent and a provider lump each withhold with a specific reason.
+  - Caps: annual FCF method module.
+  - _Requirements: 4.1, 4.3_
+
+- [ ] 5.2 Take each year from one report
+  - All flows and balances of a fiscal year, opening balances included, come from the single report chosen for that year: the latest supplied report that shows the year's flows and both balances. With publication dates supplied, the later date is the latest. Without them, the report with the later period end is the latest and an annual report ranks after an interim report of the same period end.
+  - Another report's version of the same year is returned as the prior version and never mixed into the calculation. A year without a same-basis opening balance is withheld with that reason.
+  - Done: tests show a restated prior-year row from a later report kept apart as a prior version, a year withheld for a missing same-basis opening balance, and the latest report chosen in each of the three ordering cases.
+  - Caps: annual FCF method module.
+  - _Requirements: 1.2, 1.5_
+
+- [ ] 5.3 Calculate FCF, its adjustments and the shown items
+  - Net income, plus D&A per asset class, plus each named non-cash item as its own line, less the change in operating working capital net of the named non-cash movements, less cash paid to settle cash-settled awards, gives derived operating cash flow; less gross capex per asset class and lease principal gives FCF. FCF after stock-compensation cost deducts the equity-settled expense only.
+  - A working-capital write-down stays inside its account's change and is not added back. Asset sale proceeds, acquisitions, business disposals and discontinued operations are outputs shown beside FCF and never enter it. US GAAP operating lease cost is not added back. Negative FCF and a genuine zero are results.
+  - Each output carries its currency, scale, period and a trace citing the source rows. The outputs include what the later methods read: closing operating working capital, the year's net borrowing passed through unchanged, and the profit attributable to noncontrolling interests. The output list of the method is frozen when this task is accepted; lane B opens then.
+  - Done: tests reproduce the example: year one derived operating cash flow 77, FCF 40 and 36 after stock-compensation cost; year two FCF 59 and 54 after stock-compensation cost, with 12 of acquired working capital taken out of the balance change; year three FCF 54 and 49, with asset sale proceeds of 2 shown and capex unreduced. Further tests cover a cash-settled award added back and deducted when paid, a write-down not added back, US GAAP operating lease cost not added back, finance-lease principal deducted, discontinued operations shown and not included, a year with negative FCF and a genuine zero.
+  - Caps: annual FCF method module.
+  - _Requirements: 4.1, 4.3, 3.6, 2.2_
+
+- [ ] 5.4 Recalculate annual FCF independently
+  - A reference that takes each account's change and each named movement as a separate cash effect and rebuilds every signed adjustment and the total, importing nothing from the method modules.
+  - Sums must match the method exactly at Decimal precision; a mismatch leaves the run unverified. Bind the reference to the method for the lifecycle used in tests.
+  - Rerun the method with only the issuer, symbol and listing replaced and compare the outputs.
+  - Done: the example's three years verify; a method output altered by one unit in a test double leaves the year unverified; the identifier-swap run is identical apart from identifiers; an import check proves the reference does not import the method package.
+  - Caps: annual FCF reference module.
+  - _Requirements: 4.4, 6.5_
+
+- [ ] 6. Report checks inside the annual FCF method
+- [ ] 6.1 Parse an issuer's anchor file
+  - Read the plain anchor file of one issuer and fiscal year in the design's format: the rounding unit, and per figure the house line name, value as printed, unit, report, page and an optional publication date. Refuse a malformed file, a duplicate figure, a monetary figure whose unit differs from the rounding unit's currency and scale, and any receipt, hash or review field.
+  - The parser also reads the shares outstanding per share class, a count that is not a monetary figure and names its class in the figure. Its output becomes the anchor rows of the mapping of task 4.2; the references read those rows and never import the parser. Task 9.1 uses the share counts read-only. The synthetic anchor files of the example come from task 4.2. No file for a real issuer is added.
+  - Done: the example's anchor files parse to the anchor rows the builder of task 4.2 emits, the year-three share count of 100 included, and each refusal case returns its reason.
+  - Caps: report checks module.
+  - _Requirements: 1.3, 4.1_
+
+- [ ] 6.2 Check every supplied line against its anchor within the rounding band
+  - Classify a residual in the rounding unit u of the anchor file: at most u passes (code 0); at most 0.5 x n x u, with n counting every rounded figure of the identity including the total, is within rounding (code 1); anything larger fails (code 2). Any other code is a failed check.
+  - Check each supplied line against its anchor and require the minimum anchor set of section 3 of the design. An optional line stated absent needs no anchor.
+  - Done: tests cover each band at its boundary, a line altered by more than the band that can never show as tied, and a year with an incomplete anchor set reported as such.
+  - Caps: report checks module.
+  - _Requirements: 2.5, 4.4_
+
+- [ ] 6.3 Compare derived with reported operating cash flow
+  - Add the named items from the report before the comparison is judged: the finance cost the issuer adds back, dividends received that the issuer classifies in investing, and current tax expense less income taxes paid. They never change FCF.
+  - Return the residual with its band code. No plug line exists.
+  - Done: on the example the comparison ties at code 0 with the named items; without them the residuals are 3, 3 and 2 and FCF is unchanged. A fixture whose finance cost exceeds the band fails without the named item, and a fixture with dividends received classified in investing ties once they are added.
+  - Caps: report checks module.
+  - _Requirements: 2.2, 2.5_
+
+- [ ] 6.4 Give each year its status and keep a failed year visible
+  - A fiscal year is "validated" only when its annual report anchors are supplied and every check passes or is within rounding. Otherwise it is "calculated, not validated". The status, each residual and each code are outputs of the method and travel with every result built on the year.
+  - A failed or unanchored year keeps its FCF and residuals visible. Each figure carries its fiscal year, fiscal period, period end and report type, and the report's publication date only when supplied; provider date fields are display only.
+  - The status output is frozen when this task is accepted; lane C opens then.
+  - Done: tests show a validated year, a year without anchors, a year with a failed check and its visible residual, and that no input combination shows "validated" without annual anchors.
+  - Caps: annual FCF method module and report checks module.
+  - _Requirements: 1.3, 2.5, 4.1, 4.3_
+
+- [ ] 6.5 Tie interim periods only for results that use them
+  - For a trailing period built from interim reports, tie to the cumulative year-to-date figures on the basis each report states, never inferred from the numbers. Derive standalone quarters by subtraction on that basis, judge sums of rounded figures within the band, and reject gaps, overlaps and reports on different bases. A quarter without a cash-flow statement has no cash-flow anchors.
+  - A fiscal year's status never depends on an interim tie.
+  - Done: on the example's cumulative net income of 14 and 29 for the first quarter and half-year, the pair ties and the standalone second quarter is 15; a gap, an overlap and a basis mismatch are each rejected with a reason; removing the interim anchors leaves the annual status unchanged.
+  - Caps: report checks module.
+  - _Requirements: 1.5, 4.5_
+
+- [ ] 6.6 Recalculate the report checks independently
+  - Extend the annual FCF reference to recompute every line check, the operating cash flow comparison, the codes and the status from the anchor file and the source lines.
+  - Done: the example's three years verify with their statuses; a status that disagrees with the reference leaves the run unverified.
+  - Caps: annual FCF reference module.
+  - _Requirements: 4.4, 6.5_
+
+- [ ] 7. Run projected years one to five through the same method
+  - The method of task 5 runs on supplied projected statement lines for continuing operations. Each table carries an assumption identity and its source or analyst owner. Projected lines use the house names and account set of the history; a different account set withholds the forecast. Each year carries an explicit net borrowing, excluding lease liabilities, and its own lease principal. The input states that projected net income excludes interest on any excess cash supplied to the valuation.
+  - Year one starts only from a validated last actual year; otherwise the forecast is withheld with that reason. Extend the reference with projected years; the projected tables come from the builder of task 4.2.
+  - Done: the example's projected FCF is 55, 58, 61, 63 and 68 and verifies; a start from a year that is not validated and a changed account set are each withheld with a reason.
+  - Caps: annual FCF method module and annual FCF reference module.
+  - _Requirements: 4.1, 3.2_
+
+- [ ] 8. Valuation at the cost of equity
+- [ ] 8.1 (P) Value five projected years and the terminal value
+  - Declare `issuer_fcf_valuation@1` at scenario grain, with one input table per forecast year, because two forecast results of one output in one table share the table key. It reads the five projected annual FCF results with their net borrowing and closing operating working capital, as task 5.3 froze them, and the supplied cost of equity, growth, leverage policy, excess cash and claims, each with its owner. No input has a built-in default.
+  - Equity cash flow is FCF plus net borrowing, treated as paid out in full each year and discounted end of year from the last completed fiscal year end. Every cash flow carries a basis tag; a basis and rate that do not match are refused.
+  - Terminal value by perpetual growth on the year-six cash flow of section 5 of the design, with terminal net borrowing from the leverage policy. Growth at or above the cost of equity withholds the terminal value.
+  - Equity value is the present values, plus excess cash only from an explicit input, less the value of noncontrolling interests, less preferred equity or a statement that there is none. A missing input withholds the valuation and names it. The value is labelled as of the last fiscal year end.
+  - Done: tests reproduce the example: equity cash flows 55, 68, 61, 53 and 68, year-six cash flow 74.68, terminal value 1,066.86, present values 236.54 and 693.38, and parent equity value 939.92; each withholding and refusal case returns its reason; a run without an excess-cash input adds nothing and says so; a run without preferred equity states none; the value carries the fiscal-year-end date. The tests take the five annual FCF results as predecessor rows from the builder of task 4.2, so this task does not wait for task 7; the real chain joins at 10.1.
+  - Caps: valuation method module.
+  - _Boundary: valuation method_
+  - _Depends: 5.3_
+  - _Requirements: 4.6_
+
+- [ ] 8.2 Recalculate the valuation independently
+  - A reference that rolls back from the terminal value one year at a time, importing nothing from the method modules. Divisions use the tolerance the method descriptor declares.
+  - Done: the example verifies; a changed discount step leaves the run unverified; the import check passes.
+  - Caps: valuation reference module.
+  - _Boundary: valuation reference_
+  - _Requirements: 4.6, 6.5_
+
+- [ ] 9. Current equity yield
+- [ ] 9.1 (P) Build equity market value from price and anchored shares
+  - Declare `issuer_equity_fcf_yield@1` at observation-date grain, with its input tables: the annual FCF predecessor table, which admits a withheld parent as a null row with its reason so that "FCF withheld" can be returned, the market table with the closing price, and the share-count table. Market value is the closing price on the observation date times the shares outstanding anchored from the issuer's latest report, per share class. The share counts come from the anchor parser of task 6.1, which this lane uses and does not edit.
+  - A listed class is valued at its own closing price. An unlisted class needs a supplied conversion ratio to a listed class; without it the market value is withheld with that reason. The provider's market capitalization is compared and shown when it differs, and never enters a result. The share count carries the date of its report.
+  - Done: tests cover one class, two listed classes at their own prices, an unlisted class with and without its ratio, a nonpositive market value, and a provider capitalization that differs and leaves the result unchanged.
+  - Caps: yield method module.
+  - _Boundary: yield method_
+  - _Depends: 6.1, 6.4_
+  - _Requirements: 4.5, 5.7_
+
+- [ ] 9.2 Compute the yield and return every withholding reason
+  - The yield is 100 x parent FCF / equity market value. Parent FCF is FCF before stock-compensation cost and before net borrowing, times (net income less profit attributable to noncontrolling interests) / net income. The year is the latest completed fiscal year under the date rule of task 5.2. It is never paired with enterprise value.
+  - Return every applicable reason, not only the first: FCF withheld, year not validated, market value missing or nonpositive, unlisted class without a ratio, currencies differ, noncontrolling share undefined in a loss year or outside 0 to 1, period incomplete. FCF stays visible without a denominator. Negative and zero FCF give negative and zero yields. The denominator date is labelled.
+  - Done: the example's year-three yield is 51.3 / 760 = 6.75%; each reason is returned alone and in combination; a missing market value still shows the verified FCF; a negative yield is kept; the denominator date is labelled.
+  - Caps: yield method module.
+  - _Boundary: yield method_
+  - _Requirements: 4.2, 4.3, 4.4, 4.5_
+
+- [ ] 9.3 Recalculate the yield independently and attribute a change on a fixture
+  - A reference that recomputes market value, parent share, the yield and every withholding reason from the annual FCF result, the prices and the anchored share counts, importing nothing from the method modules.
+  - On a controlled fixture of two dated yields, show that the change is attributed to the numerator, the equity market value or both from the method's own outputs.
+  - Done: the example verifies; a reason the method omits leaves the run unverified; the two-date fixture reproduces a numerator-only, a denominator-only and a combined change.
+  - Caps: yield reference module.
+  - _Boundary: yield reference_
+  - _Requirements: 4.3, 4.4, 6.5_
+
+- [ ] 10. Accept the calculation core on supplied tables
+- [ ] 10.1 Run the example through all three methods and test the disproof conditions
+  - One integration check runs the example through the lifecycle with each method's rules and reference: three actual years with their anchors, five projected years, the valuation and the yield, each result reaching verified status. The valuation and the yield receive the annual FCF results as predecessor rows of the shape fixed in task 4.2.
+  - Test the disproof conditions of section 7 of the design: no output other than identifiers changes when only the issuer identifier changes, across all three methods; no provider aggregate, provider-calculated field or provider capitalization reaches a house output; no year shows "validated" without its annual anchors; derived operating cash flow with named items ties to reported operating cash flow on the example.
+  - Done: the check passes and is part of the portable verification gate. If a condition fails, stop and return to design.
+  - Caps: tests only; production caps do not apply.
+  - _Depends: 6.6, 7, 8.2, 9.3_
+  - _Requirements: 4.4, 6.4, 6.5_
+
+- [ ] 10.2 Close the calculation core
+  - Record the executed tests in the breadth map and move the three method identities from planned to the status the evidence supports. Update the inventory and the modeling impact map for any file extracted since task 4.1, and audit the shared modules against the caps.
+  - Run the full portable gate once and confirm the 14 adopted v1 payload documents are byte-identical.
+  - Done: the gate passes; the impact selection reports no unmapped path; the owner receives the acceptance record for the calculation core. Task 11 starts only after the owner accepts the core.
+  - Caps: configuration only; the shared-module audit covers the seven new modules.
   - _Requirements: 6.4_
 
-- [ ] 4.4 Acquire issuer statements and market value within bounds
-  - Expand a request into allowlisted data API reads, one call per issuer and dataset, inside the installed time and size bounds: five completed fiscal years, the earlier opening balance sheet, the revenue of the year before the first, and the market value at the cutoff. Classify acquisition errors.
-  - Done: against the recordings, the acquisition returns original values with field names, units, timestamps and coverage; a request above the issuer limit, an oversized response and a timeout each fail with a specific error; missing years are reported as gaps.
-  - Caps: issuer acquisition client and its transport.
-  - _Requirements: 1.1, 1.2_
-
-- [ ] 4.5 (P) Map IFRS statements to house lines
-  - Versioned mapping from provider and filing lines to the house balance sheet, income and cash flow lines, keeping original labels, signs, units and residual categories.
-  - Done: a recorded SAP fiscal year maps with every material line assigned or placed in a named residual category, and the original value of each mapped line stays reachable.
-  - Caps: IFRS mapping module.
-  - _Boundary: IFRS mapping_
-  - _Depends: 4.3_
-  - _Requirements: 1.3, 2.1_
-
-- [ ] 4.6 (P) Map US GAAP statements to house lines
-  - The same mapping for US GAAP issuers, including the lease note lines the leverage factor needs.
-  - Done: a recorded Oracle and a recorded ExxonMobil fiscal year map with every material line assigned or in a named residual category, including inventory for ExxonMobil.
-  - Caps: US GAAP mapping module.
-  - _Boundary: US GAAP mapping_
-  - _Depends: 4.3_
-  - _Requirements: 1.3, 2.1_
-
-- [ ] 4.7 (P) Derive standalone quarters from cumulative filings
-  - Subtract compatible cumulative amounts on the same basis. The derived row carries the later filing as its source, a versioned transformation naming both sources, quarterly frequency, no year-to-date marker, a period of 84 to 98 days and the capex sign basis.
-  - Done: the recorded SAP half-year and first-quarter pair yields a second quarter that the installed selector accepts; a gap, an overlap and mixed restatement vintages are each rejected; a balance sheet stock keeps its observation date.
-  - Caps: interim derivation module.
-  - _Boundary: interim derivation_
-  - _Depends: 4.3_
-  - _Requirements: 1.5_
-
-- [ ] 4.8 Freeze a bundle with publication and cutoff rules
-  - Join provider rows, receipts and filing facts by financial identity and period. Only a receipt sets publication time; a provider date equal to period end is flagged as a placeholder; a fact without a receipt is ineligible for point-in-time measures. Keep provider and filing values that disagree, with the difference. Keep restatements as separate vintages.
-  - Stamp the decision instant at freeze, at or after the last receipt and before local midnight in every listing's zone, with no row published or vintaged after it, and fix the evaluation time at or after it. For a retained capture, use its recorded decision time and acquire nothing.
-  - Record issuer, share class, perimeter, currency, fiscal year end, latest available filing and the readiness of the three statements.
-  - Done: a fixture freeze produces a bundle whose rows all satisfy the installed eligibility test at the stamped instant; a retained-capture freeze reproduces the recorded decision time; a restatement published after the instant is excluded; a missing opening balance is a visible gap; a partial current year is labelled separately.
-  - Caps: bundle freeze module.
-  - _Depends: 3.1, 4.1, 4.4, 4.5, 4.6, 4.7_
-  - _Requirements: 1.1, 1.2, 1.3, 1.5, 4.2_
-
-- [ ] 4.9 Reproduce the retained SAP and Apple cases from their converted captures
-  - Freeze each single-issuer bundle from its converted capture and run the yield through the route of task 3.4.
-  - Done: with no network call, the SAP analysis returns 3.7855431005897290522658664811512252004 percent, which rounds to 3.7855431%, and the saved v1 run names the publication receipt in a row transformation; the Apple case is withheld for missing market-value publication evidence.
-  - Caps: tests and evidence files only; production caps do not apply.
-  - _Depends: 3.4, 4.8_
-  - _Requirements: 4.4_
-
-- [ ] 4.10 Capture and review the SAP.DE evidence set
-  - Publication receipts for each filing used, including the half-year and first-quarter filings, and the filing facts the design lists, for FY2021 to FY2025 with FY2020 revenue and the opening balance sheet. Each file has a capturer, a different independent reviewer and a review record. The recordings of task 4.3 serve as the comparison basis.
-  - Done: the set loads through the loader of task 4.1, and every historical SAP row has a receipt showing publication by the intended cutoff.
-  - Caps: evidence files only; production caps do not apply.
-  - _Boundary: SAP.DE evidence directory_
-  - _Depends: 4.1, 4.3_
-  - _Requirements: 1.3, 6.4_
-
-- [ ] 4.11 (P) Capture and review the peer evidence sets
-  - For Oracle, Salesforce, Workday and ServiceNow, for the latest completed fiscal year and the year before: receipts, the lease note, the depreciation line, share class coverage, and the debt issuance, repayment and other movements their balance sheet tie and debt roll-forward need.
-  - Done: each peer's set loads and supports its four factors, or names the factor expected to be withheld and why. Split this task per peer if one set exceeds the size bound.
-  - Caps: evidence files only; production caps do not apply.
-  - _Boundary: one evidence directory per peer_
-  - _Depends: 4.1, 4.3_
-  - _Requirements: 5.1, 6.4_
-
-- [ ] 4.12 (P) Capture and review the ExxonMobil evidence set
-  - Receipts and filing facts for five fiscal years, including inventory movements, production volumes and realized prices.
-  - Done: the set loads and supports the reconciled history and the price and volume forecast.
-  - Caps: evidence files only; production caps do not apply.
-  - _Boundary: ExxonMobil evidence directory_
-  - _Depends: 4.1, 4.3_
-  - _Requirements: 6.4_
-
-- [ ] 4.13 Package the evidence set in the modeling image and pin it
-  - Add the evidence directory to the modeling image build inputs and record its digest as a pin that the loader checks. The controller updates the pin when lane B evidence is accepted.
-  - Done: the staged image inputs contain the six issuers' evidence and the retained captures; the loader refuses a set whose digest differs from the pin; the slice-close updates are made.
-  - Caps: build definition and pin only; production caps apply to any changed build code as whole files.
-  - _Depends: 4.10, 4.11, 4.12_
-  - _Requirements: 1.3, 6.4_
-
-- [ ] 5. Analysis coordination
-- [ ] 5.1 Store operations with idempotent starts
-  - Persist an operation with its authenticated subject, plan, progress and outcome. Deduplicate identical retries by owner, idempotency key and payload digest.
-  - Done: an identical retry returns the first operation; a different payload under the same key conflicts; the stored subject survives a process restart.
-  - Caps: operation store.
-  - _Boundary: operation store_
-  - _Requirements: 6.3_
-
-- [ ] 5.2 (P) Store revisions with exclusive successor records
-  - Save an immutable revision manifest and make it current by exclusive creation of a successor record keyed by owner, analysis and parent revision.
-  - Done: two edits from one parent leave exactly one current revision; the losing revision stays readable by ID; the previous revision stays current when publication does not complete.
-  - Caps: revision store.
-  - _Boundary: revision store_
-  - _Requirements: 6.3, 6.5_
-
-- [ ] 5.3 Expand an analysis into children and dependencies
-  - Turn a listing, peers, scenarios and a bundle into an ordered plan of children, one issuer, one period or scenario year and one method each, with one multi-issuer child allowed. Read each parent's tie result: where every output of a dependent method is listed as withheld for that result, record a withheld child with the failed check as its reason instead of evaluating it.
-  - Done: on fixture method descriptors, a failed tie result withholds the fully dependent child with its reason and still plans the partly dependent child; the plan stays within the provisional limits of eight issuers and 96 children and rejects a larger request.
-  - Caps: analysis plan module.
-  - _Depends: 3.3_
-  - _Requirements: 2.5, 6.1_
-
-- [ ] 5.4 Run a plan one child at a time and recover
-  - A background worker executes the plan, holds the capacity slot for one child, waits and retries on refusal, records each outcome, and publishes only when every planned child has one. On startup it resumes operations with unrecorded children, recovering a published child by its run ID before retrying.
-  - Done: a plan completes while a colliding v1 evaluation is refused once and then admitted; a restart in mid-plan resumes without re-running recorded children; an interrupted first analysis reports progress or failure and never a completed finding; a transient failure leaves the previous revision current with the attempt visible.
-  - Caps: analysis runner module.
-  - _Depends: 2.4, 5.1, 5.2, 5.3_
-  - _Requirements: 6.3, 6.6_
-
-- [ ] 5.5 Project a revision into chapter rows
-  - Order observed, derived and forecast columns per chapter and return, for each displayed number, its row identity, source and run references, checks, qualifiers and status.
-  - Done: from a fixture revision, every row reaches its signed output, assumptions, source rows and independent check; a withheld row carries its reason; reading a section performs no acquisition.
-  - Caps: analysis projection module.
-  - _Depends: 5.2_
+- [ ] 11. Register the three methods on the v2 path
+- [ ] 11.1 Register the identities with their table plans and list them in v2 discovery
+  - Bind each method with its execution limits, rules and independent reference in the v2 registry, and add its discovery listing and adoption recipe.
+  - Declare each method's slice table plan, because the resolved orchestrator refuses a bound method without one: the statement tables for annual FCF, predecessor-only tables for the valuation with one table per forecast year (two forecast parents of one output in one table share the table key), and a predecessor table plus the market table for the yield.
+  - The controller regenerates the v2 contract bundle after the task commit.
+  - Done: the resolved orchestrator builds with the three methods bound and the disproof test of task 3.5 still passes; v2 discovery lists the three identities as its issuer methods, beside the labelled test-only fixture; the v2 adoption test passes on the regenerated bundle; v1 discovery and the 14 adopted v1 payload documents are byte-identical; v2 discovery does not list the legacy `issuer_fcf_yield@1`, whose binding stays unchanged until the owner's decision on the evidence machinery.
+  - Caps: v2 registration file and resolved orchestrator, as whole files.
+  - _Depends: 10.2_
   - _Requirements: 6.1, 6.5_
 
-- [ ] 5.6 Serve analyses over the authenticated v2 listener
-  - Start a revision, read an operation, read a manifest with section summaries, and page a section. The request carries no decision instant. A request may name a packaged retained capture instead of acquiring. Every read enforces the owner boundary. The controller regenerates the v2 contract bundle and consumer mapping with the new routes.
-  - Done: the four routes work end to end on the test-only method; another owner's operation, revision, evidence and section each return not found; the v2 adoption test covers the new routes.
-  - Caps: analysis transport module.
-  - _Depends: 5.4, 5.5_
-  - _Requirements: 6.1, 6.3_
+- [ ] 11.2 Chain the valuation and the yield through predecessor rows and replay a run
+  - Save one synthetic bundle that holds the example's listing and, as its market fact, the closing price of 7.60 on the cutoff date, and no statement facts. The provider capitalization of 765 may sit beside it under its own line, for comparison only. Evaluate the annual FCF parents (the latest actual year and projected years one to five) through the lifecycle on snapshots from the builder of task 4.2 whose provenance names that bundle, the parent slice and the bundle's cutoff, and save them as v2 runs. A bundle cannot yet deliver house lines to an annual FCF child; task 11.3 reports on that.
+  - Run the valuation and the yield as real children that read those runs as predecessor rows. The valuation's rates and claims come from the assumption set, and the yield's price from the bundle's market table. The yield is chained for one share class; the two-class cases stay with task 9.1.
+  - State how the yield child receives the anchored share count under the mapping of task 4.2. If that carrier cannot reach a real child, the valuation is chained in full, the yield is run to its "market value missing" withholding, and task 11.3 reports the gap.
+  - Replay means evaluating the same resolved source again and comparing output fingerprints. No market-data request is made.
+  - Done: the chained valuation verifies and cites its predecessor rows, and the yield verifies or is withheld as stated above; the replay returns identical output fingerprints; a parent that is not verified is refused, and a parent saved under another bundle is refused.
+  - Caps: tests only, plus any registration or predecessor module touched, as whole files.
+  - _Requirements: 4.5, 6.3, 6.5_
 
-- [ ] 5.7 Benchmark coordination overhead on a synthetic full plan
-  - Run a synthetic plan of about 55 children through the real runner and executor and record request, execution and storage measurements.
-  - Done: the measurements are recorded and the provisional limits are confirmed, or a revised limit is proposed to the owner before method work opens.
-  - Caps: tests only; production caps do not apply.
+- [ ] 11.3 Report whether the committed evidence bundles can feed the methods, and close the slice
+  - Compare what the methods read with what a committed evidence bundle can deliver to a child: the printed sign and basis of a line, report identity without a receipt or review, interim rows, projected lines, anchors, and an optional line stated absent.
+  - Deliver the finding to the owner with the notes of section 9 of the design. It is the input to the owner's decision on the committed evidence machinery (decision 11), and it changes no contract.
+  - Done: the finding names, for each input, whether a bundle carries it today and which frozen family a change would move; the slice-close updates are made.
+  - Caps: no production code; production caps do not apply.
   - _Requirements: 6.4_
 
-- [ ] 6. The reconciled historical issuer
-- [ ] 6.1 Classify reconciliation residuals into bands
-  - The house statement line taxonomy and the three-band result: pass at one presentation unit, within rounding up to half a unit per summed line plus half, fail above.
-  - Done: residuals of 1, 2 and 7 units over twelve lines classify as pass, within rounding and fail; the band is stated with its line count.
-  - Caps: statement line and band modules.
-  - _Requirements: 2.5_
-
-- [ ] 6.2 Tie the balance sheet and the cash bridge
-  - The `issuer_statement_ties` method for one fiscal year: assets less liabilities less total equity including noncontrolling interests, net income to reported operating cash flow through noncash items and operating movements, and opening cash plus all flows to closing cash on a common restricted-cash basis. Emit each residual, line count and tie result. No balancing line.
-  - Done: a recorded SAP year ties with stated residuals; an injected residual above its band produces a fail with its sign; restricted cash appears as its own line.
-  - Caps: balance tie and cash tie modules.
-  - _Requirements: 2.1, 2.2, 2.5_
-
-- [ ] 6.3 Verify the ties independently and register the method
-  - An independent reference that recomputes each residual from the underlying rows, and the method's registration with its rules and tolerances.
-  - Done: the method runs as a v2 child and reaches verified status; perturbing one mapped total makes the reference refuse verification.
-  - Caps: ties reference and registration.
-  - _Requirements: 2.5, 6.5_
-
-- [ ] 6.4 (P) Roll operating working capital
-  - Opening, movement and closing for receivables, inventory and payables, connected to the cash flow lines after disclosed FX and acquisition movements. An undisclosed difference is shown as an unexplained movement with its sign and is not a failure.
-  - Done: one receivable balance is traceable from dated opening and closing balances to working capital and operating cash flow; operating movements are separated from cash and financing; ExxonMobil's recorded year shows a populated inventory schedule.
-  - Caps: working capital module.
-  - _Boundary: working capital schedule_
-  - _Depends: 6.1_
-  - _Requirements: 2.3, 2.4_
-
-- [ ] 6.5 (P) Roll PP&E and debt
-  - PP&E through additions, depreciation, disposals, impairment, right-of-use additions, FX and acquisitions; debt through borrowing and repayment. Each schedule emits its residual, line count and tie result.
-  - Done: a recorded year rolls both schedules from filing facts; a missing movement leaves a visible residual and a fail above the band; debt and unrestricted cash are exposed for net debt.
-  - Caps: fixed assets and debt module.
-  - _Boundary: fixed assets and debt schedule_
-  - _Depends: 4.10, 6.1_
-  - _Requirements: 2.3, 2.4_
-
-- [ ] 6.6 (P) Roll equity
-  - Equity through income, distributions, issuance, repurchases, OCI and other movements, with parent equity and noncontrolling interests separate.
-  - Done: a recorded year rolls equity from filing facts with its residual and tie result; reclassifications are identified where disclosed.
-  - Caps: equity roll module.
-  - _Boundary: equity schedule_
-  - _Depends: 4.10, 6.1_
-  - _Requirements: 2.3, 2.4_
-
-- [ ] 6.7 Assemble the roll-forward method
-  - Combine the three schedule modules into the `issuer_roll_forwards` method for one fiscal year, with fixed output identities for each schedule's opening, movements, closing, residual, line count and tie result, and the unexplained working-capital movement.
-  - Done: one recorded year produces all six schedules from a single method call with opening equal to the prior year's closing.
-  - Caps: roll-forward assembly module.
-  - _Depends: 6.4, 6.5, 6.6_
-  - _Requirements: 2.3, 2.4_
-
-- [ ] 6.8 Verify the roll-forwards independently and register the method
-  - An independent reference that recomputes each schedule's closing balance and residual from the underlying rows, and the method's registration.
-  - Done: the method runs as a v2 child and reaches verified status; perturbing one movement makes the reference refuse verification.
-  - Caps: roll reference and registration.
-  - _Requirements: 2.3, 2.5, 6.5_
-
-- [ ] 6.9 Compute performance ratios and apply the sector exclusion
-  - The `issuer_performance` method: revenue growth, operating margin, EBITDA, cash conversion, capex to revenue and the three day counts on the closing-balance convention with actual fiscal days. Each ratio exposes numerator, denominator, averaging convention and unit. Growth flags a 53-week year, a perimeter change and a discontinued operation.
-  - A blocking rule on the tie result predecessors withholds the days on a failed balance sheet tie and cash conversion on a failed cash or CFO tie, and leaves margin and growth available.
-  - An issuer reporting net interest income or insurance premiums as primary revenue, or classified as a bank or insurer, has industrial measures withheld with the incompatible definitions named.
-  - Done: five recorded years produce each ratio with its components; nonpositive revenue, prior revenue or EBITDA withholds the affected ratio only; a failed balance sheet tie withholds the days and not the margin; a bank fixture is withheld with the reason.
-  - Caps: performance module.
-  - _Depends: 6.3, 6.8_
-  - _Requirements: 1.4, 2.5, 3.1, 4.3, 5.2_
-
-- [ ] 6.10 (P) Bridge stock compensation and share count
-  - The `issuer_sbc_bridge` method: reported basis, a separately labelled economic-cost adjustment, cash-settled awards separated, and issuance and repurchases reconciled to share count.
-  - Done: where recurring SBC is already charged in the starting measure the adjustment is zero; an EBITDA that excludes SBC reconciles to one that includes it when SBC is the only adjustment; unknown treatment withholds the adjusted result only; repurchases without issuance, timing and price evidence are not assigned to dilution.
-  - Caps: SBC module.
-  - _Boundary: SBC bridge_
-  - _Depends: 6.3_
-  - _Requirements: 3.1, 3.6_
-
-- [ ] 6.11 Verify performance and SBC independently and register both
-  - Independent references for both methods, recomputing each ratio and the adjustment from the underlying rows, and their registration.
-  - Done: both run as v2 children and reach verified status; a perturbed ratio and a perturbed adjustment are each refused.
-  - Caps: performance and SBC references and registration.
-  - _Depends: 6.9, 6.10_
-  - _Requirements: 3.1, 3.6, 6.5_
-
-- [ ] 6.12 Integrate the historical issuer on recorded evidence
-  - Run a full historical analysis for SAP.DE and for ExxonMobil from bundles frozen out of the recordings and reviewed evidence, through the coordinator: ties, roll-forwards, performance and SBC for five years.
-  - Done: each historical balance sheet, closing cash and schedule shows its residual and band; one injected failure withholds exactly the outputs in the design's table and leaves the independent observations inspectable; whether SAP's Qualtrics disposal raises the perimeter flag is confirmed from the filings and recorded; the slice-close updates are made.
-  - Caps: tests and evidence only; production caps do not apply.
-  - _Depends: 4.10, 4.12, 5.6, 6.11_
-  - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 3.1_
-
-- [ ] 7. Drivers and three forecast years
-- [ ] 7.1 Define drivers and scenarios
-  - Named, versioned, analyst-owned assumptions with rationale, unit and source or owner: growth or volume and price, margin, the three day counts, percentages for other operating lines, depreciation and capex ratios, interest rates on debt and cash, tax rate, distributions, minimum cash and any facility. Base, upside and downside as in the design for SAP.DE and for ExxonMobil.
-  - Done: the base SAP growth equals the compound rate over the four intervals from FY2021 to FY2025; every balance sheet line has a named driver or is held at its last actual value with that stated; each scenario retains its assumptions and baseline.
-  - Caps: forecast driver module.
-  - _Requirements: 3.2, 3.3_
-
-- [ ] 7.2 Project revenue from growth or from price and volume
-  - Revenue from a stated growth rate, or from the last actual revenue scaled by a volume change and a realized price change relative to the last actual year.
-  - Done: an ExxonMobil scenario with a 15 percent price change and flat volume moves revenue by 15 percent; a SAP scenario compounds its growth rate; units are stated for each driver.
-  - Caps: forecast revenue module.
-  - _Requirements: 3.2_
-
-- [ ] 7.3 Project the income statement
-  - Cost and margin assumptions set operating income; interest accrues on opening debt and opening cash; tax applies at the stated rate.
-  - Done: one scenario year produces a complete income statement from the drivers and the prior closing balances, with no dependence on the same year's closing cash or debt.
-  - Caps: forecast income module.
-  - _Requirements: 3.2, 3.3_
-
-- [ ] 7.4 Project the balance sheet and its roll-forwards
-  - Operating balances from the day and percentage drivers; PP&E from capex and depreciation; equity from income, distributions and repurchases; debt held flat unless a repayment or draw is stated.
-  - Done: one scenario year produces closing balances and the cash, debt and equity roll-forwards from supplied prior closing balances.
-  - Caps: forecast balance module.
-  - _Requirements: 3.2, 3.3_
-
-- [ ] 7.5 Derive cash, the balance check and the funding need
-  - Ending cash from the projected cash flow statement, an independent balance check on the projected balance sheet, and the funding need when cash falls below the stated minimum. A draw happens only with a stated facility, dated at year end. An unfunded shortfall carries forward as a labelled negative balance and marks the financing decision open.
-  - Done: the projected balance sheet balances without a plug; a shortfall with no facility shows the funding need and the open decision; with a facility the draw appears at year end and its interest starts the next year.
-  - Caps: forecast cash flow and financing modules.
-  - _Requirements: 3.3, 3.4_
-
-- [ ] 7.6 Assemble the forecast method
-  - The `issuer_forecast` method for one scenario year, taking the prior year's closing balances as a predecessor table and emitting fixed output identities for the three statements, the roll-forwards, the balance check and the funding need.
-  - Done: called directly with a fixture predecessor table, three successive scenario years chain from one year's closing balances to the next year's opening balances.
-  - Caps: forecast assembly module.
-  - _Requirements: 3.2, 3.3_
-
-- [ ] 7.7 Verify the forecast independently and register the method
-  - Independent references for the income statement and for the balance sheet and cash flow, recomputing each scenario year from the predecessor balances and assumptions, and the method's registration.
-  - Done: three chained scenario years run as v2 children and reach verified status for each of three scenarios, starting from the last reconciled actual year; a forecast that would start from an actual year with a failed balance sheet or cash tie is withheld; a perturbed driver application is refused.
-  - Caps: forecast income and balance references and registration.
-  - _Depends: 6.3, 7.6_
-  - _Requirements: 3.3, 6.5_
-
-- [ ] 7.8 Compute, verify and register the forecast yield
-  - The `issuer_forecast_fcf_yield` method on projected operating cash flow, capex and the stated current capitalization, with a method identity distinct from the historical yield, its independent reference in a forecast yield reference module, and its registration.
-  - Done: the method runs as a v2 child on forecast predecessors and reaches verified status; each scenario year shows a yield labelled with the capitalization date; the method identity differs from `issuer_fcf_yield`.
-  - Caps: forecast yield module, its reference and registration.
-  - _Requirements: 4.2, 4.5_
-
-- [ ] 7.9 Integrate driver edits and the collections example
-  - Through the coordinator: a driver edit creates a new revision that reuses the frozen bundle, recomputes the affected forecast years, yields and conclusions, and keeps the original run.
-  - Done: in the controlled example, one more unit of closing receivables raises operating working capital by one, lowers operating cash flow, FCF and closing cash by one, leaves revenue unchanged, keeps the balance sheet in balance, and moves the yield from 5.0% to 4.5% on a capitalization of 200; later years apply their own collection assumptions; the edit sends no data request and the source rows are identical across scenarios.
-  - Caps: tests only; production caps do not apply.
-  - _Depends: 5.6_
-  - _Requirements: 3.4, 3.5, 6.3, 6.5_
-
-- [ ] 7.10 Integrate the forecasts of both real issuers on recorded evidence
-  - Through the coordinator, forecast three years in three scenarios for SAP.DE from growth and for ExxonMobil from price and volume, starting from the reconciled actuals of task 6.12.
-  - Done: an independent recomputation from the frozen actuals and named assumptions matches every scenario year for both issuers; an ExxonMobil price change flows through the three statements; an unfunded shortfall scenario shows the funding need; the slice-close updates are made.
-  - Caps: tests only; production caps do not apply.
-  - _Depends: 6.12_
-  - _Requirements: 3.2, 3.3, 3.4_
-
-- [ ] 8. Yields, peer factors and the finding
-- [ ] 8.1 Bind the current-date yield to its target period
-  - Plan one yield child per issuer for its latest completed fiscal year, check the returned filing span against the target, and state the age of that fiscal year. Each real historical point is recorded as withheld with a specific reason.
-  - Done: an incomplete target period with an older valid year present withholds the requested yield and shows the older result only under its own dates; negative and zero FCF are preserved; missing capex, an unusable capitalization, contradictory units, a filing without a receipt, and a year-end price paired with a filing published later each withhold with a specific reason.
-  - Caps: analysis plan module.
-  - _Depends: 3.4, 5.3_
-  - _Requirements: 4.2, 4.3, 4.5_
-
-- [ ] 8.2 Project the earnings to FCF bridge
-  - In the chapter projection, compose the verified CFO tie rows and the yield trace into the bridge from earnings to operating cash to FCF, listing the included capex categories from the mapping, the single sign normalization, and the scope of interest, taxes and other material items.
-  - Done: on a fixture revision the bridge rows sum to the FCF used by the yield, and each row reaches its source.
-  - Caps: analysis projection module.
-  - _Depends: 5.5, 6.3_
+- [ ] 12. Remove SEC sources from FCF work
+- [ ] 12.1 Date the legacy v1 real-input records by provider retrieval time
+  - In the retained SAP and Apple v1 records, remove the SEC dating, references and links, and date the cash-flow rows by the time the provider response was retrieved, as section 9 of the design lists file by file.
+  - Update the expected records and the acceptance tests with the outcomes the design states: SAP stays verified with the same value and trace; the Apple quote-event case becomes withheld because its cash-flow receipt falls after its decision time; the Apple historical strict case stays withheld.
+  - Done: the legacy v1 tests pass with the new expectations, and the 14 adopted v1 payload documents are byte-identical.
+  - Caps: verification records and tests only; production caps do not apply.
+  - _Depends: 11.3_
   - _Requirements: 4.1_
 
-- [ ] 8.3 Attribute a change in yield
-  - The `issuer_yield_attribution` method: the cash-flow effect at the old capitalization, then the capitalization effect at the new cash flow, with the ordering stated and the sign labelled when the new-period cash flow is negative. Its independent reference extends the forecast yield reference module of task 7.8, and the method is registered.
-  - Done: the method runs as a v2 child on a fixture of two dated yields and reaches verified status; the two effects sum exactly to the change in percentage points; reinvestment is visible as capex to revenue.
-  - Caps: yield attribution module, the reference module as a whole file and registration.
-  - _Depends: 7.8_
-  - _Requirements: 4.3_
+- [ ] 12.2 Remove the SEC fixtures and the regulator channel from the evidence contracts
+  - Remove the EDGAR example and the `regulator` publication channel from the capture contract, and the SEC fixture identifiers, EDGAR locators and form-named locators from the evidence tests section 9 of the design names. The controller makes the contract edit and moves the frozen `equity_evidence` family version and its pinned digest; the worker changes the tests.
+  - Done: the frozen-contract test passes on the new version; the evidence tests pass without an SEC identifier; the v2 bundle regenerates.
+  - Caps: capture contract module as a whole file.
+  - _Requirements: 4.1_
 
-- [ ] 8.4 (P) Compute leverage on a common lease basis
-  - The `issuer_leverage` method: debt including lease liabilities, available cash, net debt, adjusted EBITDA and net debt to EBITDA. For a US GAAP issuer add operating lease liabilities to debt and fixed operating lease cost to EBITDA, once, using a depreciation line shown to exclude operating right-of-use amortization. Also emit lease principal paid.
-  - A blocking rule on the tie result predecessors withholds leverage on a failed balance sheet tie or debt roll-forward.
-  - Done: negative net debt is kept; nonpositive adjusted EBITDA is flagged and withholds leverage; a US GAAP issuer without both lease disclosures has leverage withheld and remains eligible for the other factors; a failed debt roll-forward withholds leverage.
-  - Caps: leverage and lease basis modules.
-  - _Boundary: leverage_
-  - _Depends: 6.11_
-  - _Requirements: 2.5, 5.2_
-
-- [ ] 8.5 (P) Reconcile equity value to enterprise value
-  - The `issuer_enterprise_value` method: dated equity capitalization plus debt, preferred equity, noncontrolling interests and disclosed pension deficits, less available cash and equity-accounted investments, with class coverage, dilution basis, price date and the balance sheet date stated. A blocking rule withholds it on a failed balance sheet tie or debt roll-forward.
-  - Done: a fixture produces the signed claims bridge with no claim counted twice; a missing material claim, and a failed debt roll-forward, each withhold the result.
-  - Caps: enterprise value module.
-  - _Boundary: enterprise value_
-  - _Depends: 6.8_
-  - _Requirements: 2.5, 5.7_
-
-- [ ] 8.6 Verify leverage and enterprise value independently and register both
-  - An independent reference that recomputes net debt, the lease adjustment, adjusted EBITDA and each claim of the bridge from the underlying rows, and the registration of both methods.
-  - Done: both run as v2 children and reach verified status; a perturbed lease add-back and a perturbed claim are each refused.
-  - Caps: leverage reference and registration.
-  - _Depends: 8.4, 8.5_
-  - _Requirements: 5.2, 5.7, 6.5_
-
-- [ ] 8.7 Benchmark the subject against eligible peers
-  - The `peer_benchmark` method on nullable predecessors: an eligibility decision per issuer and factor, then per factor the eligible observations, median, spread with units, eligible count, exclusions with reasons, and competition rank with direction and population. The median excludes the subject and duplicate share classes of one economic issuer. Yield and margin carry the lease-basis qualifier with the subject's lease principal paid.
-  - Done: eligible peer yields of 2%, 4% and 6% against a subject at 5% give a 4% median and a +1 point spread; removing the 6% peer gives 3% and +2 points with the subject unchanged; a second share class of one peer is excluded from the median; a peer missing EBITDA still counts in the other factors; one peer gives a bilateral comparison, none withholds the benchmark; equal unrounded values share a rank; the forecast benchmark is withheld with its reason.
-  - Caps: peer benchmark module.
-  - _Requirements: 5.2, 5.3, 5.4, 5.6_
-
-- [ ] 8.8 Verify the benchmark independently and register it
-  - An independent reference that recomputes eligibility counts, each median, spread and rank from the predecessor values, and the method's registration.
-  - Done: the benchmark runs as a v2 child and reaches verified status; a perturbed median is refused.
-  - Caps: benchmark reference and registration.
-  - _Requirements: 5.3, 6.5_
-
-- [ ] 8.9 Apply peer edits and save the finding through the coordinator
-  - Using the frozen peer and finding contracts: keep analyst inclusion and rationale independently of eligibility; a peer edit creates a new revision that recomputes eligibility, benchmark and finding without a data request; a peer added after the cutoff shows no factors until the set is reacquired; a finding is saved only with its required links and carries no composite score, recommendation or causal claim.
-  - Done: removing a peer through the coordinator changes the median and leaves the subject's own values and source rows unchanged; a finding without each required link is refused; a provider multiple without a verifiable basis stays inspectable with its exclusion reason.
-  - Caps: analysis plan and transport modules.
-  - _Depends: 5.6_
-  - _Requirements: 5.1, 5.5, 5.6, 6.3_
-
-- [ ] 8.10 Integrate peer factors and the benchmark on recorded evidence
-  - Through the coordinator, compute margin, growth and leverage for SAP.DE and its four peers from bundles frozen out of the recordings and reviewed evidence, and benchmark them. The yield benchmark needs the dated market values of task 10.1 and is exercised in task 10.3.
-  - Done: at least three eligible peers support the margin and growth benchmarks; each peer's leverage is computed or withheld with its stated reason; an independent recomputation matches each median; the slice-close updates are made.
+- [ ] 12.3 Prove that no SEC source remains in FCF work and close the slice
+  - Add a check to the portable gate that searches the maintained FCF and valuation code, tests and verification files for SEC and EDGAR references, SEC form names and accession numbers. The events and company-filings document features are outside its scope and are listed as such.
+  - Done: the search returns nothing in scope; the full gate passes; the slice-close updates are made.
   - Caps: tests only; production caps do not apply.
-  - _Depends: 4.11, 6.12_
-  - _Requirements: 5.2, 5.3, 5.6_
+  - _Requirements: 4.1, 6.4_
 
-- [ ] 9. The Workspace storybook App
-- [ ] 9.1 Split the App into components and reserve the bridge routes
-  - Produce the file-level split of the widget directory, one responsibility per file, following [the Workspace experience rules](../../steering/workspace-experience.md): existing shell, widget framing, controls and themes, with no second toolbar or navigation layer. Reserve the v2 routes in the Workspace bridge. The App consumes the controller-owned v2 consumer mapping and does not edit it.
-  - Done: the split is recorded in the inventory; an authenticated Workspace session reaches v2 discovery through the bridge and an unauthenticated one is refused.
-  - Caps: bridge registration files as whole files.
-  - _Boundary: Workspace fork_
-  - _Depends: 2.5, 2.6_
-  - _Requirements: 6.1_
+## Not in this plan
 
-- [ ] 9.2 Open the storybook and show five years of actuals
-  - The opening view states the question, cutoff, security, perimeter, currency, fiscal year end, latest filing and readiness of the three statements. The actuals chapter shows five actual and three separately labelled forecast columns, gaps, the partial current year, and for each input its original line, period, filing and publication date, unit, sign, locator and mapping, with unresolved provider and filing differences.
-  - Done: for a recorded revision, displayed values equal the section rows exactly and each drills to its source row; a listing without reviewed evidence shows which ties and factors are withheld.
-  - Caps: the App's actuals components.
-  - _Depends: 5.6, 6.12_
-  - _Requirements: 1.1, 1.2, 1.3, 6.1_
+- **Real placeholder issuer (design build step 8, requirement 6.4).** It follows the later acquisition revision, which maps provider fields to house lines, and needs the owner's choice of issuer and anchor files typed from that issuer's reports. It has no task here.
+- **Deferred by the approved first-delivery scope.** The populated historical yield series in 4.2 and the forecast yield have no task; each real historical point is withheld with its reason. The attribution in 4.3 is verified on the fixture of task 9.3, and the interim trailing period in 4.5 on the pair of task 6.5.
+- **Requirements awaiting their own design revision.** The annual FCF design covers requirement 4 and the parts of 1.2, 1.3, 1.5, 2.2, 2.5, 3.2, 3.6, 5.7, 6.4 and 6.5 named in the tasks. Requirements 1.1, 1.4, 2.1, 2.3, 2.4, 3.1, 3.3, 3.4, 3.5, 5.1 to 5.6, 6.1 to 6.3 and 6.6 belong to the acquisition, balance-sheet, driver-model, peer and presentation designs, which are reopened with the [earlier design](design.md). Tasks 1 to 3 cover their foundations only. They get tasks when their design is approved.
+- **Design errata recorded with this plan.** Two lines of the design were corrected when the plan was reviewed: the annual FCF outputs in section 8 now name closing operating working capital, net borrowing and the profit attributable to noncontrolling interests, which the valuation and the yield read; and build step 6 says v2 discovery lists the three identities beside the labelled test-only fixture.
+- **Committed evidence machinery.** What happens to the receipts, review records and the v1 yield from a bundle slice is the owner's decision after task 10 (decision 11).
 
-- [ ] 9.3 Show the balance sheet schedules and the cash bridge
-  - Opening, movement and closing per schedule, residuals and bands, and a cash waterfall beside the table of its exact signed movements.
-  - Done: the waterfall marks equal the adjacent signed rows; a failed tie shows its residual, affected years and withheld findings.
-  - Caps: the App's balance sheet components.
-  - _Depends: 6.12_
-  - _Requirements: 2.4, 2.5, 6.2_
+## Implementation notes
 
-- [ ] 9.4 Edit drivers and show the forecast
-  - Scenario selection and driver editing with rationale, the three forecast statements with roll-forwards and balance check, and the five-actual and three-forecast trend with its boundary, units and dates.
-  - Done: changing a collection assumption starts a new revision and updates every affected statement, year, yield and conclusion; a view that cannot recompute shows its unavailable status; a cash shortfall shows the funding need.
-  - Caps: the App's forecast components.
-  - _Depends: 7.9_
-  - _Requirements: 3.3, 3.4, 6.2, 6.3_
-
-- [ ] 9.5 Show yields, peers and the finding
-  - The FCF bridge and current-date yield with its dates and age, withheld historical points with reasons, forecast yields labelled with the capitalization date, the SBC bridge, the subject's enterprise-value bridge, ordered peer dots beside the factor table with inputs, exclusions, qualifiers and benchmark, peer editing with rationale, and the dated finding with its links.
-  - Done: plotted marks equal the adjacent rows; removing a peer updates the benchmark and finding; from the conclusion the analyst reaches the signed output, assumptions, source rows and independent check.
-  - Caps: the App's yield and peer components.
-  - _Depends: 8.2, 8.9_
-  - _Requirements: 4.1, 4.2, 5.3, 5.5, 5.7, 6.1, 6.2_
-
-- [ ] 9.6 Save, reopen and degrade visibly
-  - Dashboard state keeps revision references, selections, layout and last-successful source dates. When the modeling listener is unavailable, show statement observations through the existing data connector as separately retrieved source facts with their dates, and mark modeled findings unavailable or stale. Template export carries configuration only. Declare the App in the v2 catalog; the controller regenerates the v2 contract bundle with that declaration.
-  - Done: a saved analysis reopens with the same inputs, methods, assumptions, peers and run references and performs no acquisition; with the listener stopped the App shows source facts, the last successful analysis date and stale findings; changing issuer, scenario or peers recomputes dependent views or shows their unavailable status.
-  - Caps: the App's state components and the catalog declaration.
-  - _Requirements: 6.3, 6.6_
-
-- [ ] 10. Live acquisition and acceptance
-- [ ] 10.1 Acquire the peer analysis on a common trading day
-  - With the accepted harness of task 4.2, whose allowlist already covers quotes, acquire SAP.DE and its four peers shortly after the US close on a day when both Xetra and the US exchanges traded, and acquire ExxonMobil. In the same session the harness serves its recordings as the data origin of a locally started modeling service, so the service's own acquisition and freeze stamp the decision instant. The frozen bundles are kept and loaded into the packaged service's evidence store for task 10.3.
-  - Done: every quote is observed on its listing's local date and published by the stamped instant; the request count and retrieval times are recorded without credentials; a provider entitlement failure is recorded as a visible blocker and not replaced by synthetic data.
-  - Caps: no production code; production caps do not apply.
-  - _Depends: 4.8, 4.13_
-  - _Requirements: 4.2, 5.1, 6.4_
-
-- [ ] 10.2 Pin the Workspace fork and build the candidate images
-  - Push the Workspace fork changes, update the source pin to that published commit, and build the modeling and Workspace images with the Dagger definitions, including the pinned evidence set.
-  - Done: the images are identified by digest with their source revisions and the evidence digest; the portable checks pass on the integrated revision.
-  - Caps: source pin and build inputs; the full complexity gate passes for both forks.
-  - _Depends: 4.13, 9.6_
-  - _Requirements: 6.4_
-
-- [ ] 10.3 Trace the real case on the packaged images
-  - With a background, isolated browser on the candidate images: trace SAP.DE and its four peers from filings to finding on the common trading day, remove a peer, switch to ExxonMobil, compare plotted marks with exact rows, save, and reopen after service recreation. Reproduce the 2026-11-26 SAP case as its own analysis.
-  - Done: at least three eligible peers support the yield benchmark; the reopened analysis shows the same frozen run, assumptions, peers and rationales; the retained case shows 3.7855431%; a passing endpoint or rendered chart alone is not recorded as acceptance.
-  - Caps: tests only; production caps do not apply.
-  - _Depends: 7.10, 8.10, 10.1, 10.2_
-  - _Requirements: 6.1, 6.2, 6.3, 6.4_
-
-- [ ] 10.4 Exercise failures and isolation on the packaged images
-  - An acquisition outage, a listener outage, a stale concurrent revision, a capacity collision and a second owner. Perturb one calculation.
-  - Done: each outage shows the available source observations, the stale dates and the findings needing reevaluation; the stale writer does not replace the current revision; the second owner reads nothing of the first; the independent check refuses the perturbed calculation; the v1 bundle is unchanged.
-  - Caps: tests only; production caps do not apply.
-  - _Requirements: 6.3, 6.5, 6.6_
-
-- [ ] 10.5 Reproduce the case independently
-  - An independent reviewer reproduces the historical ties, the driver-change consequences, the yield, the peer medians and the visible values from the original evidence and named assumptions, and exercises a failed tie, an unavailable denominator and a peer exclusion.
-  - Done: the reviewer's record states each reproduced value with its difference and tolerance before display rounding, and each exercised failure.
-  - Caps: review record only; production caps do not apply.
-  - _Requirements: 6.4, 6.5_
-
-- [ ] 10.6 Close the inventory, breadth and shared-module audit
-  - Run the complexity gate across every maintained file the storybook added or changed, including the existing files changed for v2, and reconcile the breadth map with the actual test paths and reviewed evidence. Reconcile the completion checklists in the README and maintained docs.
-  - Done: the gate passes with no unreviewed exception; each storybook capability in the breadth map links to an executed test or stays marked unverified; no deferred clause of the first-delivery scope is marked complete.
-  - Caps: the whole storybook scope.
-  - _Requirements: 6.4_
-
-## Deferred by the approved first-delivery scope
-
-The populated historical yield series in 4.2 and the projected peer comparison in 5.3 have no task. Tasks 8.1 and 8.7 record their withholding reasons. The attribution in 4.3 is verified on a fixture in task 8.3. The trailing period in 4.5 is the latest completed fiscal year, and task 4.7 verifies interim derivation on one recorded pair.
-
-## Implementation Notes
+These notes bind tasks 4 to 12. The [plan of 2026-11-30](tasks-2026-11-30.md) keeps the full notes of the first slice; where one of them names a task numbered 4 or later, it means that earlier plan and is not an instruction for this one.
 
 - Put Node 24.22.1 first on PATH (`/home/mc/.nvm/versions/node/v24.22.1/bin` on the Linux host); the size gate and `tests/quality` fail without it. The pipeline pytest configuration rejects `--no-cov`.
-- A new or changed modeling source file fails the 12 cases of `tests/factors/test_financial_compat_cases.py` until the controller re-adopts the v1 source pin after the task commit. Run the full regression suite, not only focused files, and report that file separately.
-- Task 2.1: choose the snapshot class so that a v1 method given a v2 payload returns the installed `input_schema_mismatch` error. Validating by the payload's `schema_version` achieves this; selecting only by the method's declared version returns `invalid_input_snapshot` instead.
-- Tasks 3.3 and 8.7: two share classes of one issuer are two valid predecessor references, but rows with the same `entity_id` collide on the inherited table key. In multi-issuer tables, key the row by the parent slice's listing and take the economic issuer from the analyst-owned peer entries.
-- Task 5.5: the source ID of a never-evaluated parent has the same form as an output fingerprint. Resolve drill-down through the request or manifest, not the run store. The plan must generate withholding reasons deterministically from the failed check, since the wording enters the row identity.
-- Tasks 2.1 and 2.2: the candidate class is fixed to `CandidateResult` in `validation/lifecycle.py`, `service/execution_worker.py` and `service/execution.py` (`result_type=CandidateResult`), so both tasks must parameterise it, not only the run and output classes. The installed `resolve_outputs` builds v1 outputs and drops the context; only `verify_outputs` keeps it. Task 2.2 should also test that a context the candidate stated survives withholding by a rule and by a reference mismatch.
-- Task 3.3: a withheld v2 output may have a null context. Build the null row's context from the descriptor unit and the parent slice, with quantity "unknown". Scenario and actual-or-forecast status are not in a run or its output context; read them from the child's slice.
-- Contract freeze, 2026-12-05: `modeling_v2_inputs@2`, `modeling_v2_results@2`, `equity_evidence@1` and `equity_revision@1` are frozen. `tests/factors/test_frozen_contract_versions.py` pins each family's schema digest; a shape change fails it until the family's version moves, and that is a controller decision. Row and fact identities are pinned by golden IDs.
-- Every new modeling `.py` file must be added to `RUNTIME_FILES` in `pipeline/qopenbb_ci/runtime_inputs.py` in the same task, or the packaged modeling service fails on import. `tests/delivery/test_modeling_image.py` and `tests/delivery/test_data_image.py` check this and are part of the regression run.
-- Importing the worker now loads the v2 contract modules, which adds about 80 ms to each child start, v1 evaluations included (measured in the task 2.1 review). Accepted as a known cost.
-- Tasks 5.2 and 8.9 must call `require_explained_peer_removals` with the real parent revision before saving an edit and test the refusal. A revision holds at most base, upside and downside scenarios, so the unfunded shortfall of task 7.10 is a driver edit inside one of them. Task 3.3 must build predecessor rows through validation, not `model_copy`, or the transport refuses the row.
-- Task 2.2 left the installed child job v1-only on purpose: `service/evaluation.py` calls `evaluate_run` with the v1 classes, so a v2 method through it ends in `execution_failed` (pinned by `test_installed_v1_job_refuses_a_v2_method_instead_of_downgrading_it`). Task 3.2 needs its own child job that passes `CandidateResultV2`, `OutputResultV2` and `ModelRunV2`, and a v2 form of the partial-eligibility withheld candidates. The reference checks only the value; the context is stated by the method and sealed by the fingerprint.
-- Task 2.3 names v2 run files `{run id}.v2.json` and v1 files `{run id}.json`, so the two stores cannot collide even on one directory. Task 2.5 must still build the v2 store on its own directory, `FileRunStore(<QOPENBB_MODEL_RUN_DIR>/v2, ModelRunV2)`, and test that directory. The v1 root must already exist, because missing parents are created without mode 0700.
-- Task 3.1 wiring for later tasks: build the store as `FileEvidenceStore(<QOPENBB_MODEL_RUN_DIR>/evidence)` with the parent already present, and test that directory at application start. Each owner has a separate bundle ID space, so always load a bundle under the calling principal. Map `BundleNotFound` to 404 like `RunNotFound`, catch `BundleExists` before `EvidenceStoreError`, and keep the blocking write (up to 64 MiB with fsync) off the event loop.
-- Task 2.4 gives the gate from `create_app` only to the v1 orchestrator, because no v2 executor exists yet. The task that first builds the v2 executor (2.5 or 3.2) must pass that same gate, extend `test_create_app_creates_one_gate_and_gives_it_to_the_v1_orchestrator` to assert the v2 executor holds the same object, and add one v1 against v2 collision through the application. The gate is process-local; the image starts one listener process. v1 data acquisition runs while the slot is held, so a slow v1 acquisition also refuses v2 children, bounded by the 60 second deadline.
-- Task 2.5 does not create `<QOPENBB_MODEL_RUN_DIR>/v2` at start, because an installed listener test requires the run directory to be unchanged by start. Start refuses an unsafe existing `v2`; the first v2 save creates it with mode 0700. Task 3.2 must require the run root to exist and refuse a group- or other-writable root before the first v2 save, because the store's per-open check covers only the `v2` directory. A run root that is a file or unreadable now stops the listener at start; say so in the deployment notes at slice close.
-- The v2 application serves only `GET /models` and `GET /runs/{run_id}`. Task 2.6 generates its documents from `v2_method_listing(installed_issuer_methods()[0])`. The test-only method `test-only-context-sum@1` appears in v2 discovery; the Workspace App of Lane D must not present it as an issuer result. It has no nullable predecessor table, so the withheld-parent case of task 3.3 needs its own fixture. `/modeling/v2` is reachable only on the internal listener until Lane D adds bridge routing.
-- Task 3.2 handoffs. Nothing builds the resolved orchestrator at application start yet: the task that wires the analysis runner must call `open_resolved_orchestrator(run_root, gate)` inside `create_app` with the application gate, extend `test_create_app_creates_one_gate_and_gives_it_to_the_v1_orchestrator`, call `evaluate` from a worker thread, and map `BundleNotFound` to 404, `SliceUnavailable` to `invalid_request`, and `RunStoreError` and `EvidenceStoreError` to `storage_unavailable`.
-- Task 3.3 owes three items from the 3.2 review. (1) `resolve_slice` wraps every snapshot validation error as `SliceUnavailable`, which would present a service defect as a caller error: check plan invariants when the method is bound (the tables of one plan select disjoint rows, each description fits the query) and map any other snapshot validation error to a service-side kind such as `ExecutionError("invalid_input_snapshot")`. (2) Add tests that a scenario target adds no fiscal year end and that the total row bound refuses a slice. (3) Do not date a predecessor from the latest receipt among its cited records while ignoring an undated one: rows without a receipt reach the child by design, and only a method's eligibility rules stop them. Predecessor rows enter through `predecessor_rows=`; a table that only receives predecessor rows is a `SliceTable` with no statements.
-- Task 3.4 owes: the yield method's tables in `installed_slice_tables()`, a v1 output path (the v2 binding refuses a version "1" method), `context.basis` on the capex row equal to the `capex_sign` assumption, and a selector by perimeter, segment or share class, because two captures of one line in one table are refused.
-- Mapping tasks 4.x: the resolver decides that a balance is annual from the issuer's `fiscal_year` facts and the listing's fiscal year end. A `fiscal_year` fact with a wrong start date, a segment fact on another fiscal calendar or a wrong listing year end would let a quarter-end balance count as annual, so the mappings must emit `fiscal_year` only for consolidated periods about one year long.
-- Task 2.6: the v2 bundle in `contracts/modeling/v2/` has no source revision pin. `python -m qopenbb_ci.modeling_documents_v2 check --output contracts/modeling/v2` regenerates from the tree and fails on any drift, and `tests/contracts/test_modeling_v2_adoption.py` is in `pipeline/ci.sh check`. A task that adds a v2 method or route must add the route to `ROUTES` in `modeling_documents_v2_schemas.py` and a request recipe to `OBSERVATIONS` in the adoption test; the controller then regenerates the bundle after the task commit. Workers do not edit `contracts/modeling/v2/`; until the controller regenerates, the v2 adoption test fails on the changed documents and that is expected.
-- Owed at slice close 3.5: a v2 section in `docs/modeling-contract.md`, breadth map entries for the new test files, and rows in `.kiro/modeling-impact.toml` for `contracts/modeling/v2/**`, the v2 adoption test and every v2 source and test path added since 50020c7. That gate (the "Verify affected modeling contracts" step) is not part of `pipeline/ci.sh check` and reported unmapped paths before task 2.6.
-- Task 3.3 handoffs. Task 3.4 must emit its v1 snapshot with origin `service_acquired` and the bundle's acquisition identity, `cutoff` equal to the slice cutoff, and the provenance query fields built with `slice_restriction()`; otherwise the run is refused as a parent with `parent_slice` or `parent_source`. `evidence_resolver.py` stands at 341 of 400 lines, so the v1 emission goes in its own module. A parent must come from the child's bundle. A cited record later than the child's decision instant refuses the parent with `parent_availability`; an undated cited record leaves the row undated, and only a method's eligibility rules then stop it, so every method of tasks 6 to 8 must apply eligibility rules to its predecessor tables. Two forecast parents of one listing and output in one table share the table key and are refused: task 8.3 declares one predecessor table per compared date. Statement rows carry the issuer and predecessor rows carry the listing as entity; a method must not filter one mixed table by entity across both. A snapshot validation error left after the plan check is `ExecutionError("invalid_input_snapshot")`, a service-side kind.
-- Owner decision, 2026-12-06 (raised in the 3.3 review): each `tie_result` is a dimensionless decimal code, 0 for `pass`, 1 for `within_rounding` and 2 for `fail`. The frozen contracts stay as they are. Tasks 6.x emit the code and state it in the method descriptor; the blocking rules of tasks 6.x, 8.4 and 8.5 and the plan of task 5.x read the code from the predecessor row; projections and the Workspace App show the three names. Any other code value is a failed rule, not a pass.
-- Task 3.4, binding for task 8.1 (found in the 3.4 review). The installed yield falls back to the latest older complete year: on an FY2025 slice with FY2025 capex missing and FY2024 complete it returns a verified FY2024 yield, and predecessor admission would label that value FY2025, because a v1 parent takes its period from the parent slice. Task 8.1 must compare the period end of the cash-flow rows the run cites with the slice target before any reference is built and, on a mismatch, record the yield as withheld with a reason and no run. Tasks 8.3 and 8.7 take yield parents only from that plan. Task 8.1 also adds the same refusal to `_checked_output` in `predecessor_rows.py` for a v1 parent whose cited rows end before the parent slice's period end, with a test.
-- Task 3.4 amends the earlier capex note. The capex row's `context.basis` comes from how the capture presents the line (added into the total gives `cash_outflow_negative`, deducted gives `spending_positive`), not from the `capex_sign` assumption; copying the assumption would verify a capex inflow as spending. Tasks 5.3 and 8.1 must set `capex_sign` from each issuer's capex layout, or the installed rule withholds the yield.
-- Task 3.4: the yield plan selects the consolidated perimeter and the listing's share class. A provider row and a reviewed filing line for one consolidated operating cash flow or capex line of one filing still refuse the yield slice as ambiguous. Owner decision, 2026-12-06: the yield reads the reviewed filing line when one exists and falls back to the provider figure otherwise. Task 4.8 implements that preference in the yield plan (a capture order on `SliceTable`, not a caller choice), keeps the refusal for two captures of the same kind, and tests both orders and the fallback; the unused provider value stays in the bundle.
+- A new or changed modeling source file fails the 12 cases of `tests/factors/test_financial_compat_cases.py` until the controller re-adopts the v1 source pin after the task commit: a commit that moves only `source_revision` in `contracts/modeling/v1/manifest.json` and `contracts/consumers/financial-modeling/provider.lock.json`. Run the full regression suite, not only focused files, and report that file separately.
+- Every modeling `.py` file must be in `RUNTIME_FILES` in `pipeline/qopenbb_ci/runtime_inputs.py`, or the packaged modeling service fails on import; `tests/delivery/test_modeling_image.py` and `tests/delivery/test_data_image.py` check this. Task 4.1 lists the seven modules; the controller lists any file extracted later.
+- `modeling_v2_inputs@2`, `modeling_v2_results@2`, `equity_evidence@1` and `equity_revision@1` are frozen, and `tests/factors/test_frozen_contract_versions.py` pins each family's schema digest. A shape change is a controller decision; in this plan only task 12.2 makes one.
+- The test of task 3.5 pins 53 v1 modeling files to their digests at 50020c7. A task that must edit a pinned v1 file returns to design first.
+- The installed `issuer_reference` refuses snapshot versions other than "1": every v2 method registers its own independent reference.
+- The three new methods apply no publication-date eligibility rule. The report cycle orders the reports, and the publication date is shown only when supplied (design section 3). The earlier instruction that later methods apply eligibility rules to their predecessor tables belongs to the plan of 2026-11-30.
+- Tie results are dimensionless decimal codes: 0 for pass, 1 for within rounding and 2 for fail. Any other value is a failed check. Row values are decimal or null, so the validation status travels as a decimal code as well; task 4.2 fixes the codes.
+- Predecessor admission builds a forecast parent's row dated at the child's cutoff, with the listing as its entity and the parent's method and output as its line, so two forecast parents of one output in one table collide on the table key. The valuation therefore declares one input table per forecast year.
+- A v2 parent is admitted only when its run names the child's bundle, records the parent slice's restriction and cutoff, and is verified. Build predecessor rows through validation, not `model_copy`, or the transport refuses the row.
+- The v2 contract bundle in `contracts/modeling/v2/` has no source revision pin. A task that adds a v2 method adds its route to `ROUTES` in `modeling_documents_v2_schemas.py` and a request recipe to `OBSERVATIONS` in the adoption test; the controller regenerates the bundle after the task commit. Workers do not edit `contracts/modeling/v2/`, and until the regeneration the v2 adoption test fails on the changed documents, which is expected.
+- `.kiro/modeling-impact.toml` and `.kiro/breadth.toml` are acceptance metadata outside the size caps. Each task that adds a modeling path adds its impact row; the selection from base 50020c7 must report no unmapped path before a push.
+- The test-only method `test-only-context-sum@1` stays in v2 discovery and must never be presented as an issuer result.
 - The contract tests `tests/contracts/test_fmp_batch_b_coverage.py` (2 failures) and `test_fmp_batch_b_consumers.py` (14 errors, no `openbb_core` module) failed before this feature started, belong to another spec and are not part of `pipeline/ci.sh check`.
-- Slice close 3.5 (2026-12-06). The three disproof conditions hold, so task 4 may start. Evidence: `tests/factors/test_v2_path_disproof_conditions.py` in `pipeline/ci.sh check` (exit 0, 2774 passed, 13 skipped); the modeling image built through Dagger with the pinned 0.21.8 CLI and the engine container `qopenbb-dagger-engine-events-mtu`, and `tests/delivery/test_modeling_image.py` passed against the loaded image (records under `artifacts/equity-analysis-storybook/task-3.5/image-build-r2/`). A build with a freshly started engine fails on a TLS timeout to GitHub; later slice closes pass `--engine-container`.
-- Owner decision, 2026-12-06: `.kiro/modeling-impact.toml` is acceptance metadata outside the size caps, like `.kiro/breadth.toml`. Each task that adds a modeling path adds its map row; the selection from base 50020c7 must report no unmapped path before a push.
-- The test of task 3.5 pins 53 v1 modeling files to their digests at 50020c7 and leaves out only the ten files the design lets v2 change. A later task, of this or another spec, that must edit a pinned v1 file returns to design first.
-- Handoffs from the 3.5 review. The installed `issuer_reference` refuses snapshot versions other than "1" and leaves the run unverified: every v2 method registers its own independent reference. A resolved v2 slice leaves `context.basis` unset on the capex row; tasks 6.x and 8.1 derive it from the captured presentation as `evidence_v1_snapshot.py` does. The freezing step of task 4 mints the bundle's acquisition identity on the server and never takes it from a request; the parent gate rests on that.
+- An image build with a freshly started Dagger engine fails on a TLS timeout to GitHub; slice closes that build an image pass `--engine-container`. Tasks 4 to 10 change no image content beyond the listed modules, so the image is built at the close of task 11 at the earliest.
