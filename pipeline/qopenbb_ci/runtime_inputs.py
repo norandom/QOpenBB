@@ -70,6 +70,8 @@ RUNTIME_FILES = frozenset('services/data-api/' + name for name in (
     'qopenbb_data/modeling/models/issuer/annual_fcf_reports.py',
     'qopenbb_data/modeling/models/issuer/report_checks.py',
     'qopenbb_data/modeling/models/issuer/fcf_valuation.py',
+    'qopenbb_data/modeling/models/issuer/fcf_valuation_inputs.py',
+    'qopenbb_data/modeling/models/issuer/fcf_valuation_outputs.py',
     'qopenbb_data/modeling/models/issuer/equity_fcf_yield.py',
     'qopenbb_data/modeling/models/factors/__init__.py',
     'qopenbb_data/modeling/models/factors/sessions.py',

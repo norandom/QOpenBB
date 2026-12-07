@@ -187,7 +187,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - Caps: annual FCF method module.
   - _Requirements: 4.1, 4.3, 3.6, 2.2_
 
-- [ ] 5.4 Recalculate annual FCF independently
+- [x] 5.4 Recalculate annual FCF independently
   - A reference that takes each account's change and each named movement as a separate cash effect and rebuilds every signed adjustment and the total, importing nothing from the method modules.
   - Sums must match the method exactly at Decimal precision; a mismatch leaves the run unverified. Bind the reference to the method for the lifecycle used in tests.
   - Rerun the method with only the issuer, symbol and listing replaced and compare the outputs.
@@ -246,7 +246,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - _Requirements: 4.1, 3.2_
 
 - [ ] 8. Valuation at the cost of equity
-- [ ] 8.1 (P) Value five projected years and the terminal value
+- [x] 8.1 (P) Value five projected years and the terminal value
   - Declare `issuer_fcf_valuation@1` at scenario grain, with one input table per forecast year, because two forecast results of one output in one table share the table key. It reads the five projected annual FCF results with their net borrowing and closing operating working capital, as task 5.3 froze them, and the supplied cost of equity, growth, leverage policy, excess cash and claims, each with its owner. No input has a built-in default.
   - Equity cash flow is FCF plus net borrowing, treated as paid out in full each year and discounted end of year from the last completed fiscal year end. Every cash flow carries a basis tag; a basis and rate that do not match are refused.
   - Terminal value by perpetual growth on the year-six cash flow of section 5 of the design, with terminal net borrowing from the leverage policy. Growth at or above the cost of equity withholds the terminal value.
@@ -258,7 +258,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - _Requirements: 4.6_
 
 - [ ] 8.2 Recalculate the valuation independently
-  - A reference that rolls back from the terminal value one year at a time, importing nothing from the method modules. Divisions use the tolerance the method descriptor declares.
+  - A reference that rolls back from the terminal value one year at a time, importing nothing from the method modules. Divisions use the tolerance declared with the reference binding (decision 64).
   - Done: the example verifies; a changed discount step leaves the run unverified; the import check passes.
   - Caps: valuation reference module.
   - _Boundary: valuation reference_
@@ -381,6 +381,6 @@ These notes bind tasks 4 to 12. The [plan of 2026-11-30](tasks-2026-11-30.md) ke
 - The contract tests `tests/contracts/test_fmp_batch_b_coverage.py` (2 failures) and `test_fmp_batch_b_consumers.py` (14 errors, no `openbb_core` module) failed before this feature started, belong to another spec and are not part of `pipeline/ci.sh check`.
 - Task 4.2: an `issuer_report` row must have category `raw` and an `analyst_projection` row category `estimate`; a builder that labels a projected line `issuer_report` is refused. `SliceTable.captures` accepts only the two bundle captures, so no bundle-fed table can select the new labels. `RowOrigin` in the frozen `equity_revision@1` family has no origin for the two new labels; a later presentation task needs a decision there.
 - Task 4.3: the [input mapping](input-mapping.md) is the accepted interface for tasks 5 to 10, after three independent reviews and owner decisions 39 to 45. Supplied rows carry statement sign and one of five kinds; the example prints magnitudes. The builder is `tests/factors/fixtures/issuer_example_tables.py` with its data and row modules, and the synthetic anchors are under `tests/factors/fixtures/issuer-anchors/synthetic-issuer-a/`. Lanes read them and do not edit them; a test that needs a variant builds it through the builder's parameters, for example `house_line_rows(restated=...)`.
-- The owner decided the points raised by the reviews of tasks 4.3, 5.1 and 5.2 by menu on 2026-12-07: design decisions 46 to 62. Where an earlier note here says the report cycle orders the reports, decision 55 governs: publication dates first when every report showing the year states one. One stays open by decision 48: how a restated year from a later report's comparative columns is anchored, to settle with the real placeholder case.
+- The owner decided the points raised by the reviews of tasks 4.3, 5.1 and 5.2 by menu on 2026-12-07: design decisions 46 to 67. Where an earlier note here says the report cycle orders the reports, decision 55 governs: publication dates first when every report showing the year states one. One stays open by decision 48: how a restated year from a later report's comparative columns is anchored, to settle with the real placeholder case.
 - `issuer_annual_fcf@1` has a support module, `models/issuer/annual_fcf_lines.py` (decision 52): it reads the supplied lines, and `annual_fcf.py` holds the descriptor, the arithmetic and the trace. Where a task says "annual FCF method module", both files are meant.
 - An image build with a freshly started Dagger engine fails on a TLS timeout to GitHub; slice closes that build an image pass `--engine-container`. Tasks 4 to 10 change no image content beyond the listed modules, so the image is built at the close of task 11 at the earliest.

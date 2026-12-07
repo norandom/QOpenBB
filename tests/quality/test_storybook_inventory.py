@@ -65,10 +65,16 @@ PLANNED = {"qopenbb": [MODELING + name for name in (
 # It is a support module of `issuer_annual_fcf@1` and no method of its own.
 # `annual_fcf_reports.py` is the ninth: the choice of the one report a year is
 # read from, extracted in task 5.2 for the same reason and with the same standing.
+# `fcf_valuation_inputs.py` is the tenth: the reading of the five projected years
+# and the stated assumptions, a support module of `issuer_fcf_valuation@1` written
+# in task 8.1 so that the method and its reading each stay within the size caps.
+# `fcf_valuation_outputs.py` is the eleventh: how the valuation's figures are stated
+# (unit, context, period and trace), extracted in task 8.1 with the same standing.
 ANNUAL_FCF = [MODELING + name for name in (
     "models/issuer/annual_fcf.py", "models/issuer/annual_fcf_lines.py", "models/issuer/annual_fcf_reports.py",
     "models/issuer/report_checks.py",
-    "models/issuer/fcf_valuation.py", "models/issuer/equity_fcf_yield.py",
+    "models/issuer/fcf_valuation.py", "models/issuer/fcf_valuation_inputs.py",
+    "models/issuer/fcf_valuation_outputs.py", "models/issuer/equity_fcf_yield.py",
     "verification/issuer/annual_fcf_reference.py",
     "verification/issuer/fcf_valuation_reference.py",
     "verification/issuer/equity_fcf_yield_reference.py")]

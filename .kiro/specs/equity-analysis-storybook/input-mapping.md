@@ -293,6 +293,10 @@ The valuation's assumptions are `user_supplied` with their author as owner: `cos
 
 **Period incomplete (controller ruling).** The period is incomplete when `context.period_end` of the `annual_fcf` rows is later than `cutoff.observation_date`, or when their `context.fiscal_period` does not begin with `FY`. No day count is used. The builder's rows carry `FY2025` and the period end 2025-12-31, before the cutoff date 2026-03-31.
 
+### Outputs of the valuation
+
+Task 8.1 fixed the outputs of `issuer_fcf_valuation@1`; the mapping had named none. Ten are amounts in the valuation currency and scale: `equity_cash_flow_year_1` to `equity_cash_flow_year_5` (flows over their year, statement sign), `year_six_equity_cash_flow` (a flow over the year after year five), `terminal_value` (a stock at the end of year five), `present_value_explicit_years`, `present_value_terminal_value` and `equity_value` (stocks at the valuation date). Two are texts with unit `note`: `excess_cash_note` and `preferred_equity_note`. The quotients are stated at 38 significant digits, and the equity value is the sum of the shown figures stated the same way (decision 63). The rates, the noncontrolling interest value and the debt at the end of year five are inputs or trace terms and no outputs. An excess-cash rationale too long for a text output withholds the note alone with its reason; the equity value is still shown, and its trace cites the `excess_cash` assumption that holds the basis (controller ruling).
+
 ## Conventions the controller accepts with this mapping
 
 Each item is a choice that neither a contract nor an owner decision forces. The builder and its test implement all of them.
