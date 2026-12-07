@@ -1,6 +1,6 @@
 # Equity analysis storybook tasks
 
-**Regenerated on 2026-12-07** from the approved [requirements](requirements.md) and the approved [annual FCF design revision](design-annual-fcf.md), whose 38 owner decisions it follows. The owner approved both on 2026-12-07. This plan is not approved: no task from 4 onward starts before the owner approves it.
+**Regenerated on 2026-12-07** from the approved [requirements](requirements.md) and the approved [annual FCF design revision](design-annual-fcf.md), whose 38 owner decisions it follows. The owner approved both on 2026-12-07. The owner approved tasks 4 to 10 on 2026-12-07, with Claude Fable subagents as implementers and independent reviewers, and one run through task 10 that stops at core acceptance or at any blocker or design question. Tasks 11 and 12 are not approved and wait for the owner's acceptance of the core.
 
 **Review record.** Three independent task-graph reviews on 2026-12-07 (fresh Claude subagents; the gpt-6.2-astra reviewer of the delegation policy is not available in this harness) each returned "needs fixes" and none asked for a return to design. All findings are applied. The fixes of the third round were not re-reviewed: the input tables of the valuation and the yield (tasks 4.2, 8.1, 9.1 and 10.1), the closing price in the bundle of task 11.2, share counts in the anchor parser (task 6.1) and the implementation notes. The owner chose to review the plan in this state.
 
