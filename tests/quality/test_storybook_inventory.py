@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 
+from qopenbb_ci.runtime_inputs import RUNTIME_FILES
 from tools.quality.scope import exclusion, load_inventory, owned
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -57,8 +58,21 @@ PLANNED = {"qopenbb": [MODELING + name for name in (
     # placed directly in the directory or in a subdirectory of it.
     "workspace": [WIDGETS + "EquityAnalysisApp.tsx", WIDGETS + "charts/CashWaterfall.tsx"]}
 
+# design-annual-fcf.md section 8: the three methods, the report checks and one
+# independent reference per method. Unlike PLANNED above, these files exist.
+ANNUAL_FCF = [MODELING + name for name in (
+    "models/issuer/annual_fcf.py", "models/issuer/report_checks.py",
+    "models/issuer/fcf_valuation.py", "models/issuer/equity_fcf_yield.py",
+    "verification/issuer/annual_fcf_reference.py",
+    "verification/issuer/fcf_valuation_reference.py",
+    "verification/issuer/equity_fcf_yield_reference.py")]
+ANNUAL_FCF_METHODS = ("issuer_annual_fcf@1", "issuer_fcf_valuation@1",
+                      "issuer_equity_fcf_yield@1")
+ANCHORS = "verification/issuer-anchors/"
+
 EXCLUDED = {"qopenbb": [
     "contracts/modeling/v2/manifest.json", "contracts/modeling/v2/descriptors.json",
+    ANCHORS + "example-issuer/fy2025.toml", ANCHORS + "example-issuer/fy2025-h1.toml",
     "verification/issuer-evidence/sap-de/receipts.json",
     "verification/issuer-evidence/sap-de/filing-facts.json",
     "verification/issuer-evidence/sap-de/review.md",
@@ -95,11 +109,23 @@ def test_storybook_tests_evidence_and_generated_documents_are_recorded_exclusion
     assert recorded is not None and recorded["reason"] and recorded["source"]
 
 
+@pytest.mark.parametrize("path", ANNUAL_FCF)
+def test_annual_fcf_modules_exist_as_measured_packaged_production_files(path):
+    # A lane must find its module already owned, capped and copied into the image,
+    # so that no lane edits the inventory or the packaged runtime file list.
+    repo = repositories()["qopenbb"]
+    assert (ROOT / path).is_file()
+    assert exclusion(repo, path) is None
+    assert owned(repo, path) == SPEC
+    assert path in RUNTIME_FILES
+
+
 @pytest.mark.parametrize("path", ["verification/issuer-evidence/digest.py",
-                                  "verification/issuer-evidence/sap-de/capture.py"])
+                                  "verification/issuer-evidence/sap-de/capture.py",
+                                  ANCHORS + "parse.py", ANCHORS + "example-issuer/check.py"])
 def test_evidence_directory_measures_anything_other_than_evidence_data(path):
-    # Receipts and filing facts are data; any code placed beside them, at the top
-    # level or inside an issuer directory, stays measured and capped.
+    # Receipts, filing facts and report anchors are data; any code placed beside
+    # them, at the top level or inside an issuer directory, stays measured and capped.
     repo = repositories()["qopenbb"]
     assert exclusion(repo, path) is None
     assert owned(repo, path) == SPEC
@@ -135,7 +161,7 @@ def test_breadth_map_covers_every_storybook_criterion_in_six_sections():
     capabilities = storybook_capabilities()
     referenced = {ref.removeprefix(prefix) for item in capabilities
                   for ref in item["requirements"]}
-    assert len(requirement_criteria()) == 34
+    assert len(requirement_criteria()) == 35
     assert referenced == requirement_criteria()
     # One capability per requirement section, so a section's status cannot be
     # carried by evidence recorded against another section.
@@ -153,3 +179,15 @@ def test_planned_storybook_capabilities_claim_no_executed_test():
         assert all((ROOT / path).is_file() for path in item["test_paths"]), item["id"]
         if item["status"] == "planned":
             assert item["test_paths"] == [], item["id"]
+
+
+def test_annual_fcf_capability_plans_three_methods_and_keeps_the_legacy_yield_apart():
+    # The v1 yield was accepted under its own method identity. Its evidence must
+    # not read as verification of the annual FCF methods, which have no test yet.
+    capability = next(item for item in storybook_capabilities()
+                      if item["id"] == "equity-storybook-fcf-yield")
+    assert capability["status"] == "planned" and capability["test_paths"] == []
+    for method in ANNUAL_FCF_METHODS:
+        assert sum(method in check for check in capability["planned_checks"]) == 1, method
+    legacy = [entry for entry in capability["evidence"] if "issuer_fcf_yield@1" in entry]
+    assert legacy and all("legacy factor" in entry.lower() for entry in legacy)

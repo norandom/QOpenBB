@@ -140,8 +140,8 @@
     },
     {
       "spec": "equity-analysis-storybook",
-      "include": ["services/data-api/qopenbb_data/modeling/**", "pipeline/qopenbb_ci/modeling_documents_v2*.py", "verification/issuer-evidence/**"],
-      "patterns": ["services/data-api/qopenbb_data/modeling/contracts/v2/*.py", "services/data-api/qopenbb_data/modeling/contracts/equity_*.py", "services/data-api/qopenbb_data/modeling/models/protocol_v2*.py", "services/data-api/qopenbb_data/modeling/models/issuer/*.py", "services/data-api/qopenbb_data/modeling/verification/issuer/*.py", "services/data-api/qopenbb_data/modeling/service/issuer_*.py", "services/data-api/qopenbb_data/modeling/service/evidence_*.py", "services/data-api/qopenbb_data/modeling/service/equity_analysis_*.py", "services/data-api/qopenbb_data/modeling/service/resolved_orchestrator.py", "services/data-api/qopenbb_data/modeling/service/predecessor_rows.py", "services/data-api/qopenbb_data/modeling/service/interim_derivation.py", "services/data-api/qopenbb_data/modeling/service/reviewed_evidence.py", "services/data-api/qopenbb_data/modeling/service/revision_store.py", "services/data-api/qopenbb_data/modeling/service/operation_store.py", "services/data-api/qopenbb_data/modeling/service/runs_v2_http.py", "services/data-api/qopenbb_data/modeling/service/v2_discovery.py", "pipeline/qopenbb_ci/modeling_documents_v2*.py", "verification/issuer-evidence/*"],
+      "include": ["services/data-api/qopenbb_data/modeling/**", "pipeline/qopenbb_ci/modeling_documents_v2*.py", "verification/issuer-evidence/**", "verification/issuer-anchors/**"],
+      "patterns": ["services/data-api/qopenbb_data/modeling/contracts/v2/*.py", "services/data-api/qopenbb_data/modeling/contracts/equity_*.py", "services/data-api/qopenbb_data/modeling/models/protocol_v2*.py", "services/data-api/qopenbb_data/modeling/models/issuer/*.py", "services/data-api/qopenbb_data/modeling/verification/issuer/*.py", "services/data-api/qopenbb_data/modeling/service/issuer_*.py", "services/data-api/qopenbb_data/modeling/service/evidence_*.py", "services/data-api/qopenbb_data/modeling/service/equity_analysis_*.py", "services/data-api/qopenbb_data/modeling/service/resolved_orchestrator.py", "services/data-api/qopenbb_data/modeling/service/predecessor_rows.py", "services/data-api/qopenbb_data/modeling/service/interim_derivation.py", "services/data-api/qopenbb_data/modeling/service/reviewed_evidence.py", "services/data-api/qopenbb_data/modeling/service/revision_store.py", "services/data-api/qopenbb_data/modeling/service/operation_store.py", "services/data-api/qopenbb_data/modeling/service/runs_v2_http.py", "services/data-api/qopenbb_data/modeling/service/v2_discovery.py", "pipeline/qopenbb_ci/modeling_documents_v2*.py", "verification/issuer-evidence/*", "verification/issuer-anchors/*"],
       "files": []
     }
   ],
@@ -170,6 +170,11 @@
       "patterns": ["verification/issuer-evidence/*.json"],
       "reason": "Hand-captured publication receipts, filing facts and review records, each with a capturer and a different independent reviewer; any non-data file in the directory stays owned and capped",
       "source": "Equity storybook evidence capture, loaded by services/data-api/qopenbb_data/modeling/service/reviewed_evidence.py at the pinned digest"
+    },
+    {
+      "patterns": ["verification/issuer-anchors/*.toml"],
+      "reason": "Report anchors of one issuer and fiscal period: figures typed from the issuer's own report with report and page, never copied from a provider; any non-data file in the directory stays owned and capped",
+      "source": "Equity storybook annual FCF validation, .kiro/specs/equity-analysis-storybook/design-annual-fcf.md section 3; read by services/data-api/qopenbb_data/modeling/models/issuer/report_checks.py"
     },
     {
       "patterns": ["contracts/gallery/data.json", "contracts/gallery/catalog.json"],
