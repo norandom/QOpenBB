@@ -1,24 +1,24 @@
 {
   "feature_name": "factor-signals",
   "created_at": "2026-11-25",
-  "updated_at": "2026-11-25",
+  "updated_at": "2026-12-06",
   "language": "en",
-  "phase": "tasks-generated",
+  "phase": "requirements-generated",
   "approvals": {
     "requirements": {
       "generated": true,
-      "approved": true
+      "approved": false
     },
     "design": {
       "generated": true,
-      "approved": true
+      "approved": false
     },
     "tasks": {
       "generated": true,
-      "approved": true
+      "approved": false
     }
   },
-  "ready_for_implementation": true,
+  "ready_for_implementation": false,
   "design_review": {
     "status": "passed for owner review",
     "model": "gpt-6.2-astra",
@@ -29,5 +29,15 @@
     "model": "gpt-6.2-astra",
     "verdict": "PASS",
     "repair_passes": 1
+  },
+  "fcf_method_review": {
+    "scope": "Requirement 3 and its dependent design, tasks and acceptance evidence",
+    "status": "method confirmed and detailed by 38 owner decisions, 2026-12-06 and 2026-12-07; design revision drafted for owner approval; tasks to be regenerated",
+    "pending": "Owner approval of equity-analysis-storybook/design-annual-fcf.md; no open design item; regenerated task plan; owner approval of each phase.",
+    "confirmed": {
+      "date": "2026-12-06",
+      "method": "Indirect, from profit from continuing operations: plus depreciation, amortization and named non-cash items, less the increase in operating working capital, less gross capital spending and lease principal paid; validated only against the issuer's own reports, with no SEC or EDGAR source.",
+      "source": "Owner selected this method in conversation."
+    }
   }
 }

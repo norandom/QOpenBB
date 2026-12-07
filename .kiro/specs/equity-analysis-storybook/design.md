@@ -1,5 +1,7 @@
 # Equity analysis storybook design
 
+**Reopened December 6.** This document records the earlier design and execution plan. Resume FCF work from [the annual valuation requirements](requirements.md#4-model-annual-fcf-and-interpret-yield) and the [calculation example under review](annual-fcf-example.md). The previous approval covers the earlier revision.
+
 **Third draft, 2026-11-30, proposed for owner approval.** Two independent [reviews](design-review.md) returned NO-GO and the third returned GO WITH CONDITIONS. Its nine conditions are applied here. A separate confirmation check found seven applied and two partly applied, with nine leftovers; those are corrected, and the corrections themselves have not been re-checked. The v2 path leaves the v1 documents untouched and has a named execution route, the peer analysis has its own cutoff, and hand-captured filing lines have a contract. Owner design approval is required before task generation. Nothing here has been executed.
 
 The analyst selects a listing, and the service fixes the cutoff when it freezes the evidence. The analyst then inspects five years of reconciled actuals, changes the assumptions behind three forecast years, and compares cash yield and equity factors with eligible peers. The building block is a verified calculation on a frozen financial input.

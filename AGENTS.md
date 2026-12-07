@@ -76,6 +76,10 @@ Use a fresh context for each independent implementer or reviewer, passing the ta
 - Default files: `product.md`, `tech.md`, `structure.md`
 - Custom files are supported (managed via `$kiro-steering-custom`)
 
+## Issuer valuation work
+
+Start with the [annual FCF requirements](.kiro/specs/equity-analysis-storybook/requirements.md#4-model-annual-fcf-and-interpret-yield) and the [current method review](.kiro/specs/equity-analysis-storybook/spec.json). Trace statement inputs through historical FCF, forecast drivers, five annual cash flows and terminal value before wiring acquisition or presentation. A test issuer, provider field or filing receipt establishes evidence for its own case. The installed v1 yield has a separate method identity and acceptance history.
+
 ## QOpenBB verification and delivery
 
 - Project name: QOpenBB. Write documentation for financial engineers. All maintained documentation and code comments must follow the COBESY conventions in `.kiro/steering/documentation.md`. Keep `docs/index.md` linked from README, with goals, roadmap, and clear navigation. Comments should explain rationale, financial semantics, assumptions, and constraints where needed; do not add ceremonial commentary to obvious code.

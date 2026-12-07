@@ -1,6 +1,6 @@
 # Financial modeling foundation requirements
 
-**Horizon amendment, 2026-11-29.** The owner set five completed historical fiscal years and three forecast fiscal years for the issuer analysis. This supersedes the earlier horizon recorded below. [Equity analysis storybook requirements](../equity-analysis-storybook/requirements.md)
+**FCF horizon amendment, 2026-12-06.** The issuer FCF valuation uses the last three completed fiscal years and five projected fiscal years, with terminal value at the end of forecast year five. [Equity analysis storybook requirements](../equity-analysis-storybook/requirements.md)
 
 ## Introduction
 

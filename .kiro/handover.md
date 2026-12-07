@@ -1,4 +1,164 @@
-# QOpenBB session handover
+# Handover: equity-analysis-storybook run, stopped 2026-12-06
+
+**December 6 correction after the stop.** Start issuer valuation work at [annual FCF requirements](specs/equity-analysis-storybook/requirements.md#4-model-annual-fcf-and-interpret-yield). The owner specified three completed fiscal years, five forecast years and terminal value. The [runnable example](specs/equity-analysis-storybook/annual-fcf-example.md) illustrates one existing house formula for review. The earlier options and approvals below record the stopped run.
+
+## State after the owner's correction (read 2026-12-06)
+
+The owner rewrote the requirements. None of the corrections is committed yet.
+
+**What the corrected spec says**
+
+- **Horizon.** The last three completed fiscal years, five annual forecast years, then terminal value at the end of forecast year five. This replaces five historical and three forecast years.
+- **Requirement 4, annual FCF.** For each historical year the storybook shows the starting earnings line, the signed adjustments and the calculated annual FCF. Forecast FCF comes from projected statements and named assumptions. The same statement inputs under another issuer identifier must give the same FCF. An independent calculation from the source lines verifies the adjustments and the total. A missing market value still leaves the verified period FCF visible.
+- **Yield.** An equity yield needs cash flow attributable to equity and the issuer's equity market value; a firm yield needs enterprise value. If only firm cash flow is available, the equity yield is withheld.
+- **Terminal value (4.6).** Firm cash flows are discounted at WACC, equity cash flows at the cost of equity. The calculation is validated first on supplied statement lines and explicit assumptions.
+- **Evidence.** The acquisition layer names the source of each supplied statement line. For a DAX issuer the reporting-period evidence is the issuer's own report. No SEC filing dates a figure.
+- **Issuers.** SAP and Apple are placeholders and examples. The retained SAP and Apple journeys document the behavior of the installed v1 factor only. The method must run on supplied inputs for any supported issuer.
+- **Provider figures.** A provider-supplied cash flow or model figure is checked against the annual and quarterly report figures. It is never the result.
+- **Installed v1 factor.** `issuer_fcf_yield@1` (operating cash flow less capex) is now the legacy factor with its own method identity and acceptance history. [Factor requirement 3](specs/factor-signals/requirements.md#3-company-free-cash-flow-yield) is reopened with the same pending item.
+
+**What is open**
+
+- `specs/equity-analysis-storybook/spec.json` and `specs/factor-signals/spec.json` are at phase `requirements-generated`, with no approval and `ready_for_implementation: false`. Both carry `fcf_method_review` with the method confirmed (see step 1 below) and the design and task plan still to be regenerated.
+- The [worked example](specs/equity-analysis-storybook/annual-fcf-example.md) is marked "under review". It uses FCFF = EBIT × (1 − tax rate) + D&A − increase in operating working capital − capex, with example values for the forecast drivers, year-end discounting and a zero-growth terminal value. Its doctest passes (`python3 -m doctest .kiro/specs/equity-analysis-storybook/annual-fcf-example.md`, exit 0, 2026-12-06).
+- `design.md` and `tasks.md` of the storybook are marked "Reopened December 6" and record the earlier plan. There is no corrected design and no corrected task list yet. Tasks 4.1 to 10.6 of the old list rest on the receipt and reported-cash-flow method and must not be implemented.
+
+**Next steps, in order**
+
+1. Done 2026-12-06: the owner confirmed the method as **net income, indirect** (net income, plus depreciation, amortization and other non-cash items, less the increase in operating working capital, less capital spending). It is recorded in both requirement notes and both `spec.json` files. Still open as design decisions: the operating working capital definition, the capex source, net borrowing, and the bridge to firm cash flow for the WACC valuation.
+2. Regenerate the design for requirement 4 and its dependants, have it reviewed, and get the owner's approval. In progress: a draft is being written to `specs/equity-analysis-storybook/design-annual-fcf.md` with a runnable example in `annual-fcf-net-income-example.md`. It is a draft for owner review and replaces nothing until approved.
+3. Regenerate the task plan from that design and get the owner's approval. Only then implement.
+4. Decide what happens to the committed slice 3 (evidence bundles, receipts, predecessor rows, the v1 yield from a bundle slice) and to the uncommitted leftovers of tasks 4.1 and 4.2 listed below.
+
+**Owner decisions on the design, 2026-12-06 (by menu, in conversation)**
+
+1. Validation: a year is "validated" only when anchor figures from the issuer's own annual, half-year and quarterly reports are supplied, each with report and page, and the calculation ties to them. Otherwise it is "calculated, not validated". No receipts, hashes or review records.
+2. Dates: fiscal period and report type. Provider date fields are display only. Historical point-in-time yields stay withheld unless the publication date of the issuer's own report is supplied.
+3. Working capital: the balance-sheet change of the operating accounts, with non-cash movements named in the report entering FCF as adjustments.
+4. Capex: PP&E and intangible assets including capitalized development. Business acquisitions are shown, not deducted.
+5. Leases: the lease principal paid is deducted for IFRS 16 issuers.
+6. Add-backs: depreciation and amortization, stock compensation, deferred taxes, impairments, and other non-cash items only when named in the report. A provider lump figure never enters.
+7. Noncontrolling interests: calculate on consolidated figures; deduct their share for the yield and their value in the valuation.
+8. The yield uses FCF before net borrowing. The valuation uses FCF plus net borrowing at the cost of equity, with perpetual growth and the leverage policy as explicit inputs.
+9. A year that does not tie keeps its FCF and residual visible; its yield is withheld.
+10. Forecast years run through the same calculation on supplied projected lines and start only from a validated year. The driver model comes with the requirement 3 design.
+11. The uncommitted leftovers of stopped tasks 4.1 and 4.2 were deleted on 2026-12-06. The committed evidence and receipt code is decided after the calculation core is accepted.
+12. Five leftovers of the old method were corrected in `requirements.md` and `spec.json` for the owner's review (three actual years in 3.1; the net-income example linked in 4.6; acceptance issuers marked superseded; "report and its publication date" in 1.3; "supplied" in First-delivery item 4).
+
+Further owner decisions the same day (13 to 24) are recorded in section 10 of the design draft: current tax expense stays in FCF; a year is validated by annual anchors only; finance-lease principal is deducted under US GAAP too; a loss year withholds the yield; anchors are one file per issuer and fiscal year in the repository, stating the rounding unit; FCF after stock-compensation cost is shown beside FCF; the valuation is dated at the last fiscal year end with no roll-forward; acceptance is first on supplied tables, then on one real placeholder issuer.
+
+25. **No SEC source anywhere in FCF work, for any issuer.** Owner: "you don't need sec filings for fcf, you have income statements." This covers US issuers too. The legacy v1 records of both SAP and Apple under `verification/financial-real-inputs/` lose their SEC dating and references: rows are dated by the time the provider response was retrieved. Where that changes a legacy v1 outcome, the expected record and its tests change with it. The 14 adopted v1 payload documents do not mention these cases and stay byte-identical. This is a planned task, not yet done. The same applies to the SEC fixtures in `contracts/equity_capture.py` and `tests/factors/test_equity_evidence_contracts.py`.
+
+Decisions 26 to 33 (after the final review) are in section 10 of the design: yield and valuation use FCF before stock-compensation cost; market value is closing price times shares outstanding with the share count anchored from the issuer's report; capex is gross; required and optional lines; excess cash and preferred equity as explicit valuation inputs; FCF starts from profit from continuing operations; a noncontrolling proportion outside 0 to 100% withholds the yield.
+
+Decided at the end of the session and written into the design on 2026-12-07:
+
+34. The no-SEC rule covers FCF and valuation work only. The events and company-filings document features stay as they are.
+35. When several reports show a fiscal year and no publication dates are supplied, the report with the later period end is the latest; an annual report ranks after an interim report with the same period end. The other version stays visible as the prior version.
+36. The valuation treats each forecast year's equity cash flow as paid out in full.
+
+Decided by menu on 2026-12-07 and written into the design the same day:
+
+37. Cash-settled stock compensation: the expense is added back and the cash paid to settle awards is deducted in the year paid, both only when the report names them.
+38. Share classes: each listed class at its own closing price; an unlisted class needs a supplied conversion ratio to a listed class, and without it the yield is withheld with that reason.
+
+**State on 2026-12-07**
+
+- The design draft carries decisions 1 to 38 and has no open design item. The example doctest passes (`python3 -m doctest .kiro/specs/equity-analysis-storybook/annual-fcf-net-income-example.md`, exit 0, 2026-12-07).
+- Two points of decision 37 are this design's reading and need the owner's eye: the settlement cash is deducted before derived operating cash flow, and FCF after stock-compensation cost deducts the equity-settled expense only. The example has no cash-settled case yet.
+- The changes of 2026-12-07 were not independently reviewed.
+- **The owner chose to review the updated design before approving.** Requirements and design are not approved, and both specs stay at `requirements-generated`. Do not generate the task plan or write code until the owner approves.
+- The working tree was committed locally on main after this update. It is not pushed.
+
+**Where the session of 2026-12-06 ended (superseded by the state above where they differ)**
+
+- The design draft `specs/equity-analysis-storybook/design-annual-fcf.md` (220 lines) states decisions 1 to 33 and the corrections of two independent reviews. Its example `annual-fcf-net-income-example.md` passes `python3 -m doctest` (64 examples). The last corrections were not re-reviewed.
+- **The owner has not approved the design.** Asked for approval, the owner ended the session. Do not generate the task plan or write code until the owner approves it.
+- Still open in the design: cash-settled stock compensation; share-class pricing when an issuer has more than one class.
+- The requirements wording was aligned with the decisions in `requirements.md`, `factor-signals/requirements.md` and both `spec.json` files, for the owner's review. Both specs remain at `requirements-generated` with no approvals.
+- Nothing of this session after ace8a1e is committed: the owner's spec corrections, the wording alignment, the design draft, the example and this handover are all in the working tree.
+
+Next session: add decisions 34 to 36 to the design, ask the owner for approval of the requirements and the design, then generate and review the task plan. The build order in section 11 of the design starts with the annual FCF calculation on supplied tables. It then needs the owner's approval, after which the task plan is generated and approved before any code.
+
+The sections below record the stopped run. Where they conflict with this section, this section holds.
+
+The owner stopped this run. Do not resume implementation from the task list. Read the section "Why the run stopped" first.
+
+## Why the run stopped
+
+The owner's method: free cash flow is calculated from the income statement. It is not a provider figure, and no SEC filing is used for a DAX issuer such as SAP.DE.
+
+The repository does something else:
+
+- `services/data-api/qopenbb_data/modeling/models/factors/fcf_yield.py` (added 2026-11-25, commit 2ca437d) takes two input tables, `cash_flows` and `market_value`, and computes `100 × (operating cash flow − capex spending) / equity market value`. Operating cash flow and capex are read as given lines from the provider's cash-flow statement.
+- No modeling model or service code reads an income statement line.
+- The retained SAP.DE case (`verification/financial-real-inputs/README.md`, commit ea3f324, 2026-11-26) dates SAP's FY2025 figures by the acceptance time of an SEC Form 20-F on EDGAR.
+- Requirement 4.1 of `.kiro/specs/equity-analysis-storybook/requirements.md` says "derive operating cash flow and capex from eligible cash-flow lines". Requirement 4.4 fixes the SAP case at reported CFO EUR 9,156m, capex EUR 739m and 3.7855431%. The design's Evidence section says only a publication receipt dates a figure.
+
+This run implemented that spec text for two days without checking it against the owner's method. The owner regards the result as wrong at the root and as spaghetti. The owner has not yet written down the method in detail. Do not reconstruct it by guesswork: an earlier attempt in this session (capex from the fixed-asset movement) was a guess and was rejected.
+
+## What must happen before any further code
+
+1. Obtain the owner's FCF method in the owner's words: the starting income-statement line and each adjustment.
+2. Compare it with requirement 4, the design sections "Evidence" and "Installed v1 methods inside an analysis", and `fcf_yield.py`.
+3. Agree with the owner what to keep. Three options were put to the owner and none was chosen:
+   - drop the run and return to 50020c7;
+   - keep tasks 1 and 2 (the v2 execution path beside v1) and remove or redo slice 3 and the evidence contracts;
+   - keep everything and amend the spec.
+4. Remove SEC and EDGAR sources for DAX issuers wherever they appear (list below).
+
+## State of the repository
+
+- Branch `main`. Nothing from this run is pushed. `origin/main` is 50020c7.
+- HEAD is ace8a1e, "Prove the three disproof conditions of the v2 path and close slice 1". Tasks 1.1 to 3.5 of the storybook spec are committed locally, each reviewed. `pipeline/ci.sh check` passed at that tree (2774 passed, 13 skipped).
+- The v1 source pin in `contracts/modeling/v1/manifest.json` is ad75be1. The 14 v1 payload documents are unchanged since 50020c7.
+
+Uncommitted files, left by two tasks stopped mid-way (4.1 and 4.2). Deleted on 2026-12-06 by owner decision 11; the list is kept as a record:
+
+- `services/data-api/qopenbb_data/modeling/service/reviewed_evidence.py` (evidence loader, incomplete)
+- `tests/factors/test_reviewed_evidence_loading.py`
+- `tests/factors/test_provider_recording_harness.py`
+- `tests/factors/fixtures/recording_stub.py`
+- `verification/issuer-evidence/recording_policy.py`
+- `verification/issuer-evidence/record_provider_responses.py`
+- `verification/issuer-evidence/recording-harness-acceptance.md` (draft; reviewer section empty)
+- one appended row in `.kiro/modeling-impact.toml`
+- `artifacts/equity-analysis-storybook/controller/fetch-edgar.sh` (git-ignored, unused; delete)
+
+`tests/providers/fixtures/fmp_batch_c/statements/` is untracked, predates this run and belongs to another spec. Leave it.
+
+## Where SEC filings are used for SAP.DE
+
+- `verification/financial-real-inputs/README.md` and `sap-de-live-request.json` (origin, 2026-11-26)
+- `services/data-api/qopenbb_data/modeling/contracts/equity_capture.py` (commit aa129e8, this run: the 20-F as an example form)
+- `tests/factors/test_equity_evidence_contracts.py` and `tests/factors/test_evidence_slice_resolution.py` (this run: a 20-F receipt as SAP fixture data)
+- Requirement 4.4 and the design's Evidence section, by reference to the retained case
+
+No evidence record was created on disk. No provider API call was made in this run. Two requests went to sec.gov on 2026-12-06 for filing index pages; both returned HTTP 403 and the responses were deleted.
+
+## Decisions the owner made during the run
+
+They are recorded in the spec and may fall away with the re-specification:
+
+- Size waiver renewed to 2026-12-29. Commit locally, never push. Move the v1 source pin after each task.
+- Tie results as a decimal code (0 pass, 1 within rounding, 2 fail).
+- The yield reads the reviewed filing line first, the provider figure as fallback.
+- `.kiro/modeling-impact.toml` is acceptance metadata outside the size caps.
+
+## Tools and records of the run
+
+- `artifacts/equity-analysis-storybook/controller/worker-context.md`: brief given to every worker.
+- `artifacts/equity-analysis-storybook/controller/readopt2.sh`: moves the v1 source pin after a task commit.
+- `artifacts/equity-analysis-storybook/task-*/`: logs and review evidence per task.
+- `.kiro/specs/equity-analysis-storybook/tasks.md`, section "Implementation Notes": handoffs between tasks. They assume the reported-cash-flow method.
+- Docker: the Dagger engine container `qopenbb-dagger-engine-events-mtu` was started for one image build and stopped again. The CLI removed a `dagger-engine-v0.21.12` container and its cache during a failed first attempt.
+
+---
+
+# Earlier handover, kept unchanged (updated 2026-11-26)
+
+The text below is the previous content of this file. It covers the other specifications and predates the run above.
+
 
 Updated 2026-11-26. Research Stories completed all 17 tasks. The local Ubuntu candidate at Workspace revision `eeb11a2` passed the catalog, dated financial evidence, outage recovery, fresh login and export journeys. The previous public modeling release remains the rollback image set. [Candidate and rollback identities](../artifacts/reviewed/research-stories/packaged-acceptance.md) · [Accepted tasks](specs/research-stories/tasks.md)
 

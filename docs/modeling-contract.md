@@ -12,7 +12,7 @@ Use signed discovery at `GET /modeling/v1/models` to obtain each method's model 
 
 The installed methods cover earnings variance, company FCF yield, ETF momentum, annualized realized volatility, the DFII10 real-yield regime, ordered proxy comparison and regime-conditioned timing diagnostics. Earnings Review evaluates `issuer_earnings_variance@1` for a single announcement. It passes the original EPS and revenue operands and shows the signed differences only when the model’s independent calculations agree. [Release review sequence](dashboard-design.md#earnings-review)
 
-For company FCF yield the numerator is trailing operating cash flow less capital expenditure. A negative numerator and positive market value produce a negative percentage. Missing eligible inputs withhold the result. An amended filing supplies a new input snapshot and evaluation, while the original run keeps the figures and filing evidence available at its cutoff.
+For the installed legacy factor `issuer_fcf_yield@1` the numerator is trailing operating cash flow less capital expenditure. A negative numerator and positive market value produce a negative percentage. Missing eligible inputs withhold the result. An amended filing supplies a new input snapshot and evaluation, while the original run keeps the figures and filing evidence available at its cutoff.
 
 The timing study evaluates one-session open-to-open returns across the supplied study calendar. The execution worker caps the whole snapshot at 10,000 observation rows across all tables. Each saved output retains its applicable checks and independent verification status. A mismatch keeps the displayed value withheld.
 

@@ -17,11 +17,13 @@ An analyst comparing commodity and technology proxies needs to distinguish relat
 
 ### 3. Company free cash flow yield
 
-1. When a selected company has eligible inputs, the service shall report 100 times trailing twelve-month operating cash flow less capital expenditures, divided by observation-date equity market value, with the subtraction performed before division.
-2. When constructing the numerator, the service shall deduct capital expenditures as a positive spending amount and identify the cash-flow periods and filings available by the observation date.
-3. If free cash flow is negative and market value is positive, the service shall preserve the negative yield. A zero numerator with a positive denominator shall produce zero percent.
-4. If the trailing period is incomplete, filing availability cannot be established, currencies cannot be reconciled, or dated market value is missing or nonpositive, the service shall withhold the yield and identify the failed check.
-5. When an analyst inspects the result, the service shall identify the issuer, numerator components, currency, market value, dates, sources and as-of basis. The first slice applies this measure to companies only.
+**Reopened for method review, 2026-12-06.** The starting income-statement line and signed adjustments require owner confirmation before implementation. The existing v1 factor and its saved runs document the earlier method. **Owner confirmation, 2026-12-06:** annual FCF starts from profit from continuing operations, adds back depreciation, amortization and named non-cash items, deducts the increase in operating working capital, and deducts gross capital spending and lease principal paid (indirect method). Interest stays in the starting line, so the figure is cash flow after financing costs and before net borrowing. Net borrowing enters only the valuation, which discounts FCF plus net borrowing at the cost of equity; a WACC bridge is outside this revision. [Design with the owner's decisions](../equity-analysis-storybook/design-annual-fcf.md)
+
+1. Given the selected issuer’s annual model, the service shall use the FCF derived from earnings and signed adjustments for the fiscal year selected for yield. The underlying valuation covers the last three completed fiscal years, five annual forecasts and terminal value at the end of forecast year five. [Issuer FCF requirements](../equity-analysis-storybook/requirements.md#4-model-annual-fcf-and-interpret-yield) The analyst shall be able to inspect each source line, sign, period, intermediate amount and resulting FCF without supplying a market value.
+2. When calculating a yield, the service shall identify the cash-flow period used as the numerator and the corresponding valuation denominator at the observation date. An equity yield requires cash flow attributable to equity and issuer equity market value. Firm cash flow requires enterprise value for a firm yield. Report the yield as 100 times period cash flow divided by the eligible denominator. Withhold a yield when the cash-flow basis and denominator cannot be matched.
+3. Given a positive eligible denominator, the service shall preserve a negative or zero cash flow in the resulting yield.
+4. If the annual cash-flow period is incomplete, point-in-time availability is uncertain, currencies cannot be reconciled or the denominator is missing or nonpositive, the service shall withhold the affected yield and identify the failed check.
+5. The result shall identify the issuer, cash-flow basis, numerator components, corresponding denominator, currency, dates, sources and as-of basis.
 
 ### 4. Evidence and interpretation
 
@@ -30,4 +32,4 @@ An analyst comparing commodity and technology proxies needs to distinguish relat
 3. When presenting timing diagnostics, the service shall disclose the outcome horizon, benchmark, hit-rate denominator, average winner and absolute average loser used for the slugging ratio, drawdown basis, and in-sample or out-of-sample status. If a ratio has no valid denominator, the service shall report it as undefined.
 4. Before a model result is accepted, an independent recalculation shall verify the value and check state against the same dated inputs, including missing-history and boundary cases.
 
-The [discovery brief](brief.md) retains later factor candidates. The [input checkpoint](../../../docs/provider-coverage.md#cross-asset-and-macro-inputs-checkpoint-2026-11-18) records the scope of verified provider history. Historical company market value and point-in-time filing coverage require evidence before numerical FCF yield acceptance.
+The [discovery brief](brief.md) retains later factor candidates. The [input checkpoint](../../../docs/provider-coverage.md#cross-asset-and-macro-inputs-checkpoint-2026-11-18) records the scope of verified provider history. Historical company market value and the publication dates of issuers' own reports require evidence before a historical FCF yield is accepted.

@@ -1,5 +1,7 @@
 # Equity analysis storybook tasks
 
+**Reopened December 6.** This document records the earlier design and execution plan. Resume FCF work from [the annual valuation requirements](requirements.md#4-model-annual-fcf-and-interpret-yield) and the [calculation example under review](annual-fcf-example.md). The previous approval covers the earlier revision.
+
 Task plan generated on 2026-11-30 from the approved [requirements](requirements.md) and [design](design.md). The owner approved it on 2026-12-05 and authorized implementation by Claude Opus subagents at high or xhigh effort. The plan delivers the five slices of the design in order: the v2 prototype with its disproof tests, evidence capture and storage, the reconciled historical issuer, drivers and forecast, then yields and peer review.
 
 ## Completion rules and execution lanes
