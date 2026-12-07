@@ -1,6 +1,6 @@
 # Annual FCF design revision: net income, indirect method
 
-**Approved by the owner in conversation on 2026-12-07, with the requirements.** For requirement 4 and the parts named here it replaces the [earlier design](design.md). The [task plan](tasks.md) awaits the owner's approval, so no implementation is authorized. Two lines were corrected when the plan was reviewed on 2026-12-07: the annual FCF outputs in section 8 name what the valuation and the yield read, and build step 6 names the test-only fixture in discovery. It covers [requirement 4](requirements.md#4-model-annual-fcf-and-interpret-yield), the reworded requirements 1.3, 1.5, 3.6 and 6.4, and the reopened [factor requirement 3](../factor-signals/requirements.md#3-company-free-cash-flow-yield). The owner's 38 decisions of 2026-12-06 and 2026-12-07 are recorded in section 10.
+**Approved by the owner in conversation on 2026-12-07, with the requirements.** For requirement 4 and the parts named here it replaces the [earlier design](design.md). The [task plan](tasks.md) awaits the owner's approval, so no implementation is authorized. Two lines were corrected when the plan was reviewed on 2026-12-07: the annual FCF outputs in section 8 name what the valuation and the yield read, and build step 6 names the test-only fixture in discovery. It covers [requirement 4](requirements.md#4-model-annual-fcf-and-interpret-yield), the reworded requirements 1.3, 1.5, 3.6 and 6.4, and the reopened [factor requirement 3](../factor-signals/requirements.md#3-company-free-cash-flow-yield). The owner's 41 decisions of 2026-12-06 and 2026-12-07 are recorded in section 10.
 
 In brief: one method calculates annual FCF from house statement lines, for actual and projected years alike. A year is "validated" only when it ties to anchor figures typed from the issuer's own annual report; otherwise it is "calculated, not validated". One method values five projected years and a terminal value at the cost of equity, and one computes the current equity yield, each with an independent reference. Provider field mapping, the forecast driver model, peers and presentation are outside this revision. The [issuer-neutral example](annual-fcf-net-income-example.md) runs every formula.
 
@@ -75,6 +75,7 @@ unit = "EUR million"
 report = "Annual report <year>"
 page = 87
 published = "YYYY-MM-DD"        # optional: the report's publication date, when supplied
+as_of = "YYYY-MM-DD"            # balances only: the balance date, which tells opening from closing
 ```
 
 **Minimum anchor set.** Every formula input is anchored or derived from anchored figures: consolidated profit from continuing operations and the profit attributable to noncontrolling interests; each D&A and non-cash add-back line used; the cash paid to settle stock compensation when used; the opening (comparative column of the same report) and closing balance of every operating working-capital account; each named movement; capex as used (PP&E, intangible assets); lease principal paid; reported operating cash flow; the finance cost added back, current tax expense and income taxes paid for the comparison below; and, from the latest report, shares outstanding per share class for the market value (section 6). An optional line stated as absent needs no anchor. The balance-sheet identity of 2.1 belongs to the balance-sheet chapter.
@@ -161,13 +162,13 @@ Outcomes: SAP stays verified with the same value and trace, because its cash-flo
 **Decided after the calculation core is accepted (decision 11).** The committed units 1.1 to 3.5 are listed in [tasks.md](tasks.md) and the [handover](../../handover.md#state-of-the-repository). Steps 1 to 5 of section 11 do not wait for that decision. Notes for it:
 
 - Keep the v2 execution path (2.1 to 2.6), the evidence store (3.1) and predecessor rows (3.3).
-- Anchors need a neutral capture label such as `issuer_report` in place of `reviewed_filing`, which bumps `modeling_v2_inputs`.
+- Decided on 2026-12-07 (decision 39): rows typed from an issuer's report carry the capture label `issuer_report` and projected lines `analyst_projection`, which moves `modeling_v2_inputs` to version 3.
 - Dropping publication receipts (1.4) or the `publication_receipt` reference kind (1.5) bumps `equity_evidence` or `equity_revision`, the digest test and the v2 bundle.
 - The slice resolver (3.2) would date rows by report period and admit interim anchors. The v1 yield run from a bundle slice (3.4) leaves the analysis path, which drops the owner decision of 9bc7f31; the disproof check (3.5) then rebuilds its condition 2 on a v2 method.
 
 ## 10. Owner decisions, 2026-12-06 and 2026-12-07
 
-The owner decided each item by menu in conversation: 1 to 36 in rounds on 2026-12-06, 37 and 38 on 2026-12-07. Each entry ends with this design's one-line rationale.
+The owner decided each item by menu in conversation: 1 to 36 in rounds on 2026-12-06, 37 to 41 on 2026-12-07. Decisions 39 to 41 answer the findings of the [input mapping](input-mapping.md). Each entry ends with this design's one-line rationale.
 
 1. **Validation by report anchors.** "Validated" requires the issuer's own report figures in a plain supplied file, with no receipts, hashes or review records; otherwise "calculated, not validated". Provider-to-provider comparison is outside this revision. Rationale: provider and model figures must tie to the issuer's own reports.
 2. **Report period only.** Figures carry fiscal period and report type. A current yield uses the latest report supplied, which is the latest available when the data was retrieved. Historical point-in-time yields are withheld unless the issuer report's publication date is supplied, and provider date fields are display only. Rationale: no regulator filing dates a figure.
@@ -207,6 +208,9 @@ The owner decided each item by menu in conversation: 1 to 36 in rounds on 2026-1
 36. **Payout.** The valuation treats each forecast year's equity cash flow as paid out in full. Rationale: no retained cash and no return on it has to be assumed.
 37. **Cash-settled stock compensation.** The expense is added back and the cash paid to settle awards is deducted in the year paid, both only when the report names them. Rationale: FCF carries the cost when the cash leaves.
 38. **Share classes.** Each listed class is valued at its own closing price. An unlisted class needs a supplied conversion ratio to a listed class; without it the yield is withheld with that reason. Rationale: no class is priced by assumption.
+39. **Capture labels.** A row typed from the issuer's own report, an anchor or an actual house line, is labelled `issuer_report`, and a projected line `analyst_projection`. Neither claims a provider response or a review record. The frozen `modeling_v2_inputs` family moves from version 2 to 3. Rationale: every row says truthfully how its value was captured.
+40. **Balance anchors.** A balance figure in the anchor file carries its balance date in `as_of`; opening and closing balances differ by that date, as in the report's two columns. Flows carry none. Rationale: the date is what the report prints.
+41. **Named items and status code.** The operating cash flow comparison reads `reported_operating_cash_flow`, `finance_cost_added_back`, `dividends_received_investing`, `current_tax_expense` and `income_taxes_paid`. The validation status travels as a decimal code: 1 for "validated", 0 for "calculated, not validated"; any other value and a null read as not validated. Rationale: an accidental zero never reads as validated.
 
 ## 11. Proposed build order
 
