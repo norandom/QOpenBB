@@ -14,6 +14,7 @@ from qopenbb_data.modeling.contracts import (
     SourceProvenance,
 )
 from qopenbb_data.modeling.contracts.v2 import (
+    Capture,
     EvaluationRequestV2,
     EvidenceSlice,
     InputSnapshotV2,
@@ -253,6 +254,8 @@ def test_v1_snapshot_contract_is_unchanged():
         {"category": "house_verified"},
         {"capture": "provider_api"},
         {"capture": "reviewed_filing"},
+        {"capture": "issuer_report"},
+        {"capture": "analyst_projection"},
         {"withheld_reason": "withheld"},
     ],
 )
@@ -314,6 +317,61 @@ def test_v2_snapshot_rejects_v1_rows_and_other_versions():
 )
 def test_row_capture_and_withholding_rules(build):
     with pytest.raises(ValidationError):
+        build()
+
+
+def report_row(**changes):
+    # A figure typed from the issuer's own report: no review record, no provider response.
+    fields = {
+        "record_id": "issuer-a-fy2025-net-income", "entity_id": "ISSUER-A", "metric_id": "net_income",
+        "category": "raw", "capture": "issuer_report", "source_record_id": "issuer-a-annual-report-2025",
+    }
+    return provider_row(**(fields | changes))
+
+
+def projected_row(**changes):
+    # A projected line of an analyst or a driver model; `published_at` is when it was supplied.
+    fields = {
+        "record_id": "issuer-a-projected-capex", "entity_id": "ISSUER-A", "metric_id": "capex",
+        "category": "estimate", "capture": "analyst_projection", "source_record_id": "base-case-2026",
+    }
+    return provider_row(**(fields | changes))
+
+
+def test_issuer_report_and_projected_rows_validate_and_round_trip():
+    original = snapshot(table("house_lines", report_row(), projected_row()))
+    restored = InputSnapshotV2.model_validate_json(original.model_dump_json())
+    assert restored == original and restored.schema_version == "2"
+    assert [(row.category, row.capture) for row in restored.tables[0].rows] == [
+        ("raw", "issuer_report"), ("estimate", "analyst_projection"),
+    ]
+    assert get_args(Capture) == ("provider_api", "reviewed_filing", "issuer_report", "analyst_projection")
+
+
+@pytest.mark.parametrize("capture", ["provider_api", "reviewed_filing"])
+def test_an_estimate_need_not_be_an_analyst_projection(capture):
+    # A provider consensus estimate stays a provider capture; only the projection label is bound to `estimate`.
+    assert provider_row(category="estimate", capture=capture).capture == capture
+
+
+@pytest.mark.parametrize(
+    ("build", "message"),
+    [
+        (lambda: report_row(category="provider"), "issuer's report cannot be labelled as provider data"),
+        (lambda: report_row(category="estimate"), "reported figure, not an estimate"),
+        (lambda: projected_row(category="raw"), "projected line is an estimate"),
+        (lambda: projected_row(category="provider"), "projected line is an estimate"),
+        (lambda: predecessor_row(capture="issuer_report"), "inherits its capture"),
+        (lambda: predecessor_row(capture="analyst_projection"), "inherits its capture"),
+        (lambda: report_row(value=None, withheld_reason="not stated"), "only a withheld predecessor row"),
+    ],
+    ids=[
+        "report-labelled-provider", "report-labelled-estimate", "projection-labelled-raw", "projection-labelled-provider",
+        "house-row-with-report-capture", "house-row-with-projection-capture", "reason-on-report-row",
+    ],
+)
+def test_mislabelled_report_and_projection_rows_are_refused(build, message):
+    with pytest.raises(ValidationError, match=message):
         build()
 
 

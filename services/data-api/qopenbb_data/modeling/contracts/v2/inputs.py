@@ -1,8 +1,9 @@
 """Version 2 inputs: a service-resolved snapshot and the request that names its source.
 
 A v2 snapshot is built only by the analysis service from one frozen evidence
-bundle. Every row states how its value was captured, so a reviewed filing line is
-never presented as provider data, and a verified result of an earlier run enters
+bundle. Every row states how its value was captured, so a reviewed filing line or
+a figure typed from a report is never presented as provider data, a projected line
+is never presented as a reported one, and a verified result of an earlier run enters
 a child as a `house_verified` row instead of as a caller-supplied number.
 
 Each class subclasses its v1 counterpart without editing it. The installed rule,
@@ -32,9 +33,13 @@ FINGERPRINT_PATTERN = r"^[0-9a-f]{64}$"
 Fingerprint = Annotated[str, StringConstraints(strict=True, pattern=FINGERPRINT_PATTERN)]
 
 # `provider_api`: returned by an allowlisted provider adapter. `reviewed_filing`:
-# hand-captured from a filing and independently reviewed. A `house_verified` row
-# has no capture of its own; its evidence is cited by the parent run it names.
-Capture = Literal["provider_api", "reviewed_filing"]
+# hand-captured from a filing and independently reviewed. `issuer_report`: typed
+# from the issuer's own report, an anchor or an actual house line; it claims neither
+# a provider response nor a review record, and is never an estimate. `analyst_projection`: a projected line
+# supplied by an analyst or a driver model; it claims no report and no provider,
+# and is always an estimate. A `house_verified` row has no capture of its own; its
+# evidence is cited by the parent run it names.
+Capture = Literal["provider_api", "reviewed_filing", "issuer_report", "analyst_projection"]
 
 
 class ObservationV2(Observation):
@@ -47,9 +52,18 @@ class ObservationV2(Observation):
         if self.category == "house_verified":
             return self._validate_predecessor()
         if self.capture is None:
-            raise ValueError("a captured row must state provider_api or reviewed_filing")
+            raise ValueError("a captured row must state how its value was captured")
         if self.capture == "reviewed_filing" and self.category == "provider":
             raise ValueError("a reviewed filing line cannot be labelled as provider data")
+        if self.capture == "issuer_report" and self.category == "provider":
+            raise ValueError("a figure typed from the issuer's report cannot be labelled as provider data")
+        # An anchor or an actual house line is a reported figure. Admitting an estimate
+        # here would let a projection be attributed to the issuer's report.
+        if self.capture == "issuer_report" and self.category != "raw":
+            raise ValueError("a figure typed from the issuer's report is a reported figure, not an estimate")
+        # The converse does not hold: a provider's consensus figure is an estimate too.
+        if self.capture == "analyst_projection" and self.category != "estimate":
+            raise ValueError("a projected line is an estimate")
         if self.withheld_reason is not None:
             raise ValueError("only a withheld predecessor row carries a withholding reason")
         return self

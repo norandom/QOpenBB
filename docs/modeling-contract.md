@@ -103,7 +103,7 @@ Both routes use the same signed identity assertion as v1. Until the Workspace Ap
 
 ### What a v2 run states
 
-A v2 run reads a snapshot resolved from one slice of a bundle: one issuer and listing, one target period and the cutoff of the decision. Its provenance is `service_resolved` with the bundle ID. Each statement row keeps its capture, `provider_api` or `reviewed_filing`, and cites its fact and filing.
+A v2 run reads a snapshot resolved from one slice of a bundle: one issuer and listing, one target period and the cutoff of the decision. Its provenance is `service_resolved` with the bundle ID. Each statement row keeps its capture, `provider_api` or `reviewed_filing`, and cites its fact and filing. The row contract has two further capture labels, which no bundle slice produces: `issuer_report` for a figure typed from the issuer's own report, which claims neither a provider response nor a review record, and `analyst_projection` for a projected line, which is always an estimate.
 
 Every v2 output states its financial context: currency (null for a percent or count), power-of-ten scale, period end, period start for a flow, and whether the value is a stock, a flow or a rate. A later child reads a verified output as an input row, so the context must travel with the number. The output fingerprint covers the context. A saved EUR million figure relabelled as USD thousand, or an FY2025 flow presented as FY2024, fails verification instead of entering a chain with a new meaning. A withheld output may carry a null context when its method could not state one.
 

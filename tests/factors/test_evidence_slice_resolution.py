@@ -16,10 +16,13 @@ a second share class, quotes on, before and after the cutoff date and a second i
 import json
 import random
 from datetime import date
+from typing import get_args
 
 import pytest
+from pydantic import ValidationError
 from qopenbb_data.modeling.contracts.inputs import AssumptionSet
 from qopenbb_data.modeling.contracts.v2 import (
+    Capture,
     EvidenceSlice,
     InputSnapshotV2,
     ObservationV2,
@@ -36,6 +39,7 @@ from qopenbb_data.modeling.service.evidence_resolver import (
     check_plan,
     resolve_slice,
 )
+from qopenbb_data.modeling.service.evidence_slice_tables import BundleCapture
 from qopenbb_data.modeling.service.execution import ExecutionError
 from qopenbb_data.modeling.service.execution_worker import _validate_inputs
 from test_equity_evidence_contracts import (
@@ -342,6 +346,21 @@ def test_two_captures_of_one_line_in_one_table_are_refused_instead_of_dropping_o
 def test_a_table_selection_is_unambiguous(fields):
     with pytest.raises(ValueError):
         SliceTable(**fields)
+
+
+@pytest.mark.parametrize("capture", ["issuer_report", "analyst_projection"])
+def test_a_slice_table_selects_only_captures_a_bundle_can_hold(capture):
+    # A committed bundle holds provider facts and reviewed filing facts only. The two
+    # row labels of the snapshot contract name figures no bundle carries, so a table
+    # that asked for them would select nothing and is refused instead.
+    assert get_args(BundleCapture) == ("provider_api", "reviewed_filing")
+    assert set(get_args(BundleCapture)) < set(get_args(Capture))
+    evidence = synthetic_bundle()
+    assert {fact.capture for fact in (*evidence.provider_facts, *evidence.filing_facts)} == set(get_args(BundleCapture))
+    with pytest.raises(ValidationError):
+        SliceTable(table_id="typed", statements=("cash_flow",), captures=(capture,))
+    with pytest.raises(ValidationError):
+        SliceTable(table_id="typed", statements=("cash_flow",), captures=("provider_api", capture))
 
 
 def test_duplicate_table_names_are_refused():

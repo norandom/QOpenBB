@@ -28,10 +28,17 @@ from qopenbb_data.modeling.models.protocol_v2 import CandidateResultV2
 MODEL_LAYER_ROOTS = {"modeling_v2_results": (CandidateResultV2,)}
 
 # (family, version) -> SHA-256 of the canonical schema document.
+#
+# Version 2 of both modeling families was amended in place on 2026-12-07 (owner
+# decision 39): the capture labels `issuer_report` and `analyst_projection` joined
+# the row contract, and a run nests its snapshot, so both digests moved. The version
+# stayed "2" because the families had not been published: they existed only in
+# unpushed commits and no v2 run was saved outside tests. Once the v2 families have
+# been pushed, a shape change needs a new version, as the module docstring says.
 FROZEN_SHAPES = {
-    ("modeling_v2_results", "2"): "3eb0064fab7400f37752de8261f6f0263c5dcc9087b6a8861f5335f6a1a2bc1d",
+    ("modeling_v2_results", "2"): "6187f3169d6c3b3f3ba4999f1b45f72c520b32e9f2bafbade2af023c6518bbb0",
     ("equity_evidence", "1"): "d1bef72efa928331494eccbe475ae570725913ead6fae53093158e64c08b67e6",
-    ("modeling_v2_inputs", "2"): "ad0132ac63edf049cb22190df49559d33519ca97cac46de219a44adbee02c4b7",
+    ("modeling_v2_inputs", "2"): "624e2f07fe6d10131658cd4ae993cbec6fddf97aa0978eae3a0e2bc475f8c5f3",
     ("equity_revision", "1"): "99f2b0c6fa69325a5374a0fc1ad2d4804f5545ba6fe0352b7513030eafe4ac51",
 }
 

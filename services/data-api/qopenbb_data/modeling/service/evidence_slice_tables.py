@@ -15,15 +15,19 @@ reviewed filing line of one consolidated figure, is refused by the resolver: the
 issuer mapping decides between captures, not the slice.
 """
 
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import Field, StrictBool, StringConstraints, model_validator
 
 from ..contracts.common import Contract, Identifier, require_unique
 from ..contracts.equity_capture import FilingFact, Perimeter, ProviderFact, Statement
-from ..contracts.v2.inputs import Capture
 
-_CAPTURES: tuple[Capture, ...] = ("provider_api", "reviewed_filing")
+# The captures a committed evidence bundle can hold: `ProviderFact` and `FilingFact`
+# of `contracts/equity_capture.py`. The snapshot contract's `issuer_report` and
+# `analyst_projection` rows are not bundle facts, so a table that named them would
+# select nothing; the narrower type refuses such a plan when it is built.
+BundleCapture = Literal["provider_api", "reviewed_filing"]
+_CAPTURES: tuple[BundleCapture, ...] = ("provider_api", "reviewed_filing")
 # Short enough that the provenance query name `table.<id>` is still an identifier.
 TableId = Annotated[str, StringConstraints(strict=True, min_length=1, max_length=122, pattern=r"\S")]
 
@@ -52,7 +56,7 @@ class SliceTable(Contract):
 
     table_id: TableId
     statements: Annotated[tuple[Statement, ...], Field(max_length=8)] = ()
-    captures: Annotated[tuple[Capture, ...], Field(min_length=1, max_length=2)] = _CAPTURES
+    captures: Annotated[tuple[BundleCapture, ...], Field(min_length=1, max_length=2)] = _CAPTURES
     metric_ids: Annotated[tuple[Identifier, ...], Field(min_length=1, max_length=256)] | None = None
     perimeters: Annotated[tuple[Perimeter, ...], Field(min_length=1, max_length=4)] | None = None
     segment_ids: Annotated[tuple[Identifier, ...], Field(min_length=1, max_length=64)] | None = None
