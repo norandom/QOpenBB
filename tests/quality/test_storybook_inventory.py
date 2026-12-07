@@ -60,8 +60,11 @@ PLANNED = {"qopenbb": [MODELING + name for name in (
 
 # design-annual-fcf.md section 8: the three methods, the report checks and one
 # independent reference per method. Unlike PLANNED above, these files exist.
+# `annual_fcf_lines.py` is the eighth file: the reading of supplied house lines,
+# extracted from `annual_fcf.py` in task 5.1 to keep both within the size caps.
+# It is a support module of `issuer_annual_fcf@1` and no method of its own.
 ANNUAL_FCF = [MODELING + name for name in (
-    "models/issuer/annual_fcf.py", "models/issuer/report_checks.py",
+    "models/issuer/annual_fcf.py", "models/issuer/annual_fcf_lines.py", "models/issuer/report_checks.py",
     "models/issuer/fcf_valuation.py", "models/issuer/equity_fcf_yield.py",
     "verification/issuer/annual_fcf_reference.py",
     "verification/issuer/fcf_valuation_reference.py",

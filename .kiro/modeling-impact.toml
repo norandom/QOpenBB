@@ -438,6 +438,7 @@ paths = [
   "services/data-api/qopenbb_data/modeling/models/issuer/*.py",
   "services/data-api/qopenbb_data/modeling/verification/issuer/*.py",
   "services/data-api/qopenbb_data/modeling/models/issuer/annual_fcf.py",
+  "services/data-api/qopenbb_data/modeling/models/issuer/annual_fcf_lines.py",
   "services/data-api/qopenbb_data/modeling/models/issuer/report_checks.py",
   "services/data-api/qopenbb_data/modeling/models/issuer/fcf_valuation.py",
   "services/data-api/qopenbb_data/modeling/models/issuer/equity_fcf_yield.py",
@@ -461,6 +462,7 @@ paths = [
   "tests/factors/test_analysis_revision_contracts.py",
   "tests/factors/test_chapter_row_contracts.py",
   "tests/factors/test_issuer_example_tables.py",
+  "tests/factors/test_annual_fcf_house_line_reading.py",
 ]
 selectors = [
   "tests/factors/test_resolved_input_contracts.py::test_v1_snapshot_contract_is_unchanged",
