@@ -1,0 +1,173 @@
+# Synthetic issuer A, fiscal year 2025. Every figure is invented for the annual FCF
+# example and belongs to no issuer. Format: design-annual-fcf.md section 3; `as_of` dates a balance.
+# The title and the pages are invented too. Values keep the sign of the statements: a payment is negative.
+
+rounding_unit = "XTS million"
+
+[[figure]]
+name = "net_income"
+value = "60"
+unit = "XTS million"
+report = "Annual report 2025"
+page = 96
+
+[[figure]]
+name = "net_income_nci"
+value = "3"
+unit = "XTS million"
+report = "Annual report 2025"
+page = 96
+
+[[figure]]
+name = "da_ppe"
+value = "26"
+unit = "XTS million"
+report = "Annual report 2025"
+page = 121
+
+[[figure]]
+name = "da_intangibles"
+value = "5"
+unit = "XTS million"
+report = "Annual report 2025"
+page = 121
+
+[[figure]]
+name = "da_right_of_use"
+value = "3"
+unit = "XTS million"
+report = "Annual report 2025"
+page = 121
+
+[[figure]]
+name = "noncash_stock_compensation"
+value = "5"
+unit = "XTS million"
+report = "Annual report 2025"
+page = 133
+
+[[figure]]
+name = "noncash_deferred_tax"
+value = "1"
+unit = "XTS million"
+report = "Annual report 2025"
+page = 127
+
+[[figure]]
+name = "noncash_loss_on_disposal_of_equipment"
+value = "1"
+unit = "XTS million"
+report = "Annual report 2025"
+page = 100
+
+[[figure]]
+name = "capex_ppe"
+value = "-35"
+unit = "XTS million"
+report = "Annual report 2025"
+page = 100
+
+[[figure]]
+name = "capex_intangibles"
+value = "-5"
+unit = "XTS million"
+report = "Annual report 2025"
+page = 100
+
+[[figure]]
+name = "lease_principal"
+value = "-3"
+unit = "XTS million"
+report = "Annual report 2025"
+page = 100
+
+[[figure]]
+name = "asset_sale_proceeds"
+value = "2"
+unit = "XTS million"
+report = "Annual report 2025"
+page = 100
+
+[[figure]]
+name = "reported_operating_cash_flow"
+value = "99"
+unit = "XTS million"
+report = "Annual report 2025"
+page = 100
+
+[[figure]]
+name = "finance_cost_added_back"
+value = "4"
+unit = "XTS million"
+report = "Annual report 2025"
+page = 100
+
+[[figure]]
+name = "current_tax_expense"
+value = "22"
+unit = "XTS million"
+report = "Annual report 2025"
+page = 127
+
+[[figure]]
+name = "income_taxes_paid"
+value = "-24"
+unit = "XTS million"
+report = "Annual report 2025"
+page = 100
+
+[[figure]]
+name = "owc_trade_receivables"
+value = "118"
+unit = "XTS million"
+report = "Annual report 2025"
+page = 98
+as_of = "2024-12-31"
+
+[[figure]]
+name = "owc_trade_receivables"
+value = "125"
+unit = "XTS million"
+report = "Annual report 2025"
+page = 98
+as_of = "2025-12-31"
+
+[[figure]]
+name = "owc_inventories"
+value = "70"
+unit = "XTS million"
+report = "Annual report 2025"
+page = 98
+as_of = "2024-12-31"
+
+[[figure]]
+name = "owc_inventories"
+value = "72"
+unit = "XTS million"
+report = "Annual report 2025"
+page = 98
+as_of = "2025-12-31"
+
+[[figure]]
+name = "owc_trade_payables"
+value = "80"
+unit = "XTS million"
+report = "Annual report 2025"
+page = 98
+as_of = "2024-12-31"
+
+[[figure]]
+name = "owc_trade_payables"
+value = "85"
+unit = "XTS million"
+report = "Annual report 2025"
+page = 98
+as_of = "2025-12-31"
+
+[[figure]]
+name = "shares_outstanding.ordinary"
+value = "100"
+unit = "million shares"
+report = "Annual report 2025"
+page = 136
+as_of = "2025-12-31"

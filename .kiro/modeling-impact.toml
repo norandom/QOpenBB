@@ -460,6 +460,7 @@ paths = [
   "tests/factors/test_equity_evidence_contracts.py",
   "tests/factors/test_analysis_revision_contracts.py",
   "tests/factors/test_chapter_row_contracts.py",
+  "tests/factors/test_issuer_example_tables.py",
 ]
 selectors = [
   "tests/factors/test_resolved_input_contracts.py::test_v1_snapshot_contract_is_unchanged",
