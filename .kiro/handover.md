@@ -67,7 +67,10 @@ Decided by menu on 2026-12-07 and written into the design the same day:
 - The design draft carries decisions 1 to 38 and has no open design item. The example doctest passes (`python3 -m doctest .kiro/specs/equity-analysis-storybook/annual-fcf-net-income-example.md`, exit 0, 2026-12-07).
 - Two points of decision 37 are this design's reading and need the owner's eye: the settlement cash is deducted before derived operating cash flow, and FCF after stock-compensation cost deducts the equity-settled expense only. The example has no cash-settled case yet.
 - The changes of 2026-12-07 were not independently reviewed.
-- **The owner chose to review the updated design before approving.** Requirements and design are not approved, and both specs stay at `requirements-generated`. Do not generate the task plan or write code until the owner approves.
+- **The owner approved the requirements and the design in conversation on 2026-12-07** and asked for the task plan. The storybook `spec.json` records both approvals at phase `design-generated`.
+- **The task plan is drafted and not written.** The independent task-graph review returned NEEDS_FIXES twice, and the generation rules allow one repair, so `tasks.md` still holds the superseded plan of 2026-11-30. Do not implement from it. The second review left two findings, both in the registration tasks: a registered method needs its slice table plan in the same task, and chaining must state that annual FCF parents are evaluated on built snapshots because a committed evidence bundle cannot deliver house lines. Both are applied in the draft and not re-reviewed.
+- The review also found that the annual FCF outputs in section 8 of the design must name closing operating working capital, net borrowing and the profit attributable to noncontrolling interests, and that build step 6 should say v2 discovery lists the three identities beside the test-only fixture. These two corrections are not yet made in the design.
+- Open with the owner: accept the repaired draft as the plan, or have it reviewed once more. No code before the owner approves the task plan.
 - The working tree was committed locally on main after this update. It is not pushed.
 
 **Where the session of 2026-12-06 ended (superseded by the state above where they differ)**
