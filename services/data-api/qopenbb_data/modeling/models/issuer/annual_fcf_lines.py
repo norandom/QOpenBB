@@ -16,10 +16,11 @@ one-direction line with the other sign, a row of another kind, rows that
 differ in currency or scale, a required line or group without a value, a line
 that is neither supplied nor stated absent (zero is a statement, not a
 default), a line both supplied and stated absent, an unknown name, a provider
-lump of other non-cash items, a year that mixes projected with reported
-lines. Lines shown beside FCF and net borrowing never withhold FCF, except
-through the year's currency and scale; one of them that cannot be read is
-recorded apart, so that only its own output stays empty. A statement of
+lump of other non-cash items, a cash cost under a non-cash name, a year that
+mixes projected with reported lines. Lines shown beside FCF and net borrowing
+never withhold FCF, except through the year's currency and scale; one of them
+that cannot be read is recorded apart, so that only its own output stays
+empty. A statement of
 absence counts only for a line that needs a row or a statement.
 
 All figures of a year come from one report. `annual_fcf_reports.py` chooses it,
@@ -34,7 +35,7 @@ Follows section 2 of design-annual-fcf.md and the accepted input-mapping.md.
 
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
-from decimal import Decimal
+from decimal import Context, Decimal, localcontext
 from typing import Any
 
 from ...contracts.inputs import AssumptionSet
@@ -51,6 +52,9 @@ STATED = "a row or a stated absence"
 ACTUAL_STATED = "a row or a stated absence in an actual year"
 SHOWN = "shown only, may be absent"
 PROJECTED = "a row in a projected year, never in FCF"
+# An input amount has up to 38 significant digits between 1E-38 and 1E+38, so an exact sum or
+# difference of the year's lines can need far more digits than the default context of 28 keeps.
+EXACT = Context(prec=160)
 _DA, _OWC, _CAPEX = "depreciation and amortization", "operating balances", "capital spending"
 
 
@@ -111,6 +115,12 @@ LINE_RULES: dict[str, LineRule] = {name: LineRule(*rule) for name, *rule in (
 )}
 # A non-cash item the report names beyond the standard ones: its own line with its own source.
 _NAMED_ITEM = LineRule("expense", 0, STATED, 1, "A non-cash item the report names")
+# Never a named non-cash item (decision 60): operating lease cost stays in net income, and interest
+# and current tax are cash costs of the period. Refused like the provider lump.
+RESERVED_NAMES = frozenset({
+    "noncash_operating_lease_cost", "noncash_lease_cost", "noncash_interest_expense", "noncash_interest_paid",
+    "noncash_finance_cost", "noncash_current_tax_expense", "noncash_income_taxes_paid",
+})
 
 
 @dataclass(frozen=True)
@@ -173,7 +183,8 @@ def _grade(named: dict[str, list[ObservationV2]], report_id: str, assumptions: A
     """
     supplied = set(named)
     stated = _stated_absent(assumptions, report_id) - supplied
-    statable = (set(LINE_RULES) | {OTHER_NAMED_ITEMS}) - supplied
+    # A lump row is refused by the reading; it does not close the statement of no other named item.
+    statable = (set(LINE_RULES) - supplied) | {OTHER_NAMED_ITEMS}
     if any(_rule_of(name) is _NAMED_ITEM for name in supplied):
         stated.discard(OTHER_NAMED_ITEMS)
         statable.discard(OTHER_NAMED_ITEMS)
@@ -258,7 +269,7 @@ def _unit_text(unit: tuple[str, str | None, int]) -> str:
 
 def _rule_of(name: str) -> LineRule | None:
     """The rule of a house line, of a further named non-cash item, or none for a name the method does not read."""
-    if name == OTHER_NAMED_ITEMS:
+    if name == OTHER_NAMED_ITEMS or name in RESERVED_NAMES:
         return None
     return LINE_RULES.get(name) or (_NAMED_ITEM if name.startswith("noncash_") and name != "noncash_" else None)
 
@@ -270,6 +281,9 @@ def _read_line(name: str, rows: list[ObservationV2]) -> Line | str:
             f"House line '{name}' is a provider lump of other non-cash items; "
             "a non-cash item enters only as its own line 'noncash_<named item>' with its own source"
         )
+    if name in RESERVED_NAMES:
+        return (f"House line '{name}' names a cost that stays in net income or is paid in cash; "
+                "it is not a non-cash item and is not added back")
     rule = _rule_of(name)
     if rule is None:
         return f"House line '{name}' is not a house line of the method"
@@ -286,10 +300,13 @@ def _read_line(name: str, rows: list[ObservationV2]) -> Line | str:
         if len(rows) != 2 or rows[0].observation_date == rows[1].observation_date:
             return f"Operating balance '{name}' needs one opening and one closing row and has {len(rows)}"
         opening, closing = values
-        return Line(name, rule, closing, opening, rule.effect * (closing - opening), cited)
+        # The cash effect is exact: the default context would round it to 28 digits.
+        with localcontext(EXACT):
+            return Line(name, rule, closing, opening, rule.effect * (closing - opening), cited)
     if len(rows) != 1:
         return f"House line '{name}' has {len(rows)} rows where one is expected"
-    return Line(name, rule, values[0], None, rule.effect * values[0] if rule.effect else None, cited)
+    with localcontext(EXACT):
+        return Line(name, rule, values[0], None, rule.effect * values[0] if rule.effect else None, cited)
 
 
 def _misread(name: str, rule: LineRule, row: ObservationV2) -> str | None:

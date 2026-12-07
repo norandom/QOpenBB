@@ -24,6 +24,7 @@ from qopenbb_data.modeling.models.issuer.annual_fcf_lines import (
     ACTUAL_STATED,
     LINE_RULES,
     PROJECTED,
+    RESERVED_NAMES,
     SHOWN,
     STATED,
     VALUE,
@@ -322,6 +323,17 @@ def test_a_shown_only_line_never_withholds_whatever_its_sign_or_declared_kind():
     assert faults_of(without(rows, "asset_sale_proceeds"), Y3) == ()
 
 
+def test_the_cash_effect_of_an_amount_with_more_digits_than_the_default_decimal_context_is_exact():
+    rows = lines_of(Y1, net_income="12345678901234567890123.123456789")
+    (closing,) = [row for row in named(rows, "owc_trade_receivables") if row.observation_date == Y1.period_end]
+    wide = ObservationV2.model_validate(closing.model_dump() | {"value": D("12345678901234567890123.123456789")})
+    reading = read_year(snapshot_of([wide if row is closing else row for row in rows]), tables.actual_year_assumptions(Y1))
+    assert reading.faults == ()
+    # 33 significant digits: the default context of 28 would round the difference and the product.
+    assert reading.lines["owc_trade_receivables"].cash_effect == D("-12345678901234567890023.123456789")
+    assert reading.lines["net_income"].cash_effect == D("12345678901234567890123.123456789")
+
+
 def test_net_borrowing_in_an_actual_year_is_read_and_never_enters_the_cash_effects():
     reading = read_year(snapshot_of(lines_of(Y1, net_borrowing=10)), tables.actual_year_assumptions(Y1))
     assert reading.faults == ()
@@ -614,6 +626,41 @@ def test_a_provider_lump_of_other_non_cash_items_is_refused():
         snapshot_of(lines_of(Y1, **{data.OTHER_NAMED_ITEMS: 3})), tables.actual_year_assumptions(Y1)).lines
 
 
+@pytest.mark.parametrize("name", [
+    "noncash_operating_lease_cost", "noncash_lease_cost", "noncash_interest_expense", "noncash_interest_paid",
+    "noncash_finance_cost", "noncash_current_tax_expense", "noncash_income_taxes_paid",
+])
+def test_a_cash_cost_or_a_cost_that_stays_in_net_income_is_refused_under_a_non_cash_name(name):
+    # Decision 60: operating lease cost stays in net income, and interest and current tax are cash costs.
+    assert name in RESERVED_NAMES
+    fault = only_fault(lines_of(Y1, **{name: 6}))
+    assert fault == (f"House line '{name}' names a cost that stays in net income or is paid in cash; "
+                     "it is not a non-cash item and is not added back")
+    # Like the lump it is no named item: it is not read, and it does not answer for the statement
+    # that the report has no other named item.
+    reading = read_year(snapshot_of(lines_of(Y1, **{name: 6})), tables.actual_year_assumptions(Y1))
+    assert name not in reading.lines
+    (fault, missing) = faults_of(lines_of(Y1, **{name: 6}), assumptions=not_stating(Y1, data.OTHER_NAMED_ITEMS))
+    assert f"'{name}'" in fault and "'noncash_<named item>' has neither a row nor the statement" in missing
+
+
+def test_the_reserved_names_are_the_seven_of_the_owner_decision():
+    assert len(RESERVED_NAMES) == 7 and all(name.startswith("noncash_") for name in RESERVED_NAMES)
+    assert RESERVED_NAMES.isdisjoint(LINE_RULES)
+
+
+def test_a_named_non_cash_item_that_resembles_a_reserved_name_is_still_read_and_added_back():
+    # Accretion of interest on a provision is a non-cash charge the report can name.
+    reading = read_year(snapshot_of(lines_of(Y1, noncash_interest_accretion=2)),
+                        not_stating(Y1, data.OTHER_NAMED_ITEMS))
+    assert reading.faults == ()
+    assert (reading.lines["noncash_interest_accretion"].value, reading.lines["noncash_interest_accretion"].cash_effect) == (
+        D(2), D(2))
+    run = run_of(snapshot_of(lines_of(Y1, noncash_interest_accretion=2)), not_stating(Y1, data.OTHER_NAMED_ITEMS))
+    figures = {output.output_id: output.value for output in run.outputs}
+    assert (figures["noncash_other_named_items"], figures["fcf"]) == (D(2), D(42))
+
+
 def test_an_unknown_line_name_withholds_unless_it_names_a_non_cash_item():
     fault = only_fault(lines_of(Y1, restructuring_provision=7))
     assert "'restructuring_provision'" in fault and "not a house line" in fault
@@ -674,8 +721,10 @@ def test_a_long_list_of_faults_stays_within_the_length_of_a_reason_and_counts_wh
     assert 0 < len(named_faults) < 120 and reason.endswith(f"; and {120 - len(named_faults)} more")
 
 
-def test_a_readable_year_is_withheld_as_not_yet_calculated_and_never_shows_a_figure():
+def test_a_readable_year_is_calculated_and_no_reason_of_it_names_a_fault_of_the_reading():
     run = run_of(tables.actual_year_snapshot(IDENTITY, Y1), tables.actual_year_assumptions(Y1))
-    assert {output.status for output in run.outputs} == {"withheld"} and run.trace == ()
-    (reason,) = {output.reason for output in run.outputs}
-    assert "does not calculate" in reason and "House line" not in reason
+    fcf = next(output for output in run.outputs if output.output_id == "fcf")
+    assert (fcf.value, fcf.status) == (D(40), "unverified")
+    # What a readable year withholds is a line it does not supply or a check that is not calculated here.
+    reasons = {output.reason for output in run.outputs if output.status == "withheld"}
+    assert reasons and all("is not supplied" in reason or "report checks" in reason for reason in reasons)

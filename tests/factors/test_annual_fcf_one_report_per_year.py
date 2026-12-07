@@ -703,8 +703,10 @@ def test_a_year_without_a_same_basis_opening_balance_withholds_every_output_with
 def test_a_year_with_a_prior_version_is_read_without_a_fault():
     later = version(Y2, report("annual", Y3), opening=False, net_income=57)
     run = run_of(tables.actual_year_snapshot(IDENTITY, Y2, other_versions=later), tables.actual_year_assumptions(Y2))
-    (reason,) = {output.reason for output in run.outputs}
-    assert "does not calculate" in reason and "report" not in reason
+    # The year is calculated from its own report: FCF is the example's 59, not the 60 the later report's 57 would give.
+    fcf = next(output for output in run.outputs if output.output_id == "fcf")
+    assert (fcf.value, fcf.status) == (D(59), "unverified")
+    assert not any(LATER in output.reason for output in run.outputs if output.reason)
 
 
 # Further cases of the review
@@ -726,6 +728,21 @@ def test_a_later_full_report_with_a_named_non_cash_item_is_not_passed_over_eithe
     reading = reading_of([*version(Y2, report("annual", Y2)), *later], report_id=ORIGINAL)
     (fault,) = reading.faults
     assert fault.startswith(f"Report {LATER} is later than {ORIGINAL}") and reading.report_id == ORIGINAL
+
+
+@pytest.mark.parametrize("refused", ["noncash_other_named_items", "noncash_operating_lease_cost"])
+def test_a_later_full_report_with_a_refused_non_cash_row_is_not_passed_over_either(refused):
+    # A provider lump or a reserved cost name is refused by the reading and is no named item. The
+    # later report still shows the year in full and lacks only its statements, so it is named.
+    rows = version(Y2, report("annual", Y3), net_income=57)
+    (impairment,) = named(rows, "noncash_impairment")
+    row = changed(impairment, metric_id=f"{refused}@{LATER}",
+                  record_id=impairment.record_id.replace("noncash_impairment", refused), value=D(3))
+    reading = reading_of([*version(Y2, report("annual", Y2)), *rows, row], report_id=ORIGINAL)
+    assert reading.faults == (
+        f"Report {LATER} is later than {ORIGINAL} and shows the year, but its absent lines are not stated; "
+        "state them for that report or remove it",)
+    assert reading.report_id == ORIGINAL and list(reading.other_versions) == [LATER]
 
 
 def test_a_named_item_beside_the_statement_of_none_does_not_make_the_earlier_report_incomplete():

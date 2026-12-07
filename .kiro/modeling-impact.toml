@@ -465,6 +465,7 @@ paths = [
   "tests/factors/test_issuer_example_tables.py",
   "tests/factors/test_annual_fcf_house_line_reading.py",
   "tests/factors/test_annual_fcf_one_report_per_year.py",
+  "tests/factors/test_annual_fcf_calculation_and_shown_items.py",
 ]
 selectors = [
   "tests/factors/test_resolved_input_contracts.py::test_v1_snapshot_contract_is_unchanged",
