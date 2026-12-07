@@ -1,6 +1,6 @@
 # Review the net-income FCF calculation
 
-This executable example applies the method the owner confirmed and detailed on 2026-12-06. It follows the [design revision](design-annual-fcf.md) and its house line names, shortened here. All amounts are invented, in millions of one currency, and belong to no issuer. The issuer reports under IFRS 16 and has a noncontrolling shareholder.
+This executable example applies the method the owner confirmed and detailed on 2026-12-06. It follows the [design revision](design-annual-fcf.md) and its house line names, shortened here. All amounts are invented, in millions of one currency, and belong to no issuer. They are printed as magnitudes under each caption; supplied rows carry the statement sign (design decision 42), so capex of 30 here is a flow of -30 there. The issuer reports under IFRS 16 and has a noncontrolling shareholder.
 
 ## Calculate three historical years
 
