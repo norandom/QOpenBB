@@ -2,7 +2,7 @@
 
 **Accepted mapping. The controller accepted it on 2026-12-07 after three independent reviews, under owner decisions 39 to 45: every input of the [design](design-annual-fcf.md) has a truthful carrier in `modeling_v2_inputs@2` as amended by task 4.2, and the shared table builder produces the [example](annual-fcf-net-income-example.md) under this mapping.** It is the interface for tasks 5 to 11: the methods read rows in the shapes below and the lanes read the builder without editing it.
 
-- **Accepted:** the [conventions](#conventions-the-controller-accepts-with-this-mapping). Each is a choice. Everything else on this page is forced by a contract or decided by the owner. Convention 19 awaits the owner's confirmation at core acceptance.
+- **Accepted:** the [conventions](#conventions-the-controller-accepts-with-this-mapping). Each is a choice. Everything else on this page is forced by a contract or decided by the owner.
 - **Hand on:** five [open points](#open-points). None blocks the builder or task 5.
 - **Read first if you write a method:** [kind, sign and presence of each line](#kind-sign-and-presence-of-each-line), [the operating cash flow comparison](#the-operating-cash-flow-comparison) and [the sign of each output](#annual-fcf-results-as-predecessor-rows). Rows keep the sign of the issuer's statements, so a payment is negative. The example document prints magnitudes.
 - **Evidence:** `tests/factors/test_issuer_example_tables.py` builds every row described here through the contracts. The builder is `tests/factors/fixtures/issuer_example_tables.py`, with its rows in `issuer_example_rows.py` and its figures in `issuer_example_data.py`.
@@ -111,15 +111,15 @@ The same kinds and signs hold for the anchor of a line. A supplied line needs it
 | --- | --- | --- | --- |
 | `rounding_unit` | none (`basis` null) | positive | Required |
 | `reported_operating_cash_flow` | flow | either | Required |
-| `finance_cost_added_back` | expense | Positive for a charge; either sign is legitimate | Required |
-| `current_tax_expense` | expense | Positive for a charge; either sign is legitimate | Required |
-| `income_taxes_paid` | flow | either: negative for a payment, positive for a net refund | Required |
+| `finance_cost_added_back` | expense | Positive for a charge; either sign is legitimate |Row or stated absence |
+| `current_tax_expense` | expense | Positive for a charge; either sign is legitimate |Row or stated absence |
+| `income_taxes_paid` | flow | either: negative for a payment, positive for a net refund | Row or stated absence |
 | `dividends_received_investing` | flow | zero or positive | May be absent: no figure, and zero in the comparison |
 | `shares_outstanding.<class>` | balance | zero or positive | Supplied from the latest report only, for the yield. Not part of a year's status |
 
 `shares_outstanding.<class>` is not part of a year's status: the annual FCF method ignores these rows. A class with a `listed.<class>` statement or a price but no share-count row, or an empty `share_counts` table, withholds the yield with "market value missing" and the class named.
 
-A missing required anchor leaves the year "calculated, not validated" with the anchor named, and FCF stays visible. In this revision a stated absence is not admissible for a required anchor figure: `stated_absent.*` covers house lines only.
+A missing required anchor leaves the year "calculated, not validated" with the anchor named, and FCF stays visible. A stated absence is admissible for three named items (decision 46): `stated_absent.finance_cost_added_back`, `stated_absent.current_tax_expense` and `stated_absent.income_taxes_paid`, in the actual year's assumption set and bound to its report like every statement. The item then counts as zero in the comparison. An item with both an anchor row and a statement leaves the year "calculated, not validated". `reported_operating_cash_flow` and `rounding_unit` admit none.
 
 With these signs FCF is a plain sum: net income, plus the D&A and non-cash expense rows, less the increase in net operating working capital net of the movements, plus the negative flows for awards, capex and lease principal. A test recomputes the example's eight years this way from the rows of the builder's snapshots.
 
@@ -313,9 +313,9 @@ Each item is a choice that neither a contract nor an owner decision forces. The 
 16. **What each child reads.** The table contents of the three methods above.
 17. **Assumption names and set versions.** The valuation's assumptions, `leverage_policy` as text with the values `debt_grows_with_terminal_growth` and `debt_held_flat`, any other value withholding the valuation, `valuation_currency` and `valuation_scale`, `listed.<class>` and `conversion_ratio.<class>.<listed class>`. The valuation set's version is the assumption identity, the yield set's `share-classes.<report id>`. A class without a `listed.<class>` statement returns "market value missing".
 18. **Market rows and class names.** `closing_price.<class>` and `provider_market_capitalization`; the class name is `ListingProfile.share_class`.
-19. **Wrong signs outside FCF.** A wrong-signed shown-only line, anchor or named item never withholds FCF and leaves an actual year "calculated, not validated" with the figure named. For a shown-only line this narrows the literal text of decision 42; to be confirmed by the owner at core acceptance.
-20. **Operating cash flow comparison.** The identity above in statement sign, with `dividends_received_investing` zero when absent. The direction of `dividends_received_investing` is the controller's reading of the design's "added", verified against the example, so task 6.3 does not re-derive it.
-21. **Controller rulings recorded here.** The line name `owc_write_down` with kind `expense` and its shown output are the controller's choice. So are the required groups, with zero counting as a value, and the reservation of `noncash_other_named_items` for the output and the statement.
+19. **Wrong signs outside FCF.** A wrong-signed shown-only line, anchor or named item never withholds FCF and leaves an actual year "calculated, not validated" with the figure named. The owner confirmed this for shown-only lines (decision 47).
+20. **Operating cash flow comparison.** The identity above in statement sign, with `dividends_received_investing` zero when absent. The owner confirmed the direction of each term (decision 49), so task 6.3 does not re-derive it.
+21. **Controller rulings recorded here.** The owner accepted the line `owc_write_down` with kind `expense` and its shown output (decision 50), and the "period incomplete" rule (decision 51). The controller's choices are the required groups, with zero counting as a value, and the reservation of `noncash_other_named_items` for the output and the statement.
 22. **Provenance of a built snapshot.** Source `evidence_bundle` with the slice entries of `slice_restriction()`, the bundle's cutoff and freeze time, plus one entry `supplied_tables` saying the rows are synthetic tables and not bundle facts.
 
 **Invented synthetic data, not conventions.** The example states none of the following: the currency `XTS` (the ISO 4217 test code); the calendar (fiscal years 2023 to 2025, projected 2026 to 2030, cutoff 2026-03-31); the issuer, listing and bundle identifiers; the report titles and pages; and the split of each projected year's D&A, capex and closing working capital into house lines. Only the sums of the splits are the example's. No publication date is supplied, as in the example. Every synthetic year states absent the three operating accounts the example does not use, the movements it does not have and both cash-settled lines. The example gives no cash amount for the year-two acquisition, so no `acquisitions` row exists. The year-three anchor file also anchors `asset_sale_proceeds`, which the example's anchor list omits, because the design asks for an anchor of every supplied line. The example's year-three inventory write-down of 1 has no row and no anchor, as explained with `owc_write_down` above.
@@ -325,8 +325,7 @@ Each item is a choice that neither a contract nor an owner decision forces. The 
 1. **Share counts in a chained child.** `share_counts` holds `issuer_report` rows, and a bundle-fed table cannot select that capture. The carrier works in supplied tables and cannot reach a chained child today. Tasks 11.2 and 11.3 handle it.
 2. **A second listed class's price in a chained child.** `EvidenceBundle.market_values` returns only the market facts of the listing's own class, so a chained yield child receives one `closing_price.<class>` row. Two listed classes work in supplied tables only. Tasks 11.2 and 11.3 handle it.
 3. **Detail of the line checks.** The proposal above puts each line's residual in the trace and each missing anchor in a check outcome. Task 6.4 freezes it, with the rule's name.
-4. **A required named item the report does not have.** This revision admits no stated absence for `finance_cost_added_back`, `current_tax_expense`, `income_taxes_paid` or `reported_operating_cash_flow`. A report without, say, a finance-cost add-back then cannot be validated. Whether such a report may state the item absent is a question for the owner, to settle before the real placeholder case of design build step 8.
-5. **Validating a restated year.** Anchor rows carry `annual.<period end of the year checked>`, so a year taken from a later report's comparative columns cannot be anchored to that later report. Outside the example; to settle before the real placeholder case.
+4. **Validating a restated year.** Anchor rows carry `annual.<period end of the year checked>`, so a year taken from a later report's comparative columns cannot be anchored to that later report. Outside the example; the owner decides it when the real placeholder case is wired (decision 48), and until then such a year stays "calculated, not validated".
 
 ## What would disprove this mapping
 
