@@ -14,9 +14,10 @@ for the valuation and never enters FCF. A missing required line, a
 contradicting sign or mixed currencies withhold the year; negative FCF and a
 genuine zero are results.
 
-Today the module states the method's inputs and outputs. `annual_fcf_lines.py`
-reads the year's `house_lines` table into lines in statement sign with their
-cash effect, or into the reasons the year cannot be read. The arithmetic on
+Today the module states the method's inputs and outputs. `annual_fcf_reports.py`
+chooses the one report the year is read from and `annual_fcf_lines.py` reads
+that report's `house_lines` rows into lines in statement sign with their cash
+effect, or into the reasons the year cannot be read. The arithmetic on
 that reading is not built yet, so `calculate` withholds every output and says
 which of the two is the cause.
 

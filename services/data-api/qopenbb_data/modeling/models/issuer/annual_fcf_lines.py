@@ -17,27 +17,30 @@ differ in currency or scale, a required line or group without a value, a line
 that is neither supplied nor stated absent (zero is a statement, not a
 default), a line both supplied and stated absent, an unknown name, a provider
 lump of other non-cash items, a year that mixes projected with reported
-lines, and rows of more than one issuer. Lines shown beside FCF and net
-borrowing never withhold FCF, except through the year's currency and scale;
-one of them that cannot be read is recorded apart, so that only its own output
-stays empty. A statement of absence counts only for a line that needs a row or
-a statement.
+lines. Lines shown beside FCF and net borrowing never withhold FCF, except
+through the year's currency and scale; one of them that cannot be read is
+recorded apart, so that only its own output stays empty. A statement of
+absence counts only for a line that needs a row or a statement.
 
-All figures of a year come from one report. This reading takes a table that
-holds exactly one report and withholds any other, without choosing.
+All figures of a year come from one report. `annual_fcf_reports.py` chooses it,
+checks that the rows are the snapshot's own year and issuer, and returns every
+other report's version apart; this reading takes the chosen report's rows only,
+and the stated absences that name that report. It also tells the choice
+how complete a report is, so that a partial restatement is not chosen and a
+later full report without its statements is not passed over silently.
 
 Follows section 2 of design-annual-fcf.md and the accepted input-mapping.md.
 """
 
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from typing import Any
 
 from ...contracts.inputs import AssumptionSet
 from ...contracts.v2.inputs import InputSnapshotV2, ObservationV2
+from .annual_fcf_reports import COMPLETE, HOUSE_LINES, PARTIAL, UNSTATED, choose_report
 
-HOUSE_LINES = "house_lines"
 # The aggregate output of the other named non-cash items and the statement that a report has
 # none. As the name of an input row it is the provider's lump "other non-cash items".
 OTHER_NAMED_ITEMS = "noncash_other_named_items"
@@ -138,34 +141,52 @@ class YearReading:
     # Lines outside FCF (shown items, net borrowing) that could not be read, each with its reason.
     # They never withhold FCF: only the line's own output stays without a value.
     unread: dict[str, str] = field(default_factory=dict)
+    # Every other supplied report's version of the year, by report identity: its rows as supplied,
+    # without null-valued rows, which are not read. An earlier report is one, and so is a later
+    # report that was passed over, such as a restated comparative column. None enters the calculation.
+    other_versions: dict[str, tuple[ObservationV2, ...]] = field(default_factory=dict)
 
 
 def read_year(inputs: InputSnapshotV2, assumptions: AssumptionSet) -> YearReading:
-    """Read the year's house lines from the one report the table holds.
+    """Read the year's house lines from the one report chosen for the year.
 
     A null row is not a statement about the report (a provider returns null for a
     field it does not have), so it is not read and its line counts as not supplied.
     """
-    by_report: dict[str, dict[str, list[ObservationV2]]] = {}
-    for table in inputs.tables:
-        for row in table.rows if table.table_id == HOUSE_LINES else ():
-            if row.value is not None:
-                name, _, report_id = row.metric_id.partition("@")
-                by_report.setdefault(report_id, {}).setdefault(name, []).append(row)
-    report_id, fault = _report_of_the_year(by_report)
-    if fault is not None:
-        return YearReading(report_id=None, lines={}, faults=(fault,))
-    return read_report(by_report[report_id], report_id, assumptions)
+    rows = [row for table in inputs.tables if table.table_id == HOUSE_LINES for row in table.rows if row.value is not None]
+    accounts = {name for name, rule in LINE_RULES.items() if rule.kind == "balance"}
+    choice = choose_report(rows, dict(inputs.provenance.query), accounts,
+                           lambda report_id, named: _grade(named, report_id, assumptions))
+    if choice.report_id is None:
+        return YearReading(report_id=None, lines={}, faults=choice.faults, other_versions=choice.other_versions)
+    reading = read_report(choice.named, choice.report_id, assumptions)
+    return replace(reading, faults=choice.faults + reading.faults, other_versions=choice.other_versions)
+
+
+def _grade(named: dict[str, list[ObservationV2]], report_id: str, assumptions: AssumptionSet) -> str:
+    """How complete a report is for the year under the presence rules (decisions 54 and 57).
+
+    Only a presence gap makes a report incomplete. A line with both a row and a statement, a
+    wrong sign or a wrong kind does not: such a report is still the year's report and withholds
+    the year. A report whose only gaps are lines that a statement of absence could close is
+    graded apart from one that lacks a required line or group.
+    """
+    supplied = set(named)
+    stated = _stated_absent(assumptions, report_id) - supplied
+    statable = (set(LINE_RULES) | {OTHER_NAMED_ITEMS}) - supplied
+    if any(_rule_of(name) is _NAMED_ITEM for name in supplied):
+        stated.discard(OTHER_NAMED_ITEMS)
+        statable.discard(OTHER_NAMED_ITEMS)
+    projected = any(row.capture == "analyst_projection" for rows in named.values() for row in rows)
+    if not _presence_faults(supplied, stated, projected):
+        return COMPLETE
+    return PARTIAL if _presence_faults(supplied, statable, projected) else UNSTATED
 
 
 def read_report(named: dict[str, list[ObservationV2]], report_id: str, assumptions: AssumptionSet) -> YearReading:
     """Read the lines one report states for the year: its rows by house line name."""
     absent = _stated_absent(assumptions, report_id)
     (currency, scale), faults = _currency_and_scale(named)
-    _, *foreign = _lines_by(named, lambda row: row.entity_id)
-    if foreign:
-        strays = ", ".join(name for _, names in foreign for name in names)
-        faults.append(f"House lines of the year are rows of more than one issuer: {strays}")
     lines: dict[str, Line] = {}
     unread: dict[str, str] = {}
     for name, rows in sorted(named.items()):
@@ -176,18 +197,10 @@ def read_report(named: dict[str, list[ObservationV2]], report_id: str, assumptio
             unread[name] = outcome
         else:
             faults.append(outcome)
-    # A projected line is an analyst's estimate and a reported line is a statement figure.
-    # A year is one or the other, so the rules of an actual and a projected year never blend.
-    (estimate, _), *mixed = _lines_by(named, lambda row: row.capture == "analyst_projection")
-    for other, names in mixed:
-        faults.append(
-            f"The year mixes projected and reported lines ({'projected' if other else 'reported'}: "
-            f"{', '.join(names)}); a year is either projected or actual"
-        )
-    projected = bool(estimate) and not mixed
-    # A mixed year is withheld as such; it is not also told that an actual year needs the
-    # profit attributable to noncontrolling interests.
-    faults += _presence_faults(set(named), absent, projected or bool(mixed))
+    # A year is projected or actual, never both: the choice withholds a table that mixes
+    # projected with reported lines before any report is read, so one capture decides here.
+    projected = any(row.capture == "analyst_projection" for rows in named.values() for row in rows)
+    faults += _presence_faults(set(named), absent, projected)
     # A statement of absence is defined only for a line that needs a row or a statement,
     # and a projected year needs no profit attributable to noncontrolling interests.
     stated = (STATED,) if projected else (STATED, ACTUAL_STATED)
@@ -208,25 +221,6 @@ def _lines_by(named: dict[str, list[ObservationV2]], key: Callable[[ObservationV
             groups.setdefault(key(row), set()).add(name)
     largest_first = sorted(groups.items(), key=lambda item: (-len(item[1]), sorted(item[1])))
     return [(value, sorted(names)) for value, names in largest_first]
-
-
-def _report_of_the_year(by_report: dict[str, dict[str, list[ObservationV2]]]) -> tuple[str, str | None]:
-    """The report the year is read from, or the reason there is none.
-
-    All figures of a year come from one report, and another report's version is
-    never mixed in. This reading takes a table that holds exactly one report.
-    """
-    if not by_report:
-        return "", f"Table '{HOUSE_LINES}' holds no house line of the year"
-    if "" in by_report:
-        return "", f"House lines name no report after '@': {', '.join(sorted(by_report['']))}"
-    if len(by_report) > 1:
-        return "", (
-            f"Table '{HOUSE_LINES}' holds the year in {len(by_report)} reports ({', '.join(sorted(by_report))}); "
-            "a year is read from one report and versions are never mixed"
-        )
-    (report_id,) = by_report
-    return report_id, None
 
 
 def _stated_absent(assumptions: AssumptionSet, report_id: str) -> set[str]:

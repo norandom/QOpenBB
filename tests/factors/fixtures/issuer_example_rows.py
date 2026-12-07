@@ -129,15 +129,19 @@ def yield_slice(identity: Identity) -> EvidenceSlice:
 # Rows
 
 
-def _context(year: Year, *, basis: str | None, balance_date: date | None = None, **unit: object) -> FinancialContext:
-    """A monetary line of the year; with `balance_date`, a balance on that date."""
+def _context(year: Year, *, basis: str | None, balance_date: date | None = None, frequency: str = "annual",
+             **unit: object) -> FinancialContext:
+    """A monetary line of the year; with `balance_date`, a balance on that date.
+
+    `frequency` is the type of the report the line comes from; a projected line has no report.
+    """
     measure = {"unit": "currency", "currency": data.CURRENCY, "scale": data.SCALE} | unit
     period = (
         {"quantity": "flow", "period_start": year.period_start, "period_end": year.period_end} if balance_date is None
         else {"quantity": "stock", "period_end": balance_date}
     )
     # An opening balance is a figure of the year it opens, so it names that year.
-    return FinancialContext(basis=basis, fiscal_period=year.label, frequency="annual", **measure, **period)
+    return FinancialContext(basis=basis, fiscal_period=year.label, frequency=frequency, **measure, **period)
 
 
 def _row(prefix: str, entity_id: str, metric_id: str, observed: date, value: Decimal, context: FinancialContext,
@@ -161,7 +165,8 @@ def _line_rows(identity: Identity, year: Year, source: str, capture: str, flows:
                opening: bool, report: Report | None = None) -> tuple[ObservationV2, ...]:
     """House line rows in statement sign; the kind of each line says how its sign is read."""
     def row(name: str, value: Decimal, balance_date: date | None = None) -> ObservationV2:
-        context = _context(year, basis=data.kind_of(name), balance_date=balance_date)
+        context = _context(year, basis=data.kind_of(name), balance_date=balance_date,
+                           frequency="annual" if report is None else report.kind)
         # Only a line typed from the report cites its page; a provider line names the report it is assigned to.
         cited = _citation(report, name) if report is not None and capture == "issuer_report" else ()
         return _row("line", identity.entity_id, f"{name}@{source}", balance_date or year.period_end, value, context,

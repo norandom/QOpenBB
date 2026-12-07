@@ -466,6 +466,17 @@ def test_two_reports_versions_of_one_line_for_one_year_do_not_collide():
         ObservationTableV2.model_validate(table(snapshot, "house_lines").model_dump() | {"rows": merged})
 
 
+@pytest.mark.parametrize("kind", ["half_year", "quarterly"])
+def test_the_house_lines_of_an_interim_report_carry_that_report_s_type_as_frequency(kind):
+    interim = tables.Report(kind=kind, period_end=Y2.period_end, title=f"Synthetic {kind} report")
+    rows = tables.house_line_rows(IDENTITY, Y2, report=interim)
+    assert rows and {row.context.frequency for row in rows} == {kind}
+    assert all(row.metric_id.endswith(f"@{kind}.2024-12-31") for row in rows)
+    # An annual report's rows and a projection's rows are unchanged.
+    assert {row.context.frequency for row in tables.house_line_rows(IDENTITY, Y2)} == {"annual"}
+    assert {row.context.frequency for row in tables.projected_line_rows(IDENTITY, P1)} == {"annual"}
+
+
 def test_a_supplied_publication_date_is_carried_at_midnight_utc_and_a_later_report_is_refused():
     published = tables.Report(kind="annual", period_end=Y3.period_end, title="Annual report 2025", published=date(2026, 3, 12))
     rows = tables.house_line_rows(IDENTITY, Y3, report=published) + tables.anchor_rows(IDENTITY, Y3, report=published)

@@ -6,8 +6,8 @@ the shared builder and check two things. The reading gives each line in statemen
 with its cash effect, converted once and never flipped. A table the method cannot read
 truthfully withholds every output with a reason that names the line.
 
-The FCF arithmetic, the one-report rule, the report checks and the projected-year rules
-are later behaviors with their own test files. Until the arithmetic exists the method
+The FCF arithmetic, the report checks and the projected-year rules are later behaviors
+with their own test files, and the choice of the year's report has its own already. Until the arithmetic exists the method
 withholds every output and says so.
 """
 
@@ -627,16 +627,16 @@ def test_every_fault_of_a_year_is_reported_with_its_line():
             if any(f"'{name}'" in fault for fault in faults)] == ["capex_ppe", "restructuring_provision", "lease_principal"]
 
 
-# One report: the seam of the one-report rule
+# One report: the choice among several is tested in test_annual_fcf_one_report_per_year.py
 
 
-def test_a_table_with_two_reports_versions_of_the_year_is_withheld_and_never_mixed():
+def test_a_table_with_two_reports_versions_of_the_year_is_read_from_one_and_never_mixed():
     later = tables.house_line_rows(IDENTITY, Y2, report=tables.annual_report(Y3), restated={"net_income": D(57)}, opening=False)
     snapshot = tables.actual_year_snapshot(IDENTITY, Y2, other_versions=later)
     reading = read_year(snapshot, tables.actual_year_assumptions(Y2))
-    (fault,) = reading.faults
-    assert "annual.2024-12-31" in fault and "annual.2025-12-31" in fault and "never mixed" in fault
-    assert reading.lines == {} and reading.report_id is None
+    assert reading.faults == () and reading.report_id == "annual.2024-12-31"
+    assert reading.lines["net_income"].value == Y2.flows["net_income"]
+    assert all("annual.2024-12-31" in record_id for line in reading.lines.values() for record_id in line.record_ids)
 
 
 def test_an_empty_house_line_table_withholds():
