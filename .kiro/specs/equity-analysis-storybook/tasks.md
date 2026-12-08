@@ -257,7 +257,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - _Depends: 5.3_
   - _Requirements: 4.6_
 
-- [ ] 8.2 Recalculate the valuation independently
+- [x] 8.2 Recalculate the valuation independently
   - A reference that rolls back from the terminal value one year at a time, importing nothing from the method modules. Divisions use the tolerance declared with the reference binding (decision 64).
   - Done: the example verifies; a changed discount step leaves the run unverified; the import check passes.
   - Caps: valuation reference module.
