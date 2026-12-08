@@ -265,7 +265,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - _Requirements: 4.6, 6.5_
 
 - [ ] 9. Current equity yield
-- [ ] 9.1 (P) Build equity market value from price and anchored shares
+- [x] 9.1 (P) Build equity market value from price and anchored shares
   - Declare `issuer_equity_fcf_yield@1` at observation-date grain, with its input tables: the annual FCF predecessor table, which admits a withheld parent as a null row with its reason so that "FCF withheld" can be returned, the market table with the closing price, and the share-count table. Market value is the closing price on the observation date times the shares outstanding anchored from the issuer's latest report, per share class. The share counts come from the anchor parser of task 6.1, which this lane uses and does not edit.
   - A listed class is valued at its own closing price. An unlisted class needs a supplied conversion ratio to a listed class; without it the market value is withheld with that reason. The provider's market capitalization is compared and shown when it differs, and never enters a result. The share count carries the date of its report.
   - Done: tests cover one class, two listed classes at their own prices, an unlisted class with and without its ratio, a nonpositive market value, and a provider capitalization that differs and leaves the result unchanged.
