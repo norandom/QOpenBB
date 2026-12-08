@@ -34,19 +34,24 @@ year's, this issuer's or one report's. In a readable year a shown item or net
 borrowing that is not supplied, or cannot be read, withholds only its own
 output. Each figure is traced to the rows it was calculated from, a zero by
 stated absence to its statement, and every other report's version of the year
-is listed in the trace of FCF by report identity. The report checks and the
-validation status are not part of this calculation yet and stay withheld.
+is listed in the trace of FCF by report identity.
+
+An actual year also states how it ties to the anchors of its annual report: the
+residuals and tie codes of the report checks and the validation status, 1 for
+"validated" and 0 for "calculated, not validated". The checks never withhold a
+calculated figure, so a failed or unanchored year keeps its FCF. A projected
+year has no report and none of these figures.
 
 Follows section 2 of design-annual-fcf.md and the accepted input-mapping.md for
 actual years and section 4 for projected years. The report checks of the same
-method identity live in `report_checks.py`; the independent recalculation lives
-in `verification/issuer/annual_fcf_reference.py`.
+method identity live in `report_checks.py` and `annual_fcf_status.py` states
+them as outputs; the independent recalculation lives in
+`verification/issuer/annual_fcf_reference.py`.
 """
 
 from dataclasses import dataclass
 from decimal import Decimal, localcontext
 
-from ...contracts.common import parse_decimal
 from ...contracts.descriptors import ModelDescriptor, OutputDescriptor
 from ...contracts.inputs import AssumptionSet, FinancialContext, Transformation
 from ...contracts.trace import TraceEntry, TraceValue
@@ -54,10 +59,10 @@ from ...contracts.v2.inputs import InputSnapshotV2
 from ...contracts.v2.results import OutputContext
 from ..protocol_v2 import CandidateOutputV2, CandidateResultV2
 from .annual_fcf_lines import EXACT, HOUSE_LINES, LINE_RULES, OTHER_NAMED_ITEMS, Line, YearReading, read_year
+from .annual_fcf_reports import ANCHORS
+from .annual_fcf_status import CHECKED, MAX_CITED, REASON_LIMIT, STATUS_RULE, checked_outputs, listed, statable
 
-ANCHORS, LAST_ACTUAL_YEAR = "anchors", "last_actual_year"
-# A reason or a description holds 4096 characters; the rest is room for the count of what is left out.
-_REASON_LIMIT = 4000
+LAST_ACTUAL_YEAR = "last_actual_year"
 _KEPT_APART = "Other reports' versions of the year, kept apart and never mixed into the calculation: "
 
 # The outputs that are not a supplied line repeated: (definition, unit).
@@ -94,12 +99,8 @@ OUTPUT_IDS = (
     "line_check_residual", "line_check_code", "owc_write_down", "operating_cash_flow_residual",
     "operating_cash_flow_code", "validation_status",
 )
-_CHECKED = ("line_check_residual", "line_check_code", "operating_cash_flow_residual", "operating_cash_flow_code",
-            "validation_status")
-_NOT_CHECKED = (
-    "The report checks against the anchors of the annual report are not part of this calculation yet, "
-    "so the year has no line check, no operating cash flow comparison and no validation status"
-)
+# The outputs this module calculates; the report checks state the others.
+_CALCULATED = tuple(name for name in OUTPUT_IDS if name not in CHECKED)
 # Profit and the charges added back, in statement sign, before the change in working capital.
 _ADDED = ("net_income", "da_ppe", "da_intangibles", "da_right_of_use", "noncash_stock_compensation",
           "noncash_stock_compensation_cash_settled", "noncash_deferred_tax", "noncash_impairment")
@@ -109,12 +110,11 @@ _CASH_PAID, _EQUITY_SETTLED = "stock_compensation_cash_paid", "noncash_stock_com
 # Gross investment and lease principal: payments, printed negative.
 _INVESTED = ("capex_ppe", "capex_intangibles", "lease_principal")
 _OPENING, _CLOSING = "opening_operating_working_capital", "closing_operating_working_capital"
+_DERIVED_OCF = "derived_operating_cash_flow"
 # FCF is after interest, so it pairs with the cost of equity; the valuation reads this basis tag.
 _AFTER_INTEREST = ("fcf", "fcf_after_stock_compensation_cost")
 _STATED_ABSENT = "stated_absent."
 _AS_SUPPLIED = "the house line as supplied, in statement sign"
-# A trace entry cites at most this many rows. A figure built from more is withheld, never shown untraced.
-_MAX_CITED = 256
 # The outputs each sum is built from, in the order the sums are built. A reader must not see a
 # figure without the figure it rests on, so a sum built from a withheld output is withheld too.
 _BUILT_FROM = {
@@ -145,34 +145,39 @@ class AnnualFcf:
             input_schema_id="issuer_annual_fcf.inputs", input_schema_version="2",
             output_schema_id="issuer_annual_fcf.outputs", rule_set_version="1", reference_version="1",
             entity_types=("issuer",), period_types=("fiscal_year", "scenario_year"),
-            input_ids=(ANCHORS, HOUSE_LINES, LAST_ACTUAL_YEAR),
+            input_ids=(ANCHORS, HOUSE_LINES, LAST_ACTUAL_YEAR), rules=(STATUS_RULE,),
             outputs=tuple(_output(output_id) for output_id in OUTPUT_IDS),
         )
 
     def calculate(self, inputs: InputSnapshotV2, assumptions: AssumptionSet) -> CandidateResultV2:
         reading = read_year(inputs, assumptions)
         if reading.faults:
-            reason = _listed(reading.faults)
+            reason = listed(reading.faults)
             return CandidateResultV2(outputs=tuple(_withheld(output_id, reason) for output_id in OUTPUT_IDS))
         with localcontext(EXACT):
             figures = _figures(reading.lines)
         period = _period(inputs, reading.lines["net_income"])
         reasons: dict[str, str] = {}
-        for output_id in (*(name for name in OUTPUT_IDS if name not in _BUILT_FROM), *_BUILT_FROM):
+        for output_id in (*(name for name in _CALCULATED if name not in _BUILT_FROM), *_BUILT_FROM):
             reason = _unavailable(output_id, figures.get(output_id), reading, reasons)
             if reason is not None:
                 reasons[output_id] = reason
+        # The report checks compare the method's own derived figure and never withhold a calculated one.
+        derived = None if _DERIVED_OCF in reasons else figures[_DERIVED_OCF].value
+        checked, check_trace = checked_outputs(reading, inputs, assumptions, derived, _context(_DERIVED_OCF, reading, period))
         outputs: list[CandidateOutputV2] = []
         trace: list[TraceEntry] = []
         for output_id in OUTPUT_IDS:
             figure = figures.get(output_id)
-            if figure is None or output_id in reasons:
+            if output_id in checked:
+                outputs.append(checked[output_id])
+            elif figure is None or output_id in reasons:
                 outputs.append(_withheld(output_id, reasons[output_id]))
-                continue
-            context = _context(output_id, reading, period)
-            outputs.append(CandidateOutputV2(output_id=output_id, value=figure.value, context=context))
-            trace.append(_trace(output_id, figure, context, reading))
-        return CandidateResultV2(outputs=tuple(outputs), trace=tuple(trace))
+            else:
+                context = _context(output_id, reading, period)
+                outputs.append(CandidateOutputV2(output_id=output_id, value=figure.value, context=context))
+                trace.append(_trace(output_id, figure, context, reading))
+        return CandidateResultV2(outputs=tuple(outputs), trace=(*trace, *check_trace))
 
 
 def _figures(lines: dict[str, Line]) -> dict[str, _Figure]:
@@ -246,8 +251,6 @@ def _terms(lines: tuple[Line, ...]) -> tuple[tuple[str, Decimal], ...]:
 
 def _unavailable(output_id: str, figure: _Figure | None, reading: YearReading, withheld: dict[str, str]) -> str | None:
     """Why a readable year has no value for one output, given the outputs already `withheld`; none when it has."""
-    if output_id in _CHECKED:
-        return _NOT_CHECKED
     if output_id in reading.unread:
         return reading.unread[output_id]
     if figure is None:
@@ -255,26 +258,17 @@ def _unavailable(output_id: str, figure: _Figure | None, reading: YearReading, w
     for name in _BUILT_FROM.get(output_id, ()):
         if name in withheld:
             return f"Output '{output_id}' is withheld because it is built from output '{name}', which is withheld"
-    if len(figure.record_ids) > _MAX_CITED:
+    if len(figure.record_ids) > MAX_CITED:
         return (f"Output '{output_id}' is calculated from {len(figure.record_ids)} rows and a trace cites at most "
-                f"{_MAX_CITED}, so it cannot be traced and is not shown")
+                f"{MAX_CITED}, so it cannot be traced and is not shown")
     # The exact figure is shown or nothing is: it is never rounded to fit. A figure whose terms
     # cannot be stated cannot be traced, so it is not shown either.
     for name, value in ((output_id, figure.value), *figure.terms):
-        if not _statable(value):
+        if not statable(value):
             what = "" if name == output_id else f"its term '{name}' of "
             return (f"Output '{output_id}' is withheld because {what}{value:f} cannot be stated exactly as a "
                     "financial decimal: 38 significant digits, 38 fractional places and a magnitude below 1E+38")
     return None
-
-
-def _statable(value: Decimal) -> bool:
-    """Whether the result contract can carry the value unchanged, by the contract's own check."""
-    try:
-        parse_decimal(value)
-    except ValueError:
-        return False
-    return True
 
 
 def _withheld(output_id: str, reason: str) -> CandidateOutputV2:
@@ -305,7 +299,7 @@ def _trace(output_id: str, figure: _Figure, context: OutputContext, reading: Yea
         versions = tuple(f"{report_id} ({len(rows)} rows)" for report_id, rows in reading.other_versions.items())
         kept_apart = (Transformation(
             transformation_id="other_report_versions_kept_apart", version="1",
-            description=_KEPT_APART + _listed(versions, _REASON_LIMIT - len(_KEPT_APART))),)
+            description=_KEPT_APART + listed(versions, REASON_LIMIT - len(_KEPT_APART))),)
     return TraceEntry(
         trace_id=f"trace-{output_id}", formula_id=f"issuer_annual_fcf.{output_id}", formula_version="1",
         expression=figure.expression, output_id=output_id, input_ids=(HOUSE_LINES,),
@@ -322,15 +316,5 @@ def _output(output_id: str) -> OutputDescriptor:
         definition, unit = _DERIVED[output_id]
     else:
         definition, unit = f"{LINE_RULES[output_id].meaning}; in statement sign as supplied", "currency"
-    tables = (HOUSE_LINES, ANCHORS) if output_id in _CHECKED else (HOUSE_LINES,)
+    tables = (HOUSE_LINES, ANCHORS) if output_id in CHECKED else (HOUSE_LINES,)
     return OutputDescriptor(output_id=output_id, unit=unit, semantic_definition=definition, required_input_ids=tables)
-
-
-def _listed(items: tuple[str, ...], limit: int = _REASON_LIMIT) -> str:
-    """Every fault of the year, or every other version, in one text of at most `limit` characters and a count."""
-    kept: list[str] = []
-    for item in items:
-        if len("; ".join((*kept, item))) > limit:
-            return "; ".join(kept or [item[:limit]]) + f"; and {len(items) - max(len(kept), 1)} more"
-        kept.append(item)
-    return "; ".join(kept)

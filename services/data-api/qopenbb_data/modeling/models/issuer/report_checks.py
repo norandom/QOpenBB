@@ -21,7 +21,9 @@ without its anchor, a line whose anchor cannot be compared or lies outside the
 band, a missing figure of the minimum anchor set, an unreadable rounding unit,
 a figure both anchored and stated absent (decisions 74 and 75), a shown-only
 line that cannot be read or has the wrong sign (decision 47), anchor rows of
-another issuer (decision 73), and every fault of the reading. An anchor that
+another issuer (decision 73), anchor rows that are not labelled as typed from
+the issuer's report (decision 79), a year that is not read from its own annual
+report (decisions 14 and 48), and every fault of the reading. An anchor that
 no supplied line uses is reported and fails nothing. Rows of another
 report, such as interim anchors, are not the year's anchors and are not read
 here. In the line checks the four required items of the operating cash flow
@@ -71,6 +73,8 @@ _REQUIRED = (ROUNDING_UNIT, REPORTED_OPERATING_CASH_FLOW, *STATABLE_ITEMS)
 _NOT_LINES = (*_REQUIRED, DIVIDENDS_RECEIVED_INVESTING)
 _SHARE_COUNTS = "shares_outstanding."
 _STATED_ABSENT = "stated_absent."
+# The capture label of a figure typed from the issuer's own report (decision 39).
+_ISSUER_REPORT = "issuer_report"
 
 
 @dataclass(frozen=True)
@@ -166,13 +170,13 @@ def check_lines(reading: YearReading, inputs: InputSnapshotV2, assumptions: Assu
     is not checked.
     """
     recorded = dict(inputs.provenance.query)
-    anchors, foreign = _own_anchors(reading.report_id, _rows(inputs, ANCHORS), recorded.get("entity_id"))
+    anchors, unread = _own_anchors(reading.report_id, _rows(inputs, ANCHORS), recorded.get("entity_id"))
     units = anchors.get(ROUNDING_UNIT, [])
     unit, fault = _rounding_unit(units, reading, recorded)
     unit_scale = units[0].context.scale if units else None
     judge = None if unit is None else lambda gap: tie_code(gap, unit, LINE_FIGURES)
     # A year the reading withholds never ties, whatever its anchors say.
-    faults = [*reading.faults, *foreign, *([fault] if fault else [])]
+    faults = [*reading.faults, *_other_report(reading.report_id, recorded), *unread, *([fault] if fault else [])]
     # A line shown beside FCF that cannot be read never withholds FCF, and the year does not tie.
     faults += [reason for name, reason in sorted(reading.unread.items()) if LINE_RULES[name].presence == SHOWN]
     supplied = {row.record_id: row for row in _rows(inputs, HOUSE_LINES)}
@@ -232,23 +236,46 @@ def _rows(inputs: InputSnapshotV2, table_id: str) -> list[ObservationV2]:
     return [row for table in inputs.tables if table.table_id == table_id for row in table.rows]
 
 
+def _other_report(report_id: str | None, recorded: Mapping[str, str]) -> list[str]:
+    """Why a year that is not read from its own annual report does not tie.
+
+    A fiscal year is validated by its annual report's anchors only (decision 14). A year
+    read from a later report's comparative columns, or from a report of another type, has
+    no agreed way to be anchored (decision 48), so anchors under that report's identity
+    never validate it.
+    """
+    own = f"annual.{recorded.get('period_end')}"
+    if report_id is None or report_id == own:
+        return []
+    return [f"The year is read from report '{report_id}' and not from its own annual report '{own}'; "
+            "a fiscal year is validated against the anchors of its own annual report only"]
+
+
 def _own_anchors(report_id: str | None, rows: list[ObservationV2],
                  issuer: str | None) -> tuple[dict[str, list[ObservationV2]], list[str]]:
-    """The anchors of the year's report by figure name, and the fault naming rows of another issuer.
+    """The anchors of the year's report by figure name, and the faults naming the rows that are not read.
 
-    A year is validated against figures from its own reports, so rows of another issuer are
-    never read (decision 73), whatever report they name.
+    A year is validated against figures typed from its own reports. Rows of another issuer
+    are never read (decision 73), and neither are rows under another capture label than
+    `issuer_report` (decision 79): a provider's own figure agrees with the provider's line
+    by construction. Either holds whatever report the row names, and each kind is named in
+    one fault.
     """
     anchors: dict[str, list[ObservationV2]] = {}
-    foreign = []
+    foreign, mislabelled = [], []
     for row in sorted(rows, key=lambda row: row.record_id):
         name, _, named_report = row.metric_id.partition("@")
         if row.entity_id != issuer:
             foreign.append(row.record_id)
+        elif row.capture != _ISSUER_REPORT:
+            mislabelled.append(row.record_id)
         elif named_report == report_id:
             anchors.setdefault(name, []).append(row)
-    fault = f"Anchors of an issuer other than the snapshot's own are not read: {', '.join(foreign)}"
-    return anchors, [fault] if foreign else []
+    found = (
+        (foreign, "Anchors of an issuer other than the snapshot's own are not read"),
+        (mislabelled, f"Anchors that are not labelled '{_ISSUER_REPORT}' are not read"),
+    )
+    return anchors, [f"{text}: {', '.join(cited)}" for cited, text in found if cited]
 
 
 def _rounding_unit(rows: list[ObservationV2], reading: YearReading,

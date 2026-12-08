@@ -11,8 +11,9 @@ discontinued operations, a loss, negative and zero FCF), what a fault of the rea
 withholds, and the trace from each figure to its statement rows.
 
 No independent reference is bound here, so a calculated output is "unverified": the
-reference and the word "verified" belong to the recalculation, and the report checks and
-the word "validated" to the checks. Neither is part of this calculation.
+reference and the word "verified" belong to the recalculation. The report checks and the
+word "validated" have their own tests; here the example's actual years simply tie, and
+a projected year has no report to tie to.
 
 Tables come from the shared builder under `.kiro/specs/equity-analysis-storybook/input-mapping.md`.
 """
@@ -35,9 +36,10 @@ IDENTITY = tables.EXAMPLE_IDENTITY
 Y1, Y2, Y3 = data.ACTUAL_YEARS
 P1, P2, P3, P4, P5 = data.PROJECTED_YEARS
 ALL_YEARS = (*data.ACTUAL_YEARS, *data.PROJECTED_YEARS)
-# The report checks and the status belong to the checks of the method, which are not built here.
+# The residuals, the codes and the status of the report checks, which have their own tests.
 CHECKED = ("line_check_residual", "line_check_code", "operating_cash_flow_residual", "operating_cash_flow_code",
            "validation_status")
+CODES = ("line_check_code", "operating_cash_flow_code", "validation_status")
 SHOWN_ONLY = ("asset_sale_proceeds", "acquisitions", "business_disposals", "discontinued_operations", "owc_write_down")
 # The lines that enter FCF, as the mapping's sum states them.
 ADDED = (
@@ -162,7 +164,11 @@ def test_a_projected_year_of_the_example_gives_its_fcf_and_carries_net_borrowing
 @pytest.mark.parametrize("year", ALL_YEARS, ids=lambda year: year.label)
 def test_every_calculated_output_equals_the_builders_expected_figure(year):
     run = example_run(year)
-    expected = {name: value for name, value in data.EXPECTED_OUTPUTS[year.label].items() if name != "validation_status"}
+    expected = dict(data.EXPECTED_OUTPUTS[year.label])
+    if not year.projected:
+        # Each actual year of the example ties to its anchors: no residual, both codes pass, status 1.
+        expected |= dict.fromkeys(CHECKED[:4], D(0))
+        assert expected["validation_status"] == D(1)
     calculated = {name: value for name, value in values(run).items() if value is not None}
     assert calculated == expected
     assert {output.status for output in run.outputs if output.value is not None} == {"unverified"}
@@ -176,7 +182,9 @@ def test_every_calculated_output_states_the_unit_and_context_of_the_mapping(year
             continue
         expected = tables.output_context(year, output.output_id)
         assert output.context == expected, output.output_id
-        assert (output.unit, output.context.currency, output.context.scale) == ("currency", data.CURRENCY, data.SCALE)
+        # A tie code and the status are dimensionless; every other figure is an amount of the year.
+        stated = ("code", None, 0) if output.output_id in CODES else ("currency", data.CURRENCY, data.SCALE)
+        assert (output.unit, output.context.currency, output.context.scale) == stated
         assert output.context.fiscal_period == year.label and output.context.period_end == year.period_end
     contexts = {output.output_id: output.context for output in run.outputs if output.value is not None}
     # The year-end balance is a stock; every other figure is a flow over the fiscal year.
@@ -225,14 +233,14 @@ def test_a_line_stated_absent_is_zero_and_a_shown_item_not_supplied_is_withheld_
     assert output_of(run, "net_borrowing").reason == "House line 'net_borrowing' is not supplied"
 
 
-@pytest.mark.parametrize("year", ALL_YEARS, ids=lambda year: year.label)
-def test_the_report_checks_and_the_status_are_withheld_because_the_checks_are_not_calculated_here(year):
+@pytest.mark.parametrize("year", data.PROJECTED_YEARS, ids=lambda year: year.label)
+def test_a_projected_year_has_no_report_check_and_no_status(year):
     run = example_run(year)
     for name in CHECKED:
         output = output_of(run, name)
         assert (output.status, output.value, output.context, output.trace_ids) == ("withheld", None, None, ())
-        assert "report checks" in output.reason and "not part of this calculation" in output.reason
-    # No year reads as validated: the status has no value at all.
+        assert "projected year has no report" in output.reason
+    # No projected year reads as validated: the status has no value at all.
     assert values(run)["validation_status"] is None
 
 
@@ -459,7 +467,8 @@ def test_a_faulty_net_borrowing_row_withholds_only_its_own_output():
     run = run_of(snapshot_of(faulty, Y1), assumptions_of(Y1))
     borrowing = output_of(run, "net_borrowing")
     assert borrowing.status == "withheld" and "'net_borrowing'" in borrowing.reason and "'expense'" in borrowing.reason
-    expected = {name: value for name, value in data.EXPECTED_OUTPUTS["FY2023"].items() if name != "validation_status"}
+    # Net borrowing of an actual year is ignored by the method and by the report checks, so the year still ties.
+    expected = data.EXPECTED_OUTPUTS["FY2023"] | dict.fromkeys(CHECKED[:4], D(0))
     assert {name: value for name, value in values(run).items() if value is not None} == expected
 
 
@@ -501,7 +510,11 @@ def test_every_calculated_output_has_one_trace_entry_that_cites_rows_of_the_hous
             assert output.trace_ids == ()
             continue
         entry = trace_of(run, output.output_id)
-        assert output.trace_ids == (entry.trace_id,) and entry.input_ids == ("house_lines",)
+        assert output.trace_ids == (entry.trace_id,)
+        if output.output_id in CHECKED:
+            # A report check also cites the anchors it read; its trace is tested with the status.
+            continue
+        assert entry.input_ids == ("house_lines",)
         assert set(entry.source_record_ids) <= supplied
         assert len(set(entry.source_record_ids)) == len(entry.source_record_ids), output.output_id
         # A figure is traced to a row or to the statement that the report has no such line.

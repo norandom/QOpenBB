@@ -68,6 +68,8 @@ NAMED = (*REQUIRED, DIVIDENDS)
 # movement line (16, 18 and 17).
 EXAMPLE = {Y1.label: (D(77), 16), Y2.label: (D(99), 18), Y3.label: (D(97), 17)}
 NOT_JUDGED = "The operating cash flow comparison is not judged: "
+CHECKED = ("line_check_residual", "line_check_code", "operating_cash_flow_residual", "operating_cash_flow_code",
+           "validation_status")
 
 
 def outputs_of(snapshot, assumptions):
@@ -139,7 +141,10 @@ def test_the_named_items_never_change_fcf(year, fcf):
     altered = anchors_of(year, without=STATABLE, reported_operating_cash_flow=1000)
     without = outputs_of(snapshot_of(year, anchors=[*altered, dividends_row(year, 500)]), assumptions)
     assert with_items["fcf"] == without["fcf"] == fcf
-    assert with_items == without
+    # The residuals, the codes and the status are outputs and do change; no calculated figure does.
+    assert {name: value for name, value in with_items.items() if name not in CHECKED} == {
+        name: value for name, value in without.items() if name not in CHECKED}
+    assert with_items["validation_status"] == 1 and without["validation_status"] == 0
 
 
 def test_nothing_absorbs_a_residual_and_the_terms_reproduce_it():
@@ -234,6 +239,30 @@ def test_the_counted_lines_are_exactly_the_lines_the_derived_figure_is_built_fro
     assert sum(line.cash_effect for line in counted) == outputs_of(snapshot, assumptions)[DERIVED]
     assert not {"capex_ppe", "capex_intangibles", "lease_principal", "net_income_nci"} & {line.name for line in counted}
     assert sum(len(line.record_ids) for line in counted) + 4 == EXAMPLE[year.label][1]
+
+
+# A named item that is not labelled as typed from the issuer's report (decision 79)
+
+
+@pytest.mark.parametrize("name", REQUIRED)
+def test_a_required_item_under_a_provider_label_is_not_read_and_the_comparison_is_not_judged(name):
+    anchors = with_item(anchors_of(Y1), name, lambda row: changed(row, capture="provider_api", category="provider"))
+    result = compared(Y1, anchors=anchors)
+    assert (result.residual, result.code) == (None, None)
+    assert f"Anchor figure '{name}' has no anchor" in result.reason
+
+
+def test_dividends_under_a_provider_label_are_not_read_and_the_line_checks_keep_the_year_from_tying():
+    # Year one misses by 5 without the dividends; the provider's figure must not close the gap.
+    dividends = changed(dividends_row(Y1, 5), capture="provider_api", category="provider")
+    anchors = [*anchors_of(Y1, reported_operating_cash_flow=75), dividends]
+    snapshot, assumptions = snapshot_of(Y1, anchors=anchors), assumptions_of(Y1)
+    reading = read_year(snapshot, assumptions)
+    result = compare_operating_cash_flow(D(77), reading, snapshot, assumptions)
+    assert (term_of(result, DIVIDENDS).value, term_of(result, DIVIDENDS).record_ids, result.residual) == (0, (), -5)
+    checks = check_lines(reading, snapshot, assumptions)
+    assert checks.faults == (f"Anchors that are not labelled 'issuer_report' are not read: {dividends.record_id}",)
+    assert not checks_tie(checks, result)
 
 
 # An anchor that is not the report's figure of its item

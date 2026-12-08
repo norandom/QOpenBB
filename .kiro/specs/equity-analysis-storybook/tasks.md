@@ -217,7 +217,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - Caps: report checks module.
   - _Requirements: 2.2, 2.5_
 
-- [ ] 6.4 Give each year its status and keep a failed year visible
+- [x] 6.4 Give each year its status and keep a failed year visible
   - A fiscal year is "validated" only when its annual report anchors are supplied and every check passes or is within rounding. Otherwise it is "calculated, not validated". The status, each residual and each code are outputs of the method and travel with every result built on the year.
   - A failed or unanchored year keeps its FCF and residuals visible. Each figure carries its fiscal year, fiscal period, period end and report type, and the report's publication date only when supplied; provider date fields are display only.
   - The status output is frozen when this task is accepted; lane C opens then.

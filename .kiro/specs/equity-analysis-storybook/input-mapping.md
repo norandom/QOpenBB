@@ -119,7 +119,7 @@ The same kinds and signs hold for the anchor of a line. A supplied line needs it
 | `dividends_received_investing` | flow | zero or positive | May be absent: no figure, and zero in the comparison |
 | `shares_outstanding.<class>` | balance | zero or positive | Supplied from the latest report only, for the yield. Not part of a year's status |
 
-`shares_outstanding.<class>` is not part of a year's status: the annual FCF method ignores these rows. A class with a `listed.<class>` statement or a price but no share-count row, or an empty `share_counts` table, withholds the yield with "market value missing" and the class named.
+`shares_outstanding.<class>` is not part of a year's status: the annual FCF method does not compare these rows. A row of the anchors table that is not labelled `issuer_report`, or is another issuer's, keeps the year from validating whatever it states, a share count or an interim figure included (decisions 73 and 79). A class with a `listed.<class>` statement or a price but no share-count row, or an empty `share_counts` table, withholds the yield with "market value missing" and the class named.
 
 A missing required anchor leaves the year "calculated, not validated" with the anchor named, and FCF stays visible. A stated absence is admissible for three named items (decision 46): `stated_absent.finance_cost_added_back`, `stated_absent.current_tax_expense` and `stated_absent.income_taxes_paid`, in the actual year's assumption set and bound to its report like every statement. The item then counts as zero in the comparison. An item with both an anchor row and a statement leaves the year "calculated, not validated". `reported_operating_cash_flow` and `rounding_unit` admit none.
 
@@ -218,9 +218,17 @@ The synthetic files are `tests/factors/fixtures/issuer-anchors/synthetic-issuer-
 | Input | Value |
 | --- | --- |
 | Validation status | Output `validation_status`: 1 is "validated", 0 is "calculated, not validated". Any other value, and a null, reads as not validated. |
-| Tie code | 0 pass, 1 within rounding, 2 fail. Any other value is a failed check. |
+| Tie code | 0 pass, 1 within rounding, 2 fail. Any other value, and a null, is a failed check. A code is null when a figure it covers could not be compared. |
 
 Both are outputs of `issuer_annual_fcf@1` with unit `code`, no currency and scale 0. They reach a child as predecessor rows.
+
+The status is frozen as accepted with task 6.4:
+
+- **Validated** means the row exists and its value equals 1. A value of 0, a null, any other value and a missing row all read as "calculated, not validated".
+- **A null status** occurs for a projected year, for a year the reading withholds, and when the checks rest on more rows than a trace cites.
+- **Never infer the status from the codes.** Both codes can be 0 while the status is 0, for example with an anchor of another issuer or label, or a year read from another report than its own annual report.
+- **The reason** for a status of 0 is not in the row. It is the `observed` text of the outcome of rule `year_ties_to_annual_report_anchors` in the parent run.
+- **Report type and publication date** travel on the rows the figure's trace cites, not in the output context.
 
 ### Annual FCF results as predecessor rows
 

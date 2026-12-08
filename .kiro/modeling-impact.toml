@@ -444,6 +444,7 @@ paths = [
   "services/data-api/qopenbb_data/modeling/models/issuer/anchor_file.py",
   "services/data-api/qopenbb_data/modeling/models/issuer/report_line_checks.py",
   "services/data-api/qopenbb_data/modeling/models/issuer/report_ocf_comparison.py",
+  "services/data-api/qopenbb_data/modeling/models/issuer/annual_fcf_status.py",
   "services/data-api/qopenbb_data/modeling/models/issuer/fcf_valuation.py",
   "services/data-api/qopenbb_data/modeling/models/issuer/fcf_valuation_inputs.py",
   "services/data-api/qopenbb_data/modeling/models/issuer/fcf_valuation_outputs.py",
@@ -477,6 +478,7 @@ paths = [
   "tests/factors/test_anchor_file_parsing.py",
   "tests/factors/test_report_line_checks_and_rounding_band.py",
   "tests/factors/test_operating_cash_flow_comparison_with_named_items.py",
+  "tests/factors/test_annual_fcf_validation_status_and_visible_failures.py",
 ]
 selectors = [
   "tests/factors/test_resolved_input_contracts.py::test_v1_snapshot_contract_is_unchanged",

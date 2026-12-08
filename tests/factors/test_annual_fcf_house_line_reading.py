@@ -432,6 +432,16 @@ def test_a_third_balance_of_one_account_withholds_with_the_account_named():
     assert fault == "Operating balance 'owc_inventories' needs one opening and one closing row and has 3"
 
 
+def test_an_account_with_two_misread_rows_names_the_same_fault_in_any_row_order():
+    opening, closing = sorted(named(lines_of(Y1), "owc_inventories"), key=lambda row: row.observation_date)
+    wrong_sign = ObservationV2.model_validate(opening.model_dump() | {"value": D(-60)})
+    rows = [*without(lines_of(Y1), "owc_inventories"), wrong_sign, restating(closing, basis="flow")]
+    faults = {read_year(snapshot_of(order, ordered=False), tables.actual_year_assumptions(Y1)).faults
+              for order in (rows, rows[::-1], [*rows[-2:], *rows[:-2]], [rows[-1], *rows[:-2], rows[-2]])}
+    # The opening balance is the earlier row, so its fault is the one named.
+    assert faults == {("House line 'owc_inventories' is -60 and this balance is never negative; the sign is not flipped",)}
+
+
 def test_the_reading_and_its_faults_do_not_depend_on_the_order_of_the_rows():
     faulty = without(lines_of(Y1, capex_ppe=30, restructuring_provision=7), "lease_principal")
     (income,) = named(faulty, "net_income")

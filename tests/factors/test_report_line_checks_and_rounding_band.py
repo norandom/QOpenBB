@@ -494,6 +494,77 @@ def test_one_anchor_of_another_issuer_is_named_and_its_figure_is_missing(name):
         assert result.rounding_unit is None and {item.code for item in result.lines} == {None}
 
 
+# Anchors that are not labelled as typed from the issuer's report (decision 79)
+
+
+def relabelled(row, capture="provider_api", category="provider"):
+    return changed(row, capture=capture, category=category)
+
+
+def test_a_year_whose_anchors_are_all_provider_rows_has_no_anchor_and_one_fault():
+    result = checks_of(Y1, anchors=[relabelled(row) for row in anchors_of(Y1)])
+    (fault,) = result.faults
+    assert fault.startswith("Anchors that are not labelled 'issuer_report' are not read: anchor.capex_intangibles@")
+    assert all(row.record_id in fault for row in anchors_of(Y1))
+    assert {"rounding_unit", "net_income", "owc_inventories at 2022-12-31", *NAMED_ITEMS} <= set(result.missing)
+    assert result.rounding_unit is None and {item.code for item in result.lines} == {None}
+    assert not lines_tie(result) and result.unused == ()
+
+
+@pytest.mark.parametrize(("capture", "category"), [
+    ("provider_api", "provider"), ("reviewed_filing", "raw"), ("analyst_projection", "estimate")])
+@pytest.mark.parametrize("name", ["da_ppe", "rounding_unit", "reported_operating_cash_flow"])
+def test_one_anchor_under_another_label_is_named_and_its_figure_is_missing(name, capture, category):
+    anchors = [relabelled(row, capture, category) if name_of(row) == name else row for row in anchors_of(Y1)]
+    result = checks_of(Y1, anchors=anchors)
+    assert result.faults == (
+        "Anchors that are not labelled 'issuer_report' are not read: "
+        f"anchor.{name}@annual.2023-12-31.2023-12-31",
+    )
+    assert result.missing == (name,) and not lines_tie(result)
+
+
+def test_an_anchor_agreeing_with_its_line_under_a_provider_label_never_ties_the_line():
+    # The line and the provider's own figure agree by construction: that is no validation.
+    anchors = [relabelled(row) if name_of(row) == "net_income" else row for row in anchors_of(Y1)]
+    item = check_of(checks_of(Y1, anchors=anchors), "net_income")
+    assert (item.anchor, item.residual, item.code, item.reason) == (None, None, None, "Line 'net_income' has no anchor")
+
+
+def test_anchors_of_another_issuer_and_under_another_label_are_each_named_in_one_fault_in_any_row_order():
+    rows = anchors_of(Y1)
+    anchors = [foreign(rows[0]), foreign(relabelled(rows[1])), relabelled(rows[2]), relabelled(rows[3]), *rows[4:]]
+    result, backward = checks_of(Y1, anchors=anchors), checks_of(Y1, anchors=anchors, reverse=True)
+    assert result == backward
+    other_issuer, other_label = result.faults
+    # A row of another issuer is named there only, whatever its label.
+    assert other_issuer == ("Anchors of an issuer other than the snapshot's own are not read: "
+                            f"{rows[0].record_id}, {rows[1].record_id}")
+    assert other_label == f"Anchors that are not labelled 'issuer_report' are not read: {rows[2].record_id}, {rows[3].record_id}"
+
+
+def test_a_share_count_under_another_label_is_named_although_no_check_reads_it():
+    anchors = [relabelled(row) if name_of(row).startswith("shares_outstanding.") else row for row in anchors_of(Y3)]
+    result = checks_of(Y3, anchors=anchors)
+    assert len(result.faults) == 1 and "shares_outstanding." in result.faults[0] and not lines_tie(result)
+
+
+# A year read from another report than its own annual report (decisions 14 and 48)
+
+
+def test_a_year_read_from_a_later_annual_report_does_not_tie_to_anchors_under_that_report_s_identity():
+    later = tables.Report(kind="annual", period_end=Y3.period_end, title="Synthetic later report")
+    lines = list(tables.house_line_rows(IDENTITY, Y2, report=later))
+    document = assumptions_of(Y2).model_dump() | {"version": later.report_id}
+    result = checks_of(Y2, lines=lines, anchors=list(tables.anchor_rows(IDENTITY, Y2, report=later)),
+                       assumptions=AssumptionSet.model_validate(document))
+    assert result.report_id == "annual.2025-12-31" and {item.code for item in result.lines} == {PASS}
+    assert result.missing == () and not lines_tie(result)
+    assert result.faults == (
+        "The year is read from report 'annual.2025-12-31' and not from its own annual report 'annual.2024-12-31'; "
+        "a fiscal year is validated against the anchors of its own annual report only",)
+
+
 # Lines shown beside FCF, and net borrowing of an actual year
 
 
@@ -835,7 +906,8 @@ def test_a_unit_without_a_currency_judges_nothing_when_the_lines_state_no_one_cu
 # The module
 
 
-@pytest.mark.parametrize("module", ["report_checks.py", "report_line_checks.py", "report_ocf_comparison.py"])
+@pytest.mark.parametrize("module", ["report_checks.py", "report_line_checks.py", "report_ocf_comparison.py",
+                                    "annual_fcf_status.py"])
 def test_the_checks_import_neither_the_verification_package_nor_the_anchor_file_parser(module):
     tree = ast.parse((Path(checks_module.__file__).parent / module).read_text(encoding="utf-8"))
     imported = []

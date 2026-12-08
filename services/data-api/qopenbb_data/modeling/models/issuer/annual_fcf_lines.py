@@ -287,13 +287,13 @@ def _read_line(name: str, rows: list[ObservationV2]) -> Line | str:
     rule = _rule_of(name)
     if rule is None:
         return f"House line '{name}' is not a house line of the method"
+    # Dated order, so that neither the reading nor the fault it names depends on the order of the table's rows.
+    rows = sorted(rows, key=lambda row: (row.observation_date, row.record_id))
     # A shown-only line with a wrong sign or kind is shown as supplied; it concerns the validation
     # status only. Every other line is checked: it enters FCF, the yield or the valuation.
     fault = next(filter(None, (_misread(name, rule, row) for row in rows)), None) if rule.presence != SHOWN else None
     if fault:
         return fault
-    # Dated order, so that the reading does not depend on the order of the table's rows.
-    rows = sorted(rows, key=lambda row: (row.observation_date, row.record_id))
     values = [row.value or Decimal(0) for row in rows]
     cited = tuple(row.record_id for row in rows)
     if rule.kind == "balance":
