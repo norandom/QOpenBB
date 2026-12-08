@@ -257,7 +257,7 @@ The owner decided each item by menu in conversation: 1 to 36 in rounds on 2026-1
 85. **Share classes follow the latest report.** The market value is withheld when another report in the table counts a class the latest does not, with the class named, and when the share-class statements are bound to another report than the latest.
 86. **Label of a closing price.** A closing price is read only from a row labelled `provider_api` or `reviewed_filing`; any other label is a fault and the market value is withheld. A zero closing price is a fault naming its class (controller ruling recorded with this decision).
 87. **No validated year without stated codes.** A year is validated only when both tie codes are stated and tied; a withheld code gives status 0 with its reason. Rationale: a validated year with no stated code cannot be read downstream.
-88. **Currencies differ is returned whenever it applies.** The yield compares the FCF currency with the currency of every closing price read, also when no market value is built.
+88. **Currencies differ is returned whenever it applies.** The yield compares the FCF currency with the currency of every closing price read, also when no market value is built. Only prices that can value a class are compared: the own price row of a class stated unlisted values nothing and is not compared.
 89. **Every design reason survives the length limit.** Where reasons are joined, carried details are shortened so that each applicable design phrase appears; the full reason stays in the parent run.
 
 ## 11. Proposed build order
