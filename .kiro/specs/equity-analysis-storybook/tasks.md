@@ -274,7 +274,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - _Depends: 6.1, 6.4_
   - _Requirements: 4.5, 5.7_
 
-- [ ] 9.2 Compute the yield and return every withholding reason
+- [x] 9.2 Compute the yield and return every withholding reason
   - The yield is 100 x parent FCF / equity market value. Parent FCF is FCF before stock-compensation cost and before net borrowing, times (net income less profit attributable to noncontrolling interests) / net income. The year is the latest completed fiscal year under the date rule of task 5.2. It is never paired with enterprise value.
   - Return every applicable reason, not only the first: FCF withheld, year not validated, market value missing or nonpositive, unlisted class without a ratio, currencies differ, noncontrolling share undefined in a loss year or outside 0 to 1, period incomplete. FCF stays visible without a denominator. Negative and zero FCF give negative and zero yields. The denominator date is labelled.
   - Done: the example's year-three yield is 51.3 / 760 = 6.75%; each reason is returned alone and in combination; a missing market value still shows the verified FCF; a negative yield is kept; the denominator date is labelled.

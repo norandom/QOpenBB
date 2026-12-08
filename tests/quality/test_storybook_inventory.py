@@ -90,11 +90,14 @@ PLANNED = {"qopenbb": [MODELING + name for name in (
 # `equity_fcf_yield_inputs.py` and `equity_fcf_yield_outputs.py` are the eighteenth and
 # nineteenth: the reading and the presentation of `issuer_equity_fcf_yield@1`, written
 # in task 9.1 so that the method stays within the size caps.
+# `equity_fcf_yield_numerator.py` is the twentieth: the reading of the yield's numerator
+# (predecessor rows, year, parent share and status), written in task 9.2.
 ANNUAL_FCF = [MODELING + name for name in (
     "models/issuer/annual_fcf.py", "models/issuer/annual_fcf_lines.py", "models/issuer/annual_fcf_reports.py",
     "models/issuer/annual_fcf_status.py",
     "models/issuer/interim_ties.py", "verification/issuer/annual_fcf_checks_reference.py",
     "models/issuer/equity_fcf_yield_inputs.py", "models/issuer/equity_fcf_yield_outputs.py",
+    "models/issuer/equity_fcf_yield_numerator.py",
     "models/issuer/report_checks.py", "models/issuer/report_line_checks.py", "models/issuer/report_ocf_comparison.py",
     "models/issuer/anchor_file.py",
     "models/issuer/fcf_valuation.py", "models/issuer/fcf_valuation_inputs.py",

@@ -80,6 +80,7 @@ class MarketReading:
     classes: tuple[ShareClass, ...]  # in class name order
     provider: tuple[ObservationV2, ...]  # the provider's capitalization on the observation date; compared only
     reasons: tuple[str, ...]
+    currencies: tuple[str, ...]  # of the prices that can value a class, also with no market value built (decision 88)
 
 
 def read_market(inputs: InputSnapshotV2, assumptions: AssumptionSet) -> MarketReading:
@@ -115,7 +116,10 @@ def read_market(inputs: InputSnapshotV2, assumptions: AssumptionSet) -> MarketRe
         reasons.append(f"The latest report states {len(counts)} share classes, more than the {MAX_CLASSES} "
                        "whose shares, price and ratio one trace can state")
     provider = tuple(row for row in market if row.metric_id == PROVIDER and row.observation_date == observed)
-    return MarketReading(observed, report_id, tuple(classes), provider, tuple(reasons))
+    # A class stated unlisted is valued at the price of a listed class; a price row of its own values nothing.
+    currencies = sorted({str(price.context.currency) for name, price in prices.items()
+                         if price is not None and listed.get(name) is not False})
+    return MarketReading(observed, report_id, tuple(classes), provider, tuple(reasons), tuple(currencies))
 
 
 def _class_faults(classes: list[ShareClass]) -> list[str]:

@@ -7,10 +7,34 @@ and before net borrowing, scaled by the share of consolidated profit that
 belongs to the parent's shareholders. It is an equity cash flow and is never
 paired with enterprise value.
 
-So far the method builds the denominator. The numerator, the yield and their
-withholding reasons are not yet outputs: the method declares the annual FCF
-table, which admits a withheld parent as a null row with its reason, and does
-not read it yet.
+The numerator is read from the latest completed fiscal year in the annual FCF
+table. The parent share and parent FCF are outputs in their own right and are
+shown whenever the annual FCF results support them, whatever the market side
+says: a missing market value still shows parent FCF. Negative and zero FCF give
+negative and zero yields.
+
+Three things a reader needs have no output of their own. The reasons travel in
+the reason of the withheld yield. The period travels in the context of
+`parent_fcf` and `parent_share`: the fiscal year's label and interval. The
+denominator date, the date of the closing price and the market value, is the
+period end the yield states; when the yield is withheld it states no context,
+and the date is read from `equity_market_value`. The older date of the share
+counts stays in the share-count note.
+
+Every reason the yield is withheld is returned, not only the first: FCF
+withheld, with the parent's own reason; year not validated; market value
+missing or nonpositive; an unlisted share class without a conversion ratio;
+currencies differ; noncontrolling share undefined in a loss year or outside 0
+to 1; period incomplete. "Currencies differ" is judged between FCF and every
+closing price that can value a class, also when no market value is built; the
+own price row of a class stated unlisted values nothing and is not compared
+(decision 88). The first
+reason under each of these words survives the length of a reason: a long
+reason, the parent's own first, is shortened before any is left out
+(decision 89). A year that is "calculated, not validated" has its
+yield withheld and keeps its parent FCF shown (decision 9). The yield divides
+the shown parent FCF by the market value, both in single currency units, and is
+stated at 38 significant digits.
 
 The equity market value is the closing price on the observation date times the
 shares outstanding anchored from the issuer's latest report, per share class,
@@ -28,8 +52,10 @@ the difference is an output of its own and the provider's figure enters
 neither the market value nor its trace. A provider figure that is absent or in
 another currency withholds the comparison alone.
 
-`equity_fcf_yield_inputs.py` reads the tables and the statements on the share
-classes, or returns every reason the market value cannot be built.
+`equity_fcf_yield_inputs.py` reads the market tables and the statements on the
+share classes, or returns every reason the market value cannot be built.
+`equity_fcf_yield_numerator.py` reads the annual FCF results, chooses the
+fiscal year and judges the parent share and the validation status.
 `equity_fcf_yield_outputs.py` names the outputs and states each figure's unit,
 context, date and trace.
 
@@ -48,27 +74,37 @@ from ...contracts.inputs import AssumptionSet
 from ...contracts.trace import TraceEntry
 from ...contracts.v2.inputs import InputSnapshotV2
 from ..protocol_v2 import CandidateOutputV2, CandidateResultV2
-from .equity_fcf_yield_inputs import MARKET, TABLES, MarketReading, ShareClass, read_market
+from .equity_fcf_yield_inputs import DIFFER, MARKET, TABLES, MarketReading, ShareClass, read_market
+from .equity_fcf_yield_numerator import FCF, NCI, NET_INCOME, Numerator, read_numerator
 from .equity_fcf_yield_outputs import (
     DIFFERENCE,
     MARKET_OUTPUTS,
     MARKET_VALUE,
+    NONPOSITIVE,
     NOTE,
+    NUMERATOR_OUTPUTS,
     OUTPUT_IDS,
+    PARENT_FCF,
+    PARENT_SHARE,
     TEXTS,
+    YIELD,
     MarketValue,
     difference_trace,
     listed,
     market_value_trace,
+    numerator_context,
+    numerator_trace,
     output_of,
     share_count_note,
+    shown,
     unstatable,
+    yield_context,
+    yield_trace,
 )
 
 # A share count, a price and a ratio have up to 38 significant digits each, so their exact product
 # needs up to 114; the rest is room for the sum over the classes.
 WIDE = Context(prec=200)
-NONPOSITIVE = "market value nonpositive"
 # A text output holds 4096 characters.
 _NOTE_LIMIT = 4096
 Stated = tuple[dict[str, CandidateOutputV2], list[TraceEntry]]
@@ -88,17 +124,28 @@ class EquityFcfYield:
 
     def calculate(self, inputs: InputSnapshotV2, assumptions: AssumptionSet) -> CandidateResultV2:
         reading = read_market(inputs, assumptions)
+        numerator = read_numerator(inputs)
         with localcontext(WIDE):
-            outputs, trace, _ = _market_side(reading)
+            outputs, trace, market, market_reasons = _market_side(reading)
+            stated, parent_fcf = _numerator_side(numerator)
+            valued = next((entry for entry in trace if entry.output_id == MARKET_VALUE), None)
+            priced = _other_currency(numerator, reading)
+            for more, entries in (stated, _yield(numerator, parent_fcf, market, (*market_reasons, *priced), valued)):
+                outputs |= more
+                trace += entries
         return CandidateResultV2(outputs=tuple(outputs[output_id] for output_id in OUTPUT_IDS), trace=tuple(trace))
 
 
-def _market_side(reading: MarketReading) -> tuple[dict[str, CandidateOutputV2], list[TraceEntry], MarketValue | None]:
-    """The market value outputs with their traces, and the market value when it can divide a cash flow."""
+def _market_side(reading: MarketReading) -> tuple[
+        dict[str, CandidateOutputV2], list[TraceEntry], MarketValue | None, tuple[str, ...]]:
+    """The market value outputs with their traces, the market value where one was built, and why it divides nothing.
+
+    With reasons, the market value handed back is no denominator.
+    """
     if reading.reasons:
         # No partial sum is shown: a class that cannot be valued leaves the denominator unknown.
         reason = listed(reading.reasons)
-        return {output_id: _withheld(output_id, reason) for output_id in MARKET_OUTPUTS}, [], None
+        return {output_id: _withheld(output_id, reason) for output_id in MARKET_OUTPUTS}, [], None, reading.reasons
     market = _market_value(reading)
     reason = _market_value_reason(market)
     outputs: dict[str, CandidateOutputV2] = {}
@@ -111,7 +158,65 @@ def _market_side(reading: MarketReading) -> tuple[dict[str, CandidateOutputV2], 
     for stated, entries in (_note(reading), _difference(reading, market if reason is None else None)):
         outputs |= stated
         trace += entries
-    return outputs, trace, market if reason is None else None
+    return outputs, trace, market, () if reason is None else (reason,)
+
+
+def _numerator_side(numerator: Numerator) -> tuple[Stated, Decimal | None]:
+    """The parent share and parent FCF with their traces, and parent FCF when it can be divided."""
+    if numerator.reasons:
+        reason = listed(numerator.reasons)
+        return ({output_id: _withheld(output_id, reason) for output_id in NUMERATOR_OUTPUTS}, []), None
+    income = numerator.single(NET_INCOME)
+    parent_profit = income - numerator.single(NCI)
+    scale = numerator.rows[FCF].context.scale
+    # Parent FCF is built from the rows, not from the shown share, so it is rounded once.
+    values = {PARENT_SHARE: shown(parent_profit / income),
+              PARENT_FCF: shown((numerator.single(FCF) * parent_profit / income).scaleb(-scale))}
+    outputs: dict[str, CandidateOutputV2] = {}
+    trace: list[TraceEntry] = []
+    for output_id, value in values.items():
+        reason = unstatable(output_id, value)
+        if reason is None:
+            outputs[output_id] = CandidateOutputV2(output_id=output_id, value=value,
+                                                   context=numerator_context(output_id, numerator))
+            trace.append(numerator_trace(output_id, numerator))
+        else:
+            outputs[output_id] = _withheld(output_id, reason)
+    return (outputs, trace), values[PARENT_FCF] if outputs[PARENT_FCF].value is not None else None
+
+
+def _other_currency(numerator: Numerator, reading: MarketReading) -> tuple[str, ...]:
+    """Why FCF and the prices do not divide: judged on every closing price that can value a class, also
+    when no market value is built and when FCF is withheld but its row states a currency (decision 88)."""
+    others = [currency for currency in reading.currencies if currency != numerator.currency]
+    if numerator.currency is None or not others:
+        return ()
+    return (f"{DIFFER}: FCF is stated in {numerator.currency} and a closing price that was read in "
+            f"{', '.join(others)}; no exchange rate is applied",)
+
+
+def _yield(numerator: Numerator, parent_fcf: Decimal | None, market: MarketValue | None,
+           market_reasons: tuple[str, ...], valued: TraceEntry | None) -> Stated:
+    """100 x parent FCF / equity market value, or every reason it is withheld, the numerator's first."""
+    reasons = list(numerator.reasons)
+    if not reasons and parent_fcf is None:
+        reasons.append(f"Output '{YIELD}' is withheld because it is built from output '{PARENT_FCF}', "
+                       "which cannot be stated")
+    if numerator.not_validated is not None:
+        # The year's FCF stays shown; only a year tied to its annual report anchors gives a yield (decision 9).
+        reasons.append(numerator.not_validated)
+    reasons += market_reasons
+    if not reasons and parent_fcf is not None and market is not None and valued is not None:
+        scale = numerator.rows[FCF].context.scale
+        # The shown parent FCF is divided, so a reader reproduces the yield from the shown figures.
+        value = shown(100 * parent_fcf.scaleb(scale) / market.value.scaleb(market.scale))
+        reason = unstatable(YIELD, value)
+        if reason is None:
+            return ({YIELD: CandidateOutputV2(output_id=YIELD, value=value,
+                                              context=yield_context(market.observation_date))},
+                    [yield_trace(numerator, parent_fcf, market, valued)])
+        reasons.append(reason)
+    return {YIELD: _withheld(YIELD, listed(tuple(reasons)))}, []
 
 
 def _market_value(reading: MarketReading) -> MarketValue:

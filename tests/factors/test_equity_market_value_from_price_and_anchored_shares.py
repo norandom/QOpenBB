@@ -261,7 +261,8 @@ def test_a_withheld_annual_fcf_parent_is_admitted_and_leaves_the_market_value_sh
         withheld_reason="FCF withheld: line 'capex_ppe' is missing")]
     run = run_of(snapshot_of(holding("annual_fcf", *null_rows)))
     assert outputs_of(run)[MARKET_VALUE].value == D(760)
-    assert run.outputs == example.outputs
+    # The market outputs do not depend on the annual FCF table; the yield built on it is judged in its own file.
+    assert [outputs_of(run)[name] for name in MARKET_OUTPUTS] == [outputs_of(example)[name] for name in MARKET_OUTPUTS]
 
 
 # The provider's market capitalization
@@ -674,7 +675,8 @@ def test_a_withheld_market_value_leaves_no_trace_of_itself_or_of_the_comparison(
     assert not [entry for entry in run.trace if entry.output_id in (MARKET_VALUE, DIFFERENCE)]
     assert outputs_of(run)[DIFFERENCE].trace_ids == () and outputs_of(run)[MARKET_VALUE].trace_ids == ()
     run = run_of(snapshot_of(holding("market", provider_row())))
-    assert market_outputs_withheld_for(run, MISSING) and run.trace == ()
+    assert market_outputs_withheld_for(run, MISSING)
+    assert not [entry for entry in run.trace if entry.output_id in MARKET_OUTPUTS]
 
 
 def test_statements_bound_to_another_report_than_the_latest_withhold_the_market_value(example):
@@ -737,8 +739,11 @@ def test_another_issuer_and_listing_change_nothing_but_the_identifiers(example):
     other = tables.Identity(bundle_id="bundle-other", frozen_at=IDENTITY.frozen_at, cutoff=IDENTITY.cutoff,
                             entity_id="SYNTHETIC-ISSUER-B", listing_id="SYNB.TEST")
     run = run_of(snapshot_of(identity=other))
-    # Record IDs hold no issuer identifier, so the evidence is identical as well.
-    assert run.outputs == example.outputs and run.trace == example.trace
+    assert run.outputs == example.outputs
+    # Record IDs of market rows and anchors hold no issuer identifier, so that evidence is identical as well.
+    # A predecessor record ID is a hash that covers the listing; the traces citing one are compared in the yield's file.
+    assert ([entry for entry in run.trace if entry.output_id in MARKET_OUTPUTS]
+            == [entry for entry in example.trace if entry.output_id in MARKET_OUTPUTS])
 
 
 # No snapshot content raises
