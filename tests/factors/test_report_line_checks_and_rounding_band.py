@@ -815,10 +815,27 @@ def test_a_year_whose_lines_state_no_one_currency_words_the_unit_fault_without_a
     assert not [fault for fault in result.faults if "None" in fault]
 
 
+def test_a_unit_without_a_currency_judges_nothing_when_the_lines_state_no_one_currency():
+    # Neither side names a currency, so the two would agree on nothing and the unit would judge the year.
+    lines = [changed(row, context={"currency": "XXX"}) if name_of(row) == "da_ppe" else row for row in lines_of(Y1)]
+    anchors = [changed(row, context={"currency": None}) if name_of(row) == "rounding_unit" else row
+               for row in anchors_of(Y1)]
+    snapshot = snapshot_of(Y1, lines=lines, anchors=anchors)
+    assumptions = assumptions_of(Y1)
+    reading = read_year(snapshot, assumptions)
+    assert reading.currency is None
+    result = check_lines(reading, snapshot, assumptions)
+    assert result.rounding_unit is None and {item.code for item in result.lines} == {None}
+    assert result.faults[-1] == ("Rounding unit 'anchor.rounding_unit@annual.2023-12-31.2023-12-31' judges nothing: "
+                                 "the year's lines state no one currency")
+    assert not [fault for fault in result.faults if "None" in fault]
+    assert checks_module.compare_operating_cash_flow(D(77), reading, snapshot, assumptions).code is None
+
+
 # The module
 
 
-@pytest.mark.parametrize("module", ["report_checks.py", "report_line_checks.py"])
+@pytest.mark.parametrize("module", ["report_checks.py", "report_line_checks.py", "report_ocf_comparison.py"])
 def test_the_checks_import_neither_the_verification_package_nor_the_anchor_file_parser(module):
     tree = ast.parse((Path(checks_module.__file__).parent / module).read_text(encoding="utf-8"))
     imported = []

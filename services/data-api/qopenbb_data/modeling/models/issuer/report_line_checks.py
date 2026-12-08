@@ -57,7 +57,7 @@ def money_of(context: FinancialContext) -> str | None:
     return context.currency if context.unit == "currency" else context.unit
 
 
-def _period(context: FinancialContext) -> str:
+def period_of(context: FinancialContext) -> str:
     """What a figure covers: fiscal period, report type, stock or flow, and its dates."""
     return (f"{context.fiscal_period} {context.frequency} {context.quantity} "
             f"{context.period_start} to {context.period_end}")
@@ -113,9 +113,9 @@ def _incomparable(line: Line, row: ObservationV2, anchor: ObservationV2) -> str 
         return f"House line '{line.name}' is declared as '{supplied.basis}' and its kind is '{rule.kind}'"
     if fault := _wrong_sign(f"House line '{line.name}'", row.value or Decimal(0), rule):
         return fault
-    if _period(stated) != _period(supplied):
+    if period_of(stated) != period_of(supplied):
         return (f"Anchor of '{line.name}' states another period than the line: "
-                f"{_period(stated)}, not {_period(supplied)}")
+                f"{period_of(stated)}, not {period_of(supplied)}")
     if stated.basis != rule.kind:
         return f"Anchor of '{line.name}' is declared as '{stated.basis}' and its kind is '{rule.kind}'"
     if money_of(stated) != money_of(supplied):

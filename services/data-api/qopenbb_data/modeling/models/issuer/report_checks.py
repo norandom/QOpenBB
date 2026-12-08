@@ -24,12 +24,18 @@ line that cannot be read or has the wrong sign (decision 47), anchor rows of
 another issuer (decision 73), and every fault of the reading. An anchor that
 no supplied line uses is reported and fails nothing. Rows of another
 report, such as interim anchors, are not the year's anchors and are not read
-here. The four required items of the operating cash flow comparison are judged
-by presence only: their kind, sign, unit and period belong to that comparison.
+here. In the line checks the four required items of the operating cash flow
+comparison are judged by presence only: their kind, sign, unit and period belong
+to that comparison.
+
+`compare_operating_cash_flow` returns the comparison of the year for the derived
+figure the method calculated, and `checks_tie` says whether the line checks and
+the comparison both hold, which is what "validated" requires of the checks.
 
 The checks read anchor rows from the snapshot and never an anchor file. The
 comparison of one line with its anchor is in the support module
-`report_line_checks.py`; the band and the tie codes are owned here.
+`report_line_checks.py` and the operating cash flow comparison in
+`report_ocf_comparison.py`; the band and the tie codes are owned here.
 
 Follows section 3 of design-annual-fcf.md and the accepted input-mapping.md.
 """
@@ -43,21 +49,26 @@ from ...contracts.v2.inputs import InputSnapshotV2, ObservationV2
 from .annual_fcf_lines import EXACT, LINE_RULES, OTHER_NAMED_ITEMS, PROJECTED, SHOWN, YearReading
 from .annual_fcf_reports import ANCHORS, HOUSE_LINES
 from .report_line_checks import LINE_FIGURES, LineCheck, check_line, label_of, money_of
+from .report_ocf_comparison import (
+    DIVIDENDS_RECEIVED_INVESTING,
+    REPORTED_OPERATING_CASH_FLOW,
+    STATABLE_ITEMS,
+    OcfComparison,
+    compare,
+)
 
 # Tie codes. Any other value, a missing code included, is a failed check.
 PASS, WITHIN_ROUNDING, FAIL = 0, 1, 2
 ROUNDING_UNIT = "rounding_unit"
-# The anchor figures of the operating cash flow comparison the minimum anchor set requires.
-# A report that prints none of the last three may state so (decision 46); reported operating
-# cash flow admits no stated absence.
-REPORTED_OPERATING_CASH_FLOW = "reported_operating_cash_flow"
-STATABLE_ITEMS = ("finance_cost_added_back", "current_tax_expense", "income_taxes_paid")
+# The minimum anchor set requires reported operating cash flow and the statable items of the
+# operating cash flow comparison. A report that prints none of a statable item may state so
+# (decision 46); reported operating cash flow admits no stated absence.
 # The figures that must be anchored whatever lines the year supplies. Only the statable items
 # count as supplied when stated absent; a statement beside an anchor contradicts it (decision 75).
 _REQUIRED = (ROUNDING_UNIT, REPORTED_OPERATING_CASH_FLOW, *STATABLE_ITEMS)
 # Anchors that belong to no line check: the required figures, dividends received in investing,
 # which may be absent, and the share counts, which are not part of a year's status.
-_NOT_LINES = (*_REQUIRED, "dividends_received_investing")
+_NOT_LINES = (*_REQUIRED, DIVIDENDS_RECEIVED_INVESTING)
 _SHARE_COUNTS = "shares_outstanding."
 _STATED_ABSENT = "stated_absent."
 
@@ -113,6 +124,38 @@ def lines_tie(checks: AnchorChecks) -> bool:
     the faults of the reading and of the anchors travel in that result.
     """
     return not checks.missing and not checks.faults and all(is_tied(check.code) for check in checks.lines)
+
+
+def checks_tie(checks: AnchorChecks, comparison: OcfComparison) -> bool:
+    """Whether the year's report checks hold: its line checks tie and so does the operating cash flow comparison."""
+    return lines_tie(checks) and is_tied(comparison.code)
+
+
+def compare_operating_cash_flow(derived: Decimal | None, reading: YearReading, inputs: InputSnapshotV2,
+                                assumptions: AssumptionSet) -> OcfComparison:
+    """Compare the derived operating cash flow of the year with the figure its report states.
+
+    The caller passes the method's own derived figure of an actual year, exact and at the scale
+    of the year's lines, or none for a year the method withholds; the comparison is then not
+    judged. It is not called for a projected year, which has no report. The anchors are those
+    `check_lines` reads: the rows of the year's report and of the snapshot's own issuer. The band
+    counts the rounded figures of this identity.
+
+    The residual and the gap before the named items are at the year's scale in statement sign,
+    positive when the issuer reports more than the identity explains. "Validated" is taken from
+    `checks_tie` only, never from this code alone: the faults of the reading and of the anchors
+    travel in the line checks.
+    """
+    recorded = dict(inputs.provenance.query)
+    anchors, _ = _own_anchors(reading.report_id, _rows(inputs, ANCHORS), recorded.get("entity_id"))
+    units = anchors.get(ROUNDING_UNIT, [])
+    unit, _ = _rounding_unit(units, reading, recorded)
+    # The year's period, currency and scale are those of its net income row, a flow every year supplies.
+    cited = reading.lines["net_income"].record_ids if "net_income" in reading.lines else ()
+    year = next((row for row in _rows(inputs, HOUSE_LINES) if row.record_id in cited), None)
+    judge = None if unit is None else lambda gap, figures: tie_code(gap, unit, figures)
+    return compare(derived, year, reading.lines, anchors, _stated_absent(assumptions, reading.report_id),
+                   None if unit is None else units[0].context.scale, judge)
 
 
 def check_lines(reading: YearReading, inputs: InputSnapshotV2, assumptions: AssumptionSet) -> AnchorChecks:
@@ -235,6 +278,9 @@ def _rounding_unit(rows: list[ObservationV2], reading: YearReading,
     if money_of(context) != currency or context.unit != "currency":
         lines = f"in {currency}" if currency else "state no one currency"
         return None, f"Rounding unit '{row.record_id}' is in {money_of(context)} and the year's lines {lines}"
+    # A unit row without a currency agrees with lines that state no one currency on nothing.
+    if currency is None:
+        return None, f"Rounding unit '{row.record_id}' judges nothing: the year's lines state no one currency"
     return row.value.scaleb(row.context.scale, EXACT), None
 
 

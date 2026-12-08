@@ -210,7 +210,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - Caps: report checks module.
   - _Requirements: 2.5, 4.4_
 
-- [ ] 6.3 Compare derived with reported operating cash flow
+- [x] 6.3 Compare derived with reported operating cash flow
   - Add the named items from the report before the comparison is judged: the finance cost the issuer adds back, dividends received that the issuer classifies in investing, and current tax expense less income taxes paid. They never change FCF.
   - Return the residual with its band code. No plug line exists.
   - Done: on the example the comparison ties at code 0 with the named items; without them the residuals are 3, 3 and 2 and FCF is unchanged. A fixture whose finance cost exceeds the band fails without the named item, and a fixture with dividends received classified in investing ties once they are added.

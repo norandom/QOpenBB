@@ -76,9 +76,13 @@ PLANNED = {"qopenbb": [MODELING + name for name in (
 # `report_line_checks.py` is the thirteenth: the comparison of one supplied line with
 # its anchor, extracted from `report_checks.py` in task 6.2 to keep it within the size
 # caps. It is a support module of `issuer_annual_fcf@1` and no method of its own.
+# `report_ocf_comparison.py` is the fourteenth: the comparison of derived with reported
+# operating cash flow and its named items, written in task 6.3 as a support module of
+# `issuer_annual_fcf@1` so that `report_checks.py` keeps room for tasks 6.4 and 6.5.
 ANNUAL_FCF = [MODELING + name for name in (
     "models/issuer/annual_fcf.py", "models/issuer/annual_fcf_lines.py", "models/issuer/annual_fcf_reports.py",
-    "models/issuer/report_checks.py", "models/issuer/report_line_checks.py", "models/issuer/anchor_file.py",
+    "models/issuer/report_checks.py", "models/issuer/report_line_checks.py", "models/issuer/report_ocf_comparison.py",
+    "models/issuer/anchor_file.py",
     "models/issuer/fcf_valuation.py", "models/issuer/fcf_valuation_inputs.py",
     "models/issuer/fcf_valuation_outputs.py", "models/issuer/equity_fcf_yield.py",
     "verification/issuer/annual_fcf_reference.py",
