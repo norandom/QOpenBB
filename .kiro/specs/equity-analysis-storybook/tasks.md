@@ -232,7 +232,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - Caps: report checks module.
   - _Requirements: 1.5, 4.5_
 
-- [ ] 6.6 Recalculate the report checks independently
+- [x] 6.6 Recalculate the report checks independently
   - Extend the annual FCF reference to recompute every line check, the operating cash flow comparison, the codes and the status from the anchor file and the source lines.
   - Done: the example's three years verify with their statuses; a status that disagrees with the reference leaves the run unverified.
   - Caps: annual FCF reference module.

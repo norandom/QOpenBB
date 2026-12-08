@@ -40,12 +40,14 @@ table that mixes projected with reported lines, the number of rows a trace can
 cite, and a term the result contract cannot state. The lifecycle never shows a
 figure the method withheld. The saved evidence of such an output then reads
 `mismatch` and states the reference's figure, because the reference could add
-the rows. The report checks against the anchors are not recalculated here yet.
+the rows. The residuals, the codes and the status of the report checks are
+recalculated from the anchors in `annual_fcf_checks_reference.py`, for the year
+as it is read here.
 
 Agreement here means "verified". Whether the year ties to the issuer's reports
 is the separate "validated" status.
 
-Follows sections 2 and 7 of design-annual-fcf.md and the accepted input-mapping.md.
+Follows sections 2, 3 and 7 of design-annual-fcf.md and the accepted input-mapping.md.
 """
 
 from collections.abc import Callable, Iterable
@@ -56,6 +58,7 @@ from decimal import Context, Decimal, localcontext
 from ...contracts.inputs import AssumptionSet, InputSnapshot
 from ...contracts.v2.inputs import ObservationV2
 from ..reference import Reference, ReferenceCalculation
+from .annual_fcf_checks_reference import CHECK_OUTPUTS, ReportedYear, report_check_figures
 
 _TABLE = "house_lines"
 _STATEMENT = "stated_absent."
@@ -129,6 +132,9 @@ class _Year:
     balances: dict[str, tuple[Decimal, Decimal]]  # operating account -> (opening, closing)
     named_items: dict[str, Decimal]  # the further non-cash items the report names
     beside: dict[str, Decimal]  # lines outside FCF that the year supplies or states absent
+    report_id: str  # the one report the year is read from
+    rows: _Rows  # that report's supplied rows
+    absent: frozenset[str]  # the names the input states that report does not have
 
 
 def _read(inputs: InputSnapshot, assumptions: AssumptionSet) -> _Year | None:
@@ -175,7 +181,7 @@ def _read(inputs: InputSnapshot, assumptions: AssumptionSet) -> _Year | None:
     # Net borrowing is carried as supplied; a row that cannot be read leaves only its own output empty.
     borrowing = _amount(_BORROWING, rows.get(_BORROWING.lines[0]), False)
     beside |= {name: value for name, value in ((minority, share), (_BORROWING.lines[0], borrowing)) if value is not None}
-    return _Year(amounts, balances, named_items, beside)
+    return _Year(amounts, balances, named_items, beside, report_id, rows, frozenset(absent))
 
 
 def _amount(side: _Side, rows: list[ObservationV2] | None, stated_absent: bool) -> Decimal | None:
@@ -331,10 +337,16 @@ def _owc_change(year: _Year) -> Decimal:
     return -sum((effects[name] for side in (*_ACCOUNTS, _MOVEMENTS) for name in side.lines), Decimal(0))
 
 
-def _closing_working_capital(year: _Year) -> Decimal:
-    closing = {name: balance[1] for name, balance in year.balances.items()}
-    return (sum((closing[name] for name in _ASSETS.lines), Decimal(0))
-            - sum((closing[name] for name in _LIABILITIES.lines), Decimal(0)))
+def _working_capital(year: _Year, closing: bool = True) -> Decimal:
+    """Operating assets less operating liabilities, at the year end or at its opening."""
+    held = {name: balance[1 if closing else 0] for name, balance in year.balances.items()}
+    return (sum((held[name] for name in _ASSETS.lines), Decimal(0))
+            - sum((held[name] for name in _LIABILITIES.lines), Decimal(0)))
+
+
+def _derived_operating_cash_flow(year: _Year) -> Decimal:
+    # Operating cash flow is every cash effect but investment and lease principal.
+    return _sum(_cash_effects(year), _INVESTED.lines)
 
 
 def _calculation(figure: Callable[[_Year], Decimal | None]) -> ReferenceCalculation:
@@ -343,6 +355,25 @@ def _calculation(figure: Callable[[_Year], Decimal | None]) -> ReferenceCalculat
         with localcontext(_WIDE):
             year = _read(inputs, assumptions)
             return None if year is None else figure(year)
+    return calculate
+
+
+def _check(name: str) -> ReferenceCalculation:
+    """A reference calculator for one figure of the report checks, from the anchors and the year as read here."""
+    def calculate(inputs: InputSnapshot, assumptions: AssumptionSet) -> Decimal | None:
+        with localcontext(_WIDE):
+            year = _read(inputs, assumptions)
+            if year is None:
+                return None
+            sides = (*_SINGLE_ROW, *_ACCOUNTS, _NONCONTROLLING)
+            signs = {line: (side.kind, side.sign) for side in sides for line in side.lines}
+            signs |= dict.fromkeys(year.named_items, (_CHARGES_OR_CREDITS.kind, _CHARGES_OR_CREDITS.sign))
+            # The sums the result states on the way to derived operating cash flow, and that figure last.
+            sums = (_working_capital(year, closing=False), _working_capital(year), _owc_change(year),
+                    _sum(year.named_items), _derived_operating_cash_flow(year))
+            behind = frozenset(_cash_effects(year)) - set(_INVESTED.lines)
+            reported = ReportedYear(year.report_id, year.rows, year.absent, signs, behind, sums)
+            return report_check_figures(inputs, reported).get(name)
     return calculate
 
 
@@ -358,11 +389,11 @@ def annual_fcf_reference() -> Reference:
     figures |= {
         _OTHER_ITEMS: lambda year: _sum(year.named_items),
         "owc_change": _owc_change,
-        "closing_operating_working_capital": _closing_working_capital,
-        # Operating cash flow is every cash effect but investment and lease principal.
-        "derived_operating_cash_flow": lambda year: _sum(_cash_effects(year), _INVESTED.lines),
+        "closing_operating_working_capital": _working_capital,
+        "derived_operating_cash_flow": _derived_operating_cash_flow,
         "fcf": lambda year: _sum(_cash_effects(year)),
         # The equity-settled expense was never paid in cash: without its add-back, FCF bears the cost.
         "fcf_after_stock_compensation_cost": lambda year: _sum(_cash_effects(year), (_EQUITY_SETTLED,)),
     }
-    return Reference("1", {name: _calculation(figure) for name, figure in figures.items()}, {})
+    calculations = {name: _calculation(figure) for name, figure in figures.items()}
+    return Reference("1", calculations | {name: _check(name) for name in CHECK_OUTPUTS}, {})

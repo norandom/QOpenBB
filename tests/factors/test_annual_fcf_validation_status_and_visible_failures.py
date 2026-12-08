@@ -13,7 +13,8 @@ severity. Only a fault of the reading withholds the year (decision 62). A projec
 no report and therefore no status, residual or code.
 
 "Validated" (the year ties to its report anchors) is never "verified" (an independent
-recalculation agrees): the reference recalculates the checks from task 6.6 on.
+recalculation agrees). The reference recalculates the checks as well, so with it bound a
+status of 0 is verified as much as a status of 1.
 
 Tables come from the shared builder under `.kiro/specs/equity-analysis-storybook/input-mapping.md`.
 """
@@ -49,7 +50,6 @@ from qopenbb_data.modeling.service.run_store import FileRunStore
 from qopenbb_data.modeling.validation.lifecycle import evaluate_run
 from qopenbb_data.modeling.validation.rules import Rule
 from qopenbb_data.modeling.verification.issuer.annual_fcf_reference import annual_fcf_reference
-from qopenbb_data.modeling.verification.reference import Reference
 from test_operating_cash_flow_comparison_with_named_items import stating
 from test_report_line_checks_and_rounding_band import (
     anchors_of,
@@ -515,16 +515,16 @@ def test_the_status_s_trace_states_both_codes_and_cites_every_row_the_checks_rea
 
 
 @pytest.mark.parametrize("year", data.ACTUAL_YEARS, ids=lambda year: year.label)
-def test_with_the_reference_bound_every_calculated_figure_stays_verified_and_the_checks_await_their_recalculation(year):
+def test_with_the_reference_bound_every_calculated_figure_and_every_check_output_is_verified(year):
     run = year_run(year, reference=annual_fcf_reference())
     statuses = {output.output_id: output.status for output in run.outputs}
     stated = [name for name in CALCULATED if values(run)[name] is not None]
     assert {statuses[name] for name in stated} == {"verified"} and "fcf" in stated
-    # "Validated" is not "verified": the reference recalculates the checks from task 6.6 on.
+    # "Validated" is not "verified": the year ties to its anchors, and the recalculation agrees that it does.
     assert values(run)[STATUS] == VALIDATED
-    assert {statuses[name] for name in CHECKED} == {"unverified"}
+    assert {statuses[name] for name in CHECKED} == {"verified"}
     evidence = {item.output_id: item for item in run.verification}
-    assert {evidence[name].status for name in CHECKED} == {"unavailable"}
+    assert {evidence[name].status for name in CHECKED} == {"match"}
 
 
 def test_a_year_that_is_not_validated_still_has_its_fcf_verified():
@@ -542,22 +542,6 @@ def test_without_the_rule_bound_the_figures_are_the_same_and_the_outcome_is_unkn
 
 
 # The status as a predecessor row
-
-
-def _stand_in_reference():
-    """The calculation's reference plus a stand-in for the checks, which task 6.6 recalculates.
-
-    The stand-in repeats what the method states. It only brings the check outputs to the
-    verified status that predecessor admission requires, so that the row can be resolved.
-    """
-    reference, method = annual_fcf_reference(), AnnualFcf()
-
-    def stated(output_id):
-        return lambda inputs, assumptions: next(
-            item.value for item in method.calculate(inputs, assumptions).outputs if item.output_id == output_id)
-
-    return Reference(reference.version, dict(reference.calculations) | {name: stated(name) for name in CHECKED},
-                     reference.tolerances)
 
 
 def _bundle():
@@ -581,7 +565,7 @@ def test_the_status_reaches_the_yield_as_the_predecessor_row_of_the_mapping(tmp_
     root = tmp_path / "runs"
     (root / "v2").mkdir(mode=0o700, parents=True)
     report = tables.Report(kind="annual", period_end=Y3.period_end, title=data.report_title(Y3), published=published)
-    run = run_of(tables.actual_year_snapshot(IDENTITY, Y3, report=report), assumptions_of(Y3), reference=_stand_in_reference())
+    run = run_of(tables.actual_year_snapshot(IDENTITY, Y3, report=report), assumptions_of(Y3), reference=annual_fcf_reference())
     assert {output_of(run, name).status for name in tables.YIELD_OUTPUTS} == {"verified"}
     run_id = FileRunStore(root / "v2", ModelRunV2).save(run, OWNER)
     prints = {name: VerificationEvidence.fingerprint_output(output_of(run, name), run.trace, run.checks)

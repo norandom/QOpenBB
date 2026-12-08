@@ -8,9 +8,12 @@ projected years with the reference bound, alter one output at a time in a test d
 and expect the comparison to refuse it, check that the two routes agree on which report
 a year is read from, and rerun the method with only the identifiers replaced.
 
-"Verified" is not "validated": no year here ties to its report anchors, and the report
-checks stay withheld. The reference shares the snapshot and the contracts with the
-method and imports nothing from the method package, which the last tests prove.
+"Verified" is not "validated". The reference also recalculates the residuals, the codes
+and the status of the report checks, so a status is verified like any other figure, and a
+year can be verified without being validated. The recalculation of the checks has its own
+tests in `test_report_checks_independent_recalculation.py`. The reference shares the
+snapshot and the contracts with the method and imports nothing from the method package,
+which the last tests prove.
 
 Tables come from the shared builder under `.kiro/specs/equity-analysis-storybook/input-mapping.md`.
 """
@@ -38,7 +41,7 @@ IDENTITY = tables.EXAMPLE_IDENTITY
 Y1, Y2, Y3 = data.ACTUAL_YEARS
 P1 = data.PROJECTED_YEARS[0]
 ALL_YEARS = (*data.ACTUAL_YEARS, *data.PROJECTED_YEARS)
-# The residuals, the codes and the status of the report checks; the reference recalculates them from task 6.6 on.
+# The residuals, the codes and the status of the report checks, which the reference recalculates from the anchors.
 CHECKED = ("line_check_residual", "line_check_code", "operating_cash_flow_residual", "operating_cash_flow_code",
            "validation_status")
 RECALCULATED = tuple(name for name in OUTPUT_IDS if name not in CHECKED)
@@ -137,14 +140,13 @@ def evidence_of(run, output_id):
 
 
 def year_is_verified(run):
-    """Whether every calculated figure of the year agrees with the recalculation: FCF and each figure the method states.
+    """Whether every figure of the year agrees with the recalculation: FCF and each output the method states.
 
-    An output the method itself withholds (a shown item that is not supplied) has no value
-    to compare and is no disagreement. The outputs of the report checks are not calculated
-    figures and have no recalculation yet, so they are judged by their own test below.
+    An output the method itself withholds (a shown item that is not supplied, a code that
+    was not judged) has no value to compare and is no disagreement.
     """
-    compared = [item.status for item in run.verification if item.output_id in RECALCULATED]
-    stated = {output.status for output in run.outputs if output.value is not None and output.output_id in RECALCULATED}
+    compared = [item.status for item in run.verification]
+    stated = {output.status for output in run.outputs if output.value is not None}
     return output_of(run, "fcf").status == "verified" and stated == {"verified"} and "mismatch" not in compared
 
 
@@ -201,20 +203,6 @@ def test_every_calculated_output_of_an_example_year_is_verified_by_the_independe
         assert (statuses(run)[name], evidence_of(run, name).status) == ("withheld", "unavailable"), name
 
 
-@pytest.mark.parametrize("year", data.ACTUAL_YEARS, ids=lambda year: year.label)
-def test_the_outputs_of_the_report_checks_are_stated_and_unverified_until_they_are_recalculated(year):
-    # Task 6.6 extends the reference to the line checks, the comparison, the codes and the status,
-    # and replaces this test: the five outputs then verify like every calculated figure.
-    run = example_run(year)
-    assert {name: values(run)[name] for name in CHECKED} == {
-        "line_check_residual": D(0), "line_check_code": D(0), "operating_cash_flow_residual": D(0),
-        "operating_cash_flow_code": D(0), "validation_status": D(1)}
-    for name in CHECKED:
-        assert (statuses(run)[name], evidence_of(run, name).status) == ("unverified", "unavailable"), name
-        assert evidence_of(run, name).explanation == "Compatible independent calculation is unavailable"
-    assert not set(CHECKED) & set(annual_fcf_reference().calculations)
-
-
 @pytest.mark.parametrize(("year", "expected"), [(Y1, (77, 40, 36)), (Y2, (99, 59, 54)), (Y3, (97, 54, 49))],
                          ids=lambda item: getattr(item, "label", None))
 def test_the_three_actual_years_verify_with_the_examples_operating_cash_flow_and_fcf(year, expected):
@@ -224,11 +212,11 @@ def test_the_three_actual_years_verify_with_the_examples_operating_cash_flow_and
     assert [statuses(run)[name] for name in names] == ["verified"] * 3
 
 
-def test_the_reference_recalculates_every_output_but_the_report_checks_and_compares_exactly():
+def test_the_reference_recalculates_every_output_of_the_method_and_compares_exactly():
     reference = annual_fcf_reference()
     assert isinstance(reference, Reference)
     assert reference.version == AnnualFcf().describe().reference_version
-    assert set(reference.calculations) == set(RECALCULATED)
+    assert set(reference.calculations) == set(OUTPUT_IDS) and set(CHECKED) < set(OUTPUT_IDS)
     # Sums are exact: no output has a tolerance.
     assert dict(reference.tolerances) == {}
 
@@ -244,8 +232,9 @@ def test_verified_is_not_validated():
     assert values(altered)["validation_status"] == D(1)
     assert (output_of(altered, "fcf").status, output_of(altered, "fcf").reason) == ("withheld", MISMATCHED)
     assert not year_is_verified(altered)
-    # The status itself is validated and not verified: no independent recalculation of it exists yet.
-    assert statuses(example_run(Y3))["validation_status"] == "unverified"
+    # The status is a figure like any other: the recalculation of the checks agrees with it, so it is
+    # verified. That says the status was derived correctly from the anchors, in both years.
+    assert statuses(example_run(Y3))["validation_status"] == statuses(unanchored)["validation_status"] == "verified"
 
 
 def test_a_year_with_every_line_supplied_and_every_recalculated_output_non_zero_verifies():
@@ -544,7 +533,11 @@ def test_a_year_the_method_withholds_for_a_fault_the_reference_does_not_judge_st
     assert not year_is_verified(run)
     evidence = evidence_of(run, "fcf")
     assert (evidence.status, evidence.explanation) == ("mismatch", "Calculated value was withheld, expected 54 in currency")
-    assert {evidence_of(run, name).status for name in CHECKED} == {"unavailable"}
+    # The same holds for the report checks: no status is shown, and the evidence states the one the
+    # reference could derive from the anchors of the report it read (decision 67).
+    status = evidence_of(run, "validation_status")
+    assert status.status == "mismatch" and status.explanation.startswith("Calculated value was withheld, expected ")
+    assert {evidence_of(run, name).status for name in CHECKED} <= {"mismatch", "unavailable"}
 
 
 def test_a_sum_the_result_cannot_state_stays_withheld_and_the_lines_beside_it_verify():
