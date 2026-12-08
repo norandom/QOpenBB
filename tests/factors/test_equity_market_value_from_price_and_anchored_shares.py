@@ -374,39 +374,6 @@ def test_a_conversion_ratio_that_cannot_value_the_class_withholds_the_market_val
     assert withheld_for(output, "'founder'", named)
 
 
-def test_one_conversion_ratio_is_never_read_for_two_classes():
-    names = ("a", "a.b", "c", "b.c")
-    snapshot = snapshot_of(holding("share_counts", *(count_row(name, 10) for name in names)),
-                           holding("market", price_row("c", "1"), price_row("b.c", "100")))
-    # `conversion_ratio.a.b.c` reads as class `a` into `b.c` and as class `a.b` into `c`.
-    assumptions = stated(without=("listed.ordinary",), listed__a=UNLISTED, listed__a__b=UNLISTED, listed__c=LISTED,
-                         listed__b__c=LISTED, conversion_ratio__a__b__c=decimal(2))
-    run = run_of(snapshot, assumptions)
-    assert market_outputs_withheld_for(run, "A conversion ratio is read for more than one share class",
-                                       "conversion_ratio.a.b.c", "'a'", "'a.b'")
-
-
-def test_a_class_named_as_the_dotted_prefix_of_another_is_still_valued():
-    snapshot = snapshot_of(holding("share_counts", count_row("a", 10), count_row("a.b", 20)),
-                           holding("market", price_row("a", "5.00")))
-    assumptions = stated(without=("listed.ordinary",), listed__a=LISTED, listed__a__b=UNLISTED,
-                         conversion_ratio__a__b__a=decimal(2))
-    # `a` is listed, so the ratio is read for `a.b` alone: 10 x 5.00 + 20 x 2 x 5.00.
-    assert outputs_of(run_of(snapshot, assumptions))[MARKET_VALUE].value == D(250)
-
-
-def test_two_ratios_of_one_class_that_dotted_names_explain_say_so():
-    names = ("a", "a.b", "c", "b.c")
-    snapshot = snapshot_of(holding("share_counts", *(count_row(name, 10) for name in names)),
-                           holding("market", price_row("c", "1"), price_row("b.c", "100")))
-    assumptions = stated(without=("listed.ordinary",), listed__a=UNLISTED, listed__a__b=UNLISTED, listed__c=LISTED,
-                         listed__b__c=LISTED, conversion_ratio__a__b__c=decimal(2), conversion_ratio__a__c=decimal(3))
-    # `conversion_ratio.a.b.c` is meant for class `a.b` and also reads as a second ratio of class `a`.
-    output = outputs_of(run_of(snapshot, assumptions))[MARKET_VALUE]
-    assert withheld_for(output, "Share class 'a' has more than one conversion ratio", "conversion_ratio.a.b.c",
-                        "conversion_ratio.a.c", "a class name with a dot can make one ratio name read as two pairs")
-
-
 def test_two_conversion_ratios_of_one_class_withhold_the_market_value():
     assumptions = stated(listed__founder=UNLISTED, listed__preference=LISTED,
                          conversion_ratio__founder__ordinary=decimal(1),
@@ -414,6 +381,73 @@ def test_two_conversion_ratios_of_one_class_withhold_the_market_value():
     output = market_value_of(holding("share_counts", count_row(), count_row("preference", 20), count_row("founder", 10)),
                              adding("market", price_row("preference", "5.00")), assumptions=assumptions)
     assert withheld_for(output, "'founder'", "conversion_ratio.founder.ordinary", "conversion_ratio.founder.preference")
+
+
+# A share class name holds no dot (decision 97): the ratio of an unlisted class is found by the prefix
+# `conversion_ratio.<class>.`, so a name with a dot would read two ways. The yield is judged here only
+# for carrying the market side's reason.
+YIELD = "equity_fcf_yield"
+
+
+@pytest.mark.parametrize(("changes", "assumptions", "named"), [
+    ((holding("share_counts", count_row(), count_row("a.b", 20)),), {},
+     ("'shares_outstanding.a.b@annual.2025-12-31'", "'a.b'")),
+    ((adding("market", price_row("a.b", "5.00")),), {}, ("'closing_price.a.b'", "'a.b'")),
+    ((adding("market", price_row("a.b", "4.00", observed=OBSERVED - timedelta(days=1))),), {},
+     ("'closing_price.a.b'", "'a.b'")),
+    ((), {"listed__a__b": LISTED}, ("'listed.a.b'", "'a.b'")),
+], ids=["share-count-row", "price-row", "price-row-of-another-day", "listed-statement"])
+def test_a_share_class_named_with_a_dot_is_refused_and_named_wherever_it_is_named(changes, assumptions, named):
+    run = run_of(snapshot_of(*changes), stated(**assumptions))
+    # The refusal is a reason of the market side: no market figure, no note, nothing compared, no yield.
+    assert market_outputs_withheld_for(run, *named, "with a dot")
+    assert withheld_for(outputs_of(run)[YIELD], *named, "with a dot")
+
+
+def test_a_ratio_name_with_a_dot_is_refused_naming_the_assumption_and_no_class():
+    snapshot = snapshot_of(holding("share_counts", count_row(), count_row("a", 10)))
+    run = run_of(snapshot, stated(listed__a=UNLISTED, conversion_ratio__a__b__c=decimal(2)))
+    assert market_outputs_withheld_for(run, "'conversion_ratio.a.b.c'", "with a dot")
+    assert withheld_for(outputs_of(run)[YIELD], "'conversion_ratio.a.b.c'", "with a dot")
+    reason = outputs_of(run)[MARKET_VALUE].reason
+    # `a` into `b.c` or `a.b` into `c`: the name does not say which class holds the dot, so no class is named.
+    assert "'a.b'" not in reason and "'b.c'" not in reason
+
+
+def test_a_ratio_name_that_would_read_for_two_classes_is_refused_with_both_dotted_classes_named():
+    names = ("a", "a.b", "c", "b.c")
+    snapshot = snapshot_of(holding("share_counts", *(count_row(name, 10) for name in names)),
+                           holding("market", price_row("c", "1"), price_row("b.c", "100")))
+    # `conversion_ratio.a.b.c` reads as class `a` into `b.c` and as class `a.b` into `c`.
+    assumptions = stated(without=("listed.ordinary",), listed__a=UNLISTED, listed__a__b=UNLISTED, listed__c=LISTED,
+                         listed__b__c=LISTED, conversion_ratio__a__b__c=decimal(2))
+    run = run_of(snapshot, assumptions)
+    # Each dotted class is refused where it is named, and the ratio by its name: no pair of classes is read from it.
+    assert market_outputs_withheld_for(run, "'a.b'", "'b.c'", "'conversion_ratio.a.b.c'", "with a dot")
+    assert "more than one share class" not in outputs_of(run)[MARKET_VALUE].reason
+
+
+def test_a_dotted_class_is_refused_although_a_ratio_would_value_it():
+    snapshot = snapshot_of(holding("share_counts", count_row("a", 10), count_row("a.b", 20)),
+                           holding("market", price_row("a", "5.00")))
+    assumptions = stated(without=("listed.ordinary",), listed__a=LISTED, listed__a__b=UNLISTED,
+                         conversion_ratio__a__b__a=decimal(2))
+    # `a` is listed, so `conversion_ratio.a.b.a` would value `a.b` at 2 x 5.00 beside `a`: 250.
+    run = run_of(snapshot, assumptions)
+    assert market_outputs_withheld_for(run, "'shares_outstanding.a.b@annual.2025-12-31'", "'listed.a.b'", "with a dot")
+    assert "'conversion_ratio.a.b.a'" in outputs_of(run)[MARKET_VALUE].reason
+
+
+def test_a_ratio_name_with_a_dot_is_refused_beside_a_second_ratio_of_the_class():
+    names = ("a", "a.b", "c", "b.c")
+    snapshot = snapshot_of(holding("share_counts", *(count_row(name, 10) for name in names)),
+                           holding("market", price_row("c", "1"), price_row("b.c", "100")))
+    assumptions = stated(without=("listed.ordinary",), listed__a=UNLISTED, listed__a__b=UNLISTED, listed__c=LISTED,
+                         listed__b__c=LISTED, conversion_ratio__a__b__c=decimal(2), conversion_ratio__a__c=decimal(3))
+    run = run_of(snapshot, assumptions)
+    # The ratio with a dot is refused by its own name, and the second ratio of class `a` does not hide it.
+    assert market_outputs_withheld_for(run, "'conversion_ratio.a.b.c'", "with a dot", "conversion_ratio.a.c")
+    assert "read as two pairs" not in outputs_of(run)[MARKET_VALUE].reason
 
 
 # Market value missing

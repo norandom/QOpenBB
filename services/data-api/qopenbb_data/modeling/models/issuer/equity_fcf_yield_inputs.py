@@ -30,6 +30,16 @@ An unlisted class takes the price of the listed class its
 classes. The provider's market capitalization is handed on for comparison only
 and decides nothing here.
 
+A share class name holds no dot (decision 97). A class named with a dot is
+refused wherever it is named: in a share-count row, in a price row of any day,
+in a `listed.<class>` statement, and in a `conversion_ratio.` name that holds
+more than one dot after its prefix. Such a name does not say which of its two
+classes holds the dot, so the assumption is refused by its name. The refusal
+is a reason of the market side, and it withholds the market value, the note,
+the comparison and the yield. The method finds the ratio of an unlisted class
+by the prefix `conversion_ratio.<class>.`, so a name with a dot would read as
+two pairs of an unlisted and a listed class.
+
 Follows section 6 of design-annual-fcf.md and the yield section of the accepted
 input-mapping.md.
 """
@@ -95,6 +105,10 @@ def read_market(inputs: InputSnapshotV2, assumptions: AssumptionSet) -> MarketRe
     prices = _prices(market, observed, reasons)
     by_id = {item.assumption_id: item for item in assumptions.assumptions}
     listed = _listed(by_id, reasons)
+    # A ratio name with more than one dot after its prefix names a class with a dot on one side or the
+    # other (decision 97). The name does not say which, so the assumption is refused by its name.
+    reasons += [f"Assumption '{name}' names a share class with a dot; a class name holds no dot"
+                for name in sorted(by_id) if name.startswith(RATIO) and name.removeprefix(RATIO).count(".") > 1]
     if report_id is not None and assumptions.version != _BOUND + report_id:
         reasons.append(f"The share-class statements are bound to '{assumptions.version}' and the share counts are "
                        f"read from the latest report: the statements must be bound to it as '{_BOUND}{report_id}'")
@@ -129,15 +143,6 @@ def _class_faults(classes: list[ShareClass]) -> list[str]:
     if len(currencies) > 1:
         faults.append(f"{DIFFER}: the share classes are priced in {', '.join(currencies)}, "
                       "so their values are not added")
-    valued: dict[str, list[str]] = {}
-    for item in classes:
-        for said in item.stated_by:
-            if said.startswith(RATIO):
-                valued.setdefault(said, []).append(f"'{item.name}'")
-    # A class name may hold a dot, so one name can read as two pairs of an unlisted and a listed class.
-    twice = [f"{said} for {' and '.join(names)}" for said, names in sorted(valued.items()) if len(names) > 1]
-    if twice:
-        faults.append(f"A conversion ratio is read for more than one share class: {'; '.join(twice)}")
     return faults
 
 
@@ -216,6 +221,10 @@ def _count_fault(row: ObservationV2, name: str, report_id: str) -> str | None:
     context = row.context
     if not name.startswith(SHARES) or name == SHARES or not report_id:
         return f"Table '{SHARE_COUNTS}' holds '{row.metric_id}', which is no share count of a class from a report"
+    if "." in name.removeprefix(SHARES):
+        # A class name holds no dot (decision 97): the row is not read as a share count of the class.
+        return (f"Share count '{row.metric_id}' names share class '{name.removeprefix(SHARES)}' with a dot; "
+                "a class name holds no dot")
     if _place(report_id) is None:
         return (f"Share count '{row.metric_id}' names the report '{report_id}', which is not a report type "
                 "and a period end such as annual.2025-12-31")
@@ -256,10 +265,16 @@ def _latest(by_report: dict[str, list[ObservationV2]], reasons: list[str]) -> st
 
 def _prices(market: list[ObservationV2], observed: date, reasons: list[str]) -> dict[str, ObservationV2 | None]:
     """The closing price of the observation date per class; none for a class whose price cannot be used."""
+    # A price row names its class whatever its day (decision 100), and a class name holds no dot (decision 97).
+    dotted = sorted({row.metric_id.removeprefix(PRICE) for row in market
+                     if row.metric_id.startswith(PRICE) and "." in row.metric_id.removeprefix(PRICE)})
+    reasons += [f"Row '{PRICE}{name}' names share class '{name}' with a dot; a class name holds no dot"
+                for name in dotted]
     held: dict[str, list[ObservationV2]] = {}
     for row in market:
         # A price of another day is not the closing price on the observation date and is not read.
-        if row.metric_id.startswith(PRICE) and row.observation_date == observed:
+        if (row.metric_id.startswith(PRICE) and row.observation_date == observed
+                and row.metric_id.removeprefix(PRICE) not in dotted):
             held.setdefault(row.metric_id.removeprefix(PRICE), []).append(row)
     prices: dict[str, ObservationV2 | None] = {}
     for name, rows in held.items():
@@ -294,6 +309,11 @@ def _listed(by_id: dict[str, Assumption], reasons: list[str]) -> dict[str, bool 
     for name, item in sorted(by_id.items()):
         if not name.startswith(LISTED):
             continue
+        if "." in name.removeprefix(LISTED):
+            # A class name holds no dot (decision 97). The statement still names the class (decision 100),
+            # which has no share count that is read, so the market value is missing as well.
+            reasons.append(f"Assumption '{name}' names share class '{name.removeprefix(LISTED)}' with a dot; "
+                           "a class name holds no dot")
         usable = item.origin == "user_supplied" and item.value_type == "boolean"
         if not usable:
             reasons.append(f"Assumption '{name}' must be a boolean value supplied by its owner")
@@ -337,12 +357,12 @@ def _ratio(name: str, listed: dict[str, bool | None], by_id: dict[str, Assumptio
                        "is supplied")
         return None
     if len(found) > 1:
-        # `conversion_ratio.a.b.c` is a ratio of class `a` into `b.c` as much as of class `a.b` into `c`.
-        dotted = any("." in item.removeprefix(prefix) for item in found)
-        hint = "; a class name with a dot can make one ratio name read as two pairs of classes" if dotted else ""
-        reasons.append(f"Share class '{name}' has more than one conversion ratio: {', '.join(found)}{hint}")
+        reasons.append(f"Share class '{name}' has more than one conversion ratio: {', '.join(found)}")
         return None
     item, priced_as = by_id[found[0]], found[0].removeprefix(prefix)
+    if "." in priced_as:
+        # The listed class is named with a dot: the assumption was refused above by its name (decision 97).
+        return None
     if item.origin != "user_supplied" or item.value_type != "decimal" or not isinstance(item.value, Decimal):
         reasons.append(f"Assumption '{found[0]}' of share class '{name}' must be a decimal value "
                        "supplied by its owner")

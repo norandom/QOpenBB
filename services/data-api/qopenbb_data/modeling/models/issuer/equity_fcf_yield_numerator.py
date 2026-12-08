@@ -31,6 +31,11 @@ the FCF row or a withheld noncontrolling profit does not hide a loss year. The
 currency the FCF row states is handed on even when that row is withheld, so
 that it can be compared with the prices that can value a class (decision 88).
 
+Every comparison is exact. A figure is brought to single units without
+rounding, and the loss year and both bounds of the range are judged by
+comparing net income with the noncontrolling profit, never through a rounded
+quotient.
+
 The validation status is kept apart from the numerator. The year is validated
 only when its status row exists and equals 1; zero, null, any other value and a
 missing row read as "calculated, not validated", and the status is never
@@ -42,7 +47,7 @@ Follows section 6 of design-annual-fcf.md and the accepted input-mapping.md.
 
 from dataclasses import dataclass
 from datetime import date
-from decimal import Decimal
+from decimal import Context, Decimal
 
 from ...contracts.v2.inputs import InputSnapshotV2, ObservationV2
 from .equity_fcf_yield_inputs import ANNUAL_FCF, DIFFER
@@ -56,6 +61,8 @@ AFTER_INTEREST = "after_interest"
 # The words of design section 6 for why a yield is withheld; each reason starts with one.
 FCF_WITHHELD, NOT_VALIDATED, INCOMPLETE = "FCF withheld", "year not validated", "period incomplete"
 NCI_UNDEFINED, NCI_OUTSIDE = "noncontrolling share undefined", "noncontrolling share outside 0 to 1"
+# A figure has up to 38 significant digits, and a shift of scale adds none; the rest is room.
+_EXACT = Context(prec=200)
 Period = tuple[date, str]  # period end and fiscal period label
 Held = dict[str, list[ObservationV2]]  # the rows of one period by line
 
@@ -80,7 +87,9 @@ class Numerator:
 
 def _single(row: ObservationV2) -> Decimal:
     # Called only for a row that states a value: a withheld line is never kept for the arithmetic.
-    return row.value.scaleb(row.context.scale)
+    # The shift is exact whatever decimal context is active: at the default 28 digits it would round a
+    # longer figure, and net income would then compare equal to a noncontrolling profit just above it.
+    return row.value.scaleb(row.context.scale, _EXACT)
 
 
 def read_numerator(inputs: InputSnapshotV2) -> Numerator:

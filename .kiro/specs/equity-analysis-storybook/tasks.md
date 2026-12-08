@@ -264,7 +264,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - _Boundary: valuation reference_
   - _Requirements: 4.6, 6.5_
 
-- [ ] 9. Current equity yield
+- [x] 9. Current equity yield
 - [x] 9.1 (P) Build equity market value from price and anchored shares
   - Declare `issuer_equity_fcf_yield@1` at observation-date grain, with its input tables: the annual FCF predecessor table, which admits a withheld parent as a null row with its reason so that "FCF withheld" can be returned, the market table with the closing price, and the share-count table. Market value is the closing price on the observation date times the shares outstanding anchored from the issuer's latest report, per share class. The share counts come from the anchor parser of task 6.1, which this lane uses and does not edit.
   - A listed class is valued at its own closing price. An unlisted class needs a supplied conversion ratio to a listed class; without it the market value is withheld with that reason. The provider's market capitalization is compared and shown when it differs, and never enters a result. The share count carries the date of its report.
@@ -282,7 +282,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - _Boundary: yield method_
   - _Requirements: 4.2, 4.3, 4.4, 4.5_
 
-- [ ] 9.3 Recalculate the yield independently and attribute a change on a fixture
+- [x] 9.3 Recalculate the yield independently and attribute a change on a fixture
   - A reference that recomputes market value, parent share, the yield and every withholding reason from the annual FCF result, the prices and the anchored share counts, importing nothing from the method modules.
   - Owner decision 97: a share class name holds no dot; the method and the reference each refuse a class named with a dot with a reason that names it. Owner decision 99: the format of the note on the share counts is stated in the input mapping.
   - On a controlled fixture of two dated yields, show that the change is attributed to the numerator, the equity market value or both from the method's own outputs.
@@ -389,3 +389,4 @@ These notes bind tasks 4 to 12. The [plan of 2026-11-30](tasks-2026-11-30.md) ke
 - `issuer_annual_fcf@1` has a support module, `models/issuer/annual_fcf_lines.py` (decision 52): it reads the supplied lines, and `annual_fcf.py` holds the descriptor, the arithmetic and the trace. Where a task says "annual FCF method module", both files are meant.
 - An image build with a freshly started Dagger engine fails on a TLS timeout to GitHub; slice closes that build an image pass `--engine-container`. Tasks 4 to 10 change no image content beyond the listed modules, so the image is built at the close of task 11 at the earliest.
 - Task 7 review, 2026-12-08: every rule a reference states needs a test that fails when the rule is removed. Two rules survived the first review's 42 mutants because no test reached them: the reference's version identity, which only decides when every line is supplied, because a stated absence is bound to the set's version; and the origin of the projection owner and of the excess-cash statement, which only a house default that names an author reaches. A method mutant is closed when a wrong output stays unverified or a test fails. Later reference tasks benefit from the same mutation check before review.
+- Task 9.3 review, 2026-12-08: a rule built in the method and in the reference needs literal tests beside the agreement search. When both routes drop the rule together, method and reference still agree, and only a test that states the expected withholding fails. Every statement of such a rule is therefore removed alone in each route, and both together, before review.

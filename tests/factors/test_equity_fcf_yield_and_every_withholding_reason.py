@@ -735,6 +735,53 @@ def test_parent_fcf_is_built_from_the_rows_and_not_from_the_rounded_share():
     assert outputs[PARENT_FCF].value == D(1)
 
 
+# The bounds of the share are judged exactly, not at the 28 digits of the default decimal context
+
+ONE_29 = "1.0000000000000000000000000000"  # one, written with 29 digits
+
+
+def test_a_noncontrolling_profit_above_net_income_by_one_part_in_1e29_is_outside_the_range():
+    # The exact share is -1E-29. Rounded to 28 digits the two figures are equal and the share would read as zero.
+    outputs = yield_of(numerator(net_income=ONE_29, net_income_nci="1.00000000000000000000000000001"))
+    assert said(outputs[YIELD], OUTSIDE) and said(outputs[PARENT_FCF], OUTSIDE) and said(outputs[SHARE], OUTSIDE)
+
+
+def test_a_noncontrolling_profit_below_zero_by_one_part_in_1e29_is_outside_the_range():
+    # The exact share is 1 + 1E-29, above one.
+    outputs = yield_of(numerator(net_income=1, net_income_nci="-0.00000000000000000000000000001"))
+    assert said(outputs[YIELD], OUTSIDE) and said(outputs[PARENT_FCF], OUTSIDE)
+    with_many_digits = yield_of(numerator(net_income=ONE_29 + "1", net_income_nci="-0." + "0" * 37 + "1"))
+    assert said(with_many_digits[YIELD], OUTSIDE)
+
+
+@pytest.mark.parametrize(("nci", "share", "parent_fcf"), [
+    (ONE_29, "0", "0"), ("0." + "0" * 28, "1", "54"), ("0", "1", "54"),
+], ids=["share-zero", "share-one-many-digits", "share-one"])
+def test_a_share_exactly_at_zero_or_one_is_still_shown_with_many_digit_inputs(nci, share, parent_fcf):
+    outputs = yield_of(numerator(net_income=ONE_29, net_income_nci=nci))
+    assert (outputs[SHARE].value, outputs[PARENT_FCF].value) == (D(share), D(parent_fcf))
+    assert outputs[YIELD].status == "unverified"
+
+
+def test_38_digit_figures_one_unit_apart_are_judged_exactly_at_any_scale():
+    income, above = "1" + "0" * 37, "1" + "0" * 36 + "1"  # 1E+37 and 1E+37 + 1
+    assert said(yield_of(numerator(net_income=income, net_income_nci=above))[YIELD], OUTSIDE)
+    inside = yield_of(numerator(net_income=above, net_income_nci=income))
+    # One unit in 1E+37 + 1 belongs to the parent: a share of 1E-37, small and inside the range.
+    assert inside[SHARE].value == D("1E-37")
+    assert inside[YIELD].status == "unverified"
+    # The same two figures at scales 18 apart: 1E+37 million-trillionths against 1E+19 + 1E-18 single units.
+    scaled = yield_of(numerator(net_income=income, net_income_nci="10000000000000000000.000000000000000001",
+                                context={"net_income": {"scale": -18}, "net_income_nci": {"scale": 0}}))
+    assert said(scaled[YIELD], OUTSIDE)
+
+
+def test_a_net_income_of_one_part_in_1e38_is_no_loss_year():
+    outputs = yield_of(numerator(net_income="0." + "0" * 37 + "1", net_income_nci=0,
+                                 context={"net_income": {"scale": -18}}))
+    assert outputs[SHARE].value == D(1) and UNDEFINED not in (outputs[YIELD].reason or "")
+
+
 def test_many_digit_figures_divide_without_a_float():
     fcf, income, nci = "12345678901234567890.123456789", "98765432109876543210.987654321", "1234567890.123456789"
     outputs = yield_of(numerator(fcf=fcf, net_income=income, net_income_nci=nci))

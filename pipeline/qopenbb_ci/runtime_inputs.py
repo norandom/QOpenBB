@@ -119,6 +119,7 @@ RUNTIME_FILES = frozenset('services/data-api/' + name for name in (
     'qopenbb_data/modeling/verification/issuer/annual_fcf_report_reference.py',
     'qopenbb_data/modeling/verification/issuer/annual_fcf_projection_reference.py',
     'qopenbb_data/modeling/verification/issuer/fcf_valuation_reference.py',
+    'qopenbb_data/modeling/verification/issuer/equity_fcf_yield_market_reference.py',
     'qopenbb_data/modeling/verification/issuer/equity_fcf_yield_reference.py')) | frozenset({
         'contracts/widgets.json', 'contracts/apps.json',
         'contracts/gallery/data.json', 'contracts/gallery/catalog.json',
