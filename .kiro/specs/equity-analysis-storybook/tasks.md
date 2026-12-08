@@ -284,15 +284,18 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
 
 - [ ] 9.3 Recalculate the yield independently and attribute a change on a fixture
   - A reference that recomputes market value, parent share, the yield and every withholding reason from the annual FCF result, the prices and the anchored share counts, importing nothing from the method modules.
+  - Owner decision 97: a share class name holds no dot; the method and the reference each refuse a class named with a dot with a reason that names it. Owner decision 99: the format of the note on the share counts is stated in the input mapping.
   - On a controlled fixture of two dated yields, show that the change is attributed to the numerator, the equity market value or both from the method's own outputs.
+  - Owner decision 98: the attribution helper stays in the test tree for the first delivery.
   - Done: the example verifies; a reason the method omits leaves the run unverified; the two-date fixture reproduces a numerator-only, a denominator-only and a combined change.
-  - Caps: yield reference module.
-  - _Boundary: yield reference_
+  - Caps: yield reference module; the yield's input module as a whole file for owner decision 97.
+  - _Boundary: yield reference, plus the yield's input reading for owner decision 97_
   - _Requirements: 4.3, 4.4, 6.5_
 
 - [ ] 10. Accept the calculation core on supplied tables
 - [ ] 10.1 Run the example through all three methods and test the disproof conditions
   - Owner decision 72: the valuation withholds every output when its year tables are not the snapshot's own listing; build and test it here with the listing checks.
+  - Owner decisions 94 and 95: assert that the five projected years share one assumption set whose effective date is the valuation date, and that the year opening on it carried both predecessor rows; build the listing check of `last_actual_year` rows beside the valuation's, so that year one is withheld for a predecessor row of another listing.
   - One integration check runs the example through the lifecycle with each method's rules and reference: three actual years with their anchors, five projected years, the valuation and the yield, each result reaching verified status. The valuation and the yield receive the annual FCF results as predecessor rows of the shape fixed in task 4.3.
   - Test the disproof conditions of section 7 of the design: no output other than identifiers changes when only the issuer identifier changes, across all three methods; no provider aggregate, provider-calculated field or provider capitalization reaches a house output; no year shows "validated" without its annual anchors; derived operating cash flow with named items ties to reported operating cash flow on the example.
   - Done: the check passes and is part of the portable verification gate. If a condition fails, stop and return to design.
