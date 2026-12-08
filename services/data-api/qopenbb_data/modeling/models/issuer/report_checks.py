@@ -151,7 +151,7 @@ def compare_operating_cash_flow(derived: Decimal | None, reading: YearReading, i
     travel in the line checks.
     """
     recorded = dict(inputs.provenance.query)
-    anchors, _ = _own_anchors(reading.report_id, _rows(inputs, ANCHORS), recorded.get("entity_id"))
+    anchors, _ = own_anchors(reading.report_id, _rows(inputs, ANCHORS), recorded.get("entity_id"))
     units = anchors.get(ROUNDING_UNIT, [])
     unit, _ = _rounding_unit(units, reading, recorded)
     # The year's period, currency and scale are those of its net income row, a flow every year supplies.
@@ -170,7 +170,7 @@ def check_lines(reading: YearReading, inputs: InputSnapshotV2, assumptions: Assu
     is not checked.
     """
     recorded = dict(inputs.provenance.query)
-    anchors, unread = _own_anchors(reading.report_id, _rows(inputs, ANCHORS), recorded.get("entity_id"))
+    anchors, unread = own_anchors(reading.report_id, _rows(inputs, ANCHORS), recorded.get("entity_id"))
     units = anchors.get(ROUNDING_UNIT, [])
     unit, fault = _rounding_unit(units, reading, recorded)
     unit_scale = units[0].context.scale if units else None
@@ -251,9 +251,9 @@ def _other_report(report_id: str | None, recorded: Mapping[str, str]) -> list[st
             "a fiscal year is validated against the anchors of its own annual report only"]
 
 
-def _own_anchors(report_id: str | None, rows: list[ObservationV2],
-                 issuer: str | None) -> tuple[dict[str, list[ObservationV2]], list[str]]:
-    """The anchors of the year's report by figure name, and the faults naming the rows that are not read.
+def own_anchors(report_id: str | None, rows: list[ObservationV2],
+                issuer: str | None) -> tuple[dict[str, list[ObservationV2]], list[str]]:
+    """The anchors of one report by figure name, and the faults naming the rows that are not read.
 
     A year is validated against figures typed from its own reports. Rows of another issuer
     are never read (decision 73), and neither are rows under another capture label than

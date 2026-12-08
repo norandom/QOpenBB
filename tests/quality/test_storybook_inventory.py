@@ -82,9 +82,19 @@ PLANNED = {"qopenbb": [MODELING + name for name in (
 # `annual_fcf_status.py` is the fifteenth: the validation status of a year and the
 # residuals and codes of its report checks as outputs, written in task 6.4 as a support
 # module of `issuer_annual_fcf@1` so that `annual_fcf.py` stays within the size caps.
+# `interim_ties.py` is the sixteenth: the ties of interim reports and the standalone
+# quarters derived from them, written in task 6.5 as a support module of its own so
+# that a fiscal year's status never depends on it.
+# `annual_fcf_checks_reference.py` is the seventeenth: the independent recalculation of
+# the report checks, a support module of the annual FCF reference written in task 6.6.
+# `equity_fcf_yield_inputs.py` and `equity_fcf_yield_outputs.py` are the eighteenth and
+# nineteenth: the reading and the presentation of `issuer_equity_fcf_yield@1`, written
+# in task 9.1 so that the method stays within the size caps.
 ANNUAL_FCF = [MODELING + name for name in (
     "models/issuer/annual_fcf.py", "models/issuer/annual_fcf_lines.py", "models/issuer/annual_fcf_reports.py",
     "models/issuer/annual_fcf_status.py",
+    "models/issuer/interim_ties.py", "verification/issuer/annual_fcf_checks_reference.py",
+    "models/issuer/equity_fcf_yield_inputs.py", "models/issuer/equity_fcf_yield_outputs.py",
     "models/issuer/report_checks.py", "models/issuer/report_line_checks.py", "models/issuer/report_ocf_comparison.py",
     "models/issuer/anchor_file.py",
     "models/issuer/fcf_valuation.py", "models/issuer/fcf_valuation_inputs.py",

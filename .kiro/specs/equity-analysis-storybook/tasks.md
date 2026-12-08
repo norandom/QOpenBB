@@ -225,7 +225,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - Caps: annual FCF method module and report checks module.
   - _Requirements: 1.3, 2.5, 4.1, 4.3_
 
-- [ ] 6.5 Tie interim periods only for results that use them
+- [x] 6.5 Tie interim periods only for results that use them
   - For a trailing period built from interim reports, tie to the cumulative year-to-date figures on the basis each report states, never inferred from the numbers. Derive standalone quarters by subtraction on that basis, judge sums of rounded figures within the band, and reject gaps, overlaps and reports on different bases. A quarter without a cash-flow statement has no cash-flow anchors.
   - A fiscal year's status never depends on an interim tie.
   - Done: on the example's cumulative net income of 14 and 29 for the first quarter and half-year, the pair ties and the standalone second quarter is 15; a gap, an overlap and a basis mismatch are each rejected with a reason; removing the interim anchors leaves the annual status unchanged.
