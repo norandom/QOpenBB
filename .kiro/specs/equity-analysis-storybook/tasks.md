@@ -196,7 +196,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - _Requirements: 4.4, 6.5_
 
 - [ ] 6. Report checks inside the annual FCF method
-- [ ] 6.1 Parse an issuer's anchor file
+- [x] 6.1 Parse an issuer's anchor file
   - Read the plain anchor file of one issuer and fiscal year in the design's format: the rounding unit, and per figure the house line name, value as printed, unit, report, page and an optional publication date. Refuse a malformed file, a duplicate figure, a monetary figure whose unit differs from the rounding unit's currency and scale, and any receipt, hash or review field.
   - The parser also reads the shares outstanding per share class, a count that is not a monetary figure and names its class in the figure. Its output becomes the anchor rows of the mapping of task 4.3; the references read those rows and never import the parser. Task 9.1 uses the share counts read-only. The synthetic anchor files of the example come from task 4.3. No file for a real issuer is added.
   - Done: the example's anchor files parse to the anchor rows the builder of task 4.3 emits, the year-three share count of 100 included, and each refusal case returns its reason.
@@ -292,6 +292,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
 
 - [ ] 10. Accept the calculation core on supplied tables
 - [ ] 10.1 Run the example through all three methods and test the disproof conditions
+  - Owner decision 72: the valuation withholds every output when its year tables are not the snapshot's own listing; build and test it here with the listing checks.
   - One integration check runs the example through the lifecycle with each method's rules and reference: three actual years with their anchors, five projected years, the valuation and the yield, each result reaching verified status. The valuation and the yield receive the annual FCF results as predecessor rows of the shape fixed in task 4.3.
   - Test the disproof conditions of section 7 of the design: no output other than identifiers changes when only the issuer identifier changes, across all three methods; no provider aggregate, provider-calculated field or provider capitalization reaches a house output; no year shows "validated" without its annual anchors; derived operating cash flow with named items ties to reported operating cash flow on the example.
   - Done: the check passes and is part of the portable verification gate. If a condition fails, stop and return to design.

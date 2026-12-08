@@ -70,9 +70,12 @@ PLANNED = {"qopenbb": [MODELING + name for name in (
 # in task 8.1 so that the method and its reading each stay within the size caps.
 # `fcf_valuation_outputs.py` is the eleventh: how the valuation's figures are stated
 # (unit, context, period and trace), extracted in task 8.1 with the same standing.
+# `anchor_file.py` is the twelfth: the parsing of an issuer's anchor file into anchor
+# rows, a support module of `issuer_annual_fcf@1` written in task 6.1 so that the
+# report checks of tasks 6.2 to 6.5 have the whole of `report_checks.py`.
 ANNUAL_FCF = [MODELING + name for name in (
     "models/issuer/annual_fcf.py", "models/issuer/annual_fcf_lines.py", "models/issuer/annual_fcf_reports.py",
-    "models/issuer/report_checks.py",
+    "models/issuer/report_checks.py", "models/issuer/anchor_file.py",
     "models/issuer/fcf_valuation.py", "models/issuer/fcf_valuation_inputs.py",
     "models/issuer/fcf_valuation_outputs.py", "models/issuer/equity_fcf_yield.py",
     "verification/issuer/annual_fcf_reference.py",

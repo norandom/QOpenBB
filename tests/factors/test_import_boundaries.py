@@ -11,7 +11,7 @@ DOMAIN_DEPENDENCIES = {
     "__future__", "abc", "bisect", "calendar", "collections", "copy", "dataclasses",
     "datetime", "decimal", "enum", "fractions", "functools", "graphlib", "hashlib", "itertools",
     "json", "math", "numbers", "operator", "polars", "pydantic", "re", "statistics",
-    "types", "typing", "uuid", "zoneinfo",
+    "tomllib", "types", "typing", "uuid", "zoneinfo",
 }
 
 
