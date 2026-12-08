@@ -1,6 +1,6 @@
 # Annual FCF design revision: net income, indirect method
 
-**Approved by the owner in conversation on 2026-12-07, with the requirements.** For requirement 4 and the parts named here it replaces the [earlier design](design.md). The owner approved tasks 4 to 10 of the [task plan](tasks.md) on 2026-12-07; tasks 11 and 12 are not authorized. Two lines were corrected when the plan was reviewed on 2026-12-07: the annual FCF outputs in section 8 name what the valuation and the yield read, and build step 6 names the test-only fixture in discovery. It covers [requirement 4](requirements.md#4-model-annual-fcf-and-interpret-yield), the reworded requirements 1.3, 1.5, 3.6 and 6.4, and the reopened [factor requirement 3](../factor-signals/requirements.md#3-company-free-cash-flow-yield). The owner's 86 decisions of 2026-12-06 and 2026-12-07 are recorded in section 10.
+**Approved by the owner in conversation on 2026-12-07, with the requirements.** For requirement 4 and the parts named here it replaces the [earlier design](design.md). The owner approved tasks 4 to 10 of the [task plan](tasks.md) on 2026-12-07; tasks 11 and 12 are not authorized. Two lines were corrected when the plan was reviewed on 2026-12-07: the annual FCF outputs in section 8 name what the valuation and the yield read, and build step 6 names the test-only fixture in discovery. It covers [requirement 4](requirements.md#4-model-annual-fcf-and-interpret-yield), the reworded requirements 1.3, 1.5, 3.6 and 6.4, and the reopened [factor requirement 3](../factor-signals/requirements.md#3-company-free-cash-flow-yield). The owner's 89 decisions of 2026-12-06 and 2026-12-07 are recorded in section 10.
 
 In brief: one method calculates annual FCF from house statement lines, for actual and projected years alike. A year is "validated" only when it ties to anchor figures typed from the issuer's own annual report; otherwise it is "calculated, not validated". One method values five projected years and a terminal value at the cost of equity, and one computes the current equity yield, each with an independent reference. Provider field mapping, the forecast driver model, peers and presentation are outside this revision. The [issuer-neutral example](annual-fcf-net-income-example.md) runs every formula.
 
@@ -168,7 +168,7 @@ Outcomes: SAP stays verified with the same value and trace, because its cash-flo
 
 ## 10. Owner decisions, 2026-12-06 and 2026-12-07
 
-The owner decided each item by menu in conversation: 1 to 36 in rounds on 2026-12-06, 37 to 68 on 2026-12-07 and 69 to 86 on 2026-12-08. Decisions 39 to 86 answer findings of the [input mapping](input-mapping.md), its reviews and the reviews of the first method task. Each entry ends with this design's one-line rationale.
+The owner decided each item by menu in conversation: 1 to 36 in rounds on 2026-12-06, 37 to 68 on 2026-12-07 and 69 to 89 on 2026-12-08. Decisions 39 to 89 answer findings of the [input mapping](input-mapping.md), its reviews and the reviews of the first method task. Each entry ends with this design's one-line rationale.
 
 1. **Validation by report anchors.** "Validated" requires the issuer's own report figures in a plain supplied file, with no receipts, hashes or review records; otherwise "calculated, not validated". Provider-to-provider comparison is outside this revision. Rationale: provider and model figures must tie to the issuer's own reports.
 2. **Report period only.** Figures carry fiscal period and report type. A current yield uses the latest report supplied, which is the latest available when the data was retrieved. Historical point-in-time yields are withheld unless the issuer report's publication date is supplied, and provider date fields are display only. Rationale: no regulator filing dates a figure.
@@ -256,6 +256,9 @@ The owner decided each item by menu in conversation: 1 to 36 in rounds on 2026-1
 84. **A share count after the observation date.** When the latest report's period end, or the balance date of a count read from it, is after the observation date, every market output is withheld with that reason. Rationale: the count could not have been known on that date; this mirrors decision 51.
 85. **Share classes follow the latest report.** The market value is withheld when another report in the table counts a class the latest does not, with the class named, and when the share-class statements are bound to another report than the latest.
 86. **Label of a closing price.** A closing price is read only from a row labelled `provider_api` or `reviewed_filing`; any other label is a fault and the market value is withheld. A zero closing price is a fault naming its class (controller ruling recorded with this decision).
+87. **No validated year without stated codes.** A year is validated only when both tie codes are stated and tied; a withheld code gives status 0 with its reason. Rationale: a validated year with no stated code cannot be read downstream.
+88. **Currencies differ is returned whenever it applies.** The yield compares the FCF currency with the currency of every closing price read, also when no market value is built.
+89. **Every design reason survives the length limit.** Where reasons are joined, carried details are shortened so that each applicable design phrase appears; the full reason stays in the parent run.
 
 ## 11. Proposed build order
 
