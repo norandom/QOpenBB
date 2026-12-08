@@ -81,6 +81,7 @@ RUNTIME_FILES = frozenset('services/data-api/' + name for name in (
     'qopenbb_data/modeling/models/issuer/equity_fcf_yield_inputs.py',
     'qopenbb_data/modeling/models/issuer/equity_fcf_yield_outputs.py',
     'qopenbb_data/modeling/models/issuer/equity_fcf_yield_numerator.py',
+    'qopenbb_data/modeling/models/issuer/annual_fcf_projection.py',
     'qopenbb_data/modeling/models/factors/__init__.py',
     'qopenbb_data/modeling/models/factors/sessions.py',
     'qopenbb_data/modeling/models/factors/method_inputs.py',
@@ -115,6 +116,8 @@ RUNTIME_FILES = frozenset('services/data-api/' + name for name in (
     'qopenbb_data/modeling/verification/issuer/fixture_sum_reference.py',
     'qopenbb_data/modeling/verification/issuer/annual_fcf_reference.py',
     'qopenbb_data/modeling/verification/issuer/annual_fcf_checks_reference.py',
+    'qopenbb_data/modeling/verification/issuer/annual_fcf_report_reference.py',
+    'qopenbb_data/modeling/verification/issuer/annual_fcf_projection_reference.py',
     'qopenbb_data/modeling/verification/issuer/fcf_valuation_reference.py',
     'qopenbb_data/modeling/verification/issuer/equity_fcf_yield_reference.py')) | frozenset({
         'contracts/widgets.json', 'contracts/apps.json',

@@ -453,8 +453,11 @@ paths = [
   "services/data-api/qopenbb_data/modeling/models/issuer/equity_fcf_yield_inputs.py",
   "services/data-api/qopenbb_data/modeling/models/issuer/equity_fcf_yield_outputs.py",
   "services/data-api/qopenbb_data/modeling/models/issuer/equity_fcf_yield_numerator.py",
+  "services/data-api/qopenbb_data/modeling/models/issuer/annual_fcf_projection.py",
   "services/data-api/qopenbb_data/modeling/verification/issuer/annual_fcf_reference.py",
   "services/data-api/qopenbb_data/modeling/verification/issuer/annual_fcf_checks_reference.py",
+  "services/data-api/qopenbb_data/modeling/verification/issuer/annual_fcf_report_reference.py",
+  "services/data-api/qopenbb_data/modeling/verification/issuer/annual_fcf_projection_reference.py",
   "services/data-api/qopenbb_data/modeling/verification/issuer/fcf_valuation_reference.py",
   "services/data-api/qopenbb_data/modeling/verification/issuer/equity_fcf_yield_reference.py",
   "services/data-api/qopenbb_data/modeling/service/issuer_bootstrap.py",
@@ -488,6 +491,8 @@ paths = [
   "tests/factors/test_report_checks_independent_recalculation.py",
   "tests/factors/test_equity_market_value_from_price_and_anchored_shares.py",
   "tests/factors/test_equity_fcf_yield_and_every_withholding_reason.py",
+  "tests/factors/test_annual_fcf_projected_years_start_from_a_validated_year.py",
+  "tests/factors/test_annual_fcf_projected_years_independent_recalculation.py",
 ]
 selectors = [
   "tests/factors/test_resolved_input_contracts.py::test_v1_snapshot_contract_is_unchanged",

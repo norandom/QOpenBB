@@ -24,14 +24,18 @@ method's result, so the reference cannot ask which report the method read. It
 applies the one-report rule of design section 2 itself (decisions 35, 54, 55
 and 58): the latest supplied report that shows the year's flows with both
 balances of its accounts and leaves no line without a row or a stated absence.
-The order of the reports is restated here from decisions 35, 55 and 58 as a
-pairwise "is later" relation and is pinned by literal tests.
+The order of the reports is restated in `annual_fcf_report_reference.py` from
+decisions 35, 55 and 58 as a pairwise "is later" relation and is pinned by
+literal tests.
 
 A year it cannot read by its own statement has no reference figure: a line
 with the wrong sign or kind, a line neither supplied nor stated absent, rows
 in two currencies, a provider lump, a cash cost under a non-cash name. Rows
 that are not the snapshot's own issuer and fiscal period give no figure either
-(decision 67): the snapshot records both in its provenance.
+(decision 67): the snapshot records both in its provenance. A projected year
+is recalculated only when `annual_fcf_projection_reference.py` lets it stand:
+the projection states its identity, its owner and its treatment of interest on
+excess cash, and year one continues a validated last actual year.
 
 The reference does not judge the following, and for each the method's
 withholding stands: the period start and the length of the year, a later full
@@ -52,13 +56,14 @@ Follows sections 2, 3 and 7 of design-annual-fcf.md and the accepted input-mappi
 
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from datetime import date, datetime
 from decimal import Context, Decimal, localcontext
 
 from ...contracts.inputs import AssumptionSet, InputSnapshot
 from ...contracts.v2.inputs import ObservationV2
 from ..reference import Reference, ReferenceCalculation
 from .annual_fcf_checks_reference import CHECK_OUTPUTS, ReportedYear, report_check_figures
+from .annual_fcf_projection_reference import projection_stands
+from .annual_fcf_report_reference import latest_complete
 
 _TABLE = "house_lines"
 _STATEMENT = "stated_absent."
@@ -119,8 +124,6 @@ _REFUSED = frozenset({
 })
 _STANDARD = frozenset(
     name for side in (*_SINGLE_ROW, *_ACCOUNTS, _NONCONTROLLING, _BORROWING) for name in side.lines) | set(_SHOWN)
-# Report types of the mapping. Interim reports of one period end have no order among themselves.
-_ANNUAL, _INTERIM = "annual", frozenset({"half_year", "quarterly"})
 _PROJECTION = "analyst_projection"
 
 
@@ -152,7 +155,8 @@ def _read(inputs: InputSnapshot, assumptions: AssumptionSet) -> _Year | None:
     supplied = {(row.entity_id, row.context.fiscal_period) for rows in reports.values() for row in _all(rows)}
     if None in own or supplied - {own}:
         return None
-    report_id = _latest_complete(reports, assumptions)
+    report_id = latest_complete(reports, lambda report_id, rows: _shows_year(rows) and _states_every_line(
+        rows, _stated_absent(assumptions, report_id)))
     if report_id is None:
         return None
     rows, absent = reports[report_id], _stated_absent(assumptions, report_id)
@@ -181,7 +185,12 @@ def _read(inputs: InputSnapshot, assumptions: AssumptionSet) -> _Year | None:
     # Net borrowing is carried as supplied; a row that cannot be read leaves only its own output empty.
     borrowing = _amount(_BORROWING, rows.get(_BORROWING.lines[0]), False)
     beside |= {name: value for name, value in ((minority, share), (_BORROWING.lines[0], borrowing)) if value is not None}
-    return _Year(amounts, balances, named_items, beside, report_id, rows, frozenset(absent))
+    year = _Year(amounts, balances, named_items, beside, report_id, rows, frozenset(absent))
+    # A projection is recalculated only when it states its identity, its owner and its treatment of
+    # interest on excess cash, and when year one continues a validated last actual year.
+    if _projected(rows) and not projection_stands(inputs, assumptions, report_id, rows, _working_capital(year, False)):
+        return None
+    return year
 
 
 def _amount(side: _Side, rows: list[ObservationV2] | None, stated_absent: bool) -> Decimal | None:
@@ -232,69 +241,6 @@ def _stated_absent(assumptions: AssumptionSet, report_id: str) -> set[str]:
         return set()
     return {item.assumption_id.removeprefix(_STATEMENT) for item in assumptions.assumptions
             if item.assumption_id.startswith(_STATEMENT) and item.value is True}
-
-
-def _latest_complete(reports: dict[str, _Rows], assumptions: AssumptionSet) -> str | None:
-    """The one report the year is read from, or none when the design gives no single report.
-
-    A report shows the year when it supplies a flow and both balances of every
-    operating account it supplies; it is complete when it also leaves no line open.
-    """
-    complete = [
-        report_id for report_id, rows in sorted(reports.items())
-        if _shows_year(rows) and _states_every_line(rows, _stated_absent(assumptions, report_id))
-    ]
-    # A row that names no report belongs to none, so no report can be said to hold the year.
-    if "" in reports or not complete:
-        return None
-    if len(complete) == 1:
-        return complete[0]
-    if any(_period_end(report_id) is None for report_id in complete):
-        return None
-    published = {report_id: _publication_date(reports[report_id]) for report_id in complete}
-    # Publication dates decide only when every complete report states one (decisions 55 and 58).
-    by_date = None not in published.values()
-    newest = [
-        report_id for report_id in complete
-        if all(_is_later(report_id, other, published if by_date else {}) for other in complete if other != report_id)
-    ]
-    # A report is the latest when it is later than every other; without one, nothing is read.
-    return newest[0] if newest else None
-
-
-def _is_later(report_id: str, other: str, published: dict[str, datetime]) -> bool:
-    """Whether a report is the later statement of the year than another (decisions 35 and 55).
-
-    The later publication date wins when both are dated and differ. Otherwise the
-    report cycle orders them: the later period end, and at one period end the
-    annual report after an interim one. Two reports the cycle cannot tell apart
-    are neither later than the other.
-    """
-    if published and published[report_id] != published[other]:
-        return published[report_id] > published[other]
-    ended, other_ended = _period_end(report_id), _period_end(other)
-    if ended is None or other_ended is None:
-        return False
-    if ended != other_ended:
-        return ended > other_ended
-    return report_id.startswith(_ANNUAL + ".") and not other.startswith(_ANNUAL + ".")
-
-
-def _publication_date(rows: _Rows) -> datetime | None:
-    """The publication date of a report, when all its rows state the same one."""
-    stated = {row.published_at for row in _all(rows)}
-    return next(iter(stated)) if len(stated) == 1 else None
-
-
-def _period_end(report_id: str) -> date | None:
-    """The period end a report identity names after its report type; none when it names neither."""
-    report_type, _, day = report_id.partition(".")
-    if report_type != _ANNUAL and report_type not in _INTERIM:
-        return None
-    try:
-        return date.fromisoformat(day)
-    except ValueError:
-        return None
 
 
 def _shows_year(rows: _Rows) -> bool:

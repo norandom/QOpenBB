@@ -40,7 +40,11 @@ An actual year also states how it ties to the anchors of its annual report: the
 residuals and tie codes of the report checks and the validation status, 1 for
 "validated" and 0 for "calculated, not validated". The checks never withhold a
 calculated figure, so a failed or unanchored year keeps its FCF. A projected
-year has no report and none of these figures.
+year has no report and none of these figures: its FCF is calculated from an
+analyst's projection and is never validated. It is withheld as a whole when
+the projection lacks its identity, its owner or its statement on interest on
+excess cash, and year one when it does not start from a validated last actual
+year; `annual_fcf_projection.py` holds these rules.
 
 Follows section 2 of design-annual-fcf.md and the accepted input-mapping.md for
 actual years and section 4 for projected years. The report checks of the same
@@ -59,10 +63,10 @@ from ...contracts.v2.inputs import InputSnapshotV2
 from ...contracts.v2.results import OutputContext
 from ..protocol_v2 import CandidateOutputV2, CandidateResultV2
 from .annual_fcf_lines import EXACT, HOUSE_LINES, LINE_RULES, OTHER_NAMED_ITEMS, Line, YearReading, read_year
+from .annual_fcf_projection import LAST_ACTUAL_YEAR, projection_faults
 from .annual_fcf_reports import ANCHORS
 from .annual_fcf_status import CHECKED, MAX_CITED, REASON_LIMIT, STATUS_RULE, checked_outputs, listed, statable
 
-LAST_ACTUAL_YEAR = "last_actual_year"
 _KEPT_APART = "Other reports' versions of the year, kept apart and never mixed into the calculation: "
 
 # The outputs that are not a supplied line repeated: (definition, unit).
@@ -151,8 +155,10 @@ class AnnualFcf:
 
     def calculate(self, inputs: InputSnapshotV2, assumptions: AssumptionSet) -> CandidateResultV2:
         reading = read_year(inputs, assumptions)
-        if reading.faults:
-            reason = listed(reading.faults)
+        # A projected year is withheld as a whole like any year that cannot be read (decision 62).
+        faults = reading.faults + projection_faults(reading, inputs, assumptions)
+        if faults:
+            reason = listed(faults)
             return CandidateResultV2(outputs=tuple(_withheld(output_id, reason) for output_id in OUTPUT_IDS))
         with localcontext(EXACT):
             figures = _figures(reading.lines)

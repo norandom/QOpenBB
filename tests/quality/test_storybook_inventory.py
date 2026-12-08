@@ -92,12 +92,17 @@ PLANNED = {"qopenbb": [MODELING + name for name in (
 # in task 9.1 so that the method stays within the size caps.
 # `equity_fcf_yield_numerator.py` is the twentieth: the reading of the yield's numerator
 # (predecessor rows, year, parent share and status), written in task 9.2.
+# Task 7 adds three: `annual_fcf_projection.py` (the rules a projected year must meet),
+# `annual_fcf_report_reference.py` (the report order, moved out of the reference) and
+# `annual_fcf_projection_reference.py` (the reference's own statement of those rules).
 ANNUAL_FCF = [MODELING + name for name in (
     "models/issuer/annual_fcf.py", "models/issuer/annual_fcf_lines.py", "models/issuer/annual_fcf_reports.py",
     "models/issuer/annual_fcf_status.py",
     "models/issuer/interim_ties.py", "verification/issuer/annual_fcf_checks_reference.py",
     "models/issuer/equity_fcf_yield_inputs.py", "models/issuer/equity_fcf_yield_outputs.py",
     "models/issuer/equity_fcf_yield_numerator.py",
+    "models/issuer/annual_fcf_projection.py", "verification/issuer/annual_fcf_report_reference.py",
+    "verification/issuer/annual_fcf_projection_reference.py",
     "models/issuer/report_checks.py", "models/issuer/report_line_checks.py", "models/issuer/report_ocf_comparison.py",
     "models/issuer/anchor_file.py",
     "models/issuer/fcf_valuation.py", "models/issuer/fcf_valuation_inputs.py",
