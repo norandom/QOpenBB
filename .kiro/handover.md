@@ -1,4 +1,77 @@
-# Handover: equity-analysis-storybook run, stopped 2026-12-06
+# Handover: equity-analysis-storybook implementation, 2026-12-08
+
+**Where it stands.** The owner approved tasks 4 to 10 of [tasks.md](specs/equity-analysis-storybook/tasks.md) on 2026-12-07, to run in one go and stop at core acceptance (task 10.2) or at any blocker or design question. Tasks 4.1 to 6.6, 8.1, 8.2, 9.1 and 9.2 are done, independently reviewed and committed on local `main`. Tasks 7 and 9.3 are implemented and in review, not committed. Tasks 10.1 and 10.2 have not started. Tasks 11 and 12 are not approved. Nothing is pushed: `origin/main` is 50020c7 and HEAD is 3fa95b8, 88 commits ahead.
+
+Read first: [tasks.md](specs/equity-analysis-storybook/tasks.md) with its "Implementation notes", section 10 of [design-annual-fcf.md](specs/equity-analysis-storybook/design-annual-fcf.md) (owner decisions 1 to 93) and [input-mapping.md](specs/equity-analysis-storybook/input-mapping.md), the accepted interface with the frozen validation status.
+
+## Working rules of this run
+
+- **Roles.** The controller (parent session) sequences tasks, edits the three shared registration files, re-runs the checks, marks tasks done and commits with explicit paths, never `git add -A`. Each task has a fresh implementer subagent, then a fresh reviewer subagent following `.agents/skills/kiro-review/SKILL.md`. A rejected task gets at most two remediation rounds; a third rejection goes to a debug subagent.
+- **Models.** The owner chose Fable subagents for implementation and review. The Fable quota ran out on 2026-12-08 and resets on 2026-12-14 at 18:00 Europe/Berlin. The session then switched to Opus 5.5 and the two running reviews were restarted on Opus. Per `.kiro/steering/delegation.md` this fallback is reported, not hidden: the reviews of tasks 7 and 9.3 are Opus reviews.
+- **Owner questions** go to the owner as a menu (AskUserQuestion), each standing on its own, with a recommended option. Answers are written into section 10 of the design as numbered decisions and committed.
+- **Commits** stay local; the owner pushes. After every commit that changes modeling source, re-adopt the v1 source pin: `python3 artifacts/equity-analysis-storybook/controller/readopt.py HEAD`, then `tests/factors/test_financial_compat_cases.py` must give 12 passed, then commit `contracts/modeling/v1/manifest.json` and `contracts/consumers/financial-modeling/provider.lock.json`. Last re-adopted at 6d3bc17.
+- **Registration.** Every new module or test file is added by the controller to `pipeline/qopenbb_ci/runtime_inputs.py`, `.kiro/modeling-impact.toml` and `tests/quality/test_storybook_inventory.py`. Until then the delivery image tests fail with "Extra items" naming the file.
+- **Worker brief.** `artifacts/equity-analysis-storybook/controller/worker-common-2026-12.md` holds the binding rules, commands and frozen interface given to every worker. Review evidence of this run (oracles, mutation logs) lies under the session scratch folder `/tmp/claude-1000/s/929400148004/scratchpad/`, which a reboot clears.
+- **Commands.** Tests: `PYTHONPATH="$PWD/services/data-api" pipeline/.venv/bin/python -m pytest -c pipeline/pyproject.toml <files> -n 4 -q`. Size and quality gate, from the repository root: `pipeline/.venv/bin/python -m qopenbb_ci.quality_cli --output <file>`. Example: `python3 -m doctest .kiro/specs/equity-analysis-storybook/annual-fcf-net-income-example.md`. Node for the full gate: `export PATH=/home/mc/.nvm/versions/node/v24.22.1/bin:$PATH`.
+- **Standing constraints.** No SEC or EDGAR source anywhere in FCF or valuation work. FCF is calculated, never taken from a provider. SAP and Apple are placeholders. COBESY documentation style. Size caps of 400 physical lines, 300 logical units per file and 50 per function. Leave the untracked `tests/providers/fixtures/fmp_batch_c/statements/` alone. Do not register methods in `service/issuer_bootstrap.py` (task 11). The official impact gate must run in a clean checkout with vendored forks before any push.
+
+## What is built
+
+| Task | Content | Commit |
+|---|---|---|
+| 4.1 to 4.3 | Module registration, capture labels, example tables and input mapping | 4ad0b80, a954aea, d02db8f |
+| 5.1 to 5.4 | Annual FCF from house lines, one report per year, adjustments, independent reference | 643e984 to 8a78831 |
+| 6.1 to 6.6 | Anchor file, line checks, operating cash flow comparison, validation status, interim ties, reference of the checks | 62ed6cb to c57c57d |
+| Decision 87 | A year is validated only with both tie codes stated and tied | b8ac8bd |
+| 8.1, 8.2 | Valuation of five projected years and terminal value, its reference | 1ac1423, fda72e9 |
+| 9.1, 9.2 | Equity market value; the yield with every withholding reason | b3168a6, 46dd03a |
+
+The example reproduces: FCF 40, 59 and 54 with status 1 in each actual year; year two without the acquisition note gives residual 12, code 2 and FCF 47; valuation 939.92; market value 760; parent share 0.95, parent FCF 51.3 and yield 6.75 percent.
+
+## Uncommitted work in the tree
+
+**Task 7, projected years.** New `models/issuer/annual_fcf_projection.py`, wiring in `annual_fcf.py`. In the reference, the report order moved to new `verification/issuer/annual_fcf_report_reference.py`, and the projection rules are restated in new `annual_fcf_projection_reference.py`. Two new test files `tests/factors/test_annual_fcf_projected_years_*.py`. Owner decisions 90 to 93 are built in. Implementer result: projected FCF 55, 58, 61, 63, 68 verifies; 2,054 tests passed; size gate clean. Registered. An Opus review is running.
+
+**Task 9.3, yield reference.** `verification/issuer/equity_fcf_yield_reference.py` (was a placeholder), new `equity_fcf_yield_market_reference.py`, new `tests/factors/test_equity_fcf_yield_independent_recalculation.py` with the two-date attribution fixture. Implementer result: 321 tests; 5,400 perturbed snapshots with no disagreement. Registered. An Opus review is running.
+
+**Follow-up to 9.2, found by the 9.3 reference.** `models/issuer/equity_fcf_yield_numerator.py` brought figures to single units at 28 digits, so a parent share of -1E-29 was stated with a yield and no "outside 0 to 1" reason. Fixed with an exact shift, plus seven tests in `test_equity_fcf_yield_and_every_withholding_reason.py`. It is part of the 9.3 review.
+
+**Shared files** `pipeline/qopenbb_ci/runtime_inputs.py`, `.kiro/modeling-impact.toml` and `tests/quality/test_storybook_inventory.py` carry the registration lines of both tasks. Commit each line with the task it registers.
+
+## Next steps, in order
+
+1. Collect the two Opus review verdicts. On approval: re-run the task's tests, the gate and the doctest, mark the task `[x]`, commit with explicit paths. On rejection: remediation, at most two rounds. Commit 9.3 together with the numerator follow-up. Re-adopt the v1 source pin once after both commits.
+2. Task 10.1: run the example through all three methods in order and test the disproof conditions. Carry forward: the valuation must withhold rows of another listing (decision 72); bind the status rule as `Rule(STATUS_RULE.rule_id, RULE_INPUTS, RULE_OUTPUTS, status_outcome)` in the lifecycle tests; check the listing of predecessor rows; the provider test varies the issuer's own provider row; use the reviewers' 10.1 handoff notes.
+3. Task 10.2: name every 6.x, 7, 8.x and 9.x test in `.kiro/breadth.toml` (none is named yet), update the inventory, run `bash pipeline/ci.sh check`.
+4. Stop for the owner's acceptance of the calculation core. Present the controller rulings and the deferred items below.
+
+## Controller rulings to put to the owner at the stop
+
+- Decision 79 (anchors labelled `issuer_report`) covers every anchors row.
+- A figure without a comparison leaves the line code null.
+- Report type travels on cited rows.
+- The status is null when its trace would cite more rows than the limit.
+- A rounding unit with a value above 1 at the anchors' scale is accepted.
+- An excess-cash note that is too long withholds the note only.
+- A cumulative interim chain may name its own latest report as the total.
+- A provider row's label is not restricted.
+- The yield outputs are named `parent_share`, `parent_fcf`, `equity_fcf_yield`; reasons, period and denominator date travel in the yield's reason and the outputs' contexts, so design section 8 should say so.
+- The status validates only as value 1 with unit `code` at scale 0.
+- Reading faults without a design phrase are passed through verbatim.
+- Other periods in the yield's table are passed over without notice.
+- The price of a class without a statement or share count is compared under decision 88.
+- A band too wide to state beside a statable unit still states a code.
+- A line code can be stated, and the year validated, while the line residual cannot be stated.
+- Task 7: a missing net borrowing keeps FCF and the valuation withholds; a faulty projected year withholds only itself; a sixth year is calculated; the account-set check compares totals only.
+- Task 6.6: the closing of 20 reference mutants rests on the reviewer's own check of each added case.
+
+**Deferred to the real placeholder case:** decision 48 (a year read from a later report's comparative columns), decision 78 (cash interest inside operating activities), and the names of named items.
+
+**Notes for task 11 (not approved):** bind the status rule at registration and test that every declared rule is bound. Task 11 must supply the latest year to the yield, which has no staleness check.
+
+---
+
+# Earlier handover: storybook run stopped 2026-12-06, kept unchanged
 
 **December 6 correction after the stop.** Start issuer valuation work at [annual FCF requirements](specs/equity-analysis-storybook/requirements.md#4-model-annual-fcf-and-interpret-yield). The owner specified three completed fiscal years, five forecast years and terminal value. The [runnable example](specs/equity-analysis-storybook/annual-fcf-example.md) illustrates one existing house formula for review. The earlier options and approvals below record the stopped run.
 
