@@ -70,6 +70,7 @@ from datetime import date, timedelta
 from ...contracts.v2.inputs import ObservationV2
 
 HOUSE_LINES = "house_lines"
+ANCHORS = "anchors"
 # The rows of one report by house line name.
 Rows = dict[str, list[ObservationV2]]
 # Report types of the mapping. An annual report closes the cycle of its period end.

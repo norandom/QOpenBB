@@ -203,7 +203,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - Caps: report checks module.
   - _Requirements: 1.3, 4.1_
 
-- [ ] 6.2 Check every supplied line against its anchor within the rounding band
+- [x] 6.2 Check every supplied line against its anchor within the rounding band
   - Classify a residual in the rounding unit u of the anchor file: at most u passes (code 0); at most 0.5 x n x u, with n counting every rounded figure of the identity including the total, is within rounding (code 1); anything larger fails (code 2). Any other code is a failed check.
   - Check each supplied line against its anchor and require the minimum anchor set of section 3 of the design. An optional line stated absent needs no anchor.
   - Done: tests cover each band at its boundary, a line altered by more than the band that can never show as tied, and a year with an incomplete anchor set reported as such.
