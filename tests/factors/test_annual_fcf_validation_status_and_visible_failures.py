@@ -684,6 +684,54 @@ def test_the_code_trace_cites_the_rounding_unit_that_was_read_and_no_unit_row_th
         assert cited == {unit.record_id}, name
 
 
+# Both codes are stated and tied, or the year is not validated (decision 87)
+
+
+def test_a_rounding_unit_too_large_to_state_withholds_both_codes_and_the_year_is_not_validated():
+    # A unit of 9E+33 millions is 9E+39 single units, which a financial decimal cannot state: every
+    # residual lies inside such a band, but neither code can be shown with the unit it was judged in.
+    run = year_run(Y1, anchors=anchors_of(Y1, rounding_unit="9E+33"))
+    assert checked(run) == (D(0), None, D(0), None, NOT_VALIDATED)
+    for name in (LINE_CODE, OCF_CODE):
+        assert "its term 'rounding_unit' of" in output_of(run, name).reason, name
+        assert "cannot be stated exactly as a financial decimal" in output_of(run, name).reason, name
+    outcome = outcome_of(run)
+    assert outcome.status == "fail"
+    assert "Output 'line_check_code' is withheld" in outcome.observed
+    assert "Output 'operating_cash_flow_code' is withheld" in outcome.observed
+    assert calculated(run) == calculated(year_run(Y1)) and values(run)["fcf"] == D(40)
+    assert {term.name for term in trace_of(run, STATUS).intermediate_values} == {"missing_anchors", "faults"}
+
+
+def test_a_comparison_code_withheld_alone_keeps_the_year_from_validating_while_the_line_code_is_stated():
+    # Derived operating cash flow of 1E-38 leaves a residual of 2 less 1E-38: inside the band and 39 digits long.
+    def restated(rows):
+        values_of = {"net_income": D("1E-38"), "noncash_deferred_tax": D(-26)}
+        return [changed(row, value=values_of[name_of(row)]) if name_of(row) in values_of else row for row in rows]
+
+    run = year_run(Y1, lines=restated(lines_of(Y1)), anchors=restated(anchors_of(Y1, reported_operating_cash_flow=5)))
+    assert values(run)["derived_operating_cash_flow"] == D("1E-38")
+    line_residual, line_code, residual, code, status = checked(run)
+    assert (line_residual, line_code, residual, code, status) == (D(0), D(0), None, None, NOT_VALIDATED)
+    assert "cannot be stated exactly as a financial decimal" in output_of(run, OCF_CODE).reason
+    assert outcome_of(run).status == "fail"
+    assert "Output 'operating_cash_flow_code' is withheld" in outcome_of(run).observed
+    assert "line_check_code" not in outcome_of(run).observed
+
+
+def test_a_line_code_withheld_alone_already_keeps_the_year_from_validating():
+    run = year_run(Y1, anchors=anchors_of(Y1, without=("capex_ppe",)))
+    assert checked(run) == (D(0), None, D(0), D(0), NOT_VALIDATED)
+
+
+@pytest.mark.parametrize("year", data.ACTUAL_YEARS, ids=lambda year: year.label)
+def test_with_both_codes_stated_and_tied_the_example_years_and_a_year_within_rounding_stay_validated(year):
+    assert checked(year_run(year)) == (D(0), D(0), D(0), D(0), VALIDATED)
+    reported = next(row.value for row in anchors_of(year) if name_of(row) == "reported_operating_cash_flow") + 2
+    assert checked(year_run(year, anchors=anchors_of(year, reported_operating_cash_flow=reported)))[2:] == (
+        D(2), D(1), VALIDATED)
+
+
 # The support module
 
 

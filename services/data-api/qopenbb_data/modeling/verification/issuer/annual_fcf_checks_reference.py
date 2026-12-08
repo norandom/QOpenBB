@@ -33,6 +33,11 @@ its kind and sign (decision 47); every supplied line ties to its anchor; and the
 comparison ties. A missing anchor needs no rule of its own: the line or the
 comparison it belongs to is then not judged and has no code.
 
+Both codes must be stated for a year to be validated (decision 87). No code is
+stated when the rounding unit in single currency units is larger than the
+result contract can state, and no comparison code when the result cannot state
+its residual. Such a year has status 0, however small the residual.
+
 The route is the reference's own. The anchors are grouped once by figure name,
 each amount is brought to single currency units before it is compared, and the
 status is one conjunction over the facts above. The module shares the snapshot
@@ -132,7 +137,11 @@ def report_check_figures(inputs: InputSnapshot, year: ReportedYear) -> dict[str,
     # Net income is a flow every year supplies: its row states the year's period, currency and scale.
     period = year.rows["net_income"][0]
     unit = _rounding_unit(anchors.get(_UNIT, []), period.context, year.report_id, recorded)
+    # A code reads the band in single currency units. A unit too large to be stated there gives no
+    # band to read, and a code without its band would be a figure nobody can check (decision 87).
     amount = None if unit is None else unit.value.scaleb(unit.context.scale)
+    if amount is not None and not _statable(amount):
+        amount = None
     lines = _lines(year, anchors)
     gaps = [line.gap.copy_abs() for line in lines if line.gap is not None]
     residuals = [line.gap.copy_abs().scaleb(-line.scale) for line in lines if line.gap is not None]
@@ -140,7 +149,13 @@ def report_check_figures(inputs: InputSnapshot, year: ReportedYear) -> dict[str,
     if amount is not None and lines and len(gaps) == len(lines):
         line_code = max(_tie_code(gap, amount, _LINE_FIGURES) for gap in gaps)
     compared = _comparison(year, anchors, period, unit)
-    comparison_code = None if compared is None or amount is None else _tie_code(compared[0], amount, compared[1])
+    residual = None if compared is None else compared[0].scaleb(-period.context.scale)
+    # The comparison is one identity: its code judges the one residual shown beside it, so a
+    # residual the result cannot state leaves the code unstated too.
+    comparison_code = None
+    if compared is not None and amount is not None and _statable(residual):
+        comparison_code = _tie_code(compared[0], amount, compared[1])
+    # Validated needs both codes stated and tied: a code that is not stated ties nothing (decision 87).
     validated = (
         year.report_id == f"annual.{recorded.get('period_end')}"
         and len(typed) == len(table)
@@ -151,10 +166,7 @@ def report_check_figures(inputs: InputSnapshot, year: ReportedYear) -> dict[str,
         and line_code in (_PASS, _WITHIN_ROUNDING)
         and comparison_code in (_PASS, _WITHIN_ROUNDING)
     )
-    figures = (
-        max(residuals, default=None), line_code,
-        None if compared is None else compared[0].scaleb(-period.context.scale), comparison_code, int(validated),
-    )
+    figures = (max(residuals, default=None), line_code, residual, comparison_code, int(validated))
     return {name: None if value is None else Decimal(value) for name, value in zip(CHECK_OUTPUTS, figures, strict=True)}
 
 

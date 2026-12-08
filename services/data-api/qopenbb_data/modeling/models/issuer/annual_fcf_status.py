@@ -12,10 +12,14 @@ turns the report checks of `report_checks.py` into five outputs of the method:
 - `validation_status`: 1 for "validated", 0 for "calculated, not validated".
 
 A year is "validated" only when the anchors of its own annual report are
-supplied and every check passes or is within rounding (decision 14). The
-status is taken from `checks_tie` alone. "Validated" says the year ties to the
-issuer's report; it does not say the arithmetic was independently recalculated,
-which is what "verified" means.
+supplied, every check passes or is within rounding (decision 14), and both tie
+codes are stated (decision 87). `checks_tie` says whether the checks hold. A
+code that holds but cannot be stated, such as one judged in a rounding unit too
+large for the result to state, is withheld with its reason, and the year is
+then "calculated, not validated": a reader never sees status 1 beside a code
+without a value. "Validated" says the year ties to the issuer's report; it does
+not say the arithmetic was independently recalculated, which is what "verified"
+means.
 
 The report checks never withhold a calculated figure. A failed or unanchored
 year keeps its FCF, and each residual that could be computed stays shown. A
@@ -33,7 +37,7 @@ the status from the codes.
 
 Why a year is not validated is the text of one check outcome of warning
 severity, `STATUS_RULE`, so that FCF stays visible: every fault, every missing
-anchor, every line that fails and the comparison. The trace of
+anchor, every line that fails, the comparison and a code that is withheld. The trace of
 `line_check_residual` holds the residual of each checked figure, and the trace
 of the comparison its terms. Each figure cites the supplied rows and the anchor
 rows it rests on. Those rows name the report and its type and carry the
@@ -44,7 +48,7 @@ Follows section 3 of design-annual-fcf.md and the accepted input-mapping.md
 ("Validation status and tie codes", "Where the detail of the checks travels").
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from typing import Any
 
@@ -140,9 +144,9 @@ def checked_outputs(reading: YearReading, inputs: InputSnapshotV2, assumptions: 
     outputs: dict[str, CandidateOutputV2] = {}
     trace: list[TraceEntry] = []
     for figure in _figures(checks, comparison, reading, inputs):
-        reason = figure.reason or _untraceable(figure)
-        if reason is not None:
-            outputs[figure.output_id] = CandidateOutputV2(output_id=figure.output_id, value=None, reason=reason, context=None)
+        if figure.reason is not None:
+            outputs[figure.output_id] = CandidateOutputV2(output_id=figure.output_id, value=None, reason=figure.reason,
+                                                          context=None)
             continue
         context = code if figure.output_id in _CODES else money
         outputs[figure.output_id] = CandidateOutputV2(output_id=figure.output_id, value=figure.value, context=context)
@@ -165,12 +169,17 @@ def status_outcome(context: Any) -> CheckOutcome:
     stated = {item.output_id: item.value for item in context.candidate.outputs}
     checks = check_lines(reading, inputs, assumptions)
     comparison = compare_operating_cash_flow(stated.get(DERIVED_OPERATING_CASH_FLOW), reading, inputs, assumptions)
-    if checks_tie(checks, comparison):
+    figures = {figure.output_id: figure for figure in _figures(checks, comparison, reading, inputs)}
+    # The status figure holds what the year is, also when its own trace is too long to state it.
+    if figures[STATUS].value == VALIDATED:
         observed = (f"The {len(checks.lines)} supplied figures and the operating cash flow comparison tie to the "
                     f"anchors of report {checks.report_id}")
         return CheckOutcome(**scope, status="pass", observed=observed, expected=_EXPECTED)
-    return CheckOutcome(**scope, status="fail", observed=listed(_reasons(checks, comparison)), expected=_EXPECTED,
-                        explanation=_NOT_VALIDATED)
+    reasons = _reasons(checks, comparison)
+    if checks_tie(checks, comparison):
+        # The checks hold and a code cannot be stated: the year is not validated on a code nobody can read.
+        reasons = tuple(figures[name].reason for name in (LINE_CODE, OCF_CODE) if figures[name].reason)
+    return CheckOutcome(**scope, status="fail", observed=listed(reasons), expected=_EXPECTED, explanation=_NOT_VALIDATED)
 
 
 def _is_projected(reading: YearReading, inputs: InputSnapshotV2) -> bool:
@@ -209,7 +218,11 @@ def _reasons(checks: AnchorChecks, comparison: OcfComparison) -> tuple[str, ...]
 
 def _figures(checks: AnchorChecks, comparison: OcfComparison, reading: YearReading,
              inputs: InputSnapshotV2) -> tuple[_Figure, ...]:
-    """The five figures of the year's report checks, in the order of `CHECKED`."""
+    """The five figures of the year's report checks, in the order of `CHECKED`.
+
+    A figure that cannot be stated or traced in full carries the reason and is withheld by
+    the caller. The status is 1 only when the checks tie and both codes are stated (decision 87).
+    """
     anchors = {row.record_id: row for table in inputs.tables if table.table_id == ANCHORS for row in table.rows}
     unit: tuple[_Value, ...] = ()
     unit_rows: tuple[str, ...] = ()
@@ -219,19 +232,26 @@ def _figures(checks: AnchorChecks, comparison: OcfComparison, reading: YearReadi
         unit_rows = tuple(record_id for record_id, row in sorted(anchors.items())
                           if row.metric_id == f"{ROUNDING_UNIT}@{checks.report_id}" and row.capture == "issuer_report"
                           and row.entity_id == dict(inputs.provenance.query).get("entity_id"))
-    lines = _line_figures(checks, unit, unit_rows)
-    compared = _comparison_figures(comparison, reading, {key: row.context.scale for key, row in anchors.items()},
-                                   unit, unit_rows)
+    scales = {key: row.context.scale for key, row in anchors.items()}
+    lines = _stated(_line_figures(checks, unit, unit_rows))
+    compared = _stated(_comparison_figures(comparison, reading, scales, unit, unit_rows))
     codes = tuple((figure.output_id, figure.value, "code", 0) for figure in (lines[1], compared[1])
-                  if figure.value is not None)
+                  if figure.value is not None and figure.reason is None)
+    validated = checks_tie(checks, comparison) and len(codes) == 2
     counts = (("missing_anchors", Decimal(len(checks.missing)), "count", 0),
               ("faults", Decimal(len(checks.faults)), "count", 0))
     status = _Figure(
-        STATUS, VALIDATED if checks_tie(checks, comparison) else NOT_VALIDATED, None,
-        "1 (validated) when the anchors of the year's own annual report are supplied and every line check and the "
-        "operating cash flow comparison passes or is within rounding; otherwise 0 (calculated, not validated)",
+        STATUS, VALIDATED if validated else NOT_VALIDATED, None,
+        "1 (validated) when the anchors of the year's own annual report are supplied, every line check and the "
+        "operating cash flow comparison passes or is within rounding and both codes are stated; otherwise 0 "
+        "(calculated, not validated)",
         (), (*codes, *counts), tuple(dict.fromkeys((*lines[1].record_ids, *compared[1].record_ids))))
-    return (*lines, *compared, status)
+    return (*lines, *compared, *_stated((status,)))
+
+
+def _stated(figures: tuple[_Figure, ...]) -> tuple[_Figure, ...]:
+    """The figures, each with the reason it is not shown when it cannot be stated exactly or traced in full."""
+    return tuple(figure if figure.reason else replace(figure, reason=_untraceable(figure)) for figure in figures)
 
 
 def _line_figures(checks: AnchorChecks, unit: tuple[_Value, ...], unit_rows: tuple[str, ...]) -> tuple[_Figure, _Figure]:

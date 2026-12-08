@@ -393,6 +393,18 @@ MORE_FLIPS = {
 FLIPS |= MORE_FLIPS
 
 
+def _in_units_of(unit, **printed):
+    """Year one's anchors rounded to `unit` millions, with the named figures printed as given."""
+    return {"anchors": [changed(row, value=D(unit)) if name_of(row) == UNIT else row for row in anchors_of(Y1, **printed)]}
+
+
+# Decision 87: a code that cannot be stated validates nothing, however small the residual behind it.
+FLIPS |= {
+    # 9E+33 millions are 9E+39 single currency units, a larger amount than the result can state.
+    "a rounding unit too large for the result to state": (lambda: _in_units_of("9E+33"), (D(0), None, D(0), None)),
+}
+
+
 def test_the_year_of_every_flip_is_validated_before_the_flip():
     assert agreed(Y1) == agreed(Y2) == TIED
     assert agreed(Y1, **_shown_case(2)) == TIED
@@ -407,6 +419,26 @@ def test_each_condition_of_the_status_flipped_singly_gives_status_zero_in_both_r
     # The reference states the status on its own, and the lifecycle verifies the method's.
     assert recalculated(year, **case)[4] == D(0)
     assert statuses(checks_run(year, **case))[STATUS] == "verified"
+
+
+def test_a_year_is_validated_only_with_both_codes_stated_and_tied():
+    # 1E+31 millions are 1E+37 single currency units, the largest power of ten the result states: both
+    # codes are stated and tied. One power more and neither code is stated, so the year is not validated.
+    assert agreed(Y1, **_in_units_of("1E+31")) == TIED
+    assert recalculated(Y1, **_in_units_of("1E+32")) == (D(0), None, D(0), None, D(0))
+    assert agreed(Y1, **_in_units_of("1E+32")) == (D(0), None, D(0), None, D(0))
+
+
+def test_a_comparison_residual_the_result_cannot_state_leaves_no_code_and_no_validated_year():
+    # A unit of ten billion millions covers a residual of 80, which is stated: code 0 and a validated year.
+    assert agreed(Y1, **_in_units_of("1E+10", **{REPORTED: 0})) == (D(0), D(0), D(-80), D(0), D(1))
+    # 1E-38 less 80 has 40 digits. The unit would cover it as well, but the result cannot state it.
+    case = _in_units_of("1E+10", **{REPORTED: "1E-38"})
+    assert recalculated(Y1, **case) == (D(0), D(0), D("-79.99999999999999999999999999999999999999"), None, D(0))
+    run = checks_run(Y1, **case)
+    assert checked(run) == (D(0), D(0), None, None, D(0))
+    assert [statuses(run)[name] for name in CHECKED] == ["verified", "verified", "withheld", "withheld", "verified"]
+    assert [evidence_of(run, name).status for name in (OCF_RESIDUAL, OCF_CODE)] == ["unavailable", "unavailable"]
 
 
 def test_another_report_s_version_of_the_year_changes_no_check_while_the_annual_report_is_read():
@@ -709,7 +741,7 @@ PERTURBATIONS = (
     lambda case, rng: setattr(case, "anchors", [rescaled(row, 3) for row in case.anchors]),
     lambda case, rng: setattr(case, "lines", [rescaled(row, rng.choice((0, 3))) for row in case.lines]),
     lambda case, rng: setattr(case, "anchors", [
-        changed(row, value=D(rng.choice(("0.5", "2", "10", "0", "-1")))) if name_of(row) == UNIT else row
+        changed(row, value=D(rng.choice(("0.5", "2", "10", "0", "-1", "9E+33", "1E+10")))) if name_of(row) == UNIT else row
         for row in case.anchors]),
     lambda case, rng: case.swap(case.anchors, lambda row: changed(row, context={"basis": rng.choice(KINDS)})),
     lambda case, rng: case.swap(case.anchors, lambda row: changed(row, context={"fiscal_period": "FY2020"})),
