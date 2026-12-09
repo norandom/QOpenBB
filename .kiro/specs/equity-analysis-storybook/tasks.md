@@ -292,7 +292,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - _Boundary: yield reference, plus the yield's input reading for owner decision 97_
   - _Requirements: 4.3, 4.4, 6.5_
 
-- [ ] 10. Accept the calculation core on supplied tables
+- [x] 10. Accept the calculation core on supplied tables
 - [x] 10.1 Run the example through all three methods and test the disproof conditions
   - Owner decision 72: the valuation withholds every output when its year tables are not the snapshot's own listing; build and test it here with the listing checks.
   - Owner decisions 94 and 95: assert that the five projected years share one assumption set whose effective date is the valuation date, and that the year opening on it carried both predecessor rows; build the listing check of `last_actual_year` rows beside the valuation's, so that year one is withheld for a predecessor row of another listing.
@@ -303,7 +303,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - _Depends: 6.6, 7, 8.2, 9.3_
   - _Requirements: 4.4, 6.4, 6.5_
 
-- [ ] 10.2 Close the calculation core
+- [x] 10.2 Close the calculation core
   - Record the executed tests in the breadth map and move the three method identities from planned to the status the evidence supports. Update the inventory and the modeling impact map for any file extracted since task 4.1, and audit the shared modules against the caps.
   - Run the full portable gate once and confirm the 14 adopted v1 payload documents are byte-identical.
   - Done: the gate passes; the impact selection reports no unmapped path; the owner receives the acceptance record for the calculation core. Task 11 starts only after the owner accepts the core.

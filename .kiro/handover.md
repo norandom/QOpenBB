@@ -1,4 +1,59 @@
+# Handover: the calculation core is closed on supplied tables, 2026-12-09
+
+**Where it stands.** Tasks 4 to 10 of [tasks.md](specs/equity-analysis-storybook/tasks.md) are done: implemented, independently reviewed, verified by the controller on the tree and in a clean worktree at each commit, and committed on local `main`. The [acceptance record](specs/equity-analysis-storybook/acceptance-calculation-core.md) is written for the owner, whose acceptance of the calculation core is pending. Tasks 11 and 12 are not approved. Nothing is pushed: `origin/main` is 50020c7.
+
+Read first: the [acceptance record](specs/equity-analysis-storybook/acceptance-calculation-core.md) (the claims and what would disprove them, the evidence, the validation report, the items that wait for the owner), then [tasks.md](specs/equity-analysis-storybook/tasks.md) with its "Implementation notes", section 10 of [design-annual-fcf.md](specs/equity-analysis-storybook/design-annual-fcf.md) (owner decisions 1 to 104) and [input-mapping.md](specs/equity-analysis-storybook/input-mapping.md).
+
+## Commits since the handover of 2026-12-08
+
+| Commit | Content |
+| --- | --- |
+| 4ff84d8 | Owner decisions 94 to 101 on the reviews of tasks 7 and 9.3 |
+| 075db55 | Task 7, projected years, after one remediation round |
+| e29152f | Owner decisions 102 and 103 |
+| 676d59c | Task 9.3, the yield's reference and the attribution fixture, with decision 97, after one remediation round |
+| 149cbb7 | v1 source pin re-adopted after tasks 7 and 9.3 |
+| 57cd4ac | Owner decision 104; the mapping states decisions 72, 94 and 95; plan notes |
+| 6f5f808 | Task 10.1: the chain, the disproof conditions, decisions 72 and 95 |
+| 668ed3f | v1 source pin re-adopted after task 10.1 |
+| 3bc10c2 | Task 10.2: breadth map, quality test, spec.json, docs, the acceptance record |
+| follow-up of 3bc10c2 | Task 10.2: the gate's numbers in the acceptance record, task 10 checked, this handover |
+
+## Evidence at the slice close
+
+- **Official modeling impact gate** from 50020c7 at 3bc10c2, in a clean checkout with the vendored forks: passed. 46 changed identities, 156 selectors, 302 test nodes passed, no unmapped path, consumer compatibility compatible with no findings. Report: `artifacts/equity-analysis-storybook/run-2026-12/scratch-evidence/impact-50020c7-at-3bc10c2.json`.
+- **Full portable gate** `bash pipeline/ci.sh check` at 3bc10c2: exit 0, 5201 passed, 13 skipped, 1 deselected (the live check), in 10 minutes 42 seconds. The 13 skips are delivery checks: 11 for Windows-only behavior, one that needs a loaded Modeling image and two POSIX removal checks..
+- **Storybook test files** with the task 10.1 files: 3069 passed, 2 skipped, on the tree and in a clean worktree at 6f5f808.
+- **Consumer compatibility cases**: 12 passed at each pin.
+
+## What the owner still decides
+
+Section 7 of the acceptance record lists the items with their evidence. Four are questions: the second sentence of requirement 2.2 and the driver clauses of 3.2 have no task and are not on the plan's awaiting-design list; three `_Requirements:` lines cite sections their tests touch only nominally; design section 8's yield outputs differ from the built descriptor; and the controller rulings are to be confirmed. The rest are notes for later tasks.
+
+## Working rules of this run
+
+- **Roles.** As before: the controller sequences the tasks, edits the three shared registration files, the mapping and the plan, runs the checks, marks tasks done and commits with explicit paths, never `git add -A`. Each task has a fresh implementer subagent and then a fresh reviewer subagent (`.agents/skills/kiro-review/SKILL.md`); a rejected task gets at most two remediation rounds. A reviewer's own verified suggestions may be applied verbatim by the implementer without a second review; the controller's run then covers the final state.
+- **Models.** Since 2026-12-08 the controller runs in OpenCode. Fable and Opus 5.5 are not available there. By the owner's menu choice every implementer and reviewer is a GLM-5.4 subagent at max effort (`zai-coding-plan/glm-5.4#max`) in a fresh context. Independence rests on that fresh context; say so whenever the reviews are reported.
+- **Node first.** Run `export PATH=/home/mc/.nvm/versions/node/v24.22.1/bin:$PATH` in every shell that runs a test or a gate. The shell's default is v26.13.1, and without the pinned one 21 tests in `tests/quality` fail with "TypeScript parser requires pinned Node 24.22.1 on PATH".
+- **Commands.** Tests: `PYTHONPATH="$PWD/services/data-api" pipeline/.venv/bin/python -m pytest -c pipeline/pyproject.toml <files> -n 2 -q`. The configuration caps xdist at two workers, so `-n 4` is two. Set `PYTHONDONTWRITEBYTECODE=1` and add `-p no:cacheprovider` when more than one agent shares the checkout. Quality gate: `PYTHONPATH="$PWD/pipeline:$PWD" pipeline/.venv/bin/python -m qopenbb_ci.quality_cli --output <file>`. Example: `python3 -m doctest .kiro/specs/equity-analysis-storybook/annual-fcf-net-income-example.md`. Full portable gate: `bash pipeline/ci.sh check`. `tests/quality` is not part of `ci.sh check`; run it with the task's list.
+- **Proving a commit.** A detached worktree of the commit, the task's test list run there with the main checkout's virtualenv and `PYTHONPATH="$PWD/services/data-api:$PWD/pipeline:$PWD"`, then the quality gate with links to the main checkout's `vendor/` and `verification/node_modules` (the ignore rules match directories, not symlinks; a link for `verification/node_modules` shows as untracked, which only the impact gate minds). Scripts: `artifacts/equity-analysis-storybook/controller/verify_commit2.sh` and `gate_commit.sh`.
+- **The official impact gate.** `pipeline/ci.sh modeling-impact 50020c7 <output>` needs three things. (1) `git status --porcelain --untracked-files=normal` empty: the main checkout is not clean while `tests/providers/fixtures/fmp_batch_c/statements/` is untracked (leave that directory alone), so run the gate in a detached worktree. (2) The two forks under `vendor/` as real checkouts at their pinned revisions with their locked origin URLs: a symlink is refused with "source root must be the checkout root". Clone them locally from the existing forks with `git clone --shared --no-checkout`, restore the origin URL and check out the pinned revision, and link the workspace fork's `backend-api/backend/.venv` and `terminalpro/node_modules`, which one selected test needs. (3) `qopenbb_ci` imported from the worktree, because the tool derives the repository root from its own module path. Script: `artifacts/equity-analysis-storybook/controller/impact_official.sh`.
+- **The v1 source pin.** After every commit that changes modeling source: `python3 artifacts/equity-analysis-storybook/controller/readopt.py HEAD`, then `tests/factors/test_financial_compat_cases.py` must give 12 passed, then commit `contracts/modeling/v1/manifest.json` and `contracts/consumers/financial-modeling/provider.lock.json` with explicit paths. With uncommitted modeling changes in the tree the re-adoption cannot be validated.
+- **Reports.** One file per subagent under `artifacts/equity-analysis-storybook/run-2026-12/reports/` (start at `INDEX.md`); evidence copies under `run-2026-12/scratch-evidence/` (`t7r1`, `rev7r1`, `t93r1`, `rev93r1`, `validate1`, `t101`, `rev101`, the impact report). Both are git-ignored.
+- **Standing constraints.** Unchanged: no SEC or EDGAR source in FCF or valuation work; synthetic inputs only; COBESY documentation; size caps of 400 physical lines, 300 logical units and 50 per function; nothing registered in `service/issuer_bootstrap.py` before task 11 is approved.
+
+## Next steps, after the owner's decision
+
+1. The owner accepts the calculation core, or names conditions, and answers the items of section 7 of the acceptance record. Record each answer as a numbered decision in section 10 of the design and commit it.
+2. Task 11 only after that approval. Its first decision is the chain design point of task 11.2: a planner that names only the outputs a saved run states, or nullable year tables, which is a mapping change. The review of task 10.1 (`run-2026-12/reports/2026-12-08T2048-review-10.1-oc-da8be367.md`) holds eleven notes on the chain's use of the resolver. Task 11 also binds the status rule at registration and supplies the latest year to the yield, which has no staleness check.
+3. Task 12 removes the SEC sources from FCF work. Its zero-hit search must allow the spelling list that decision 70's own heuristic keeps in `anchor_file.py` and its refusal tests.
+4. Before any push: the official impact gate in a clean checkout (it passed at 3bc10c2), the full portable gate, and the v1 source pin at the final commit. The owner pushes.
+
+---
+
 # Handover: equity-analysis-storybook implementation, 2026-12-08
+
+**Superseded on 2026-12-09 by the handover above. Kept unchanged below as the record of that day:** its statements about tasks 7 and 9.3 being uncommitted and rejected, the v1 pin at 6d3bc17 and decisions 1 to 93 no longer hold.
 
 **Where it stands.** The owner approved tasks 4 to 10 of [tasks.md](specs/equity-analysis-storybook/tasks.md) on 2026-12-07, to run in one go and stop at core acceptance (task 10.2) or at any blocker or design question. Tasks 4.1 to 6.6, 8.1, 8.2, 9.1 and 9.2 are done, independently reviewed and committed on local `main`. Tasks 7 and 9.3 are implemented, not committed, and both were REJECTED in their first independent review on 2026-12-08; each needs one remediation round. Tasks 10.1 and 10.2 have not started. Tasks 11 and 12 are not approved. Nothing is pushed: `origin/main` is 50020c7 and HEAD carries the handover commits on top of 3fa95b8.
 

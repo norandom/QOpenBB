@@ -55,7 +55,7 @@ Year two without its acquisition note gives a residual of 12, code 2 and FCF 47 
 | 57cd4ac | Owner decision 104, the mapping's statements of decisions 72, 94 and 95, plan notes |
 | 6f5f808 | Task 10.1: the chain, the disproof conditions, decisions 72 and 95 |
 | 668ed3f | v1 source pin re-adopted after task 10.1 |
-| SLICE_CLOSE_COMMITS | Task 10.2: breadth map, inventory, this record, documentation |
+| 3bc10c2 and its follow-up | Task 10.2: breadth map, quality test, spec.json, documentation, this record; the follow-up adds the gate's numbers, checks task 10 and writes the handover |
 
 ### 3.2 Independent reviews
 
@@ -83,8 +83,8 @@ All with Node 24.22.1 on PATH and pytest capped at two workers.
 | All of `tests/factors` at 149cbb7 (tasks 4 to 9.3) | 4097 passed in 4 minutes 28 seconds |
 | The 12 consumer compatibility cases at each pin | 12 passed |
 | The adopted v1 payload documents | Byte-identical to their state at 50020c7 (`test_v2_path_disproof_conditions.py`); none of the 53 pinned v1 files changed |
-| The portable gate `bash pipeline/ci.sh check` at the slice close | PORTABLE_GATE_RESULT |
-| The impact selection from 50020c7 | IMPACT_RESULT |
+| The portable gate `bash pipeline/ci.sh check` at 3bc10c2 | Exit 0: 5201 passed, 13 skipped, 1 deselected in 10 minutes 42 seconds, serially. The 13 skips are delivery checks: 11 for Windows-only behavior, one that needs a loaded Modeling image and two POSIX removal checks. The deselected test is the live check. None is in the storybook's tests |
+| The official modeling impact gate from 50020c7 at 3bc10c2, in a clean checkout with the vendored forks | Passed: 46 changed identities, 156 selectors, 302 test nodes passed, no unmapped path, consumer compatibility compatible with no findings |
 
 ### 3.4 Size audit of the shared modules
 
@@ -112,7 +112,7 @@ Tasks 4 to 10.1, validated together at the slice close (the `kiro-validate-impl`
 
 - DECISION: GO for the calculation core on supplied tables. Runtime liveness is MANUAL_REQUIRED until task 11.
 - MECHANICAL_RESULTS:
-  - Tests: PASS (`bash pipeline/ci.sh check`, exit GATE_EXIT; GATE_COUNTS)
+  - Tests: PASS. The full portable gate `bash pipeline/ci.sh check` at 3bc10c2 exited 0 with 5201 passed, 13 skipped and 1 deselected. The official modeling impact gate from 50020c7 passed in a clean checkout with the vendored forks: no unmapped path, 302 of 302 selected test nodes passed. `tests/quality`, which the portable gate does not include, gave 245 passed and 1 skipped together with the impact map and adoption tests. The skips are delivery checks for Windows-only behavior, a loaded Modeling image and two POSIX removal checks; none is in the storybook's tests.
   - TBD/TODO grep: CLEAN (0 matches for TBD, TODO, FIXME and HACK in the storybook's files; the 58 matches of XXX are the ISO 4217 test currency code and one local variable)
   - Secrets grep: CLEAN (0 matches)
   - Smoke boot: MANUAL_REQUIRED. This slice has no runtime surface by design: the three methods are not registered on any route (task 11, not approved), so no listener can call them. The nearest check, the staged-module import test of the portable gate, passes.
