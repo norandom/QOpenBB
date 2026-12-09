@@ -227,13 +227,16 @@ def test_planned_storybook_capabilities_claim_no_executed_test():
             assert item["test_paths"] == [], item["id"]
 
 
-def test_annual_fcf_capability_plans_three_methods_and_keeps_the_legacy_yield_apart():
+def test_annual_fcf_capability_names_three_methods_and_keeps_the_legacy_yield_apart():
     # The v1 yield was accepted under its own method identity. Its evidence must
-    # not read as verification of the annual FCF methods, which have no test yet.
+    # not read as verification of the annual FCF methods. Task 10.2 recorded those
+    # methods as executed on supplied tables only, so the capability is partial.
     capability = next(item for item in storybook_capabilities()
                       if item["id"] == "equity-storybook-fcf-yield")
-    assert capability["status"] == "planned" and capability["test_paths"] == []
+    assert capability["status"] == "partial" and capability["test_paths"]
     for method in ANNUAL_FCF_METHODS:
         assert sum(method in check for check in capability["planned_checks"]) == 1, method
+    assert "tests/factors/test_the_example_through_the_three_methods.py" in capability["test_paths"]
+    assert "tests/factors/test_the_disproof_conditions_of_the_calculation_core.py" in capability["test_paths"]
     legacy = [entry for entry in capability["evidence"] if "issuer_fcf_yield@1" in entry]
     assert legacy and all("legacy factor" in entry.lower() for entry in legacy)

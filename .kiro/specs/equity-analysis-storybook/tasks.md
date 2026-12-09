@@ -136,7 +136,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - _Depends: 2.6, 3.3, 3.4_
   - _Requirements: 6.5_
 
-- [ ] 4. Foundation for the annual FCF revision
+- [x] 4. Foundation for the annual FCF revision
 - [x] 4.1 Register the annual FCF modules and their planned checks
   - Create the seven new modules of the design (three methods, the report checks and three references) as files that hold only their purpose statement, and add them to the packaged runtime file list, so that the image tests pass from the first lane task on and no lane edits that list. The controller re-adopts the v1 source pin once after this task.
   - Add the modules and the issuer anchor folder to the maintained inventory with this specification as owner, and record the anchor files and tests as documented exclusions. Add rows for the new paths to the modeling impact map.
@@ -161,7 +161,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - Caps: tests only; production caps do not apply.
   - _Requirements: 4.1, 1.3_
 
-- [ ] 5. Annual FCF from house statement lines
+- [x] 5. Annual FCF from house statement lines
 - [x] 5.1 Read one year's house-line table and state the method's inputs
   - Declare the method identity `issuer_annual_fcf@1` with its grain (one actual or projected year), input tables, house line names and units, as section 2 and section 8 of the design list them.
   - Each row declares whether it is a balance, a flow or an expense and its printed sign; convert it once to cash effect. A sign that contradicts the declared kind withholds FCF and is never flipped. Rows of one year that differ in currency or scale withhold FCF.
@@ -195,7 +195,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - Caps: annual FCF reference module.
   - _Requirements: 4.4, 6.5_
 
-- [ ] 6. Report checks inside the annual FCF method
+- [x] 6. Report checks inside the annual FCF method
 - [x] 6.1 Parse an issuer's anchor file
   - Read the plain anchor file of one issuer and fiscal year in the design's format: the rounding unit, and per figure the house line name, value as printed, unit, report, page and an optional publication date. Refuse a malformed file, a duplicate figure, a monetary figure whose unit differs from the rounding unit's currency and scale, and any receipt, hash or review field.
   - The parser also reads the shares outstanding per share class, a count that is not a monetary figure and names its class in the figure. Its output becomes the anchor rows of the mapping of task 4.3; the references read those rows and never import the parser. Task 9.1 uses the share counts read-only. The synthetic anchor files of the example come from task 4.3. No file for a real issuer is added.
@@ -245,7 +245,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - Caps: annual FCF method module and annual FCF reference module.
   - _Requirements: 4.1, 3.2_
 
-- [ ] 8. Valuation at the cost of equity
+- [x] 8. Valuation at the cost of equity
 - [x] 8.1 (P) Value five projected years and the terminal value
   - Declare `issuer_fcf_valuation@1` at scenario grain, with one input table per forecast year, because two forecast results of one output in one table share the table key. It reads the five projected annual FCF results with their net borrowing and closing operating working capital, as task 5.3 froze them, and the supplied cost of equity, growth, leverage policy, excess cash and claims, each with its owner. No input has a built-in default.
   - Equity cash flow is FCF plus net borrowing, treated as paid out in full each year and discounted end of year from the last completed fiscal year end. Every cash flow carries a basis tag; a basis and rate that do not match are refused.
