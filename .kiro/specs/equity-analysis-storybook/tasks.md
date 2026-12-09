@@ -88,7 +88,8 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - Create the gate once at application start and inject it into the v1 and v2 executors.
   - Done: while a v2 child runs, a v1 evaluation receives the installed capacity refusal, and the reverse; after the child ends the next request is admitted.
   - Caps: the execution and orchestrator files as whole files.
-  - _Requirements: 6.6_
+  - Owner decision 108 (2026-12-09): this line named 6.6, which the task's tests touch only as the capacity gate; 6.6 stays planned and gets its tests with the presentation design.
+  - _Requirements: none claimed_
 
 - [x] 2.5 Mount the v2 registry, discovery and run reader
   - A separate v2 method registry holding one clearly labelled test-only method, a second application mounted beside v1, signed v2 discovery and an owner-checked v2 run reader. The v1 registration list is not edited.
@@ -127,7 +128,8 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - Bind the installed yield method in the v2 registry. For a method declaring snapshot version "1", emit the slice as a v1 snapshot with origin `service_acquired` and the bundle's acquisition identity, and publish an ordinary v1 run.
   - Done: a synthetic bundle yields a verified `fcf_yield` under the identity `issuer_fcf_yield@1`, readable at the v1 run reader and by the saved-output widget contract; quarter rows in the bundle do not reach the slice.
   - Caps: v2 orchestrator and resolver.
-  - _Requirements: 4.1, 4.5_
+  - Owner decision 108 (2026-12-09): this line named 4.1 and 4.5, but the task runs the legacy `issuer_fcf_yield@1`, a separate method identity. For the three new methods, 4.1 is covered by tasks 4 to 7 and 4.5 by tasks 9.1 to 10.1.
+  - _Requirements: none claimed_
 
 - [x] 3.5 Prove the three disproof conditions of the v2 path
   - One integration check covering: the adopted v1 bundle is byte-identical; no caller-supplied number enters a chain as a service result; the installed rule and reference helpers process a v2 snapshot without edits to v1 types.
@@ -208,7 +210,8 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - Check each supplied line against its anchor and require the minimum anchor set of section 3 of the design. An optional line stated absent needs no anchor.
   - Done: tests cover each band at its boundary, a line altered by more than the band that can never show as tied, and a year with an incomplete anchor set reported as such.
   - Caps: report checks module.
-  - _Requirements: 2.5, 4.4_
+  - Owner decision 108 (2026-12-09): this line also named 4.4, which the file tests neither by an identifier swap nor by recalculation; 4.4 is covered by tasks 5.4, 6.6, 9.2, 9.3 and 10.1.
+  - _Requirements: 2.5_
 
 - [x] 6.3 Compare derived with reported operating cash flow
   - Add the named items from the report before the comparison is judged: the finance cost the issuer adds back, dividends received that the issuer classifies in investing, and current tax expense less income taxes paid. They never change FCF.
@@ -361,7 +364,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
 
 - **Real placeholder issuer (design build step 8, requirement 6.4).** It follows the later acquisition revision, which maps provider fields to house lines, and needs the owner's choice of issuer and anchor files typed from that issuer's reports. It has no task here.
 - **Deferred by the approved first-delivery scope.** The populated historical yield series in 4.2 and the forecast yield have no task; each real historical point is withheld with its reason. The attribution in 4.3 is verified on the fixture of task 9.3, and the interim trailing period in 4.5 on the pair of task 6.5.
-- **Requirements awaiting their own design revision.** The annual FCF design covers requirement 4 and the parts of 1.2, 1.3, 1.5, 2.2, 2.5, 3.2, 3.6, 5.7, 6.4 and 6.5 named in the tasks. Requirements 1.1, 1.4, 2.1, 2.3, 2.4, 3.1, 3.3, 3.4, 3.5, 5.1 to 5.6, 6.1 to 6.3 and 6.6 belong to the acquisition, balance-sheet, driver-model, peer and presentation designs, which are reopened with the [earlier design](design.md). Tasks 1 to 3 cover their foundations only. They get tasks when their design is approved.
+- **Requirements awaiting their own design revision.** The annual FCF design covers requirement 4 and the parts of 1.2, 1.3, 1.5, 2.2, 2.5, 3.2, 3.6, 5.7, 6.4 and 6.5 named in the tasks. Requirements 1.1, 1.4, 2.1, 2.3, 2.4, 3.1, 3.3, 3.4, 3.5, 5.1 to 5.6, 6.1 to 6.3 and 6.6 belong to the acquisition, balance-sheet, driver-model, peer and presentation designs, which are reopened with the [earlier design](design.md). Tasks 1 to 3 cover their foundations only. They get tasks when their design is approved. Owner decisions 106 and 107 of 2026-12-09 add two parts that tasks named without covering them: the second sentence of 2.2, a reconciliation from opening cash through investing, financing and exchange effects to closing cash, and restricted cash, awaits the balance-sheet design; and the driver clauses of 3.2 (sales growth to revenue, cost to margin and collections to balances) await the driver-model design. Tasks 5.3, 6.3 and 7 cover the rest of those two sections only.
 - **Design errata recorded with this plan.** Two lines of the design were corrected when the plan was reviewed: the annual FCF outputs in section 8 now name closing operating working capital, net borrowing and the profit attributable to noncontrolling interests, which the valuation and the yield read; and build step 6 says v2 discovery lists the three identities beside the labelled test-only fixture.
 - **Committed evidence machinery.** What happens to the receipts, review records and the v1 yield from a bundle slice is the owner's decision after task 10 (decision 11).
 

@@ -1,6 +1,6 @@
 # Handover: the calculation core is closed on supplied tables, 2026-12-09
 
-**Where it stands.** Tasks 4 to 10 of [tasks.md](specs/equity-analysis-storybook/tasks.md) are done: implemented, independently reviewed, verified by the controller on the tree and in a clean worktree at each commit, and committed on local `main`. The [acceptance record](specs/equity-analysis-storybook/acceptance-calculation-core.md) is written for the owner, whose acceptance of the calculation core is pending. Tasks 11 and 12 are not approved. Nothing is pushed: `origin/main` is 50020c7.
+**Where it stands.** Tasks 4 to 10 of [tasks.md](specs/equity-analysis-storybook/tasks.md) are done: implemented, independently reviewed, verified by the controller on the tree and in a clean worktree at each commit, and committed on local `main`. The owner accepted the calculation core on 2026-12-09 (design decision 105) and decided the open items of the [acceptance record](specs/equity-analysis-storybook/acceptance-calculation-core.md) (decisions 106 to 110). Tasks 11 and 12 are not approved. Nothing is pushed: `origin/main` is 50020c7.
 
 Read first: the [acceptance record](specs/equity-analysis-storybook/acceptance-calculation-core.md) (the claims and what would disprove them, the evidence, the validation report, the items that wait for the owner), then [tasks.md](specs/equity-analysis-storybook/tasks.md) with its "Implementation notes", section 10 of [design-annual-fcf.md](specs/equity-analysis-storybook/design-annual-fcf.md) (owner decisions 1 to 104) and [input-mapping.md](specs/equity-analysis-storybook/input-mapping.md).
 
@@ -17,18 +17,21 @@ Read first: the [acceptance record](specs/equity-analysis-storybook/acceptance-c
 | 6f5f808 | Task 10.1: the chain, the disproof conditions, decisions 72 and 95 |
 | 668ed3f | v1 source pin re-adopted after task 10.1 |
 | 3bc10c2 | Task 10.2: breadth map, quality test, spec.json, docs, the acceptance record |
-| follow-up of 3bc10c2 | Task 10.2: the gate's numbers in the acceptance record, task 10 checked, this handover |
+| 5ce8042 | Task 10.2: the gates' numbers in the acceptance record, task 10 checked, this handover |
+| follow-up of 5ce8042 | The owner's acceptance and decisions 105 to 110 |
 
 ## Evidence at the slice close
 
-- **Official modeling impact gate** from 50020c7 at 3bc10c2, in a clean checkout with the vendored forks: passed. 46 changed identities, 156 selectors, 302 test nodes passed, no unmapped path, consumer compatibility compatible with no findings. Report: `artifacts/equity-analysis-storybook/run-2026-12/scratch-evidence/impact-50020c7-at-3bc10c2.json`.
+- **Official modeling impact gate** from 50020c7 at 3bc10c2, in a clean checkout with the vendored forks: passed. 46 changed identities, 156 selectors, 302 test nodes passed, no unmapped path, consumer compatibility compatible with no findings. Report: `artifacts/equity-analysis-storybook/run-2026-12/scratch-evidence/impact-50020c7-at-3bc10c2.json`. It passed again at the final commit 5ce8042, which differs from 3bc10c2 by documentation only.
 - **Full portable gate** `bash pipeline/ci.sh check` at 3bc10c2: exit 0, 5201 passed, 13 skipped, 1 deselected (the live check), in 10 minutes 42 seconds. The 13 skips are delivery checks: 11 for Windows-only behavior, one that needs a loaded Modeling image and two POSIX removal checks..
 - **Storybook test files** with the task 10.1 files: 3069 passed, 2 skipped, on the tree and in a clean worktree at 6f5f808.
 - **Consumer compatibility cases**: 12 passed at each pin.
 
-## What the owner still decides
+## What the owner decided on 2026-12-09, and what is still open
 
-Section 7 of the acceptance record lists the items with their evidence. Four are questions: the second sentence of requirement 2.2 and the driver clauses of 3.2 have no task and are not on the plan's awaiting-design list; three `_Requirements:` lines cite sections their tests touch only nominally; design section 8's yield outputs differ from the built descriptor; and the controller rulings are to be confirmed. The rest are notes for later tasks.
+The calculation core is accepted (decision 105). The second sentence of requirement 2.2 and the driver clauses of 3.2 await their designs (decisions 106 and 107). The three `_Requirements:` lines are corrected (108), design section 8 names the yield's six outputs (109), and the controller rulings stand (110).
+
+Still open for the owner: the approval of tasks 11 and 12; the committed evidence machinery, which is the owner's decision after task 10 (decision 11); and the real placeholder issuer, which follows the later acquisition revision. Items 6 to 11 of section 7 of the acceptance record are notes for those tasks.
 
 ## Working rules of this run
 
@@ -44,7 +47,7 @@ Section 7 of the acceptance record lists the items with their evidence. Four are
 
 ## Next steps, after the owner's decision
 
-1. The owner accepts the calculation core, or names conditions, and answers the items of section 7 of the acceptance record. Record each answer as a numbered decision in section 10 of the design and commit it.
+1. Done on 2026-12-09: the core is accepted and the items of section 7 of the acceptance record are decided (decisions 105 to 110).
 2. Task 11 only after that approval. Its first decision is the chain design point of task 11.2: a planner that names only the outputs a saved run states, or nullable year tables, which is a mapping change. The review of task 10.1 (`run-2026-12/reports/2026-12-08T2048-review-10.1-oc-da8be367.md`) holds eleven notes on the chain's use of the resolver. Task 11 also binds the status rule at registration and supplies the latest year to the yield, which has no staleness check.
 3. Task 12 removes the SEC sources from FCF work. Its zero-hit search must allow the spelling list that decision 70's own heuristic keeps in `anchor_file.py` and its refusal tests.
 4. Before any push: the official impact gate in a clean checkout (it passed at 3bc10c2), the full portable gate, and the v1 source pin at the final commit. The owner pushes.

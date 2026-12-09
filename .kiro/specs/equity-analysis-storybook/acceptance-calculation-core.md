@@ -1,6 +1,6 @@
 # Acceptance record: the calculation core on supplied tables
 
-**Status: presented for the owner's acceptance on 2026-12-09, not yet accepted.** Tasks 4 to 10.1 of the [task plan](tasks.md) are implemented on issuer-neutral supplied tables, and each has an independent review. The core runs the [example](annual-fcf-net-income-example.md) in one chain through its three methods and their references and reproduces every figure of the example document. Nothing is registered on a route: that is task 11, which is not approved. The commits are on local `main`, and nothing is pushed.
+**Status: accepted by the owner on 2026-12-09 (design decision 105).** Tasks 4 to 10 of the [task plan](tasks.md) are implemented on issuer-neutral supplied tables, and each has an independent review. The core runs the [example](annual-fcf-net-income-example.md) in one chain through its three methods and their references and reproduces every figure of the example document. Nothing is registered on a route: that is task 11, which is not approved. The commits are on local `main`, and nothing is pushed.
 
 ## 1. What is claimed, and what would disprove it
 
@@ -55,7 +55,9 @@ Year two without its acquisition note gives a residual of 12, code 2 and FCF 47 
 | 57cd4ac | Owner decision 104, the mapping's statements of decisions 72, 94 and 95, plan notes |
 | 6f5f808 | Task 10.1: the chain, the disproof conditions, decisions 72 and 95 |
 | 668ed3f | v1 source pin re-adopted after task 10.1 |
-| 3bc10c2 and its follow-up | Task 10.2: breadth map, quality test, spec.json, documentation, this record; the follow-up adds the gate's numbers, checks task 10 and writes the handover |
+| 3bc10c2 | Task 10.2: breadth map, quality test, spec.json, documentation, this record |
+| 5ce8042 | Task 10.2: the gates' numbers in this record, task 10 checked, the handover |
+| follow-up of 5ce8042 | The owner's acceptance and decisions 105 to 110 |
 
 ### 3.2 Independent reviews
 
@@ -85,6 +87,7 @@ All with Node 24.22.1 on PATH and pytest capped at two workers.
 | The adopted v1 payload documents | Byte-identical to their state at 50020c7 (`test_v2_path_disproof_conditions.py`); none of the 53 pinned v1 files changed |
 | The portable gate `bash pipeline/ci.sh check` at 3bc10c2 | Exit 0: 5201 passed, 13 skipped, 1 deselected in 10 minutes 42 seconds, serially. The 13 skips are delivery checks: 11 for Windows-only behavior, one that needs a loaded Modeling image and two POSIX removal checks. The deselected test is the live check. None is in the storybook's tests |
 | The official modeling impact gate from 50020c7 at 3bc10c2, in a clean checkout with the vendored forks | Passed: 46 changed identities, 156 selectors, 302 test nodes passed, no unmapped path, consumer compatibility compatible with no findings |
+| The same gate at the final commit 5ce8042, which differs from 3bc10c2 by documentation only | Passed again |
 
 ### 3.4 Size audit of the shared modules
 
@@ -124,7 +127,7 @@ Tasks 4 to 10.1, validated together at the slice close (the `kiro-validate-impl`
   - Requirements mapped: 4.1 to 4.6, 6.4 and 6.5 by tasks 4 to 10.1; 1.2, 1.3, 1.5, 2.2, 2.5, 3.2, 3.4, 3.6, 6.1, 6.3 and 6.6 by tasks 1 to 9.3 at the level appendix A states.
   - Coverage gaps: the second sentence of 2.2 and the driver clauses of 3.2 (section 7, items 1 and 2). Deferred by the first-delivery scope: the yield history of 4.2, the replay of 4.5 (task 11.2) and the peer comparison of 5.3.
 - DESIGN:
-  - Architecture drift: none in structure. One documentation difference: design section 8 lists the yield's outputs other than the method states them (section 7, item 4).
+  - Architecture drift: none in structure. Design section 8 listed the yield's outputs other than the method states them; decision 109 corrected it.
   - Dependency direction: no violation. The methods import contracts, the shared framework and their own support modules; the references import contracts and sibling references only.
   - File Structure Plan vs actual: match. Design section 8 fixes seven modules and decision 52 allows support modules: thirteen support modules of the methods and four support references exist, and the inventory test declares each.
 - OWNERSHIP: LOCAL
@@ -159,15 +162,15 @@ Decisions 1 to 103 were taken by menu on 2026-12-06 to 2026-12-08 and decision 1
 - A forecast calculated under an effective date earlier than the valuation's is not told apart by a single year; the chain asserts the binding (decision 94), and the runtime binding belongs to task 11.2.
 - The attribution of a yield change is a test helper on a fixture (decision 98).
 
-## 7. Items for the owner's decision
+## 7. Items for the owner's decision, and the answers
 
-The controller did not settle these.
+The controller did not settle these; the owner did, on 2026-12-09. Items 1 to 5 are decided, as decisions 106 to 110 in section 10 of the design. Items 6 to 11 stand as notes for the next tasks.
 
-1. **Requirement 2.2, second sentence.** It asks for a reconciliation from opening cash through investing, financing and exchange effects to closing cash, and for restricted cash. Tasks 5.3 and 6.3 cite 2.2, but their tests cover only the first sentence (income to operating cash flow). No task covers the second sentence, and 2.2 is not on the plan's "Not in this plan" list.
-2. **Requirement 3.2, driver clauses.** Sales growth to revenue, cost to margin and collections to balances have no task. Task 7 covers the start from reconciled balances and the owner only; the driver model belongs to the requirement 3 design, and 3.2 is not on that list either.
-3. **Three `_Requirements:` lines with nominal evidence.** Task 3.4 names 4.1 and 4.5 but tests the legacy v1 yield; task 2.4 names 6.6 but tests the capacity gate only; task 6.2 names 4.4 without a matching test.
-4. **Design section 8's yield outputs.** The design lists "market value, parent FCF, yield, reasons, period, denominator date". The method states six outputs: `equity_market_value`, `share_count_note`, `provider_market_capitalization_difference`, `parent_share`, `parent_fcf` and `equity_fcf_yield`. The reasons, the period and the denominator date travel in the yield's reason and in the outputs' contexts. The design should say so.
-5. **Controller rulings to confirm.** Each is built and tested; none contradicts a decision or the mapping.
+1. **Requirement 2.2, second sentence (decision 106: it awaits its own design).** It asks for a reconciliation from opening cash through investing, financing and exchange effects to closing cash, and for restricted cash. Tasks 5.3 and 6.3 cite 2.2, but their tests cover only the first sentence (income to operating cash flow). No task covered the second sentence, and 2.2 was not on the plan's "Not in this plan" list.
+2. **Requirement 3.2, driver clauses (decision 107: they await the requirement 3 design).** Sales growth to revenue, cost to margin and collections to balances have no task. Task 7 covers the start from reconciled balances and the owner only; the driver model belongs to the requirement 3 design, and 3.2 was not on that list either.
+3. **Three `_Requirements:` lines with nominal evidence (decision 108: corrected).** Task 3.4 named 4.1 and 4.5 but tests the legacy v1 yield; task 2.4 named 6.6 but tests the capacity gate only; task 6.2 named 4.4 without a matching test.
+4. **Design section 8's yield outputs (decision 109: corrected).** The design listed "market value, parent FCF, yield, reasons, period, denominator date". The method states six outputs: `equity_market_value`, `share_count_note`, `provider_market_capitalization_difference`, `parent_share`, `parent_fcf` and `equity_fcf_yield`. The reasons, the period and the denominator date travel in the yield's reason and in the outputs' contexts.
+5. **Controller rulings (decision 110: all confirmed).** Each is built and tested; none contradicts a decision or the mapping.
    - Decision 79 (anchors labelled `issuer_report`) covers every anchors row.
    - A figure without a comparison leaves the line code null.
    - The report type travels on cited rows.
