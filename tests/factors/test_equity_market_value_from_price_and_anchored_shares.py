@@ -12,7 +12,9 @@ or issuance are not reflected.
 These tests run the method through the installed lifecycle on the builder's yield
 snapshot and check the example (7.60 x 100 million shares = 760 million), two listed
 classes, an unlisted class with and without its ratio, exact arithmetic across scales,
-every case in which the market value is withheld, and the provider comparison.
+every case in which the market value is withheld, and the provider comparison. A share
+class name holds no dot (decision 97): a class named with a dot is refused wherever
+it is named, in a share count, a price, a listed statement or a ratio name.
 
 No independent reference is bound here, so a calculated output is "unverified": the word
 "verified" belongs to the recalculation. "Validated" is a fiscal year's status and is not

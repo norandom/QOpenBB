@@ -30,6 +30,12 @@ and returns every reason a projected year is withheld for them:
   the predecessor carries no balance per account and only the total enters FCF.
   The two figures are compared in single currency units, whatever scale each
   is stated at, and never across currencies (decision 92).
+- **The predecessor rows are the snapshot's own listing's.** A predecessor row
+  names a listing as its entity. The status and the closing balance of another
+  listing are not this issuer's own year, whatever they agree with, so year one
+  is withheld with each such row named (decision 95, which extends decision 53
+  to the rows of table `last_actual_year`). The check reads every row of the
+  table and comes before the two figures are read.
 - **No forecast skips the start.** A projected year that opens before the
   effective date is withheld, and so is a later year that carries rows of a
   last actual year (decision 91). A year one whose set names another date
@@ -63,6 +69,7 @@ _CLOSING = "issuer_annual_fcf.closing_operating_working_capital"
 _VALIDATED = Decimal(1)
 _NEEDS_VALIDATED = "Forecast year one needs a validated last actual year"
 _NEEDS_CLOSING = "Forecast year one starts from the last actual year's closing net operating working capital"
+_OWN_LISTING = "Forecast year one starts only from the snapshot's own last actual year"
 
 
 def projection_faults(reading: YearReading, inputs: InputSnapshotV2, assumptions: AssumptionSet) -> tuple[str, ...]:
@@ -136,8 +143,9 @@ def _start_faults(reading: YearReading, rows: list[ObservationV2], inputs: Input
         return [f"The projected year opens on {opens}, after the last actual fiscal year end {ended}, and table "
                 f"'{LAST_ACTUAL_YEAR}' holds {count} rows; only forecast year one, which opens on that date, reads "
                 "the last actual year"] if count else []
+    faults = _listing_faults(held, dict(inputs.provenance.query).get("listing_id"))
     status, fault = _result_of(held, _STATUS, ended.isoformat())
-    faults = [f"{_NEEDS_VALIDATED}: {fault}"] if fault else []
+    faults += [f"{_NEEDS_VALIDATED}: {fault}"] if fault else []
     if status is not None and status.value != _VALIDATED:
         year = status.context.fiscal_period
         if status.value is None:
@@ -153,6 +161,20 @@ def _start_faults(reading: YearReading, rows: list[ObservationV2], inputs: Input
     elif closing is not None:
         faults += _opening_faults(reading, closing)
     return faults
+
+
+def _listing_faults(held: dict[str, list[ObservationV2]], listing: str | None) -> list[str]:
+    """Why a row of table `last_actual_year` is not the snapshot's own listing's (decision 95).
+
+    Every row of the table is judged, under the line year one reads or another, and each
+    foreign row is named once. A snapshot that records no listing has no listing its rows
+    could be of.
+    """
+    own = f"and not of the snapshot's own listing '{listing}'" if listing is not None else (
+        "while the snapshot records no listing of its own")
+    return [f"{_OWN_LISTING}: '{line}' in table '{LAST_ACTUAL_YEAR}' is a row of the listing "
+            f"'{row.entity_id}' {own}: rows that agree with each other can still be another listing's"
+            for line, found in sorted(held.items()) for row in found if row.entity_id != listing]
 
 
 def _result_of(held: dict[str, list[ObservationV2]], line: str, ended: str) -> tuple[ObservationV2 | None, str | None]:

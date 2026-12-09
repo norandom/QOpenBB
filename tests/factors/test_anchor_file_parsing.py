@@ -14,6 +14,7 @@ import json
 from datetime import UTC, date, datetime
 from decimal import Decimal as D
 from pathlib import Path
+from unittest import mock
 
 import pytest
 from fixtures import issuer_example_data as data
@@ -77,6 +78,16 @@ def test_each_example_file_parses_to_exactly_the_builder_anchor_rows(year):
     assert rows == next(item for item in tables.actual_year_snapshot(IDENTITY, year).tables
                         if item.table_id == "anchors").rows
     assert {(row.capture, row.category, row.published_at) for row in rows} == {("issuer_report", "raw", None)}
+
+
+@pytest.mark.parametrize("year", data.ACTUAL_YEARS, ids=lambda year: year.label)
+def test_the_parser_reads_the_text_it_is_given_and_opens_no_file(year):
+    # Decision 68: the parser is a pure text parser of the file's content. The file is read here, before the
+    # parser runs; while it runs, any opening of a file fails the test.
+    text = file_text(year)
+    with mock.patch("builtins.open", side_effect=AssertionError("the parser opened a file")):
+        rows = parse(text, year)
+    assert rows == tables.anchor_rows(IDENTITY, year)
 
 
 def test_the_year_three_share_count_is_one_hundred_million_shares_on_the_balance_date():

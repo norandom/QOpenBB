@@ -13,7 +13,9 @@ years. Each table must hold exactly one year, with every line the valuation
 reads, as verified annual FCF results. The five years must follow each other
 without a gap, the first starting the day after the valuation date, which is
 the effective date of the assumption set and the last actual fiscal year end.
-All rows must share one listing, currency and scale, and the monetary
+Every row must be of the snapshot's own listing (decision 72): a predecessor
+row names a listing, and rows that agree with each other can still be another
+listing's years. All rows must share one currency and scale, and the monetary
 assumptions must state that same currency and scale, because an assumption
 carries none of its own. FCF must carry the basis tag `after_interest`: only a
 cash flow after interest is discounted at the cost of equity.
@@ -104,6 +106,7 @@ def read_valuation(inputs: InputSnapshotV2, assumptions: AssumptionSet) -> Readi
     currency = _supplied(by_id, CURRENCY, "text", faults)
     scale = _supplied(by_id, SCALE, "integer", faults)
     tables = {table.table_id: table.rows for table in inputs.tables}
+    faults += _listing_faults(tables, dict(inputs.provenance.query).get("listing_id"))
     read = [_year(number, table_id, tables.get(table_id, ()), faults) for number, table_id in enumerate(YEAR_TABLES, 1)]
     years = tuple(year for year in read if year is not None)
     if len(years) == len(YEAR_TABLES):
@@ -224,13 +227,27 @@ def _sequence_faults(years: tuple[ProjectedYear, ...], valuation_date: date) -> 
     return faults
 
 
+def _listing_faults(tables: dict[str, tuple[ObservationV2, ...]], listing: str | None) -> list[str]:
+    """Why a year table holds rows that are not the snapshot's own listing (decision 72).
+
+    The check comes before the years are read, so a row of another listing is named
+    also in a year that is withheld for another reason. A snapshot that records no
+    listing has no listing its rows could be of.
+    """
+    found = sorted({row.entity_id for name in YEAR_TABLES for row in tables.get(name, ()) if row.entity_id != listing})
+    if not found:
+        return []
+    foreign = " and ".join(f"listing '{name}'" for name in found)
+    own = (f"and not to the snapshot's own listing '{listing}'" if listing is not None
+           else "while the snapshot records no listing of its own")
+    return [f"Rows of the projected years belong to {foreign} {own}: rows that agree with each other can still be "
+            "another listing's, so no figure is valued from them"]
+
+
 def _measure_faults(years: tuple[ProjectedYear, ...], currency: Scalar | None, scale: Scalar | None) -> list[str]:
     """Amounts of five years are added, so every row and the monetary assumptions share one measure."""
     rows = [row for year in years for row in year.rows.values()]
     faults = []
-    listings = sorted({row.entity_id for row in rows})
-    if len(listings) > 1:
-        faults.append(f"The projected years belong to more than one listing: {', '.join(listings)}")
     measures = sorted({(row.context.unit, row.context.currency, row.context.scale) for row in rows}, key=str)
     shown = ", ".join(f"{money} at scale {power}" if unit == "currency" else f"unit '{unit}'"
                       for unit, money, power in measures)

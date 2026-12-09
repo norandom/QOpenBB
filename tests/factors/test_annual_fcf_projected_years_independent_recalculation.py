@@ -49,6 +49,7 @@ from test_annual_fcf_projected_years_start_from_a_validated_year import (
     snapshot_of,
     stated,
     values,
+    withheld_reason,
     with_value,
     without,
 )
@@ -69,7 +70,7 @@ def recalculated(year=P1, lines=None, last_actual=None, output_id="fcf", **assum
 # The reference's own statement of the rules
 
 
-@pytest.mark.parametrize(("year", "fcf"), zip(data.PROJECTED_YEARS, (55, 58, 61, 63, 68), strict=True),
+@pytest.mark.parametrize(("year", "fcf"), tuple(zip(data.PROJECTED_YEARS, (55, 58, 61, 63, 68), strict=True)),
                          ids=lambda item: getattr(item, "label", None))
 def test_the_reference_recalculates_the_fcf_of_each_projected_year_from_the_snapshot_alone(year, fcf):
     assert recalculated(year) == D(fcf)
@@ -140,6 +141,7 @@ def test_a_house_default_owner_or_statement_that_names_an_author_withholds_the_y
         item = stated(assumption_id, value, value_type, origin="method_default") | {"author": data.AUTHOR}
         assert values(run(P2, stating=[item]))["fcf"] is None
         assert recalculated(P2, stating=[item]) is None
+        assert f"Assumption '{assumption_id}'" in withheld_reason(run(P2, stating=[item]))
 
 
 def test_the_reference_has_no_figure_for_a_line_whose_source_is_not_the_assumption_identity():

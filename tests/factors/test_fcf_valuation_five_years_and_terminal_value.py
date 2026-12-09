@@ -427,7 +427,8 @@ WITHHELD = {
         [restated(2, "fcf", metric_id="other_method.fcf")], {},
         ["annual_fcf_year_2", "'other_method.fcf'", "does not read", "Projected year 2 supplies no 'fcf'"]),
     "rows of another listing": (
-        [restated(2, "fcf", entity_id="OTHER.TEST")], {}, ["more than one listing", "OTHER.TEST", "SYNA.TEST"]),
+        [restated(2, "fcf", entity_id="OTHER.TEST")], {},
+        ["Rows of the projected years belong to listing 'OTHER.TEST'", "the snapshot's own listing 'SYNA.TEST'"]),
 }
 
 

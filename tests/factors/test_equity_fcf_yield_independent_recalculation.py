@@ -52,7 +52,7 @@ import test_equity_fcf_yield_and_every_withholding_reason as yield_tests
 import test_equity_market_value_from_price_and_anchored_shares as market_tests
 from fixtures import issuer_example_tables as tables
 from qopenbb_data.modeling.contracts.checks import Tolerance
-from qopenbb_data.modeling.contracts.inputs import EvaluationCutoff
+from qopenbb_data.modeling.contracts.inputs import Assumption, EvaluationCutoff
 from qopenbb_data.modeling.contracts.v2 import ModelRunV2, OutputResultV2
 from qopenbb_data.modeling.models.issuer.equity_fcf_yield import EquityFcfYield
 from qopenbb_data.modeling.models.protocol_v2 import CandidateResultV2
@@ -1310,6 +1310,101 @@ def test_the_search_names_a_class_with_a_dot_in_each_place_a_class_is_named():
         for active in SUBSETS:
             places |= _dotted_places(*variant(active, rng))
     assert places == {"share-count row", "price row", "listed statement", "ratio name"}
+
+
+def _with_a_dotted_name(snapshot, assumptions, number):
+    """Name a class with a dot in one carrier of a variant already built: a count row, a price row, a statement or a ratio."""
+    name = f"probe{number}.x"
+    document = snapshot.model_dump()
+    table = next(table for table in document["tables"] if table["table_id"] == "share_counts")
+    market = next(table for table in document["tables"] if table["table_id"] == "market")
+    kind = number % 4
+    if kind == 0:
+        table["rows"] = (*table["rows"], count_row(name, 20))
+    elif kind == 1:
+        market["rows"] = (*market["rows"], price_row(name, "4.00"))
+    elif kind == 2:
+        said = {"assumption_id": f"listed.{name}", "origin": "user_supplied", "rationale": "Stated by the analyst",
+                "author": "analyst-a", "value_type": "boolean", "value": True}
+        assumptions = assumptions.model_copy(update={"assumptions": (*assumptions.assumptions, Assumption.model_validate(said))})
+    else:
+        # A ratio name whose two class names hold a dot reads two ways, so it is refused by its name.
+        said = {"assumption_id": "conversion_ratio.ordinary.b.c", "origin": "user_supplied", "rationale": "Stated",
+                "author": "analyst-a", "value_type": "decimal", "value": D(2)}
+        assumptions = assumptions.model_copy(update={"assumptions": (*assumptions.assumptions, Assumption.model_validate(said))})
+    return type(snapshot).model_validate(document), assumptions
+
+
+DOTTED_SEEDS = SEEDS[:4]
+
+
+@pytest.mark.parametrize("seed", DOTTED_SEEDS)
+def test_the_method_and_the_reference_agree_when_every_variant_of_the_search_names_a_class_with_a_dot(seed):
+    # Decision 97 on every variant of the search: a class named with a dot is refused wherever it is named,
+    # and both routes still agree and leave no figure for the four outputs of the market side.
+    rng = random.Random(9300 + seed)
+    for active in SUBSETS:
+        snapshot, assumptions = variant(active, rng)
+        dotted, said = _with_a_dotted_name(snapshot, assumptions, rng.randrange(10_000))
+        assert _dotted_places(dotted, said), active
+        assert not disagreements(dotted, said), active
+        assert [recalculated(name, dotted, said) for name in (*MARKET_OUTPUTS, YIELD)] == [None] * 4, active
+        reason = outputs_of(run_of(dotted, said))[MARKET_VALUE].reason
+        assert "with a dot" in reason and ("probe" in reason or "conversion_ratio.ordinary.b.c" in reason), reason
+
+
+def test_four_seeds_name_a_class_with_a_dot_in_each_place_a_class_is_named():
+    # The refusal is a rule about names, so the four carriers are what the search must reach; the other
+    # seeds repeat the same 135 switch patterns with other random numbers, which a name rule does not read.
+    places = set()
+    for seed in DOTTED_SEEDS:
+        rng = random.Random(9300 + seed)
+        for active in SUBSETS:
+            snapshot, assumptions = variant(active, rng)
+            places |= _dotted_places(*_with_a_dotted_name(snapshot, assumptions, rng.randrange(10_000)))
+    assert places == {"share-count row", "price row", "listed statement", "ratio name"}
+
+
+def test_a_dotted_count_row_takes_no_part_in_choosing_the_latest_report():
+    # The refused row is no count of an earlier report's class, so it neither makes that report later nor
+    # says that the latest report leaves a class behind (decisions 55, 84 and 85).
+    snapshot = snapshot_of(adding("share_counts", count_row("a.b", 20, report="annual.2024-12-31", as_of=date(2024, 12, 31))),
+                           adding("share_counts", count_row("b.c", 5, published=date(2026, 3, 1))))
+    outputs = outputs_of(run_of(snapshot))
+    reason = outputs[MARKET_VALUE].reason
+    assert outputs[MARKET_VALUE].status == "withheld"
+    assert "'shares_outstanding.a.b@annual.2024-12-31'" in reason and "'shares_outstanding.b.c@annual.2025-12-31'" in reason
+    assert "follow the latest report" not in reason and "neither is later" not in reason
+    assert applicable_reasons(snapshot, stated()) == frozenset()
+
+
+def test_two_periods_that_end_on_the_latest_date_say_only_that_the_year_is_not_validated():
+    # Decision 101: the yield says "year not validated" with the fault named and not also "FCF withheld".
+    snapshot = snapshot_of(numerator(results(), [
+        row | {"observation_date": date(2025, 12, 30)} for row in results(label="FY2025A", tag=".again")]))
+    assert applicable_reasons(snapshot, stated()) == {NOT_VALIDATED} == leading_phrases(snapshot, stated())
+    output = outputs_of(run_of(snapshot))[YIELD]
+    # The yield shows no figure, and its one design phrase is "year not validated" with the period named.
+    assert (output.value, output.status) == (None, "withheld")
+    assert "year not validated" in output.reason and "FY2025A" in output.reason
+    assert "FCF withheld" not in output.reason
+
+
+def test_a_price_row_with_a_dot_in_another_currency_is_refused_and_is_not_compared_with_the_currency_of_fcf():
+    # Decision 102: a refused price row values nothing, so its currency is not compared with the currency of FCF
+    # (decision 88). "currencies differ" is absent beside the refusal that names the class, in both routes; the
+    # class still has a price and no share count, so the market value is missing.
+    changes, statements, named = DOTTED["price-row-in-another-currency-with-a-dot"]
+    snapshot, assumptions = snapshot_of(*changes), stated(**statements)
+    assert applicable_reasons(snapshot, assumptions) == {MISSING}
+    assert leading_phrases(snapshot, assumptions) == {MISSING}
+    reason = outputs_of(run_of(snapshot, assumptions))[YIELD].reason
+    assert all(text in reason for text in (*named, "with a dot"))
+    assert DIFFER not in reason
+    # The same price row under a class name without a dot is read, so its currency is compared.
+    undotted = snapshot_of(adding("market", price_row("preference", "5.00", currency="YYY")))
+    assert applicable_reasons(undotted, stated()) == {MISSING, DIFFER}
+    assert DIFFER in outputs_of(run_of(undotted))[YIELD].reason
 
 
 # The change of the yield between two dates (requirement 4.3)

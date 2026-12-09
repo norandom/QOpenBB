@@ -23,6 +23,11 @@ must all hold, and imports nothing from `models/issuer/`:
   in the currency of the lines and equal, once both are at one scale, to the
   net total of year one's opening balances (decision 92). An account that the
   history did not have, or one it had that is left out, moves that total.
+- Year one continues the history of the snapshot's own listing only. A
+  predecessor row names a listing as its entity, so every row of the table
+  `last_actual_year` must be that listing's, under the line year one reads or
+  another (decision 95). The status and the closing balance of another listing
+  are not this issuer's own year, whatever they agree with.
 - Any other year opens after the last actual fiscal year end and brings no
   rows of a last actual year (decision 91), so that no forecast is given a
   figure without its start having been checked.
@@ -69,6 +74,10 @@ def projection_stands(inputs: InputSnapshot, assumptions: AssumptionSet, identit
     if last_actual_year_end not in opened:
         # Not year one (decision 91): the year must follow the last actual year and bring none of its own.
         return all(day > last_actual_year_end for day in opened) and not held
+    listing = dict(inputs.provenance.query).get("listing_id")
+    if listing is None or {row.entity_id for row in held} - {listing}:
+        # The history year one continues is another listing's, or the snapshot names none (decision 95).
+        return False
     measure = supplied[0].context
     status = _of_last_actual_year(held, _STATUS, assumptions)
     closing = _of_last_actual_year(held, _CLOSING, assumptions)

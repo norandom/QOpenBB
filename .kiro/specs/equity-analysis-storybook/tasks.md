@@ -293,7 +293,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - _Requirements: 4.3, 4.4, 6.5_
 
 - [ ] 10. Accept the calculation core on supplied tables
-- [ ] 10.1 Run the example through all three methods and test the disproof conditions
+- [x] 10.1 Run the example through all three methods and test the disproof conditions
   - Owner decision 72: the valuation withholds every output when its year tables are not the snapshot's own listing; build and test it here with the listing checks.
   - Owner decisions 94 and 95: assert that the five projected years share one assumption set whose effective date is the valuation date, and that the year opening on it carried both predecessor rows; build the listing check of `last_actual_year` rows beside the valuation's, so that year one is withheld for a predecessor row of another listing.
   - One integration check runs the example through the lifecycle with each method's rules and reference: three actual years with their anchors, five projected years, the valuation and the yield, each result reaching verified status. The valuation and the yield receive the annual FCF results as predecessor rows of the shape fixed in task 4.3.

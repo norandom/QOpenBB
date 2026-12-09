@@ -554,8 +554,9 @@ def test_rows_of_another_listing_than_the_snapshots_own_have_no_reference_figure
     run = run_of(snapshot)
     assert {item.status for item in run.verification} == {"unavailable"}
     assert {item.explanation for item in run.verification} == {NO_FIGURE}
-    # The method does not compare the rows with the snapshot's own listing; nothing it shows is verified.
-    assert set(statuses_of(run).values()) == {"unverified"}
+    # Decision 72: the method withholds every output, because the rows are not of the snapshot's own listing.
+    assert set(statuses_of(run).values()) == {"withheld"}
+    assert set(values_of(run).values()) == {None}
     one_year = snapshot_of(of_listing("SYNB.TEST", years=(3,)))
     assert all(recalculated(name, one_year) is None for name in OUTPUT_IDS)
     assert set(values_of(run_of(one_year)).values()) == {None}
