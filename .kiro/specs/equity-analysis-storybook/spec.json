@@ -21,7 +21,7 @@
   "ready_for_implementation": true,
   "tasks_approval": {
     "date": "2026-12-07",
-    "scope": "Tasks 4 to 10 of the plan regenerated on 2026-12-07 (calculation core). Tasks 11 and 12 are not approved and wait for the owner's acceptance of the core.",
+    "scope": "Tasks 4 to 10 of the plan regenerated on 2026-12-07 (calculation core). Tasks 11 and 12 were approved separately on 2026-12-09: see tasks_11_and_12_approval.",
     "source": "Owner approved by menu in conversation, authorized Claude Fable subagents for implementation and independent review, and authorized one run through task 10 that stops at core acceptance or at any blocker or design question.",
     "earlier": {
       "date": "2026-12-05",
@@ -65,12 +65,19 @@
   "fcf_method_review": {
     "scope": "Requirement 4 and its dependent design, tasks and acceptance evidence",
     "status": "method confirmed and detailed by 110 owner decisions; requirements and design-annual-fcf.md approved by the owner in conversation on 2026-12-07; task plan regenerated on 2026-12-07 and approved; tasks 4 to 10 implemented on 2026-12-08 and 2026-12-09, each with an independent review; the owner accepted the calculation core on supplied tables on 2026-12-09 (decision 105; record: acceptance-calculation-core.md)",
-    "pending": "Owner approval of tasks 11 and 12, which are not approved; the committed evidence machinery is the owner's decision after task 10 (decision 11).",
+    "pending": "Implementation of tasks 11 and 12, approved on 2026-12-09, in one run that stops at each slice close or at any blocker or design question; the committed evidence machinery is decided after task 11.3's report (decision 112).",
     "confirmed": {
       "date": "2026-12-06",
       "method": "Indirect, from profit from continuing operations: plus depreciation, amortization and named non-cash items, less the increase in operating working capital, less gross capital spending and lease principal paid; validated only against the issuer's own reports, with no SEC or EDGAR source.",
       "source": "Owner selected this method in conversation."
     }
+  },
+  "tasks_11_and_12_approval": {
+    "date": "2026-12-09",
+    "scope": "Tasks 11 (register the three methods on the v2 path) and 12 (remove SEC sources from FCF work), in one run that stops at each slice close or at any blocker or design question.",
+    "source": "Owner approved by menu in conversation on 2026-12-09, after accepting the calculation core. Design decision 111 settles the chain design of task 11.2 (nullable year tables); decision 112 defers the evidence machinery to after task 11.3's report.",
+    "models": "Implementers: GLM-5.4 subagents in OpenCode (zai-coding-plan/glm-5.4). Reviewers: Mistral Large 4 subagents (vibe-oidc/mistral-large-4), another model family, paid per token, by the owner's menu choice. If a requested model is unavailable, the controller reports the fallback rather than claiming it was used.",
+    "handover": "../../handover.md"
   },
   "calculation_core_acceptance": {
     "date": "2026-12-09",

@@ -251,6 +251,8 @@ A result reaches the valuation, the yield and projected year one as the row `ser
 
 All outputs of one projected year fit one table. Two projected years do not: same listing, same line, same cutoff date, same publication time. The valuation therefore reads one table per year.
 
+**A withheld parent output (decision 111).** Where a table takes null rows, a withheld output of the parent reaches the child as a null row with the parent's reason, and the child withholds naming that cause: the valuation says that a line of a projected year is withheld, and year one that the status or the closing figure has no value, each with the reason. Where a table refuses null rows, the resolver refuses the parent (`parent_withheld`) before any child starts. Task 11.1 declares the nullable tables in the table plans; until then the chain test's helper names only the outputs a saved run states.
+
 **Proposed output IDs of `issuer_annual_fcf@1` and the sign of each.** Task 5.3 freezes the list, task 6.4 the checks and the status. An output that repeats a supplied line keeps that line's statement sign. In the example's year one, `capex_ppe` is -30 and `lease_principal` is -2.
 
 | Output ID | Meaning | Sign | Context |
@@ -285,8 +287,8 @@ A line stated absent gives its output the value zero. A line the year neither su
 | --- | --- | --- |
 | `issuer_annual_fcf@1`, `issuer_annual_fcf.inputs`, `fiscal_year` or `scenario_year` | `house_lines` | The house lines of one year, from every supplied report that shows it |
 | | `anchors` | The anchor rows of the year. Empty for an unanchored or projected year |
-| | `last_actual_year` | Projected year one only: status and closing net operating working capital of the last actual year |
-| `issuer_fcf_valuation@1`, `issuer_fcf_valuation.inputs`, `scenario_year` at the last actual fiscal year | `annual_fcf_year_1` to `annual_fcf_year_5` | Per year: `net_income`, the three D&A outputs, the five non-cash outputs, `stock_compensation_cash_paid`, `closing_operating_working_capital`, `capex_ppe`, `capex_intangibles`, `lease_principal`, `fcf` and `net_borrowing` |
+| | `last_actual_year` | Projected year one only: status and closing net operating working capital of the last actual year, or a null row with the parent's reason (decision 111) |
+| `issuer_fcf_valuation@1`, `issuer_fcf_valuation.inputs`, `scenario_year` at the last actual fiscal year | `annual_fcf_year_1` to `annual_fcf_year_5` (nullable, decision 111) | Per year: `net_income`, the three D&A outputs, the five non-cash outputs, `stock_compensation_cash_paid`, `closing_operating_working_capital`, `capex_ppe`, `capex_intangibles`, `lease_principal`, `fcf` and `net_borrowing` |
 | `issuer_equity_fcf_yield@1`, `issuer_equity_fcf_yield.inputs`, `cutoff_date` | `annual_fcf` (nullable) | `fcf`, `net_income`, `net_income_nci` and `validation_status` of the latest actual year, or a null row with the parent's reason |
 | | `market` | Per listed class the closing price on the cutoff date as `closing_price.<class>`, and `provider_market_capitalization`. Both are `provider_api` rows in the shape the resolver gives a bundle's market fact: the issuer as entity, no fiscal period. |
 | | `share_counts` | The `shares_outstanding.<class>` anchor rows of the latest report, unchanged |
@@ -328,7 +330,7 @@ Each item is a choice that neither a contract nor an owner decision forces. The 
 9. **Projected tables.** Rows dated in the projected year; opening balances in every year's table as the single source; `projection_owner`; `projected_net_income_excludes_interest_on_excess_cash`. The projected set's `effective_date` is the last actual fiscal year end, and year one is the year whose opening balance date equals it. Year one requires both `last_actual_year` rows.
 10. **Anchor rows.** The kind from the figure's name; the fiscal period and dates of the year being checked; the unit texts and scale words above; the rounding unit as a row; report title and page in the `issuer_report_citation` entry, which a typed house line carries too; `as_of` on share counts as well as balances; the presence class of each anchor-only figure.
 11. **Source of a provider line.** `source_record_id` is the report identity the line is assigned to.
-12. **Tables.** Every table of a method is always present; only `annual_fcf` of the yield is nullable.
+12. **Tables.** Every table of a method is always present. Three kinds take null rows (decision 111): the yield's `annual_fcf`, the valuation's five year tables and the annual FCF method's `last_actual_year`. Every other table refuses a null row.
 13. **Schema IDs.** `issuer_annual_fcf.inputs`, `issuer_fcf_valuation.inputs`, `issuer_equity_fcf_yield.inputs`.
 14. **Slices.** `fiscal_year` for an actual year, `scenario_year` for a projected year, `scenario_year` at the last actual fiscal year for the valuation, `cutoff_date` for the yield. The valuation date is `AssumptionSet.effective_date`.
 15. **Annual FCF outputs.** The output IDs and signs above; `owc_change` positive for an increase; `noncash_other_named_items` as one output, because a descriptor's outputs are fixed and named items are not; unit `code` for the status and the tie codes; `basis` `after_interest` on the two FCF outputs as the basis tag of design section 5.

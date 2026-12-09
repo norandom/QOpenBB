@@ -57,7 +57,8 @@ Year two without its acquisition note gives a residual of 12, code 2 and FCF 47 
 | 668ed3f | v1 source pin re-adopted after task 10.1 |
 | 3bc10c2 | Task 10.2: breadth map, quality test, spec.json, documentation, this record |
 | 5ce8042 | Task 10.2: the gates' numbers in this record, task 10 checked, the handover |
-| follow-up of 5ce8042 | The owner's acceptance and decisions 105 to 110 |
+| 3720c93 | The owner's acceptance and decisions 105 to 110 |
+| follow-up of 3720c93 | Tasks 11 and 12 approved; decisions 111 and 112; nullable year tables in the mapping |
 
 ### 3.2 Independent reviews
 
