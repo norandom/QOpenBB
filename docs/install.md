@@ -1,5 +1,7 @@
 # Install QOpenBB with Docker Compose
 
+For the optional Windows or Mac Excel client, see [Excel add-in installation](excel-add-in.md). It requires a separately hosted add-in build.
+
 ## Automated full installation
 
 Use the [platform commands in the README](../README.md#start-with-docker-compose) from a repository checkout or an extracted ZIP. The full installer starts Workspace, the data API and the modeling service. Windows uses Docker Desktop in Linux-container mode. PowerShell accepts the `.ps1` launcher as a script file. Run it from the full checkout or extracted repository. If Windows marks the downloaded ZIP as coming from the Internet, review the download and use **Properties → Unblock** on the ZIP before extracting, or use a Git checkout.
