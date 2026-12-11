@@ -313,7 +313,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - Caps: configuration only; the shared-module audit covers the seven new modules.
   - _Requirements: 6.4_
 
-- [ ] 11. Register the three methods on the v2 path
+- [x] 11. Register the three methods on the v2 path
 - [x] 11.1 Register the identities with their table plans and list them in v2 discovery
   - Bind each method with its execution limits, rules and independent reference in the v2 registry, and add its discovery listing and adoption recipe.
   - Declare each method's slice table plan, because the resolved orchestrator refuses a bound method without one: the statement tables for annual FCF, predecessor-only tables for the valuation with one table per forecast year (two forecast parents of one output in one table share the table key), and a predecessor table plus the market table for the yield.
@@ -334,7 +334,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - Caps: tests only, plus any registration or predecessor module touched, as whole files.
   - _Requirements: 4.5, 6.3, 6.5_
 
-- [ ] 11.3 Report whether the committed evidence bundles can feed the methods, and close the slice
+- [x] 11.3 Report whether the committed evidence bundles can feed the methods, and close the slice
   - Compare what the methods read with what a committed evidence bundle can deliver to a child: the printed sign and basis of a line, report identity without a receipt or review, interim rows, projected lines, anchors, and an optional line stated absent.
   - Deliver the finding to the owner with the notes of section 9 of the design. It is the input to the owner's decision on the committed evidence machinery (decisions 11 and 112: the owner decides after this report), and it changes no contract.
   - Done: the finding names, for each input, whether a bundle carries it today and which frozen family a change would move; the slice-close updates are made.

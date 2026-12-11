@@ -180,6 +180,7 @@ Three separate choices settle decisions 11 and 112 before task 12 and the later 
 | `9e01e13` | Check task 11.1 in `tasks.md` after clean-worktree verification at `32032d1` |
 | `795a425` | Task 11.2: add `tests/factors/test_chained_valuation_and_yield_with_replay.py` and update chain/table fixtures and tests for decision-111 nullability |
 | `0490e3d` | Check task 11.2 in `tasks.md` after clean-worktree verification at `795a425` |
+| `7413dda` | Task 11.3: deliver this evidence-bundle report and close Slice 3 (`.kiro/breadth.toml`, `.kiro/modeling-impact.toml`, `tests/quality/test_storybook_inventory.py`, `spec.json`, `docs/index.md`, `docs/roadmap.md`, `.kiro/steering/roadmap.md`) |
 
 ### 3.3 Independent review and model disclosure
 
@@ -189,8 +190,9 @@ On 2026-12-09 the owner approved tasks 11 and 12 with GLM-5.4 implementers (`zai
 | --- | --- | --- | --- |
 | 11.1 | 1 (approved) | 9/9 scratch mutants killed | `artifacts/equity-analysis-storybook/run-2026-12/reports/2026-12-11T1350-review-11.1-oc-d9a91363.md` |
 | 11.2 | 1 (approved) | 9/9 scratch mutants killed | `artifacts/equity-analysis-storybook/run-2026-12/reports/2026-12-11T1452-review-11.2-oc-d9a6543d.md` |
+| 11.3 | 3 (2 remediations, approved) | 4/4 inventory-test scratch mutants killed | `artifacts/equity-analysis-storybook/run-2026-12/reports/2026-12-11T1558-review-11.3-r3-oc-d9a21989.md` |
 
-### 3.4 Recorded clean-worktree verification and pending closing gates
+### 3.4 Recorded clean-worktree verification and closing gates
 
 All runs executed with pinned Node 24.22.1 first on PATH and pytest capped at two workers:
 
@@ -198,4 +200,4 @@ All runs executed with pinned Node 24.22.1 first on PATH and pytest capped at tw
 | --- | --- | --- |
 | `32032d1` (task 11.1 + v2 bundle + v1 pin) | Clean-worktree verification suite, quality gate and example doctest | 1083 passed, 2 skipped; quality gate exit 0 (`0` errors, `0` violations); doctest exit 0. Production caps: `issuer_bootstrap.py` 169 physical lines / 64 logical units / max function 10; `resolved_orchestrator.py` 328 physical lines / 137 logical units / max function 22. |
 | `795a425` (task 11.2) | Clean-worktree verification suite, quality gate and example doctest | 1196 passed, 2 skipped; quality gate exit 0 (`0` errors, `0` violations); doctest exit 0. Zero production files changed. |
-| Closing gates (pending) | Official modeling impact gate from `50020c7` and full portable gate `bash pipeline/ci.sh check` | **Pending:** run by the controller after the task 11.3 slice-close commit and recorded in the closing commit, matching the pattern of [acceptance-calculation-core.md](acceptance-calculation-core.md). |
+| `7413dda` (task 11.3 slice close) | Official modeling impact gate (`bash pipeline/ci.sh modeling-impact 50020c7`), full portable gate (`bash pipeline/ci.sh check`) and clean-worktree quality gate | Impact gate in main checkout (empty status before and after): `decision: passed`, 46 changed identities, 56 affected mappings, 31 criteria, 0 gaps (no unmapped path), 165/165 selectors, 311/311 test nodes passed, consumer compatibility `compatible` with 0 findings (`artifacts/equity-analysis-storybook/run-2026-12/scratch-evidence/impact-50020c7-at-7413dda.json`). Full portable gate: exit 0, `5222 passed, 13 skipped, 1 deselected` (live check) in 12m 09s. Clean-worktree quality gate: exit 0 (`0` errors, `0` violations). |
