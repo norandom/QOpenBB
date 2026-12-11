@@ -53,8 +53,8 @@
               "period_end": "2026-09-26",
               "vintage_coverage": "known"
             },
-            "source_record_id": "sec.0000320193-26-000026",
-            "published_at": "2026-11-03T08:05:15-05:00",
+            "source_record_id": "fmp.AAPL.cash_flow.2026-09-26",
+            "published_at": "2026-11-26T09:22:55.413650+00:00",
             "category": "provider"
           },
           {
@@ -76,8 +76,8 @@
               "vintage_coverage": "known",
               "basis": "cash_outflow_negative"
             },
-            "source_record_id": "sec.0000320193-26-000026",
-            "published_at": "2026-11-03T08:05:15-05:00",
+            "source_record_id": "fmp.AAPL.cash_flow.2026-09-26",
+            "published_at": "2026-11-26T09:22:55.413650+00:00",
             "category": "provider"
           }
         ],

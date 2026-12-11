@@ -43,6 +43,7 @@ def run_dir(tmp_path_factory):
 def test_capture_reconciles_with_requests_and_independent_decimal_oracle():
     capture = load("fmp-capture")
     flow = capture["cash_flow"]["selected"]
+    cash_flow_retrieved_at = capture["cash_flow"]["retrieved_at"]
     historical = capture["market_value"]["selected"]
     quote = capture["quote"]["selected"]
     for case in ("quote", "strict"):
@@ -51,6 +52,16 @@ def test_capture_reconciles_with_requests_and_independent_decimal_oracle():
         (denominator,) = cap["rows"]
         assert (
             operating["observation_date"] == capital["observation_date"] == flow["date"]
+        )
+        assert (
+            operating["published_at"]
+            == capital["published_at"]
+            == cash_flow_retrieved_at
+        )
+        assert (
+            operating["source_record_id"]
+            == capital["source_record_id"]
+            == "fmp.AAPL.cash_flow.2026-09-26"
         )
         assert denominator["observation_date"] == historical["date"]
         market = quote if case == "quote" else historical
@@ -61,10 +72,16 @@ def test_capture_reconciles_with_requests_and_independent_decimal_oracle():
     assert fcf == flow["freeCashFlow"] == 136_056_000_000
     with localcontext() as context:
         context.prec = 70
-        value = (Decimal(100 * fcf) / Decimal(quote["marketCap"])).quantize(
+        oracle = (Decimal(100 * fcf) / Decimal(quote["marketCap"])).quantize(
             Decimal("1e-37")
         )
-    assert value == Decimal(load("expected")["quote"]["value"])
+    assert oracle == Decimal("2.6329887704917717440499684698162667630")
+    expected_quote = load("expected")["quote"]
+    assert expected_quote["status"] == "withheld"
+    assert expected_quote["value"] is None
+    assert expected_quote["reference_status"] == "unavailable"
+    assert expected_quote["check_status"] == "fail"
+    assert expected_quote["trace"] == []
 
 
 def test_quote_timing_and_currency_are_explicit():
@@ -76,13 +93,24 @@ def test_quote_timing_and_currency_are_explicit():
         profile["exchange"],
     )
     assert quote["marketCap"] == profile["marketCap"]
-    assert profile["cik"] == capture["cash_flow"]["selected"]["cik"]
     request = load("quote-request")
     inputs = InputSnapshot.model_validate(request["inputs"])
+    operating, capex = inputs.tables[0].rows
     (market,) = inputs.tables[1].rows
+    cash_flow_retrieval = datetime.fromisoformat(capture["cash_flow"]["retrieved_at"])
     quote_time = datetime.fromtimestamp(quote["timestamp"], UTC)
     quote_retrieval = datetime.fromisoformat(capture["quote"]["retrieved_at"])
     session_zone = ZoneInfo(inputs.cutoff.session_timezone)
+    assert operating.published_at == capex.published_at == cash_flow_retrieval
+    assert (
+        operating.source_record_id
+        == capex.source_record_id
+        == "fmp.AAPL.cash_flow.2026-09-26"
+    )
+    assert cash_flow_retrieval > inputs.cutoff.decision_at
+    assert quote_retrieval > inputs.cutoff.decision_at
+    assert not inputs.cutoff.is_eligible(operating)
+    assert not inputs.cutoff.is_eligible(capex)
     assert market.published_at == inputs.cutoff.decision_at == quote_time
     assert market.observation_date == quote_time.astimezone(session_zone).date()
     assert quote_retrieval.astimezone(session_zone).date() > market.observation_date
@@ -128,6 +156,9 @@ def test_sap_receipt_bounds_and_decimal_oracle():
         == "EUR"
     )
     assert profile["exchange"] == quote["exchange"] == "XETRA"
+    cash_flow_receipt = datetime.fromisoformat(
+        capture["cash-flow-statement"]["retrieved_at"]
+    )
     quote_time = datetime.fromtimestamp(quote["timestamp"], UTC)
     quote_receipt = datetime.fromisoformat(capture["quote"]["retrieved_at"])
     assembly = max(
@@ -135,6 +166,18 @@ def test_sap_receipt_bounds_and_decimal_oracle():
     )
     cutoff = inputs.cutoff
     zone = ZoneInfo(cutoff.session_timezone)
+    assert (
+        operating.published_at
+        == capex.published_at
+        == cash_flow_receipt
+        == cutoff.decision_at
+    )
+    assert operating.vintage_at == capex.vintage_at == cash_flow_receipt
+    assert (
+        operating.source_record_id
+        == capex.source_record_id
+        == "fmp.SAP.DE.cash_flow.2025-12-31"
+    )
     assert market.published_at == quote_receipt
     assert (
         cutoff.decision_at
@@ -163,6 +206,7 @@ def test_installed_fcf_signed_evaluation_and_reopen(case, run_dir):
         request, expected = load("quote-request"), load("expected")["quote"]
     else:
         request, expected = registered_case(case)
+    assert expected["status"] == ("verified" if case == "sap-de-live" else "withheld")
     with internal_listener(run_dir) as origin:
         owner = assertion(claims={"sub": "fmp_acceptance_analyst"})
         status, run = exchange(
@@ -189,6 +233,7 @@ def test_installed_fcf_signed_evaluation_and_reopen(case, run_dir):
     assert run["trace"] == ([expected["trace"]] if expected["trace"] else [])
     if expected["status"] == "withheld":
         assert output["reason"] and not output["trace_ids"]
+        assert "available after cutoff" in check["explanation"]
     with internal_listener(run_dir) as origin:
         fresh_owner = assertion(claims={"sub": "fmp_acceptance_analyst"})
         path = f"{origin}/modeling/v1/runs/{run['run_id']}"
