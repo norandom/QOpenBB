@@ -542,6 +542,7 @@ paths = [
   "tests/factors/test_v2_path_disproof_conditions.py",
   "tests/factors/test_the_issuer_methods_are_registered_on_the_v2_path.py",
   "tests/factors/test_chained_valuation_and_yield_with_replay.py",
+  "tests/factors/test_no_sec_sources_in_fcf_work.py",
 ]
 selectors = [
   "tests/factors/test_evidence_store.py::test_saved_bundle_reloads_identically_under_its_owner",
@@ -568,4 +569,7 @@ selectors = [
   "tests/factors/test_chained_valuation_and_yield_with_replay.py::test_replaying_valuation_and_yield_produces_identical_input_and_output_fingerprints_with_no_network",
   "tests/factors/test_chained_valuation_and_yield_with_replay.py::test_decision_111_withheld_net_borrowing_propagates_as_null_row_into_real_valuation_child",
   "tests/factors/test_chained_valuation_and_yield_with_replay.py::test_parent_from_another_bundle_is_refused_before_any_child_starts",
+  "tests/factors/test_no_sec_sources_in_fcf_work.py::test_no_sec_or_edgar_sources_remain_in_maintained_fcf_and_valuation_files",
+  "tests/factors/test_no_sec_sources_in_fcf_work.py::test_anchor_file_matches_stay_inside_decision_70_refusal_list_only",
+  "tests/factors/test_no_sec_sources_in_fcf_work.py::test_equity_capture_and_retired_v1_snapshot_hold_no_regulator_or_receipt_machinery",
 ]

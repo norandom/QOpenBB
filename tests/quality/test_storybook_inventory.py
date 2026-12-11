@@ -231,13 +231,19 @@ SLICE_3_TESTS = (
     "tests/factors/test_the_issuer_methods_are_registered_on_the_v2_path.py",
     "tests/factors/test_chained_valuation_and_yield_with_replay.py",
 )
+SLICE_4_TESTS = (
+    "tests/factors/test_no_sec_sources_in_fcf_work.py",
+)
+RETIRED_V1_BUNDLE_SLICE_FILE = (
+    "services/data-api/qopenbb_data/modeling/service/evidence_v1_snapshot.py"
+)
 
 
 def test_annual_fcf_capability_names_three_methods_and_keeps_the_legacy_yield_apart():
     # The v1 yield was accepted under its own method identity. Its evidence must
-    # not read as verification of the annual FCF methods. Slice 2 (task 10.2) and
-    # Slice 3 (tasks 11.1 to 11.3) still run on synthetic inputs only, so the
-    # capability stays partial.
+    # not read as verification of the annual FCF methods. Slice 2 (task 10.2),
+    # Slice 3 (tasks 11.1 to 11.3) and Slice 4 (tasks 12.1 to 12.3) still run on
+    # synthetic inputs only, so the capability stays partial.
     capability = next(item for item in storybook_capabilities()
                       if item["id"] == "equity-storybook-fcf-yield")
     assert capability["status"] == "partial" and capability["test_paths"]
@@ -245,15 +251,21 @@ def test_annual_fcf_capability_names_three_methods_and_keeps_the_legacy_yield_ap
         assert sum(method in check for check in capability["planned_checks"]) == 1, method
     assert "tests/factors/test_the_example_through_the_three_methods.py" in capability["test_paths"]
     assert "tests/factors/test_the_disproof_conditions_of_the_calculation_core.py" in capability["test_paths"]
-    for path in SLICE_3_TESTS:
+    for path in (*SLICE_3_TESTS, *SLICE_4_TESTS):
         assert path in capability["test_paths"], path
     legacy = [entry for entry in capability["evidence"] if "issuer_fcf_yield@1" in entry]
     assert legacy and all("legacy factor" in entry.lower() for entry in legacy)
 
 
-def test_reproducible_finding_capability_records_slice_3_registration_and_replay_tests():
+def test_reproducible_finding_capability_records_slice_3_and_slice_4_tests():
     capability = next(item for item in storybook_capabilities()
                       if item["id"] == "equity-storybook-reproducible-finding")
     assert capability["status"] == "partial" and capability["test_paths"]
-    for path in SLICE_3_TESTS:
+    for path in (*SLICE_3_TESTS, *SLICE_4_TESTS):
         assert path in capability["test_paths"], path
+
+
+def test_retired_v1_bundle_slice_snapshot_is_absent_from_disk_and_runtime_files():
+    # Owner decision 115 (C1): legacy v1 bundle-slice binding retired alongside task 12.2.
+    assert not (ROOT / RETIRED_V1_BUNDLE_SLICE_FILE).exists()
+    assert RETIRED_V1_BUNDLE_SLICE_FILE not in RUNTIME_FILES

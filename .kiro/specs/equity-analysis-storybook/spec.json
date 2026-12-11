@@ -64,8 +64,8 @@
   },
   "fcf_method_review": {
     "scope": "Requirement 4 and its dependent design, tasks and acceptance evidence",
-    "status": "method confirmed and detailed by 116 owner decisions; requirements and design-annual-fcf.md approved by the owner in conversation on 2026-12-07; task plan regenerated on 2026-12-07 and approved; tasks 4 to 10 implemented on 2026-12-08 and 2026-12-09, each with an independent review; the owner accepted the calculation core on supplied tables on 2026-12-09 (decision 105; record: acceptance-calculation-core.md); Slice 3 (tasks 11.1 to 11.3) registered the three methods on /modeling/v2, proved real-child chaining and replay on synthetic inputs, and delivered the evidence-bundle report on 2026-12-11 (record: slice-3-registration-and-evidence-report.md); on 2026-12-11 the owner decided A1, B1, C1 and the task 12 reviewer fallback (decisions 113 to 116)",
-    "pending": "Execute approved task 12 (SEC removal from FCF work, incorporating decisions 113 to 116). Real placeholder issuer acquisition, forecast drivers, peers and presentation remain open.",
+    "status": "method confirmed and detailed by 116 owner decisions; requirements and design-annual-fcf.md approved by the owner in conversation on 2026-12-07; task plan regenerated on 2026-12-07 and approved; tasks 4 to 10 implemented on 2026-12-08 and 2026-12-09, each with an independent review; the owner accepted the calculation core on supplied tables on 2026-12-09 (decision 105; record: acceptance-calculation-core.md); Slice 3 (tasks 11.1 to 11.3) registered the three methods on /modeling/v2, proved real-child chaining and replay on synthetic inputs, and delivered the evidence-bundle report on 2026-12-11 (record: slice-3-registration-and-evidence-report.md); on 2026-12-11 the owner decided A1, B1, C1 and the task 12 reviewer fallback (decisions 113 to 116); Slice 4 (tasks 12.1 to 12.3) completed SEC removal from FCF/valuation work, migrated equity_evidence to version 2, retired the legacy v1 bundle-slice binding, proved real-child single-class and two-class yield verification from equity_evidence@2, and added the portable-gate zero-hit SEC check on 2026-12-11 (record: slice-4-sec-removal-and-evidence-v2-report.md)",
+    "pending": "Approved tasks 4 to 12 are complete on synthetic inputs (closing gates and push via run_this.sh pending controller close and owner review). Real placeholder issuer acquisition and house-line mapping adapter, balance-sheet reconciliation (decision 106), forecast drivers (decision 107), peers and presentation remain open.",
     "confirmed": {
       "date": "2026-12-06",
       "method": "Indirect, from profit from continuing operations: plus depreciation, amortization and named non-cash items, less the increase in operating working capital, less gross capital spending and lease principal paid; validated only against the issuer's own reports, with no SEC or EDGAR source.",
@@ -112,6 +112,19 @@
     "models": "Implementers and fresh-context independent reviewers ran on zai-coding-plan/glm-5.4#max by owner menu choice on 2026-12-11 because vibe-oidc/mistral-large-4 was unavailable in OpenCode; 9/9 scratch mutants killed in task 11.1 review, 9/9 in task 11.2 review, and 4/4 inventory mutants in task 11.3 review (approved after two remediation rounds).",
     "gates": "At 7413dda: official modeling impact gate from 50020c7 passed in the main checkout with empty status before and after (46 changed identities, 56 affected mappings, 31 criteria, 0 gaps, 165/165 selectors, 311/311 test nodes passed, consumer compatibility compatible with 0 findings); full portable gate bash pipeline/ci.sh check exit 0 (5222 passed, 13 skipped, 1 deselected in 12m 09s); clean-worktree quality gate exit 0 (0 errors, 0 violations).",
     "limits": "Synthetic inputs only. A committed EvidenceBundle (equity_evidence@1) carries closing price and provider capitalization for the listing's own share class and pairs with PredecessorResolver for verified parent runs, but cannot carry six required inputs of the three methods (house kind/basis and report-qualified naming, report identity without receipt/review, interim delivery and interim anchors, projected lines, issuer_report anchors/share counts, and bundle-side stated absences). Nothing is pushed."
+  },
+  "slice_4_sec_removal": {
+    "date": "2026-12-11",
+    "status": "complete (tasks 12.1 to 12.3); all approved tasks (tasks 11 and 12) complete on synthetic inputs; closing gates pending controller close",
+    "tasks": [
+      "12.1",
+      "12.2",
+      "12.3"
+    ],
+    "commits": "6d7f8d9 (owner decisions 113 to 116), a12bfa8 (task 12.1), 5d0ce6b (check 12.1), a1249d8 (task 12.2: equity_evidence@2, SEC/regulator removal, legacy v1 bundle-slice retirement), a8ba151 (v1 source pin re-adoption), 82f6c0c (check 12.2), plus the task 12.3 slice-close commit",
+    "record": "slice-4-sec-removal-and-evidence-v2-report.md",
+    "models": "Implementers and fresh-context independent reviewers ran on zai-coding-plan/glm-5.4#max under owner decision 116 because vibe-oidc/mistral-large-4 remained unavailable in OpenCode; independence rests on fresh context rather than a second model family. Task 12.1 approved round 1 (12/12 scratch mutants killed); task 12.2 approved round 1 (15/19 scratch mutants killed, 14/14 primary invariants killed, all 4 non-blocking edge-case suggestions applied verbatim before commit); task 12.3 review pending controller close.",
+    "limits": "Synthetic inputs for the three v2 methods and retained FMP captures for legacy v1 records only. Real placeholder issuer acquisition and house-line mapping adapter, balance-sheet reconciliation (decision 106), forecast drivers (decision 107), peer factors and presentation (equity_revision v2) remain open. Nothing is pushed (origin/main is 50020c7); Slice 4 closing gates (bash pipeline/ci.sh modeling-impact 50020c7, bash pipeline/ci.sh check, tests/quality) are recorded by the controller after the task 12.3 commit."
   },
   "acceptance_issuer_superseded": {
     "superseded": "2026-12-06",
