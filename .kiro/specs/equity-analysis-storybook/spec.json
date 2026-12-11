@@ -64,8 +64,8 @@
   },
   "fcf_method_review": {
     "scope": "Requirement 4 and its dependent design, tasks and acceptance evidence",
-    "status": "method confirmed and detailed by 112 owner decisions; requirements and design-annual-fcf.md approved by the owner in conversation on 2026-12-07; task plan regenerated on 2026-12-07 and approved; tasks 4 to 10 implemented on 2026-12-08 and 2026-12-09, each with an independent review; the owner accepted the calculation core on supplied tables on 2026-12-09 (decision 105; record: acceptance-calculation-core.md); Slice 3 (tasks 11.1 to 11.3) registered the three methods on /modeling/v2, proved real-child chaining and replay on synthetic inputs, and delivered the evidence-bundle report on 2026-12-11 (record: slice-3-registration-and-evidence-report.md)",
-    "pending": "Execution stops at task 11.3 awaiting the owner's decision on the committed evidence machinery (decisions 11 and 112; Decisions A, B and C in slice-3-registration-and-evidence-report.md) before task 12 (SEC removal from FCF work) starts. Real placeholder issuer acquisition, forecast drivers, peers and presentation remain open.",
+    "status": "method confirmed and detailed by 116 owner decisions; requirements and design-annual-fcf.md approved by the owner in conversation on 2026-12-07; task plan regenerated on 2026-12-07 and approved; tasks 4 to 10 implemented on 2026-12-08 and 2026-12-09, each with an independent review; the owner accepted the calculation core on supplied tables on 2026-12-09 (decision 105; record: acceptance-calculation-core.md); Slice 3 (tasks 11.1 to 11.3) registered the three methods on /modeling/v2, proved real-child chaining and replay on synthetic inputs, and delivered the evidence-bundle report on 2026-12-11 (record: slice-3-registration-and-evidence-report.md); on 2026-12-11 the owner decided A1, B1, C1 and the task 12 reviewer fallback (decisions 113 to 116)",
+    "pending": "Execute approved task 12 (SEC removal from FCF work, incorporating decisions 113 to 116). Real placeholder issuer acquisition, forecast drivers, peers and presentation remain open.",
     "confirmed": {
       "date": "2026-12-06",
       "method": "Indirect, from profit from continuing operations: plus depreciation, amortization and named non-cash items, less the increase in operating working capital, less gross capital spending and lease principal paid; validated only against the issuer's own reports, with no SEC or EDGAR source.",
@@ -79,7 +79,16 @@
     "models": "Implementers: GLM-5.4 subagents in OpenCode (zai-coding-plan/glm-5.4). Reviewers: Mistral Large 4 subagents (vibe-oidc/mistral-large-4), another model family, paid per token, by the owner's menu choice. If a requested model is unavailable, the controller reports the fallback rather than claiming it was used.",
     "model_fallback": {
       "date": "2026-12-11",
-      "source": "Owner chose GLM-5.4 subagents at max effort (zai-coding-plan/glm-5.4#max) in fresh contexts for both implementation and independent review of task 11 by menu on 2026-12-11 because vibe-oidc/mistral-large-4 was unavailable in OpenCode. Independence rested on fresh context rather than a second model family."
+      "source": "Owner chose GLM-5.4 subagents at max effort (zai-coding-plan/glm-5.4#max) in fresh contexts for both implementation and independent review of task 11 (2026-12-11) and task 12 (2026-12-11, decision 116) by menu because vibe-oidc/mistral-large-4 was unavailable in OpenCode. Independence rests on fresh context rather than a second model family."
+    },
+    "evidence_machinery_decisions": {
+      "date": "2026-12-11",
+      "decisions": [
+        "113 (A1): Simplify equity_evidence to v2 alongside task 12.2; drop regulator, PublicationReceipt and CaptureReview; keep optional report_id and published_at plus provider/market retrieved_at and response_digest; keep equity_revision@1 and contracts/modeling/v2/ unchanged.",
+        "114 (B1): Freeze historical inputs (provider statements, all listed share-class prices, parsed issuer_report anchors/share counts) in equity_evidence@2; map house lines in the later acquisition adapter; keep stated absences on assumptions and projected lines outside the bundle; update evidence_resolver.py for interim facts, multi-class prices and issuer_report rows.",
+        "115 (C1): Retire ANALYSIS_V1_METHODS, evidence_v1_snapshot.py, _YIELD and _resolve_v1 (dropping commit 9bc7f31) alongside task 12.2; rebuild disproof condition 2 on a v2 method; keep public /modeling/v1 and all 14 adopted v1 payload documents byte-identical.",
+        "116: Run task 12 implementers and fresh-context independent reviewers on zai-coding-plan/glm-5.4#max."
+      ]
     },
     "handover": "../../handover.md"
   },
@@ -92,7 +101,7 @@
   },
   "slice_3_registration": {
     "date": "2026-12-11",
-    "status": "complete; awaiting owner decision on committed evidence machinery (decisions 11 and 112) before task 12 starts",
+    "status": "complete; owner decided A1, B1, C1 and the task 12 reviewer model (decisions 113 to 116) on 2026-12-11",
     "tasks": [
       "11.1",
       "11.2",
