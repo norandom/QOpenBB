@@ -324,7 +324,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - _Depends: 10.2_
   - _Requirements: 6.1, 6.5_
 
-- [ ] 11.2 Chain the valuation and the yield through predecessor rows and replay a run
+- [x] 11.2 Chain the valuation and the yield through predecessor rows and replay a run
   - Save one synthetic bundle that holds the example's listing and, as its market fact, the closing price of 7.60 on the cutoff date, and no statement facts. The provider capitalization of 765 may sit beside it under its own line, for comparison only. Evaluate the annual FCF parents (the latest actual year and projected years one to five) through the lifecycle on snapshots from the builder of task 4.3 whose provenance names that bundle, the parent slice and the bundle's cutoff, and save them as v2 runs. A bundle cannot yet deliver house lines to an annual FCF child; task 11.3 reports on that.
   - Run the valuation and the yield as real children that read those runs as predecessor rows. The valuation's rates and claims come from the assumption set, and the yield's price from the bundle's market table. The yield is chained for one share class; the two-class cases stay with task 9.1.
   - State how the yield child receives the anchored share count under the mapping of task 4.3. If that carrier cannot reach a real child, the valuation is chained in full, the yield is run to its "market value missing" withholding, and task 11.3 reports the gap.
