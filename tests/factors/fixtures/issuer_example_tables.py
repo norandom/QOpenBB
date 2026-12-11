@@ -171,7 +171,7 @@ def _annual_fcf_snapshot(identity: Identity, part: EvidenceSlice, lines: Iterabl
     return _snapshot(identity, ANNUAL_FCF_SCHEMA, part, (
         _table("house_lines", "House statement lines of one fiscal year, one per line, report and balance date.", lines),
         _table("anchors", "Anchor figures typed from the issuer's annual report, one per figure and balance date.", anchors),
-        _table("last_actual_year", _PREDECESSOR_GRAIN, last_actual),
+        _table("last_actual_year", _PREDECESSOR_GRAIN, last_actual, nullable=True),
     ))
 
 
@@ -192,10 +192,11 @@ def projected_year_snapshot(identity: Identity, year: Year) -> InputSnapshotV2:
 
 
 def valuation_snapshot(identity: Identity) -> InputSnapshotV2:
-    """Five tables, one forecast year each: two forecast years of one output would share the table key."""
+    """Five nullable tables, one forecast year each: two forecast years of one output would share the table key."""
     built = [
         _table(f"annual_fcf_year_{number}", _PREDECESSOR_GRAIN,
-               annual_fcf_rows(identity, year, table_id=f"annual_fcf_year_{number}", output_ids=VALUATION_OUTPUTS))
+               annual_fcf_rows(identity, year, table_id=f"annual_fcf_year_{number}", output_ids=VALUATION_OUTPUTS),
+               nullable=True)
         for number, year in enumerate(data.PROJECTED_YEARS, 1)
     ]
     return _snapshot(identity, VALUATION_SCHEMA, valuation_slice(identity), built)

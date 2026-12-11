@@ -532,18 +532,26 @@ def test_an_actual_row_inside_a_projected_year_withholds_the_year():
 # Actual years are untouched
 
 
-def actual_run(year, last_actual=()):
+def actual_run(year, last_actual=(), *, last_actual_nullable=None):
     document = tables.actual_year_snapshot(IDENTITY, year).model_dump()
     for item in document["tables"]:
         if item["table_id"] == "last_actual_year":
             item["rows"] = [row.model_dump() for row in last_actual]
+            if last_actual_nullable is not None:
+                item["nullable"] = last_actual_nullable
     return run_of(InputSnapshotV2.model_validate(document), tables.actual_year_assumptions(year))
 
 
 @pytest.mark.parametrize("year", data.ACTUAL_YEARS, ids=lambda year: year.label)
 def test_the_run_of_an_actual_year_is_what_it_was_before_projected_years_had_rules(year):
-    document = json.dumps(actual_run(year).model_dump(mode="json"), sort_keys=True)
+    # Owner decision 111 declared `last_actual_year` nullable in the builder; keep the 6d3bc17
+    # snapshot shape (`nullable=False`) to verify the full-run pin verbatim, and confirm the
+    # default decision-111 run still yields identical outputs, trace and checks.
+    before = actual_run(year, last_actual_nullable=False)
+    document = json.dumps(before.model_dump(mode="json"), sort_keys=True)
     assert hashlib.sha256(document.encode()).hexdigest() == ACTUAL_RUNS_BEFORE[year.label]
+    current = actual_run(year)
+    assert (current.outputs, current.trace, current.checks) == (before.outputs, before.trace, before.checks)
 
 
 def test_an_actual_year_needs_no_statement_of_a_projection_and_reads_no_last_actual_year():

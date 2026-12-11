@@ -238,19 +238,34 @@ def test_a_projected_year_without_net_borrowing_keeps_its_fcf_and_withholds_the_
         started.actual(year)
     started.projected(P1)
     second = started.projected(P2, lines=chain.without_line(tables.projected_line_rows(started.identity, P2), "net_borrowing"))
-    # The mapping: the year keeps its FCF and has no net borrowing figure; the valuation names the year.
-    assert (chain.values_of(second)[FCF], chain.output_of(second, "net_borrowing").value) == (58, None)
+    net_borrowing = chain.output_of(second, "net_borrowing")
+    # The mapping: the year keeps its FCF and withholds net borrowing with its own reason.
+    assert (chain.values_of(second)[FCF], net_borrowing.value, net_borrowing.status) == (58, None, "withheld")
+    assert net_borrowing.reason
     assert is_verified(second)
-    # A year table takes verified parents only, so the withheld output is refused as a row of it.
-    with pytest.raises(PredecessorRefused) as refused:
-        started.predecessors(P2, tables.valuation_slice(started.identity), YEAR_TABLES[1], tables.VALUATION_OUTPUTS)
-    assert refused.value.code == "parent_withheld"
+    # Decision 111: the valuation year table is nullable, so resolving all 16 valuation outputs
+    # admits the withheld output as a null house_verified row carrying the parent's exact reason.
+    resolved = started.predecessors(P2, tables.valuation_slice(started.identity), YEAR_TABLES[1], tables.VALUATION_OUTPUTS)
+    assert len(resolved) == len(tables.VALUATION_OUTPUTS)
+    (null_row,) = [row for row in resolved if row.metric_id == "issuer_annual_fcf.net_borrowing"]
+    assert (null_row.category, null_row.capture, null_row.value, null_row.withheld_reason) == (
+        "house_verified", None, None, net_borrowing.reason)
+    # Refusal still holds when a withheld output targets a non-nullable table or omits withheld_reason.
+    with pytest.raises(PredecessorRefused) as refused_table:
+        started.predecessors(P2, tables.valuation_slice(started.identity), YEAR_TABLES[1],
+                             tables.VALUATION_OUTPUTS, nullable=False)
+    assert refused_table.value.code == "parent_withheld"
+    with pytest.raises(PredecessorRefused) as refused_reason:
+        started.predecessors(P2, tables.valuation_slice(started.identity), YEAR_TABLES[1],
+                             tables.VALUATION_OUTPUTS, nullable=True, carry_withheld=False)
+    assert refused_reason.value.code == "parent_withheld"
     for year in data.PROJECTED_YEARS[2:]:
         started.projected(year)
     valuation = started.valuation()
     assert set(chain.values_of(valuation).values()) == {None}
     assert {output.status for output in valuation.outputs} == {"withheld"}
-    assert all("Projected year 2 supplies no 'net_borrowing'" in output.reason for output in valuation.outputs)
+    expected_prefix = f"Line 'net_borrowing' of projected year 2 is withheld: {net_borrowing.reason}"
+    assert all(expected_prefix in output.reason for output in valuation.outputs)
     # The reference could not read the year either, so no figure is stored and none is a mismatch.
     assert {evidence_of(valuation, name).explanation for name in VALUATION_OUTPUTS} == {NO_FIGURE}
 

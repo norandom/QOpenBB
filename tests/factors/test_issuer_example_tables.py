@@ -118,8 +118,10 @@ def test_each_method_always_receives_its_named_tables_in_the_resolver_order():
     unanchored = tables.actual_year_snapshot(IDENTITY, Y2, anchored=False)
     assert table(unanchored, "anchors").rows == () and table(unanchored, "house_lines").rows
     assert all(table(tables.projected_year_snapshot(IDENTITY, year), "anchors").rows == () for year in data.PROJECTED_YEARS)
-    assert table(tables.yield_snapshot(IDENTITY), "annual_fcf").nullable is True
-    assert not any(item.nullable for snapshot in every_snapshot() for item in snapshot.tables if item.table_id != "annual_fcf")
+    nullable_tables = {"annual_fcf", "last_actual_year", *(f"annual_fcf_year_{n}" for n in range(1, 6))}
+    non_nullable_tables = {"house_lines", "anchors", "market", "share_counts"}
+    assert {item.table_id for snapshot in every_snapshot() for item in snapshot.tables if item.nullable} == nullable_tables
+    assert {item.table_id for snapshot in every_snapshot() for item in snapshot.tables if not item.nullable} == non_nullable_tables
 
 
 def test_provenance_names_the_bundle_the_slice_and_the_bundle_cutoff_as_the_service_records_them():
@@ -805,14 +807,22 @@ def test_predecessor_rows_have_the_shape_admission_builds_and_state_the_fiscal_y
 
 
 def test_a_withheld_parent_is_a_null_row_with_its_reason_which_only_the_nullable_table_takes():
-    (row,) = tables.annual_fcf_rows(IDENTITY, Y3, table_id="annual_fcf", output_ids=("fcf",),
-                                    withheld_reason="FCF withheld: capex_ppe is missing")
-    assert (row.value, row.withheld_reason) == (None, "FCF withheld: capex_ppe is missing")
-    snapshot = tables.yield_snapshot(IDENTITY)
-    nullable = table(snapshot, "annual_fcf")
-    assert ObservationTableV2.model_validate(nullable.model_dump() | {"rows": (row.model_dump(),)}).rows == (row,)
-    with pytest.raises(ValidationError, match="null value in non-nullable"):
-        ObservationTableV2.model_validate(nullable.model_dump() | {"rows": (row.model_dump(),), "nullable": False})
+    cases = (
+        (tables.yield_snapshot(IDENTITY), Y3, "annual_fcf", "fcf", "FCF withheld: capex_ppe is missing"),
+        (tables.valuation_snapshot(IDENTITY), P1, "annual_fcf_year_1", "net_borrowing",
+         "Line 'net_borrowing' is not supplied"),
+        (tables.projected_year_snapshot(IDENTITY, P1), Y3, "last_actual_year", "validation_status",
+         "The year could not be read"),
+    )
+    for snapshot, year, table_id, output_id, reason in cases:
+        (row,) = tables.annual_fcf_rows(IDENTITY, year, table_id=table_id, output_ids=(output_id,),
+                                        withheld_reason=reason)
+        assert (row.value, row.withheld_reason) == (None, reason)
+        nullable = table(snapshot, table_id)
+        assert nullable.nullable is True
+        assert ObservationTableV2.model_validate(nullable.model_dump() | {"rows": (row.model_dump(),)}).rows == (row,)
+        with pytest.raises(ValidationError, match="null value in non-nullable"):
+            ObservationTableV2.model_validate(nullable.model_dump() | {"rows": (row.model_dump(),), "nullable": False})
 
 
 def test_the_valuation_reads_one_table_per_forecast_year_because_two_years_share_the_table_key():
@@ -935,8 +945,8 @@ def run_root(tmp_path):
 
 @pytest.mark.parametrize(("year", "child", "table_id", "output_ids", "plan"), [
     (Y3, "yield", "annual_fcf", tables.YIELD_OUTPUTS, SliceTable(table_id="annual_fcf", predecessors=True, nullable=True)),
-    (P1, "valuation", "annual_fcf_year_1", tables.VALUATION_OUTPUTS, SliceTable(table_id="annual_fcf_year_1", predecessors=True)),
-    (Y3, "projected", "last_actual_year", tables.LAST_ACTUAL_YEAR_OUTPUTS, SliceTable(table_id="last_actual_year", predecessors=True)),
+    (P1, "valuation", "annual_fcf_year_1", tables.VALUATION_OUTPUTS, SliceTable(table_id="annual_fcf_year_1", predecessors=True, nullable=True)),
+    (Y3, "projected", "last_actual_year", tables.LAST_ACTUAL_YEAR_OUTPUTS, SliceTable(table_id="last_actual_year", predecessors=True, nullable=True)),
 ], ids=["yield", "valuation", "projected-year-one"])
 def test_a_parent_run_on_a_builder_snapshot_passes_admission_and_resolves_to_the_builder_rows(
     run_root, year, child, table_id, output_ids, plan,

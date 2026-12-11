@@ -96,7 +96,7 @@ def with_tables(snapshot: InputSnapshotV2, **replaced: tuple[ObservationV2, ...]
     """The builder's snapshot with the rows of the named tables replaced, rebuilt through the contract.
 
     Rows are sorted by record ID, as the resolver emits them. A table takes a null row only
-    when it is declared nullable, as the yield's table of annual FCF results is.
+    when it is declared nullable, as the predecessor tables are under decision 111.
     """
     document = snapshot.model_dump()
     for table in document["tables"]:
@@ -192,19 +192,25 @@ class Chain:
         return self.keep(run, key) if keep else run
 
     def predecessors(self, year: data.Year, child: EvidenceSlice, table_id: str, output_ids: tuple[str, ...],
-                     *, nullable: bool = False) -> tuple[ObservationV2, ...]:
+                     *, nullable: bool = True, carry_withheld: bool = True) -> tuple[ObservationV2, ...]:
         """The rows the resolver builds from the saved annual FCF run of `year`, for the child slice and its table.
 
         Each reference names the saved run and the fingerprint of its output, so the resolver
         checks that the run is this bundle's, of that slice, and verified for that output.
+        Under decision 111, when `carry_withheld` is true a withheld output carries its
+        `withheld_reason` so a nullable predecessor table admits it as a null row; pass
+        `nullable=False` or `carry_withheld=False` to probe resolver refusal.
         """
         run = self.runs[PROJECTED if year.projected else ACTUAL, year.label]
-        references = tuple(
-            tables.predecessor_reference(self.identity, year, table_id=table_id, output_id=name, run_id=run.run_id,
-                                         fingerprint=fingerprint_of(run, name))
-            for name in output_ids
-        )
-        source = ResolvedSource(bundle_id=self.bundle.bundle_id, slice=child, predecessors=references)
+        references = []
+        for name in output_ids:
+            output = output_of(run, name)
+            reason = output.reason if carry_withheld and output.status == "withheld" else None
+            references.append(tables.predecessor_reference(
+                self.identity, year, table_id=table_id, output_id=name, run_id=run.run_id,
+                fingerprint=fingerprint_of(run, name), withheld_reason=reason,
+            ))
+        source = ResolvedSource(bundle_id=self.bundle.bundle_id, slice=child, predecessors=tuple(references))
         plan = (SliceTable(table_id=table_id, predecessors=True, nullable=nullable),)
         return tuple(item.row for item in self._resolve(self.bundle, source, OWNER, plan))
 
@@ -234,7 +240,7 @@ class Chain:
         if last_actual == RESOLVED:
             child = tables.projected_slice(self.identity, year)
             last_actual = (self.predecessors(data.ACTUAL_YEARS[-1], child, LAST_ACTUAL_YEAR,
-                                             tables.LAST_ACTUAL_YEAR_OUTPUTS)
+                                             tables.LAST_ACTUAL_YEAR_OUTPUTS, nullable=True)
                            if year.opening_date == tables.projected_year_assumptions(year).effective_date else None)
         snapshot = with_tables(tables.projected_year_snapshot(self.identity, year),
                                **{name: rows for name, rows in ((LINES, lines), (LAST_ACTUAL_YEAR, last_actual))
@@ -247,17 +253,18 @@ class Chain:
                   keep: bool = True) -> ModelRunV2:
         """The valuation on the five projected years, each resolved from its saved run into its own table.
 
-        A year table takes verified parents only, so it holds the lines the saved run states: the
-        resolver refuses a withheld output for it. `year_tables` replaces the rows of the tables
-        it names, `annual_fcf_year_1` to `annual_fcf_year_5`.
+        Under decision 111 each year table is nullable and requests all 16 valuation outputs from its
+        saved projected parent: a withheld output arrives as a null row with the parent's reason, so
+        the chain needs no planner that names only the outputs a saved run states. `year_tables`
+        replaces the rows of the tables it names, `annual_fcf_year_1` to `annual_fcf_year_5`.
         """
         child = tables.valuation_slice(self.identity)
-        resolved = {}
-        for number, year in enumerate(data.PROJECTED_YEARS, 1):
-            saved = self.runs[PROJECTED, year.label]
-            stated = tuple(line for line in tables.VALUATION_OUTPUTS if output_of(saved, line).value is not None)
-            resolved[f"annual_fcf_year_{number}"] = self.predecessors(
-                year, child, f"annual_fcf_year_{number}", stated)
+        resolved = {
+            f"annual_fcf_year_{number}": self.predecessors(
+                year, child, f"annual_fcf_year_{number}", tables.VALUATION_OUTPUTS, nullable=True
+            )
+            for number, year in enumerate(data.PROJECTED_YEARS, 1)
+        }
         snapshot = with_tables(tables.valuation_snapshot(self.identity), **(resolved | (year_tables or {})))
         run = self.evaluate(FcfValuation(), snapshot, tables.valuation_assumptions(), fcf_valuation_reference())
         return self.shown(run, VALUATION, keep)

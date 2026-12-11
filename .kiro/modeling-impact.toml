@@ -500,6 +500,7 @@ paths = [
   "tests/factors/test_the_example_through_the_three_methods.py",
   "tests/factors/test_the_disproof_conditions_of_the_calculation_core.py",
   "tests/factors/test_the_issuer_methods_are_registered_on_the_v2_path.py",
+  "tests/factors/test_chained_valuation_and_yield_with_replay.py",
 ]
 selectors = [
   "tests/factors/test_resolved_input_contracts.py::test_v1_snapshot_contract_is_unchanged",
