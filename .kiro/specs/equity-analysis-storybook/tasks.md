@@ -314,7 +314,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - _Requirements: 6.4_
 
 - [ ] 11. Register the three methods on the v2 path
-- [ ] 11.1 Register the identities with their table plans and list them in v2 discovery
+- [x] 11.1 Register the identities with their table plans and list them in v2 discovery
   - Bind each method with its execution limits, rules and independent reference in the v2 registry, and add its discovery listing and adoption recipe.
   - Declare each method's slice table plan, because the resolved orchestrator refuses a bound method without one: the statement tables for annual FCF, predecessor-only tables for the valuation with one table per forecast year (two forecast parents of one output in one table share the table key), and a predecessor table plus the market table for the yield.
   - Owner decision 111: the valuation's year tables and the annual FCF method's `last_actual_year` are declared nullable in their table plans, as the yield's `annual_fcf` is. A withheld parent output reaches them as a null row with the parent's reason.
