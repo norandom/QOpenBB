@@ -1,7 +1,7 @@
 """Immutable, owner-scoped storage of frozen evidence bundles.
 
 A bundle freezes the evidence of one analysis revision (design "Evidence", step 5).
-Reopening a saved analysis must see the same facts, receipts and decision instant
+Reopening a saved analysis must see the same historical facts and decision instant
 (requirement 6.3), so a bundle is published once and never replaced: a second write
 to the same ID fails, and there is no update or delete. A refresh creates a new bundle.
 
@@ -39,7 +39,7 @@ MAX_BUNDLE_BYTES = 64 * 1024 * 1024
 # Run files are `<32 hex>.json` and `<32 hex>.v2.json`; a bundle file can equal
 # neither, so a run store and an evidence store may share one directory.
 _SUFFIX = ".evidence.json"
-_NAME_DOMAIN = "equity_evidence@1"
+_NAME_DOMAIN = "equity_evidence@2"
 _BUNDLE_ID = TypeAdapter(Identifier)
 
 

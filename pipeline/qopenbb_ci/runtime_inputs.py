@@ -33,7 +33,6 @@ RUNTIME_FILES = frozenset('services/data-api/' + name for name in (
     'qopenbb_data/modeling/service/evidence_store.py',
     'qopenbb_data/modeling/service/evidence_resolver.py',
     'qopenbb_data/modeling/service/evidence_slice_tables.py',
-    'qopenbb_data/modeling/service/evidence_v1_snapshot.py',
     'qopenbb_data/modeling/service/resolved_orchestrator.py',
     'qopenbb_data/modeling/service/issuer_evaluation.py',
     'qopenbb_data/modeling/service/issuer_bootstrap.py',

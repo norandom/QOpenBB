@@ -1,39 +1,29 @@
-"""Resolve one child's slice of a frozen evidence bundle into a v2 input snapshot.
+"""Resolve one child's slice of a frozen evidence bundle (`equity_evidence@2`) into a v2 snapshot.
 
-A child of an equity analysis is one issuer, one fiscal or scenario year and one
-method. It reads only its slice (design, "Execution"): annual statement rows of its
-issuer at or before the target period end, plus its listing's market value on the
-cutoff date. Three exclusions carry the financial meaning of the slice:
+A child of an equity analysis is one issuer, one fiscal, scenario or cutoff-date
+slice and one method. It reads only its slice (owner decisions 113 and 114):
+statement and issuer-report rows of its issuer at or before the target period
+end, plus the issuer's listed share-class market rows on the cutoff date.
 
-- A later fiscal year never reaches an earlier child, so a historical figure cannot
-  rest on a period that had not ended.
-- Quarter and year-to-date rows never reach it, because the installed filing
-  selector prefers quarter rows when present and would replace the annual figure.
-  A balance-date stock counts as annual only when it is dated at a fiscal year end
-  of its issuer: the end of one of the issuer's `fiscal_year` facts in the bundle,
-  the day before the start of one (an opening balance), or the listing's
-  `fiscal_year_end`. A `fiscal_year` slice must itself target such a date, so a
-  quarter-end target cannot pass an interim balance off as an annual one; a
-  `scenario_year` target adds no year end, since no actual balance is dated there.
-- A quote from another day or another share class is never the slice's market
-  value: the yield denominator is the equity value on the observation date.
+Three boundaries protect the financial meaning of the slice:
+- A later fiscal year or report ending after the target period end never reaches
+  an earlier child, so a historical figure cannot rest on a period that had not
+  ended (including comparative opening balances of a later report).
+- Annual-only tables (`include_interim=False`) exclude interim rows and interim
+  balances; tables with `include_interim=True` admit `half_year` and `quarterly`
+  statement facts and parsed `issuer_report` anchors with truthful `frequency`.
+  A `fiscal_year` slice must still target a fiscal year end of its issuer.
+- A quote from another day is never the slice's market value; on the cutoff
+  date, every listed share class of the issuer is exposed (closing input-mapping
+  open point 2) and `SliceTable.share_classes` narrows when a single class is
+  wanted.
 
-Eligibility of what remains (publication before the cutoff, vintage) is decided by
-the installed rules in the child, so a row without a receipt stays inspectable with
-no `published_at` and is ineligible there, as the retained Apple case requires.
-
-Every row keeps its capture and cites its fact: `record_id` is the bundle fact ID and
-`source_record_id` the filing or quote receipt it was joined to, so cash flows from
-one filing share a source as `issuer_fcf_yield@1` expects. Rows are ordered by fact
-ID, so the snapshot bytes and its input fingerprint do not depend on bundle order.
-
-A method's table plan is service code (`SliceTable` in `evidence_slice_tables.py`
-selects by statement, capture, line, perimeter, segment and share class), checked
-when the method is bound (`check_plan`): its tables select disjoint facts and each selection fits the
-provenance query. A snapshot that still fails validation is therefore a service
-defect (`invalid_input_snapshot`), not a request the caller could correct.
-Verified parent outputs enter only tables that declare `predecessors`, through the
-`predecessor_rows` seam (`service/predecessor_rows.py`).
+Every row keeps its capture and cites its fact: `record_id` is `fact.fact_id`,
+`source_record_id` is `fact.report_id`, and `published_at` is `fact.published_at`
+(optional; undated rows remain inspectable). Parsed `issuer_report` rows carry
+their house `basis`, `frequency` (`report_type`) and `issuer_report_citation`
+transformation. Rows are ordered by fact ID so snapshot bytes and fingerprints
+are independent of bundle order.
 """
 
 from collections.abc import Callable, Sequence
@@ -43,9 +33,9 @@ from typing import Protocol
 
 from pydantic import ValidationError
 
-from ..contracts.equity_capture import FilingFact, ProviderFact
+from ..contracts.equity_capture import IssuerReportFact, ProviderFact, report_period_end
 from ..contracts.equity_evidence import EvidenceBundle, ListingProfile
-from ..contracts.inputs import FinancialContext
+from ..contracts.inputs import FinancialContext, Transformation
 from ..contracts.v2.inputs import (
     EvidenceSlice,
     InputSnapshotV2,
@@ -58,17 +48,14 @@ from .evidence_slice_tables import SliceTable
 from .execution import ExecutionError
 from .ports import Principal
 
-Fact = FilingFact | ProviderFact
-# Two captures of one line from one filing would share every key; the resolver
-# refuses that table instead of choosing between them (see `SliceTable.selects`).
+Fact = ProviderFact | IssuerReportFact
+# Two captures of one line for one period and publication share every key; the
+# resolver refuses that table instead of choosing between them.
 _KEYS = ("entity_id", "metric_id", "observation_date", "published_at")
 _SOURCE = "evidence_bundle"
-# The snapshot contract's bounds, checked first so an oversized slice is refused by name.
 _MAX_ROWS = 10_000
 _MAX_TABLES = 64
-# A table's description is a provenance query value, a `Description` of at most 4,096 characters.
 _MAX_DESCRIPTION = 4_096
-# The query entries that identify a slice; a parent run is matched to its reference by them.
 SLICE_FIELDS = ("entity_id", "listing_id", "grain", "fiscal_period", "period_end", "scenario_id", "observation_date")
 
 
@@ -97,7 +84,6 @@ class PredecessorRow:
     row: ObservationV2
 
 
-# Builds the predecessor rows of a resolved source under the calling principal and the child's plan.
 PredecessorRows = Callable[
     [EvidenceBundle, ResolvedSource, Principal, Sequence[SliceTable]], Sequence[PredecessorRow]
 ]
@@ -147,14 +133,13 @@ def resolve_slice(
             tables=built, cutoff=source.slice.cutoff,
         )
     except ValidationError:
-        # The plan, the bundle and the predecessor rules exclude every caller-made cause.
         raise ExecutionError("invalid_input_snapshot") from None
 
 
 @dataclass(frozen=True)
 class _Scope:
-    statement_rows: tuple[tuple[Fact, ObservationV2], ...]
-    market_rows: tuple[tuple[Fact, ObservationV2], ...]
+    statement_rows: tuple[tuple[Fact, bool, ObservationV2], ...]
+    market_rows: tuple[tuple[ProviderFact, ObservationV2], ...]
 
 
 def _slice_scope(bundle: EvidenceBundle, source: ResolvedSource) -> _Scope:
@@ -167,57 +152,95 @@ def _slice_scope(bundle: EvidenceBundle, source: ResolvedSource) -> _Scope:
         raise SliceUnavailable(f"listing {part.listing_id} is not in the bundle") from None
     if listing.entity_id != part.entity_id:
         raise SliceUnavailable(f"listing {part.listing_id} belongs to another issuer")
-    # The cutoff is the bundle's decision instant on the listing's session date; a
-    # slice may not choose another, or as-of claims could rest on other information.
     if part.cutoff != bundle.cutoff_for(part.listing_id):
         raise SliceUnavailable("the slice cutoff differs from the bundle's decision instant")
     market = tuple(
-        fact for fact in bundle.market_values(part.listing_id)
+        fact for fact in bundle.issuer_market_values(part.entity_id)
         if fact.period_end == part.cutoff.observation_date
     )
     return _Scope(
-        statement_rows=tuple((fact, _row(bundle, listing, fact)) for fact in _statement_facts(bundle, part, listing)),
-        market_rows=tuple((fact, _row(bundle, None, fact)) for fact in market),
+        statement_rows=tuple(
+            (fact, annual, _row(listing, fact, annual))
+            for fact, annual in _statement_facts(bundle, part, listing)
+        ),
+        market_rows=tuple((fact, _row(None, fact, False)) for fact in market),
     )
 
 
-def _statement_facts(bundle: EvidenceBundle, part: EvidenceSlice, listing: ListingProfile) -> tuple[Fact, ...]:
+def _report_fits(fact: IssuerReportFact, ceiling: date) -> bool:
+    ended = report_period_end(fact.report_id)
+    return ended is not None and ended <= ceiling and fact.period_end <= ceiling
+
+
+def _statement_facts(
+    bundle: EvidenceBundle, part: EvidenceSlice, listing: ListingProfile,
+) -> tuple[tuple[Fact, bool], ...]:
     if part.period_end is None:
-        return ()
-    issuer = tuple(
-        fact for fact in (*bundle.filing_facts, *bundle.provider_facts)
+        observed = part.cutoff.observation_date
+        return tuple(
+            (fact, fact.report_type == "annual")
+            for fact in bundle.report_facts
+            if fact.entity_id == part.entity_id and fact.unit == "shares" and _report_fits(fact, observed)
+        )
+    provider = tuple(
+        fact for fact in bundle.provider_facts
         if fact.entity_id == part.entity_id and fact.statement != "market"
     )
-    years = tuple(fact for fact in issuer if fact.period_kind == "fiscal_year")
+    reports = tuple(fact for fact in bundle.report_facts if fact.entity_id == part.entity_id)
+    years = tuple(fact for fact in (*provider, *reports) if fact.period_kind == "fiscal_year")
     year_ends = {fact.period_end for fact in years} | {listing.fiscal_year_end}
     year_ends |= {fact.period_start - timedelta(days=1) for fact in years if fact.period_start is not None}
     if part.grain == "fiscal_year" and part.period_end not in year_ends:
         raise SliceUnavailable(f"{part.period_end} is not a fiscal year end of {part.entity_id}")
-    return tuple(
-        fact for fact in issuer
-        if fact.period_end <= part.period_end and (
-            fact.period_kind == "fiscal_year"
-            or (fact.period_kind == "balance_date" and fact.period_end in year_ends)
+    selected: list[tuple[Fact, bool]] = []
+    for fact in provider:
+        if fact.period_end > part.period_end:
+            continue
+        annual = fact.period_kind == "fiscal_year" or (
+            fact.period_kind == "balance_date"
+            and fact.period_end in year_ends
+            and fact.report_type in (None, "annual")
         )
-    )
+        selected.append((fact, annual))
+    for fact in reports:
+        if _report_fits(fact, part.period_end):
+            selected.append((fact, fact.report_type == "annual"))
+    return tuple(selected)
 
 
-def _row(bundle: EvidenceBundle, listing: ListingProfile | None, fact: Fact) -> ObservationV2:
-    """One fact as an observation; `listing` is given for statement rows, None for a market value."""
-    receipt = bundle.receipt_for(fact)
-    annual = listing is not None
+def _row(listing: ListingProfile | None, fact: Fact, annual: bool) -> ObservationV2:
+    """One fact as an observation; `listing` is given for statement/report rows, None for market."""
+    if isinstance(fact, IssuerReportFact):
+        context = FinancialContext(
+            unit=fact.unit, currency=fact.currency, scale=fact.scale, quantity=fact.quantity,
+            period_start=fact.period_start, period_end=fact.period_end,
+            fiscal_period=fact.fiscal_period, frequency=fact.report_type, basis=fact.basis,
+        )
+        cited = (
+            (Transformation(
+                transformation_id="issuer_report_citation", version="1",
+                description=f"report={fact.report_title}; page={fact.page}",
+            ),)
+            if fact.report_title is not None and fact.page is not None else ()
+        )
+        return ObservationV2(
+            record_id=fact.fact_id, entity_id=fact.entity_id, metric_id=fact.metric_id,
+            observation_date=fact.period_end, context=context, value=fact.value,
+            category="raw", capture="issuer_report", published_at=fact.published_at,
+            source_record_id=fact.report_id, transformations=cited,
+        )
+    frequency = fact.report_type if fact.report_type is not None else ("annual" if listing is not None and annual else None)
     context = FinancialContext(
         unit=fact.unit, currency=fact.currency, scale=fact.scale, quantity=fact.quantity,
         period_start=fact.period_start, period_end=fact.period_end, fiscal_period=fact.fiscal_period,
-        accounting_standard=listing.accounting_standard if annual else None,
-        consolidation_scope=fact.perimeter, frequency="annual" if annual else None,
+        accounting_standard=listing.accounting_standard if listing is not None else None,
+        consolidation_scope=fact.perimeter, frequency=frequency,
     )
     return ObservationV2(
         record_id=fact.fact_id, entity_id=fact.entity_id, metric_id=fact.metric_id,
         observation_date=fact.period_end, context=context, value=fact.value,
-        category="provider" if fact.capture == "provider_api" else "raw", capture=fact.capture,
-        published_at=None if receipt is None else receipt.accepted_at,
-        source_record_id=None if receipt is None else receipt.filing_id,
+        category="provider", capture="provider_api",
+        published_at=fact.published_at, source_record_id=fact.report_id,
     )
 
 
@@ -237,8 +260,13 @@ def _predecessors_by_table(
 def _table(
     table: SliceTable, scope: _Scope, predecessors: tuple[ObservationV2, ...],
 ) -> ObservationTableV2:
-    candidates = scope.market_rows if "market" in table.statements else scope.statement_rows
-    rows = [row for fact, row in candidates if table.selects(fact)]
+    if "market" in table.statements:
+        rows = [row for fact, row in scope.market_rows if table.selects(fact)]
+    else:
+        rows = [
+            row for fact, annual, row in scope.statement_rows
+            if (annual or table.include_interim) and table.selects(fact)
+        ]
     rows = sorted((*rows, *predecessors), key=lambda row: row.record_id)
     if len(rows) > _MAX_ROWS:
         raise SliceUnavailable(f"table {table.table_id} holds more than {_MAX_ROWS:,} observations")
@@ -249,8 +277,12 @@ def _table(
             "select one capture, perimeter, segment or share class"
         )
     grain = (
-        "The listing's market value rows on the cutoff date." if "market" in table.statements
-        else "Annual statement rows of one issuer at or before the target period end, one per line, date and publication."
+        "The issuer's listed market rows on the cutoff date." if "market" in table.statements
+        else (
+            "Annual and interim statement or issuer-report rows of one issuer at or before the target period end."
+            if table.include_interim
+            else "Annual statement rows of one issuer at or before the target period end, one per line, date and publication."
+        )
         if table.statements else "Verified outputs of parent children, one per parent listing, output and date."
     )
     return ObservationTableV2(
@@ -272,10 +304,12 @@ def slice_restriction(part: EvidenceSlice) -> tuple[tuple[str, str], ...]:
 
 def _provenance(bundle: EvidenceBundle, part: EvidenceSlice, tables: Sequence[SliceTable]) -> ResolvedProvenance:
     """Record the restriction on the snapshot, so the saved run states what its child could read."""
+    includes_interim = any(table.include_interim for table in tables)
     query = list(slice_restriction(part))
     query += [
-        ("statement_rows", "annual rows at or before period_end"),
-        ("market_rows", "the listing's share class on observation_date"),
+        ("statement_rows",
+         "annual and interim rows at or before period_end" if includes_interim else "annual rows at or before period_end"),
+        ("market_rows", "the issuer's listed share classes on observation_date"),
     ]
     query += [(f"table.{table.table_id}", table.describe())
               for table in sorted(tables, key=lambda item: item.table_id)]

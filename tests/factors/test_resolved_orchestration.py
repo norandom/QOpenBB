@@ -150,6 +150,7 @@ def test_a_resolved_request_yields_a_verified_v2_run_that_its_owner_reopens(star
     assert provenance.bundle_id == saved_bundle.bundle_id
     query = dict(provenance.query)
     assert (query["listing_id"], query["period_end"], query["observation_date"]) == ("SAP.DE", "2024-12-31", "2026-11-26")
+    assert query["market_rows"] == "the issuer's listed share classes on observation_date"
     assert query["table.observations"] == "statements=cash_flow; captures=provider_api; metrics=all"
     assert run.inputs.cutoff == request(saved_bundle).resolved.slice.cutoff
     assert v2_files(run_root) == [f"{run.run_id}.v2.json"]
@@ -225,6 +226,8 @@ def test_a_plan_whose_tables_select_one_fact_twice_is_not_bound(run_root):
 
 
 def test_a_method_without_a_table_plan_or_reading_v1_snapshots_is_not_bound(run_root):
+    from qopenbb_data.modeling.service.bootstrap import installed_methods
+    from qopenbb_data.modeling.service.evidence_slice_tables import SliceTable
     from test_shared_capacity_gate import HeldSuppliedValue
 
     limits = ExecutionLimits(4, 1, 1, measure_dimensions=one_period)
@@ -238,6 +241,16 @@ def test_a_method_without_a_table_plan_or_reading_v1_snapshots_is_not_bound(run_
     with pytest.raises(ValueError, match="version 2"):
         ResolvedOrchestrator(
             ModelRegistry((v1_method,)), {key: MethodBinding(limits)}, {key: installed_slice_tables()[FIXTURE]},
+            FileEvidenceStore(run_root / EVIDENCE_DIRECTORY), run_root, gate=CapacityGate(),
+        )
+    v1_registry, v1_bindings = installed_methods()
+    legacy_yield = ("issuer_fcf_yield", "1")
+    legacy_plan = (SliceTable(table_id="cash_flows", statements=("cash_flow",), captures=("provider_api",)),)
+    with pytest.raises(ValueError, match="version 2"):
+        ResolvedOrchestrator(
+            ModelRegistry((v1_registry.resolve(*legacy_yield),)),
+            {legacy_yield: v1_bindings[legacy_yield]},
+            {legacy_yield: legacy_plan},
             FileEvidenceStore(run_root / EVIDENCE_DIRECTORY), run_root, gate=CapacityGate(),
         )
 

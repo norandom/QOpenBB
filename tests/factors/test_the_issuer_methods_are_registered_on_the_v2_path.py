@@ -2,15 +2,19 @@
 
 `installed_issuer_methods()` binds `issuer_annual_fcf@1`, `issuer_fcf_valuation@1` and
 `issuer_equity_fcf_yield@1` with their execution limits, declared rules and independent
-references beside the labelled test-only fixture and the installed v1 FCF yield. Each
-reference factory is wrapped for worker pickling so `_bind_resolved` and
-`open_resolved_orchestrator` pickle and restore each exact `Reference` cleanly.
+references beside the labelled test-only fixture. Under owner decision 115, the legacy
+v1 `issuer_fcf_yield@1` bundle-slice binding is retired from the analysis path while
+public `/modeling/v1` keeps all eight v1 methods untouched. Each reference factory is
+wrapped for worker pickling so `_bind_resolved` and `open_resolved_orchestrator` pickle
+and restore each exact `Reference` cleanly.
 
-`installed_slice_tables()` declares the bundle table plan for each method truthfully:
-`anchors` and `share_counts` require `issuer_report` rows that a committed bundle cannot
-carry (decision 79 and input-mapping open point 1), so those tables are omitted from the
-bundle plans. The predecessor tables `last_actual_year`, `annual_fcf_year_1` to
-`annual_fcf_year_5`, and `annual_fcf` are declared nullable (decision 111).
+`installed_slice_tables()` declares every input table of all four installed v2 methods
+under `equity_evidence@2` (decisions 111, 113, 114 and 115): `house_lines` (`provider_api`,
+`include_interim=True`) and `anchors` (`issuer_report`, `include_interim=True`) for
+`issuer_annual_fcf@1`, `share_counts` (`issuer_report`, `metric_prefixes=("shares_outstanding.",)`,
+`include_interim=True`) and `market` (`provider_api`) for `issuer_equity_fcf_yield@1`, and
+nullable predecessor tables `last_actual_year`, `annual_fcf_year_1` to `annual_fcf_year_5`,
+and `annual_fcf`.
 
 Signed v2 discovery lists the three issuer identities beside the labelled fixture and omits
 the legacy `issuer_fcf_yield@1`.
@@ -25,7 +29,7 @@ import pytest
 from fixtures import issuer_example_data as data
 from fixtures import issuer_example_tables as tables
 from fixtures.issuer_example_chain import OWNER, bundle_of
-from qopenbb_data.modeling.contracts.equity_capture import ProviderFact, PublicationReceipt
+from qopenbb_data.modeling.contracts.equity_capture import ProviderFact
 from qopenbb_data.modeling.contracts.equity_evidence import EvidenceBundle
 from qopenbb_data.modeling.contracts.v2 import EvaluationRequestV2, ModelRunV2, OutputResultV2, ResolvedSource
 from qopenbb_data.modeling.models.protocol_v2 import CandidateResultV2
@@ -39,6 +43,7 @@ from qopenbb_data.modeling.service.issuer_bootstrap import _issuer_methods, inst
 from qopenbb_data.modeling.service.issuer_evaluation import evaluate_v2_in_child
 from qopenbb_data.modeling.service.resolved_orchestrator import (
     EVIDENCE_DIRECTORY,
+    ResolvedOrchestrator,
     _bind_resolved,
     installed_slice_tables,
     open_resolved_orchestrator,
@@ -59,7 +64,7 @@ VALUATION = ("issuer_fcf_valuation", "1")
 EQUITY_YIELD = ("issuer_equity_fcf_yield", "1")
 LEGACY_YIELD = ("issuer_fcf_yield", "1")
 ISSUER_METHODS = (ANNUAL_FCF, VALUATION, EQUITY_YIELD)
-ORDERED_REGISTRY_KEYS = (FIXTURE, *ISSUER_METHODS, LEGACY_YIELD)
+ORDERED_REGISTRY_KEYS = (FIXTURE, *ISSUER_METHODS)
 V2_KEYS = (FIXTURE, *ISSUER_METHODS)
 LABEL = "TEST-ONLY FIXTURE"
 IDENTITY = tables.EXAMPLE_IDENTITY
@@ -215,7 +220,22 @@ def test_slice_table_plans_match_descriptors_decision_111_and_pass_check_plan():
     assert set(plans) == set(ORDERED_REGISTRY_KEYS)
 
     assert plans[ANNUAL_FCF] == (
-        SliceTable(table_id="house_lines", statements=ALL_STATEMENTS, predecessors=False, nullable=False),
+        SliceTable(
+            table_id="house_lines",
+            statements=ALL_STATEMENTS,
+            captures=("provider_api",),
+            include_interim=True,
+            predecessors=False,
+            nullable=False,
+        ),
+        SliceTable(
+            table_id="anchors",
+            statements=ALL_STATEMENTS,
+            captures=("issuer_report",),
+            include_interim=True,
+            predecessors=False,
+            nullable=False,
+        ),
         SliceTable(table_id="last_actual_year", statements=(), predecessors=True, nullable=True),
     )
     assert plans[VALUATION] == tuple(
@@ -227,21 +247,28 @@ def test_slice_table_plans_match_descriptors_decision_111_and_pass_check_plan():
         SliceTable(
             table_id="market",
             statements=("market",),
+            captures=("provider_api",),
             perimeters=("issuer_consolidated",),
+            predecessors=False,
+            nullable=False,
+        ),
+        SliceTable(
+            table_id="share_counts",
+            statements=ALL_STATEMENTS,
+            captures=("issuer_report",),
+            metric_prefixes=("shares_outstanding.",),
+            include_interim=True,
             predecessors=False,
             nullable=False,
         ),
     )
 
-    for key in ISSUER_METHODS:
+    # Every declared input table of every installed v2 method is declared in `installed_slice_tables()`.
+    for key in ORDERED_REGISTRY_KEYS:
         descriptor = registry.resolve(*key).describe()
         plan = plans[key]
         check_plan(plan)
-        assert {table.table_id for table in plan} <= set(descriptor.input_ids)
-
-    # `anchors` and `share_counts` require `issuer_report` rows and are omitted from bundle plans.
-    assert "anchors" not in {table.table_id for table in plans[ANNUAL_FCF]}
-    assert "share_counts" not in {table.table_id for table in plans[EQUITY_YIELD]}
+        assert {table.table_id for table in plan} == set(descriptor.input_ids)
 
     # Decision 111: the nullable tables across the installed plans are exact.
     nullable_ids = {
@@ -324,19 +351,9 @@ def test_registered_status_rule_passes_for_anchored_year_and_fails_for_unanchore
 
 
 def _synthetic_market_bundle():
-    """The example's synthetic bundle with one cutoff closing price and no statement facts."""
+    """The example's synthetic `equity_evidence@2` bundle with one cutoff closing price and no report facts."""
     base = bundle_of(IDENTITY)
     quote_id = "quote.synthetic-ordinary-close"
-    receipt = PublicationReceipt(
-        entity_id=IDENTITY.entity_id,
-        filing_id=quote_id,
-        form="quote",
-        channel="market_data",
-        locator="synthetic closing quote",
-        accepted_at=IDENTITY.cutoff.decision_at,
-        content_digest="1" * 64,
-        review=None,
-    )
     price = ProviderFact(
         entity_id=IDENTITY.entity_id,
         metric_id=f"closing_price.{data.SHARE_CLASS}",
@@ -357,10 +374,10 @@ def _synthetic_market_bundle():
         endpoint="closing_quote",
         query=(("symbol", "SYNA"),),
         response_digest="1" * 64,
-        filing_id=quote_id,
+        report_id=quote_id,
+        published_at=IDENTITY.cutoff.decision_at,
     )
     document = base.model_dump()
-    document["receipts"] = (receipt.model_dump(),)
     document["provider_facts"] = (price.model_dump(),)
     return EvidenceBundle.model_validate(document)
 
@@ -369,7 +386,9 @@ def test_resolved_orchestrator_completes_omitted_declared_tables_as_empty_for_yi
     bundle = _synthetic_market_bundle()
     FileEvidenceStore(run_root / EVIDENCE_DIRECTORY).save(bundle, OWNER)
     orchestrator = open_resolved_orchestrator(run_root, CapacityGate())
+    plans = installed_slice_tables()
 
+    # (a) With the installed plans on a market-only bundle, `share_counts` and `anchors` resolve empty.
     yield_request = EvaluationRequestV2(
         model_id=EQUITY_YIELD[0],
         method_version=EQUITY_YIELD[1],
@@ -389,7 +408,7 @@ def test_resolved_orchestrator_completes_omitted_declared_tables_as_empty_for_yi
     assert [key.startswith("table.") for key, _ in yield_query] == sorted(
         key.startswith("table.") for key, _ in yield_query
     )
-    assert dict(yield_query)["table.share_counts"] == "unpopulated: bundle carries no rows for this table"
+    assert dict(yield_query)["table.share_counts"] == plans[EQUITY_YIELD][2].describe()
     assert all(
         (output.reason or "") not in ("Method requires a subset-aware calculator", "A required input table is absent")
         for output in yield_run.outputs
@@ -418,7 +437,7 @@ def test_resolved_orchestrator_completes_omitted_declared_tables_as_empty_for_yi
     assert [key.startswith("table.") for key, _ in annual_query] == sorted(
         key.startswith("table.") for key, _ in annual_query
     )
-    assert dict(annual_query)["table.anchors"] == "unpopulated: bundle carries no rows for this table"
+    assert dict(annual_query)["table.anchors"] == plans[ANNUAL_FCF][1].describe()
     assert all(
         (output.reason or "") not in ("Method requires a subset-aware calculator", "A required input table is absent")
         for output in annual_run.outputs
@@ -427,3 +446,27 @@ def test_resolved_orchestrator_completes_omitted_declared_tables_as_empty_for_yi
     assert status_check.rule_id == STATUS_RULE.rule_id
     assert status_check.status != "unknown"
     assert (status_check.explanation or "") != "Required input table is absent"
+
+    # (b) When a custom subset plan omits a declared table, `_complete_declared_tables` still supplies it empty.
+    registry, bindings = installed_issuer_methods()
+    subset_plans = {
+        **plans,
+        EQUITY_YIELD: tuple(table for table in plans[EQUITY_YIELD] if table.table_id != "share_counts"),
+        ANNUAL_FCF: tuple(table for table in plans[ANNUAL_FCF] if table.table_id != "anchors"),
+    }
+    subset_orchestrator = ResolvedOrchestrator(
+        registry, bindings, subset_plans, FileEvidenceStore(run_root / EVIDENCE_DIRECTORY), run_root,
+        gate=CapacityGate(),
+    )
+    subset_yield = subset_orchestrator.evaluate(yield_request, OWNER)
+    assert tuple(table.table_id for table in subset_yield.inputs.tables) == ("annual_fcf", "market", "share_counts")
+    assert dict(subset_yield.inputs.provenance.query)["table.share_counts"] == (
+        "unpopulated: slice table plan omits this table"
+    )
+    subset_annual = subset_orchestrator.evaluate(annual_request, OWNER)
+    assert tuple(table.table_id for table in subset_annual.inputs.tables) == (
+        "anchors", "house_lines", "last_actual_year",
+    )
+    assert dict(subset_annual.inputs.provenance.query)["table.anchors"] == (
+        "unpopulated: slice table plan omits this table"
+    )

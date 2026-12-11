@@ -19,7 +19,7 @@ its condition is violated.
    caller can make the installed yield verify on any numbers it types in, because
    verification only proves the arithmetic. If such a run could become a parent,
    a typed-in number would be presented as an output the service derived from
-   frozen, dated filings. So only a run the service itself resolved from the
+   frozen historical evidence. So only a run the service itself resolved from the
    child's own bundle may enter, and no public route accepts a resolved carrier.
 
 3. The installed rule and reference helpers process a v2 snapshot without edits
@@ -35,20 +35,38 @@ its condition is violated.
    files changed for v2".
 
 The test-only methods here are probes. None is installed and none is a financial
-result; the yield figures are the retained SAP.DE case of task 3.4.
+result; Condition 2 runs the registered v2 `issuer_equity_fcf_yield@1` on the
+synthetic issuer-neutral example, and Condition 3 probes the installed v1 helpers
+on the retained SAP.DE figures.
 """
 
 import hashlib
 import json
 import os
 from dataclasses import replace
+from datetime import UTC, date, datetime
 from decimal import Context, Decimal, localcontext
 from pathlib import Path
 
 import pytest
 import qopenbb_data.modeling as modeling_package
+from fixtures import issuer_example_chain as chain
+from fixtures import issuer_example_data as data
+from fixtures import issuer_example_tables as tables
+from fixtures.issuer_example_rows import Identity, Report
 from qopenbb_ci.modeling_bundle import _payloads
 from qopenbb_data.modeling.contracts.descriptors import ModelDescriptor, OutputDescriptor
+from qopenbb_data.modeling.contracts.equity_capture import IssuerReportFact, ProviderFact
+from qopenbb_data.modeling.contracts.equity_evidence import EvidenceBundle
+from qopenbb_data.modeling.contracts.inputs import (
+    Assumption,
+    AssumptionSet,
+    FinancialContext,
+    InputSnapshot,
+    Observation,
+    ObservationTable,
+    SourceProvenance,
+)
 from qopenbb_data.modeling.contracts.results import ModelRun, VerificationEvidence
 from qopenbb_data.modeling.contracts.trace import TraceEntry
 from qopenbb_data.modeling.contracts.v2 import (
@@ -65,35 +83,25 @@ from qopenbb_data.modeling.models.registry import ModelRegistry
 from qopenbb_data.modeling.service import bootstrap, execution
 from qopenbb_data.modeling.service.bootstrap import installed_methods
 from qopenbb_data.modeling.service.evaluation import EvaluationRequest
-from qopenbb_data.modeling.service.evidence_resolver import resolve_slice
+from qopenbb_data.modeling.service.evidence_resolver import slice_restriction
+from qopenbb_data.modeling.service.evidence_slice_tables import SliceTable
 from qopenbb_data.modeling.service.evidence_store import FileEvidenceStore
-from qopenbb_data.modeling.service.evidence_v1_snapshot import CAPEX_METRIC, CAPEX_SIGN_BASIS
 from qopenbb_data.modeling.service.execution import CapacityGate, ExecutionLimits
 from qopenbb_data.modeling.service.issuer_bootstrap import installed_issuer_methods
 from qopenbb_data.modeling.service.orchestrator import MethodBinding
+from qopenbb_data.modeling.service.ports import Principal
 from qopenbb_data.modeling.service.predecessor_rows import PredecessorRefused
 from qopenbb_data.modeling.service.resolved_orchestrator import (
     EVIDENCE_DIRECTORY,
     ResolvedOrchestrator,
-    installed_slice_tables,
     open_resolved_orchestrator,
 )
-from qopenbb_data.modeling.service.evidence_slice_tables import SliceTable
 from qopenbb_data.modeling.service.run_store import FileRunStore, RunStoreError
+from qopenbb_data.modeling.validation.lifecycle import evaluate_run
 from qopenbb_data.modeling.verification.factors.issuer_reference import issuer_reference
 from qopenbb_data.modeling.verification.reference import Reference
 from test_acquired_evaluation import data_api
-from test_evidence_slice_resolution import evidence_slice, source, synthetic_bundle
-from test_installed_yield_from_bundle_slice import (
-    FY2025,
-    OWNER,
-    YIELD,
-    close_to,
-    hand_yield,
-    parent_reference,
-    undated_filing,
-    yield_request,
-)
+from test_evidence_slice_resolution import source, synthetic_bundle
 from test_model_identity import ENV
 from test_public_route_refuses_resolved_carriers import CARRIERS, accepted_body
 from test_v2_discovery_and_run_reader import exchange, signed
@@ -102,10 +110,77 @@ ROOT = Path(__file__).resolve().parents[2]
 V1_BUNDLE = ROOT / "contracts/modeling/v1"
 # The package the tests import, so a scratch copy on PYTHONPATH is checked as it runs.
 MODELING = Path(modeling_package.__file__).resolve().parent
+OWNER = Principal(subject="owner-1")
+YIELD = ("issuer_fcf_yield", "1")
+ANNUAL_FCF = ("issuer_annual_fcf", "1")
+EQUITY_YIELD = ("issuer_equity_fcf_yield", "1")
+CAPEX_METRIC = "capital_expenditures"
+CAPEX_SIGN_BASIS = {"additive": "cash_outflow_negative", "subtractive": "spending_positive"}
+FY2025 = {"period": "FY2025", "period_end": "2025-12-31"}
+YIELD_PLAN = (
+    SliceTable(
+        table_id="cash_flows",
+        statements=("cash_flow",),
+        captures=("provider_api",),
+        metric_ids=("operating_cash_flow", "capital_expenditures"),
+    ),
+    SliceTable(
+        table_id="market_value",
+        statements=("market",),
+        captures=("provider_api",),
+        metric_ids=("equity_market_value",),
+        share_classes=("ordinary",),
+    ),
+)
+EXAMPLE_IDENTITY = tables.EXAMPLE_IDENTITY
+EXAMPLE_Y3 = data.ACTUAL_YEARS[-1]
+EXAMPLE_PUBLISHED = date(2026, 2, 20)
+EXAMPLE_PUBLISHED_AT = datetime(2026, 2, 20, 0, 0, tzinfo=UTC)
+EXAMPLE_CREATED_AT = datetime(2026, 4, 1, 9, 0, tzinfo=UTC)
+V2_CLASSES = {"candidate_class": CandidateResultV2, "output_class": OutputResultV2, "run_class": ModelRunV2}
+
+
+def hand_yield(cfo: int, capex_spending: int, market_cap: int) -> Decimal:
+    with localcontext(Context(prec=60)):
+        return Decimal(100) * (Decimal(cfo) - Decimal(capex_spending)) / Decimal(market_cap)
+
+
+def close_to(actual: Decimal, expected: Decimal) -> bool:
+    return abs(actual - expected) <= Decimal("1e-7")
+
+
+def undated_filing() -> EvidenceBundle:
+    """The synthetic SAP bundle with every cash-flow line stripped of publication dates."""
+    evidence = synthetic_bundle()
+    undated = tuple(
+        fact.model_copy(update={"published_at": None})
+        if fact.entity_id == "SAP" and fact.statement == "cash_flow" else fact
+        for fact in evidence.provider_facts
+    )
+    return EvidenceBundle.model_validate(
+        evidence.model_dump() | {"provider_facts": [item.model_dump() for item in undated]}
+    )
+
+
+def probe_assumptions(effective: date = date(2026, 11, 26)) -> AssumptionSet:
+    return AssumptionSet(
+        version="1",
+        effective_date=effective,
+        assumptions=(
+            Assumption(
+                assumption_id="capex_sign",
+                value_type="text",
+                value="cash_outflow_negative",
+                origin="method_default",
+                rationale="Provider cash-flow statements print capital expenditure as a negative outflow",
+            ),
+        ),
+    )
+
+
 # The retained SAP.DE FY2025 case: CFO EUR 9,156m less capex spending EUR 739m over
 # equity market value EUR 222,345,903,252 on 2026-11-26, computed apart from any method.
 SAP_FY2025_YIELD = hand_yield(9156000000, 739000000, 222345903252)
-YIELD_SCHEMA = "issuer_fcf_yield.inputs"
 
 # --- Condition 1 records ---------------------------------------------------------------------
 
@@ -271,7 +346,7 @@ class YieldLevel:
         return ModelDescriptor(
             model_id=CHAIN[0], method_version=CHAIN[1], input_schema_id="test-only-yield-parents",
             input_schema_version="2", output_schema_id="test-only-yield-level", rule_set_version="1",
-            reference_version="1", entity_types=("test-only-entity",), period_types=("fiscal_year",),
+            reference_version="1", entity_types=("test-only-entity",), period_types=("cutoff_date", "fiscal_year"),
             input_ids=("parents",),
             outputs=(OutputDescriptor(
                 output_id="level", unit="percent", required_input_ids=("parents",),
@@ -381,25 +456,191 @@ def test_v1_discovery_and_documents_name_no_v2_method_or_route(app):
 # --- Condition 2: no caller-supplied number enters a chain as a service result ---------------
 
 
+def _v2_yield_bundle(identity: Identity) -> EvidenceBundle:
+    """An `equity_evidence@2` bundle with closing price and anchored share count for `issuer_equity_fcf_yield@1`."""
+    base = chain.bundle_of(identity)
+    report_id = tables.annual_report(EXAMPLE_Y3).report_id
+    price = ProviderFact(
+        entity_id=identity.entity_id,
+        metric_id=f"closing_price.{data.SHARE_CLASS}",
+        statement="market",
+        original_label="closing_price",
+        value=data.CLOSING_PRICE,
+        unit="currency_per_share",
+        currency=data.CURRENCY,
+        scale=0,
+        sign="additive",
+        quantity="rate",
+        period_kind="balance_date",
+        period_end=identity.cutoff.observation_date,
+        perimeter="issuer_consolidated",
+        share_class=data.SHARE_CLASS,
+        retrieved_at=identity.cutoff.decision_at,
+        provider="synthetic_market",
+        endpoint="closing_quote",
+        query=(("symbol", "SYNA"),),
+        response_digest="1" * 64,
+        report_id="quote.syna-2026-03-31",
+        published_at=identity.cutoff.decision_at,
+    )
+    shares = IssuerReportFact(
+        entity_id=identity.entity_id,
+        metric_id=f"shares_outstanding.{data.SHARE_CLASS}@{report_id}",
+        report_id=report_id,
+        report_type="annual",
+        statement="supplementary",
+        value=Decimal(100),
+        unit="shares",
+        currency=None,
+        scale=data.SCALE,
+        basis="balance",
+        quantity="stock",
+        period_kind="balance_date",
+        period_start=None,
+        period_end=EXAMPLE_Y3.period_end,
+        fiscal_period=EXAMPLE_Y3.label,
+        perimeter="issuer_consolidated",
+        share_class=data.SHARE_CLASS,
+        report_title=data.report_title(EXAMPLE_Y3),
+        page=210,
+        published_at=EXAMPLE_PUBLISHED_AT,
+    )
+    return EvidenceBundle.model_validate(
+        base.model_dump() | {"provider_facts": (price.model_dump(),), "report_facts": (shares.model_dump(),)}
+    )
+
+
+def _save_verified_fy2025_parent(run_root: Path, identity: Identity) -> ModelRunV2:
+    """Evaluate and save a verified FY2025 `issuer_annual_fcf@1` parent under `identity`."""
+    registry, bindings = installed_issuer_methods()
+    model, binding = registry.resolve(*ANNUAL_FCF), bindings[ANNUAL_FCF]
+    report = Report(kind="annual", period_end=EXAMPLE_Y3.period_end, title=data.report_title(EXAMPLE_Y3),
+                    published=EXAMPLE_PUBLISHED)
+    snapshot = chain.with_tables(
+        tables.actual_year_snapshot(identity, EXAMPLE_Y3, anchored=False, report=report),
+        anchors=chain.parsed_anchors(identity, EXAMPLE_Y3, published=EXAMPLE_PUBLISHED),
+    )
+    run = evaluate_run(
+        model.describe(), snapshot, tables.actual_year_assumptions(EXAMPLE_Y3), run_id="0" * 32,
+        owner_id=OWNER.subject, created_at=EXAMPLE_CREATED_AT, rules=binding.rules,
+        calculate=lambda inputs, assumption_set, eligible: model.calculate(inputs, assumption_set),
+        reference=binding.reference, **V2_CLASSES,
+    )
+    store = FileRunStore(run_root / "v2", ModelRunV2)
+    run_id = store.save(run, OWNER)
+    return store.get(run_id, OWNER)
+
+
+def _evaluate_v2_yield(run_root: Path, identity: Identity, evidence: EvidenceBundle, fy2025: ModelRunV2) -> ModelRunV2:
+    """Run `issuer_equity_fcf_yield@1` through `open_resolved_orchestrator` citing the saved FY2025 parent."""
+    refs = tuple(
+        tables.predecessor_reference(
+            identity, EXAMPLE_Y3, table_id="annual_fcf", output_id=name, run_id=fy2025.run_id,
+            fingerprint=chain.fingerprint_of(fy2025, name),
+        )
+        for name in tables.YIELD_OUTPUTS
+    )
+    request = EvaluationRequestV2(
+        model_id=EQUITY_YIELD[0],
+        method_version=EQUITY_YIELD[1],
+        assumptions=tables.yield_assumptions(),
+        resolved=ResolvedSource(
+            bundle_id=evidence.bundle_id, slice=tables.yield_slice(identity), predecessors=refs,
+        ),
+    )
+    return open_resolved_orchestrator(run_root, CapacityGate()).evaluate(request, OWNER)
+
+
+def _claimed_v1_yield_snapshot(evidence: EvidenceBundle, part) -> InputSnapshot:
+    """A v1 snapshot for legacy `issuer_fcf_yield@1` attempting to claim `evidence.acquisition_id`."""
+    report_id = tables.annual_report(EXAMPLE_Y3).report_id
+    flow_base = {
+        "unit": "currency", "currency": data.CURRENCY, "scale": data.SCALE, "quantity": "flow",
+        "period_start": EXAMPLE_Y3.period_start, "period_end": EXAMPLE_Y3.period_end,
+        "fiscal_period": EXAMPLE_Y3.label, "accounting_standard": "ifrs",
+        "consolidation_scope": "issuer_consolidated", "frequency": "annual",
+    }
+    cash_flows = (
+        Observation(
+            record_id="claimed-cfo", entity_id=part.entity_id, metric_id="operating_cash_flow",
+            observation_date=EXAMPLE_Y3.period_end, context=FinancialContext(**flow_base), value=Decimal(97),
+            category="provider", published_at=EXAMPLE_PUBLISHED_AT, source_record_id=report_id,
+        ),
+        Observation(
+            record_id="claimed-capex", entity_id=part.entity_id, metric_id=CAPEX_METRIC,
+            observation_date=EXAMPLE_Y3.period_end,
+            context=FinancialContext(**(flow_base | {"basis": "cash_outflow_negative"})),
+            value=Decimal(-40), category="provider", published_at=EXAMPLE_PUBLISHED_AT, source_record_id=report_id,
+        ),
+    )
+    market = (
+        Observation(
+            record_id="claimed-mv", entity_id=part.entity_id, metric_id="equity_market_value",
+            observation_date=part.cutoff.observation_date,
+            context=FinancialContext(
+                unit="currency", currency=data.CURRENCY, scale=data.SCALE, quantity="stock",
+                period_end=part.cutoff.observation_date, consolidation_scope="issuer_consolidated",
+            ),
+            value=Decimal(760), category="provider",
+            published_at=part.cutoff.decision_at, source_record_id="quote.syna-2026-03-31",
+        ),
+    )
+    provenance = SourceProvenance(
+        origin="service_acquired", source="evidence_bundle", query=slice_restriction(part),
+        retrieved_at=evidence.frozen_at, acquisition_id=evidence.acquisition_id,
+    )
+    return InputSnapshot(
+        schema_id="issuer_fcf_yield.inputs",
+        provenance=provenance,
+        cutoff=part.cutoff,
+        tables=(
+            ObservationTable(table_id="cash_flows", grain="Annual cash flows", nullable=False,
+                             keys=("entity_id", "metric_id", "observation_date"), rows=cash_flows),
+            ObservationTable(table_id="market_value", grain="Observation-date market value", nullable=False,
+                             keys=("entity_id", "metric_id", "observation_date"), rows=market),
+        ),
+    )
+
+
 def chain_service(run_root):
     """The resolved orchestrator with a test-only child that reads one predecessor yield."""
-    # The registry also holds the installed yield and the installed v2 fixture, so the
-    # resolver can read a parent of either method.
-    installed = installed_issuer_methods()[0]
+    # The registry holds the legacy v1 yield alongside the v2 yield and fixture so
+    # `PredecessorResolver` checks `parent_source` on caller-supplied v1 runs too.
+    installed_v1 = installed_methods()[0]
+    installed_v2 = installed_issuer_methods()[0]
     limits = ExecutionLimits(4, 1, 1, measure_dimensions=_single_period)
     return ResolvedOrchestrator(
-        ModelRegistry((installed.resolve(*YIELD), installed.resolve(*FIXTURE), YieldLevel())),
+        ModelRegistry((
+            installed_v1.resolve(*YIELD),
+            installed_v2.resolve(*EQUITY_YIELD),
+            installed_v2.resolve(*FIXTURE),
+            YieldLevel(),
+        )),
         {CHAIN: MethodBinding(limits, reference=Reference("1", {"level": _parent_values}, {}))},
         {CHAIN: (SliceTable(table_id="parents", predecessors=True),)},
         FileEvidenceStore(run_root / EVIDENCE_DIRECTORY), run_root, gate=CapacityGate(),
     )
 
 
-def child_request(evidence, parent, part):
-    reference = parent_reference(parent, part).model_copy(update={"input_id": "parents"})
+def _yield_predecessor(parent: ModelRun | ModelRunV2, part, output_id: str) -> PredecessorReference:
+    output = next(item for item in parent.outputs if item.output_id == output_id)
+    return PredecessorReference(
+        input_id="parents",
+        model_id=parent.descriptor.model_id,
+        method_version=parent.descriptor.method_version,
+        output_id=output_id,
+        parent_slice=part,
+        run_id=parent.run_id,
+        output_fingerprint=VerificationEvidence.fingerprint_output(output, parent.trace, parent.checks),
+    )
+
+
+def child_request(evidence: EvidenceBundle, parent: ModelRun | ModelRunV2, part, output_id: str) -> EvaluationRequestV2:
+    reference = _yield_predecessor(parent, part, output_id)
     resolved = ResolvedSource(bundle_id=evidence.bundle_id, slice=part, predecessors=(reference,))
-    return EvaluationRequestV2(model_id=CHAIN[0], method_version=CHAIN[1],
-                               assumptions=yield_request(evidence).assumptions, resolved=resolved)
+    return EvaluationRequestV2(
+        model_id=CHAIN[0], method_version=CHAIN[1], assumptions=tables.yield_assumptions(), resolved=resolved,
+    )
 
 
 def refused_without_a_child(monkeypatch, run_root, request):
@@ -418,45 +659,47 @@ def refused_without_a_child(monkeypatch, run_root, request):
 
 
 def test_only_a_service_resolved_yield_enters_a_chain_and_no_public_path_forges_one(monkeypatch, app, run_root):
-    evidence = save_bundle(run_root, synthetic_bundle())
-    request = yield_request(evidence)
-    part = request.resolved.slice
+    evidence = save_bundle(run_root, _v2_yield_bundle(EXAMPLE_IDENTITY))
+    part = tables.yield_slice(EXAMPLE_IDENTITY)
+    fy2025 = _save_verified_fy2025_parent(run_root, EXAMPLE_IDENTITY)
 
-    # (e) Positive control: the yield the service resolved from the bundle (task 3.4).
-    service_run = open_resolved_orchestrator(run_root, CapacityGate()).evaluate(request, OWNER)
-    assert (service_run.inputs.provenance.origin, service_run.inputs.provenance.acquisition_id) == (
-        "service_acquired", evidence.acquisition_id,
+    # Positive control setup: v2 `issuer_equity_fcf_yield@1` resolved from the bundle (decisions 114 and 115).
+    service_run = _evaluate_v2_yield(run_root, EXAMPLE_IDENTITY, evidence, fy2025)
+    assert type(service_run) is ModelRunV2
+    assert (service_run.inputs.provenance.origin, service_run.inputs.provenance.bundle_id) == (
+        "service_resolved", evidence.bundle_id,
     )
+    yield_out = next(item for item in service_run.outputs if item.output_id == "equity_fcf_yield")
+    assert (yield_out.status, yield_out.value) == ("verified", Decimal("6.75"))
 
-    # (a) The same owner submits the same numbers, even claiming the bundle's acquisition,
-    # to the public v1 route. The installed yield verifies them: arithmetic is all it proves.
+    # (a) The same owner submits caller-supplied inputs to the public v1 route for legacy
+    # `issuer_fcf_yield@1`, even claiming `service_acquired` and the bundle's acquisition ID.
+    # The route verifies the arithmetic and rewrites provenance to `("user_supplied", None)`.
     listener = app()
-    claimed = json.loads(EvaluationRequest(model_id=YIELD[0], method_version=YIELD[1], inputs=service_run.inputs,
-                                           assumptions=request.assumptions).model_dump_json())
+    v1_snapshot = _claimed_v1_yield_snapshot(evidence, part)
+    v1_assumptions = probe_assumptions(part.cutoff.observation_date)
+    claimed = json.loads(EvaluationRequest(
+        model_id=YIELD[0], method_version=YIELD[1], inputs=v1_snapshot, assumptions=v1_assumptions,
+    ).model_dump_json())
     status, public = post_evaluation(listener, claimed)
     assert status == 200 and public["outputs"][0]["status"] == "verified"
     public_run = ModelRun.model_validate(public)
-    assert public_run.outputs[0].value == service_run.outputs[0].value
-    # The route records the caller as the source, whatever provenance the body claimed.
     assert (public_run.inputs.provenance.origin, public_run.inputs.provenance.acquisition_id) == ("user_supplied", None)
-
-    # (b) As a parent it is refused before any child starts, and nothing is saved.
-    refusal = refused_without_a_child(monkeypatch, run_root, child_request(evidence, public_run, part))
+    # As a parent it is refused before any child starts, and nothing is saved.
+    refusal = refused_without_a_child(monkeypatch, run_root, child_request(evidence, public_run, part, "fcf_yield"))
     assert isinstance(refusal, PredecessorRefused) and refusal.code == "parent_source"
 
-    # (b') A verified v2 parent the service resolved from another bundle of the same owner
+    # (b) A verified v2 parent the service resolved from another bundle of the same owner
     # is refused too: a parent must come from the child's own frozen evidence.
     assert_a_parent_from_another_bundle_is_refused(monkeypatch, run_root, evidence, part)
 
     # (c) The public route refuses every resolved carrier, including a resolved v2 snapshot.
-    snapshot = resolve_slice(evidence, source(evidence, **FY2025), installed_slice_tables()[YIELD],
-                             schema_id=YIELD_SCHEMA)
-    assert type(snapshot) is InputSnapshotV2 and snapshot.provenance.origin == "service_resolved"
+    assert type(service_run.inputs) is InputSnapshotV2 and service_run.inputs.provenance.origin == "service_resolved"
     saved = run_files(run_root)
     carriers = [carrier for group in CARRIERS.values() for carrier in group]
-    v2_snapshot = lambda body: body.update(inputs=json.loads(snapshot.model_dump_json()))  # noqa: E731
+    v2_snapshot = lambda body: body.update(inputs=json.loads(service_run.inputs.model_dump_json()))  # noqa: E731
     for carrier in (*carriers, v2_snapshot):
-        body = accepted_body(service_run.inputs)
+        body = accepted_body(v1_snapshot)
         carrier(body)
         status, refusal = post_evaluation(listener, body)
         assert (status, refusal["code"]) == (422, "invalid_request"), carrier
@@ -466,49 +709,40 @@ def test_only_a_service_resolved_yield_enters_a_chain_and_no_public_path_forges_
     # request contract has no field for it, and the service mints a fresh one per retrieval.
     assert_acquisition_cannot_claim_the_bundle(app, run_root, evidence)
 
-    # (e) The service-resolved yield is admitted and the child verifies on the same number.
-    child = chain_service(run_root).evaluate(child_request(evidence, service_run, part), OWNER)
+    # (e) Positive control: the service-resolved v2 yield enters `YieldLevel` and verifies at 6.75%.
+    child = chain_service(run_root).evaluate(child_request(evidence, service_run, part, "equity_fcf_yield"), OWNER)
     assert type(child) is ModelRunV2
     (output,) = child.outputs
-    assert output.status == "verified" and close_to(output.value, SAP_FY2025_YIELD)
-    assert round(output.value, 7) == Decimal("3.7855431")
+    assert (output.status, output.value) == ("verified", Decimal("6.75"))
     (row,) = (row for table in child.inputs.tables for row in table.rows)
     assert row.category == "house_verified"
     assert row.source_record_id == VerificationEvidence.fingerprint_output(
-        service_run.outputs[0], service_run.trace, service_run.checks)
+        yield_out, service_run.trace, service_run.checks,
+    )
     assert child.trace[0].source_record_ids == (row.record_id,)
 
-    # A saved parent edited on disk, its fingerprints now stale, is not admitted.
-    stored = run_root / f"{service_run.run_id}.json"
+    # (e') A saved v2 parent edited on disk, its fingerprints now stale, is refused before any child starts.
+    stored = run_root / "v2" / f"{service_run.run_id}.v2.json"
     record = json.loads(stored.read_bytes())
-    record["run"]["outputs"][0]["value"] = "9.99"
+    for item in record["run"]["outputs"]:
+        if item["output_id"] == "equity_fcf_yield":
+            item["value"] = "9.99"
     stored.write_text(json.dumps(record))
-    tampered = refused_without_a_child(monkeypatch, run_root, child_request(evidence, service_run, part))
+    tampered = refused_without_a_child(monkeypatch, run_root, child_request(evidence, service_run, part, "equity_fcf_yield"))
     assert isinstance(tampered, RunStoreError)
 
 
 def assert_a_parent_from_another_bundle_is_refused(monkeypatch, run_root, evidence, part):
-    """A verified v2 run of the same owner, identical slice and cutoff, but another bundle ID."""
-    copy = type(evidence).model_validate(evidence.model_dump() | {"bundle_id": "bundle-sap-other"})
-    other = save_bundle(run_root, copy)
-    parent_slice = evidence_slice(other)
-    assert parent_slice == evidence_slice(evidence)
-    resolved = ResolvedSource(bundle_id=other.bundle_id, slice=parent_slice)
-    parent = open_resolved_orchestrator(run_root, CapacityGate()).evaluate(
-        EvaluationRequestV2(model_id=FIXTURE[0], method_version=FIXTURE[1],
-                            assumptions=yield_request(evidence).assumptions, resolved=resolved), OWNER)
-    (output,) = parent.outputs
-    assert output.status == "verified" and parent.inputs.provenance.bundle_id == other.bundle_id
-    reference = PredecessorReference(
-        input_id="parents", model_id=FIXTURE[0], method_version=FIXTURE[1], output_id=output.output_id,
-        parent_slice=parent_slice, run_id=parent.run_id,
-        output_fingerprint=VerificationEvidence.fingerprint_output(output, parent.trace, parent.checks),
+    """A verified v2 yield of the same owner, identical slice and cutoff, but another bundle ID."""
+    other_identity = replace(EXAMPLE_IDENTITY, bundle_id="bundle-other-synthetic-issuer-a")
+    other_evidence = save_bundle(run_root, _v2_yield_bundle(other_identity))
+    assert tables.yield_slice(other_identity) == part
+    other_fy2025 = _save_verified_fy2025_parent(run_root, other_identity)
+    other_yield = _evaluate_v2_yield(run_root, other_identity, other_evidence, other_fy2025)
+    assert other_yield.inputs.provenance.bundle_id == other_evidence.bundle_id
+    refusal = refused_without_a_child(
+        monkeypatch, run_root, child_request(evidence, other_yield, part, "equity_fcf_yield"),
     )
-    request = EvaluationRequestV2(
-        model_id=CHAIN[0], method_version=CHAIN[1], assumptions=yield_request(evidence).assumptions,
-        resolved=ResolvedSource(bundle_id=evidence.bundle_id, slice=part, predecessors=(reference,)),
-    )
-    refusal = refused_without_a_child(monkeypatch, run_root, request)
     assert isinstance(refusal, PredecessorRefused) and refusal.code == "parent_source"
 
 
@@ -521,10 +755,13 @@ def assert_acquisition_cannot_claim_the_bundle(app, run_root, evidence):
     well-formed retrieval for the yield ends in the installed schema refusal.
     """
     saved = run_files(run_root)
-    cutoff = json.loads(evidence.cutoff_for("SAP.DE").model_dump_json())
+    cutoff = json.loads(evidence.cutoff_for(EXAMPLE_IDENTITY.listing_id).model_dump_json())
     acquisition = {"dataset_id": "economy.fred_series", "parameters": [["symbol", "GDP"]], "cutoff": cutoff}
-    base = {"model_id": YIELD[0], "method_version": YIELD[1],
-            "assumptions": json.loads(yield_request(evidence).assumptions.model_dump_json())}
+    base = {
+        "model_id": YIELD[0],
+        "method_version": YIELD[1],
+        "assumptions": json.loads(probe_assumptions(EXAMPLE_IDENTITY.cutoff.observation_date).model_dump_json()),
+    }
     named = {"acquisition_id": evidence.acquisition_id}
     as_parameter = {"parameters": [["symbol", "GDP"], ["acquisition_id", evidence.acquisition_id]]}
     with data_api() as (url, calls, _):
@@ -548,17 +785,20 @@ class CapexBasisStated(ResolvedOrchestrator):
     """The resolved orchestrator, with the capex row stating the sign basis its capture implies.
 
     The installed yield accepts a capex row only when `context.basis` names the sign
-    convention of the printed figure. `resolve_slice` leaves the basis unset; the
-    service's v1 emission (`evidence_v1_snapshot.py`) derives it from the captured
-    layout, never from the `capex_sign` assumption. This probe applies that same
-    derivation and keeps every other byte and every v2 type of the resolved snapshot.
+    convention of the printed figure. `resolve_slice` leaves the basis unset on
+    `ProviderFact` rows; this probe derives `context.basis` from the captured layout
+    (`CAPEX_SIGN_BASIS`) and keeps every other byte and every v2 type of the resolved
+    snapshot.
     """
 
     def _resolve(self, source, principal, schema_id, tables, deadline):
         snapshot = super()._resolve(source, principal, schema_id, tables, deadline)
         bundle = self._evidence.load(source.bundle_id, principal)
-        signs = {fact.fact_id: fact.sign for fact in (*bundle.filing_facts, *bundle.provider_facts)
-                 if fact.statement == "cash_flow" and fact.metric_id == CAPEX_METRIC}
+        signs = {
+            fact.fact_id: fact.sign
+            for fact in bundle.provider_facts
+            if fact.statement == "cash_flow" and fact.metric_id == CAPEX_METRIC
+        }
         document = json.loads(snapshot.model_dump_json())
         for row in (row for table in document["tables"] for row in table["rows"]):
             if row["record_id"] in signs:
@@ -605,14 +845,18 @@ def yield_on_v2_service(run_root):
     return CapexBasisStated(
         ModelRegistry(probe for probe, _ in probes.values()),
         {(name, "1"): binding for name, (_, binding) in probes.items()},
-        {(name, "1"): installed_slice_tables()[YIELD] for name in probes},
+        {(name, "1"): YIELD_PLAN for name in probes},
         FileEvidenceStore(run_root / EVIDENCE_DIRECTORY), run_root, gate=CapacityGate(),
     )
 
 
 def probe_request(evidence, model_id):
-    request = yield_request(evidence)
-    return request.model_copy(update={"model_id": model_id})
+    return EvaluationRequestV2(
+        model_id=model_id,
+        method_version="1",
+        assumptions=probe_assumptions(),
+        resolved=source(evidence, **FY2025),
+    )
 
 
 def test_the_installed_rules_and_reference_helpers_judge_a_resolved_v2_snapshot_in_a_child(run_root):

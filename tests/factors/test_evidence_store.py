@@ -61,6 +61,7 @@ def invalid_saved(call):
 
 @pytest.mark.parametrize("builder", [bundle, stamped_bundle])
 def test_saved_bundle_reloads_identically_under_its_owner(tmp_path, builder):
+    assert evidence_store._NAME_DOMAIN == "equity_evidence@2"
     frozen = builder()
     root = tmp_path / "evidence"
     assert FileEvidenceStore(root).save(frozen, OWNER) == frozen.bundle_id
@@ -248,7 +249,7 @@ def test_save_requires_the_bundles_exact_owner(tmp_path, principal):
 
 
 def tamper_fact(record):
-    record["bundle"]["filing_facts"][0]["value"] = "-740"
+    record["bundle"]["report_facts"][0]["value"] = "-740"
 
 
 def tamper_fingerprint(record):

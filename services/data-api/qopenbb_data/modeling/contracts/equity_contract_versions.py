@@ -6,16 +6,18 @@ pins a digest of the roots' JSON schemas under that version, so a change to a
 frozen wire shape fails until its version moves and the new digest is recorded.
 
 Roots are the contracts that are persisted or shipped on their own; nested types
-are covered through them. Receipts and filing facts are also shipped as reviewed
-evidence files, so they are roots beside the bundle that reaches them. The v2
-candidate result lives in the models layer, which this layer may not import; the
-pin test adds it to the `modeling_v2_results` family under the version recorded here.
+are covered through them. Under owner decisions 113 and 114, `equity_evidence`
+moved to version 2 with `EvidenceBundle`, `IssuerReportFact` and `ProviderFact`
+as its roots, while `modeling_v2_inputs@2`, `modeling_v2_results@2` and
+`equity_revision@1` stayed unchanged. The v2 candidate result lives in the
+models layer, which this layer may not import; the pin test adds it to the
+`modeling_v2_results` family under the version recorded here.
 """
 
 from dataclasses import dataclass
 
 from .common import Contract
-from .equity_capture import FilingFact, PublicationReceipt
+from .equity_capture import IssuerReportFact, ProviderFact
 from .equity_evidence import EvidenceBundle
 from .equity_revision import REVISION_SCHEMA_VERSION, AnalysisRevision, SuccessorRecord
 from .equity_rows import ChapterRow
@@ -32,6 +34,6 @@ class FrozenFamily:
 FROZEN_CONTRACT_FAMILIES: dict[str, FrozenFamily] = {
     "modeling_v2_inputs": FrozenFamily("2", (EvaluationRequestV2, InputSnapshotV2)),
     "modeling_v2_results": FrozenFamily("2", (ModelRunV2,)),
-    "equity_evidence": FrozenFamily("1", (EvidenceBundle, PublicationReceipt, FilingFact)),
+    "equity_evidence": FrozenFamily("2", (EvidenceBundle, IssuerReportFact, ProviderFact)),
     "equity_revision": FrozenFamily(REVISION_SCHEMA_VERSION, (AnalysisRevision, ChapterRow, SuccessorRecord)),
 }

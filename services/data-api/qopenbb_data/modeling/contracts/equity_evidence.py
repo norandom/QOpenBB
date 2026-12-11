@@ -1,19 +1,21 @@
-"""The frozen evidence bundle of an equity analysis and the listings it covers.
+"""The frozen evidence bundle (`equity_evidence@2`) and the listings it covers.
 
-The bundle holds receipts and both captures of each line (see `equity_capture`).
-Where a provider line and a filing fact disagree, it keeps both; the difference is
-shown, never resolved here. It rejects any record that would let an as-of claim rest
-on information published after the decision instant.
+The bundle freezes historical inputs for one analysis revision (owner decisions
+113 and 114): provider statement and listed-market facts (`provider_facts`) plus
+parsed issuer-report anchors, rounding units and share counts (`report_facts`).
+Stated absences travel on `EvaluationRequestV2.assumptions` and projected lines
+stay outside the bundle so scenario edits reuse one frozen historical bundle
+(requirement 6.3). No fact carrying `published_at` may post-date `decision_at`.
 
-Design: `.kiro/specs/equity-analysis-storybook/design.md`, sections "Evidence",
-"Cutoff" and "Storage, invalidation and presentation".
+Design: `.kiro/specs/equity-analysis-storybook/design-annual-fcf.md`, section 10
+(decisions 113 and 114).
 """
 
 from datetime import datetime
 from typing import Annotated, Literal, Self
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import Field, PrivateAttr, model_validator
+from pydantic import Field, model_validator
 
 from .common import (
     Contract,
@@ -26,11 +28,9 @@ from .common import (
 )
 from .equity_capture import (
     CoreStatement,
-    FilingFact,
     IssuerPerimeter,
+    IssuerReportFact,
     ProviderFact,
-    PublicationReceipt,
-    Sha256,
 )
 from .inputs import EvaluationCutoff
 
@@ -52,7 +52,7 @@ class ListingProfile(Contract):
 
     `fiscal_year_end` is the end of the latest completed fiscal year, a date rather
     than a month because 52/53-week years end on a weekday. Two listings of one issuer
-    differ by share class, which is how each finds its own market value.
+    differ by share class, so every listed share class carries its own closing price.
     """
 
     listing_id: Identifier
@@ -67,7 +67,7 @@ class ListingProfile(Contract):
     accounting_standard: Literal["ifrs", "us_gaap"]
     fiscal_year_end: FinancialDate
     industry_classification: Description | None = None
-    latest_filing_id: Identifier | None = None
+    latest_report_id: Identifier | None = None
     readiness: Annotated[tuple[StatementReadiness, ...], Field(max_length=3)]
 
     @model_validator(mode="after")
@@ -82,19 +82,17 @@ class ListingProfile(Contract):
 
 
 class EvidenceBundle(Contract):
-    """The immutable, owner-scoped evidence of one analysis revision.
+    """The immutable, owner-scoped historical evidence of one analysis revision (`equity_evidence@2`).
 
-    The decision instant is stamped at freeze, or taken from a retained capture's
-    recorded decision. No receipt in the bundle is later than it, so no row resolved
-    from the bundle carries a later `published_at`. A stamped bundle also retrieved
-    every provider row by then. A retained capture may have been retrieved after its
-    recorded decision, as the retained Apple quote was; its retrieval time is kept but
-    must not be used as availability, and the capture must be pinned by the digest of
-    the reviewed evidence it was converted into. `evaluated_at` is fixed per bundle so
-    repeated runs of one child share an input fingerprint.
+    The decision instant is stamped at freeze or taken from a retained capture's
+    recorded decision. No fact carries `published_at` later than `decision_at`.
+    A stamped bundle also retrieved every provider fact by `decision_at`; a
+    retained capture keeps later retrieval timestamps without using them as
+    availability. `evaluated_at` is fixed per bundle so repeated runs share an
+    input fingerprint.
     """
 
-    schema_version: Literal["1"] = "1"
+    schema_version: Literal["2"] = "2"
     bundle_id: Identifier
     owner_id: Identifier
     acquisition_id: Identifier
@@ -102,32 +100,21 @@ class EvidenceBundle(Contract):
     decision_at: Timestamp
     evaluated_at: Timestamp
     frozen_at: Timestamp
-    reviewed_evidence_digest: Sha256 | None = None
     listings: Annotated[tuple[ListingProfile, ...], Field(min_length=1, max_length=64)]
-    receipts: Annotated[tuple[PublicationReceipt, ...], Field(max_length=4096)] = ()
-    filing_facts: Annotated[tuple[FilingFact, ...], Field(max_length=10_000)] = ()
     provider_facts: Annotated[tuple[ProviderFact, ...], Field(max_length=10_000)] = ()
-    # Lookup keyed to the receipts tuple it was built from. It is built at validation, so
-    # equal bundles carry equal private state; `model_copy(update=...)` copies it without
-    # validation, so the tuple identity is rechecked before every answer.
-    _receipt_index: tuple[tuple[PublicationReceipt, ...], dict[str, PublicationReceipt]] = PrivateAttr()
-
-    def model_post_init(self, context: object) -> None:
-        self._receipt_index = (self.receipts, {item.filing_id: item for item in self.receipts})
+    report_facts: Annotated[tuple[IssuerReportFact, ...], Field(max_length=10_000)] = ()
 
     @model_validator(mode="after")
     def validate_identity(self) -> Self:
         require_unique(tuple(item.listing_id for item in self.listings), "listing")
         require_unique(tuple((item.entity_id, item.share_class) for item in self.listings), "issuer share class")
-        require_unique(tuple(item.filing_id for item in self.receipts), "receipt filing")
-        require_unique(tuple(item.fact_id for item in self.filing_facts), "filing fact")
         require_unique(tuple(item.fact_id for item in self.provider_facts), "provider fact")
-        # A provider line joined to a filing and the same line unjoined would show a
-        # retrospective reader two values for one provider field.
-        joined = {item.model_copy(update={"filing_id": None}).fact_id for item in self.provider_facts if item.filing_id}
+        require_unique(tuple(item.fact_id for item in self.report_facts), "issuer report fact")
+        # A provider line bound to a report and the same line unbound would expose two values for one field.
+        bound = {item.model_copy(update={"report_id": None}).fact_id for item in self.provider_facts if item.report_id}
         for fact in self.provider_facts:
-            if fact.filing_id is None and fact.fact_id in joined:
-                raise ValueError(f"provider line {fact.fact_id} is both joined to a filing and unjoined")
+            if fact.report_id is None and fact.fact_id in bound:
+                raise ValueError(f"provider line {fact.fact_id} is both bound to a report and unbound")
         return self
 
     @model_validator(mode="after")
@@ -136,9 +123,9 @@ class EvidenceBundle(Contract):
             raise ValueError("the evaluation time precedes the decision instant")
         if self.frozen_at < self.decision_at:
             raise ValueError("a bundle cannot be frozen before its decision instant")
-        for receipt in self.receipts:
-            if receipt.accepted_at > self.decision_at:
-                raise ValueError(f"filing {receipt.filing_id} was published after the decision instant")
+        for fact in (*self.provider_facts, *self.report_facts):
+            if fact.published_at is not None and fact.published_at > self.decision_at:
+                raise ValueError(f"fact {fact.fact_id} was published after the decision instant")
         if self.decision_basis == "stamped_at_freeze":
             for fact in self.provider_facts:
                 if fact.retrieved_at > self.decision_at:
@@ -146,91 +133,27 @@ class EvidenceBundle(Contract):
         return self
 
     @model_validator(mode="after")
-    def validate_reviewed_evidence(self) -> Self:
-        if self.reviewed_evidence_digest is None:
-            if self.decision_basis == "retained_capture":
-                raise ValueError("a retained capture requires the reviewed evidence digest it was converted at")
-            if self.filing_facts or any(item.review is not None for item in self.receipts):
-                raise ValueError("reviewed receipts and filing facts require the reviewed evidence digest")
-        reviewed = [(item.filing_id, item.review) for item in self.receipts if item.review is not None]
-        reviewed += [(item.fact_id, item.review) for item in self.filing_facts]
-        for record_id, review in reviewed:
-            if review.reviewed_at > self.frozen_at:
-                raise ValueError(f"{record_id} was reviewed after the bundle was frozen")
-        return self
-
-    @model_validator(mode="after")
-    def validate_service_receipts(self) -> Self:
-        # A quote receipt dates only rows from its own response, received at its time, as
-        # price and market value from one quote are. Otherwise a retained capture, which
-        # admits later retrievals, would let a next-day quote borrow an earlier receipt.
-        # An unreviewed receipt is credible only as the service's own record of a quote it
-        # fetched for this stamped bundle, so it must also be cited.
-        for receipt in self.receipts:
-            kind = "unreviewed receipt" if receipt.review is None else "market-data receipt"
-            if receipt.review is None and self.decision_basis != "stamped_at_freeze":
-                raise ValueError(f"unreviewed receipt {receipt.filing_id} is admitted only in a stamped bundle")
-            if receipt.channel != "market_data":
-                continue
-            responses = {
-                (item.retrieved_at, item.response_digest)
-                for item in self.provider_facts if item.filing_id == receipt.filing_id
-            }
-            if responses - {(receipt.accepted_at, receipt.content_digest)} or (
-                receipt.review is None and not responses
-            ):
-                raise ValueError(
-                    f"{kind} {receipt.filing_id} must record the one provider response "
-                    "its citing facts were retrieved from, at its retrieval time and digest"
-                )
-        return self
-
-    @model_validator(mode="after")
-    def validate_listing_references(self) -> Self:
-        receipts = {item.filing_id: item for item in self.receipts}
-        for listing in self.listings:
-            if listing.latest_filing_id is None:
-                continue
-            latest = receipts.get(listing.latest_filing_id)
-            if latest is None or latest.entity_id != listing.entity_id or latest.channel == "market_data":
-                raise ValueError(f"latest filing of {listing.listing_id} must be a filing receipt of its issuer")
-        return self
-
-    @model_validator(mode="after")
     def validate_fact_references(self) -> Self:
         issuers = {item.entity_id for item in self.listings}
         classes = {(item.entity_id, item.share_class) for item in self.listings}
-        receipts = {item.filing_id: item for item in self.receipts}
-        for fact in (*self.filing_facts, *self.provider_facts):
-            kind = "filing fact" if isinstance(fact, FilingFact) else "provider fact"
+        for fact in self.provider_facts:
             if fact.entity_id not in issuers:
-                raise ValueError(f"{kind} {fact.fact_id} belongs to an unknown issuer")
+                raise ValueError(f"provider fact {fact.fact_id} belongs to an unknown issuer")
             if fact.statement == "market" and (fact.entity_id, fact.share_class) not in classes:
                 raise ValueError(f"a market value names the share class of a listing of its issuer: {fact.fact_id}")
-            if fact.filing_id is None:
-                continue
-            receipt = receipts.get(fact.filing_id)
-            if receipt is None:
-                raise ValueError(f"no receipt for {kind} filing {fact.filing_id}")
-            if receipt.entity_id != fact.entity_id:
-                raise ValueError(f"{kind} {fact.fact_id} does not share the issuer of its receipt")
-            if receipt.channel == "market_data" and (kind == "filing fact" or fact.statement != "market"):
-                raise ValueError(f"a market-data receipt dates only a provider market value: {fact.fact_id}")
-            if kind == "provider fact" and fact.statement == "market" and receipt.channel != "market_data":
-                raise ValueError(f"a provider market value is dated only by a market-data receipt: {fact.fact_id}")
+        report_stamps: dict[tuple[str, str], datetime | None] = {}
+        for fact in self.report_facts:
+            if fact.entity_id not in issuers:
+                raise ValueError(f"issuer report fact {fact.fact_id} belongs to an unknown issuer")
+            key = (fact.entity_id, fact.report_id)
+            if key in report_stamps and report_stamps[key] != fact.published_at:
+                raise ValueError(f"issuer report {fact.report_id} states conflicting publication dates")
+            report_stamps[key] = fact.published_at
         return self
 
-    def receipt_for(self, fact: FilingFact | ProviderFact) -> PublicationReceipt | None:
-        if fact.filing_id is None:
-            return None
-        if self._receipt_index[0] is not self.receipts:
-            self._receipt_index = (self.receipts, {item.filing_id: item for item in self.receipts})
-        return self._receipt_index[1].get(fact.filing_id)
-
-    def published_at(self, fact: FilingFact | ProviderFact) -> datetime | None:
-        """Return the receipt's acceptance time; None makes the fact ineligible for point-in-time use."""
-        receipt = self.receipt_for(fact)
-        return None if receipt is None else receipt.accepted_at
+    def published_at(self, fact: ProviderFact | IssuerReportFact) -> datetime | None:
+        """Return the fact's optional publication timestamp; None leaves it undated."""
+        return fact.published_at
 
     def listing(self, listing_id: str) -> ListingProfile:
         """Return the listing; an unknown listing raises KeyError."""
@@ -239,12 +162,21 @@ class EvidenceBundle(Contract):
             raise KeyError(listing_id)
         return found
 
-    def market_values(self, listing_id: str) -> tuple[FilingFact | ProviderFact, ...]:
-        """Market facts of the listing's issuer and share class, both captures, in bundle order."""
+    def market_values(self, listing_id: str) -> tuple[ProviderFact, ...]:
+        """Market facts of one listing's issuer and share class, in bundle order."""
         listing = self.listing(listing_id)
         return tuple(
-            fact for fact in (*self.filing_facts, *self.provider_facts)
+            fact for fact in self.provider_facts
             if fact.statement == "market" and (fact.entity_id, fact.share_class) == (listing.entity_id, listing.share_class)
+        )
+
+    def issuer_market_values(self, entity_id: str) -> tuple[ProviderFact, ...]:
+        """Market facts across all listed share classes of one issuer, in bundle order."""
+        if not any(item.entity_id == entity_id for item in self.listings):
+            raise KeyError(entity_id)
+        return tuple(
+            fact for fact in self.provider_facts
+            if fact.statement == "market" and fact.entity_id == entity_id
         )
 
     def cutoff_for(self, listing_id: str) -> EvaluationCutoff:

@@ -35,9 +35,16 @@ MODEL_LAYER_ROOTS = {"modeling_v2_results": (CandidateResultV2,)}
 # stayed "2" because the families had not been published: they existed only in
 # unpushed commits and no v2 run was saved outside tests. Once the v2 families have
 # been pushed, a shape change needs a new version, as the module docstring says.
+#
+# `equity_evidence` moved from version "1" to "2" on 2026-12-11 (owner decisions
+# 113 and 114, task 12.2): `regulator`, `PublicationReceipt`, `CaptureReview`,
+# `FilingFact` and `reviewed_evidence_digest` were removed; `ProviderFact` carries
+# optional `report_id`, `report_type` and `published_at` alongside `retrieved_at`
+# and `response_digest`; `IssuerReportFact` (`issuer_report`) freezes parsed
+# anchors, rounding units and share counts inside `EvidenceBundle`.
 FROZEN_SHAPES = {
     ("modeling_v2_results", "2"): "6187f3169d6c3b3f3ba4999f1b45f72c520b32e9f2bafbade2af023c6518bbb0",
-    ("equity_evidence", "1"): "d1bef72efa928331494eccbe475ae570725913ead6fae53093158e64c08b67e6",
+    ("equity_evidence", "2"): "bae5b10a6beedbb77fc716b2bc79dc3e4e820726bf56f43f7f971c940ee40825",
     ("modeling_v2_inputs", "2"): "624e2f07fe6d10131658cd4ae993cbec6fddf97aa0978eae3a0e2bc475f8c5f3",
     ("equity_revision", "1"): "99f2b0c6fa69325a5374a0fc1ad2d4804f5545ba6fe0352b7513030eafe4ac51",
 }
@@ -97,11 +104,12 @@ def test_revision_family_covers_revisions_rows_and_successor_records():
     assert {AnalysisRevision, ChapterRow, SuccessorRecord} <= set(roots)
 
 
-def test_evidence_family_reaches_receipts_and_facts_through_the_bundle():
+def test_evidence_family_reaches_report_and_provider_facts_through_the_bundle():
     reachable = set(EvidenceBundle.model_json_schema()["$defs"])
 
     assert EvidenceBundle in FROZEN_CONTRACT_FAMILIES["equity_evidence"].roots
-    assert {"PublicationReceipt", "FilingFact", "ProviderFact", "CaptureReview", "ListingProfile"} <= reachable
+    assert {"IssuerReportFact", "ProviderFact", "ListingProfile", "StatementReadiness"} <= reachable
+    assert not ({"PublicationReceipt", "FilingFact", "CaptureReview"} & reachable)
 
 
 def test_v2_results_family_covers_runs_and_candidates():

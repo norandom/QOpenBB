@@ -54,7 +54,7 @@ from qopenbb_data.modeling.validation.lifecycle import evaluate_run
 from qopenbb_data.modeling.verification.issuer.fixture_sum_reference import fixture_sum_reference
 from qopenbb_data.modeling.verification.reference import Reference
 from test_equity_evidence_contracts import listing
-from test_evidence_slice_resolution import evidence_slice, fy2024_receipt, synthetic_bundle
+from test_evidence_slice_resolution import FY2024_PUBLISHED, FY2024_REPORT, evidence_slice, synthetic_bundle
 
 OWNER = Principal(subject="owner-1")
 OTHER = Principal(subject="owner-2")
@@ -294,12 +294,12 @@ def v1_snapshot(evidence, part, *, origin="service_acquired", acquisition_id=Non
     `vintage_at` may date the second row after the decision instant.
     """
     context = FinancialContext(unit="percent", quantity="rate", period_end=date(2024, 12, 31))
-    receipt = fy2024_receipt().accepted_at
+    published = FY2024_PUBLISHED
     observed = tuple(
         Observation(record_id=f"level-{index}", entity_id="SAP", metric_id=f"level_part_{index}",
                     observation_date=date(2024, 12, 31), context=context, value=Decimal(value), category="provider",
-                    published_at=(published_at or receipt) if index else receipt,
-                    vintage_at=vintage_at if index else None, source_record_id="sec.sap-20f-fy2024")
+                    published_at=(published_at or published) if index else published,
+                    vintage_at=vintage_at if index else None, source_record_id=FY2024_REPORT)
         for index, value in enumerate(("3.5", "0.25"))
     )
     provenance = SourceProvenance(
@@ -348,8 +348,8 @@ def test_a_verified_v2_parent_becomes_one_house_verified_row_with_its_value_and_
     assert row.entity_id == "SAP.DE"
     assert row.observation_date == date(2024, 12, 31)
     assert row.source_record_id == fingerprint(parent)
-    # Availability is the receipt of the cited FY2024 filing, not the parent's computation time.
-    assert row.published_at == fy2024_receipt().accepted_at
+    # Availability is the publication date of the cited FY2024 report, not the parent's computation time.
+    assert row.published_at == FY2024_PUBLISHED
     assert parent.run_id not in row.model_dump_json()
     # The row states whose output it is, for which listing, period and scenario.
     (stated,) = row.transformations
@@ -453,7 +453,7 @@ def test_a_dimensionless_v1_parent_on_the_bundle_acquisition_takes_issuer_and_pe
                                            fiscal_period="FY2024")
     assert (row.entity_id, row.metric_id, row.observation_date) == ("SAP.DE", "test-only-level.level", date(2024, 12, 31))
     assert row.source_record_id == fingerprint(parent)
-    assert row.published_at == fy2024_receipt().accepted_at
+    assert row.published_at == FY2024_PUBLISHED
 
 
 @pytest.mark.parametrize(
@@ -735,7 +735,7 @@ def test_a_forecast_row_is_dated_at_the_childs_cutoff_date_not_the_parents(run_r
     # already the next day in Tokyo, so a Tokyo parent's cutoff date follows Berlin's.
     base = synthetic_bundle()
     tokyo = listing(listing_id="TKY.T", entity_id="TKY", symbol="TKY", exchange="XTKS", session_timezone="Asia/Tokyo",
-                    trading_currency="JPY", reporting_currency="JPY", latest_filing_id=None)
+                    trading_currency="JPY", reporting_currency="JPY", latest_report_id=None)
     evidence = type(base).model_validate(base.model_dump() | {
         "decision_at": "2026-11-26T15:30:00+00:00", "evaluated_at": "2026-11-26T15:30:00+00:00",
         "listings": [*base.model_dump()["listings"], tokyo.model_dump()],

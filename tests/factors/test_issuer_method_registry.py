@@ -1,16 +1,18 @@
-"""The v2 method registry holds the issuer calculation-core methods, the labelled fixture, and the installed v1 yield.
+"""The v2 method registry holds the issuer calculation-core methods and the labelled fixture.
 
 The adopted v1 documents and v1 discovery are generated from `installed_methods()`,
 so a v2 method in that list would change the v1 bundle that requirement 6.5 keeps
 byte-identical. v2 methods therefore register through `installed_issuer_methods()`.
 
 Beside the three issuer methods (`issuer_annual_fcf@1`, `issuer_fcf_valuation@1`,
-`issuer_equity_fcf_yield@1`) and the installed v1 yield, that registry holds one
-test-only fixture. It sums the observation values that share one financial context,
-so a later chain of v2 runs can feed a parent's verified output to a child and check
-the value end to end. Its identity and every description say it is a test fixture,
-so a saved run of it can never be read as a financial result, and an independent
-reference verifies it like any house method.
+`issuer_equity_fcf_yield@1`), that registry holds one test-only fixture. It sums
+the observation values that share one financial context, so a later chain of v2
+runs can feed a parent's verified output to a child and check the value end to end.
+Its identity and every description say it is a test fixture, so a saved run of it
+can never be read as a financial result, and an independent reference verifies it
+like any house method. Under owner decision 115, the legacy v1 `issuer_fcf_yield@1`
+bundle-slice binding is retired from `installed_issuer_methods()` while public
+`installed_methods()` keeps all eight v1 methods unchanged.
 """
 
 from decimal import Decimal
@@ -87,15 +89,14 @@ def test_installed_v1_list_is_unchanged_and_holds_no_v2_method():
     assert FIXTURE not in bindings
 
 
-def test_issuer_registry_holds_v2_methods_beside_only_the_installed_yield_and_labels_its_fixture():
+def test_issuer_registry_holds_only_v2_methods_and_labels_its_fixture():
     registry, bindings = installed_issuer_methods()
     keys = {(item.model_id, item.method_version) for item in registry.descriptors()}
-    assert keys == {FIXTURE, *ISSUER_V2_METHODS, ("issuer_fcf_yield", "1")}
+    assert keys == {FIXTURE, *ISSUER_V2_METHODS}
     assert set(bindings) == keys
-    # Task 3.4: the installed v1 FCF yield is bound for analyses; every other method reads v2 snapshots.
-    assert keys & V1_METHODS == {("issuer_fcf_yield", "1")}
-    assert {item.input_schema_version for item in registry.descriptors()
-            if (item.model_id, item.method_version) not in V1_METHODS} == {"2"}
+    # Decision 115: no v1 method is bound on the analysis path; all four installed methods read v2 snapshots.
+    assert keys & V1_METHODS == set()
+    assert {item.input_schema_version for item in registry.descriptors()} == {"2"}
     for key in ISSUER_V2_METHODS:
         assert registry.resolve(*key).describe().input_schema_version == "2"
     fixture = registry.resolve(*FIXTURE).describe()

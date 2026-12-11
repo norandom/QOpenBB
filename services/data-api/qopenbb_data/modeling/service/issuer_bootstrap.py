@@ -4,19 +4,12 @@ The adopted v1 documents and v1 discovery are generated from `installed_methods(
 in `bootstrap.py`. A v2 method added there would change the v1 bundle, so v2
 methods register here and are served only under `/modeling/v2`.
 
-The list holds the test-only fixture, the three issuer methods of the accepted
-calculation core (`issuer_annual_fcf@1`, `issuer_fcf_valuation@1`,
-`issuer_equity_fcf_yield@1`), and the installed v1 FCF yield. Each entry pairs
-the method with its execution limits, rules and independent reference, as a v1
-registration does.
-
-The registry also binds the installed v1 methods an analysis runs, today the FCF
-yield (design, "Installed v1 methods inside an analysis"). They are the installed
-objects with their installed bindings, taken from `installed_methods()`, not copies:
-a copy could drift from the method, rules and reference the v1 bundle describes.
-The resolved orchestrator publishes their runs to the v1 store under their v1
-identity, and v2 discovery does not list them (`v2_discovery.v2_method_listing`).
-A method that the v1 list does not install is not bound here either.
+The list holds the labelled test-only fixture and the three issuer methods of the
+accepted calculation core (`issuer_annual_fcf@1`, `issuer_fcf_valuation@1`,
+`issuer_equity_fcf_yield@1`). Each entry pairs the method with its execution
+limits, rules and independent reference. Under owner decision 115, the legacy v1
+`issuer_fcf_yield@1` bundle-slice binding is retired from the analysis path while
+public `/modeling/v1` and all 14 adopted v1 payload documents stay unchanged.
 """
 
 import os
@@ -47,8 +40,6 @@ from .run_store import FileRunStore
 V2_RUN_DIRECTORY = "v2"
 # Matches `evidence_resolver._MAX_ROWS` and `bootstrap.py` for single-slice issuer evaluations.
 ISSUER_MAX_ROWS = 10_000
-# Installed v1 methods an analysis evaluates on its bundle slices, by registry key.
-ANALYSIS_V1_METHODS = (("issuer_fcf_yield", "1"),)
 
 
 def _restore_reference(
@@ -121,17 +112,7 @@ def _issuer_methods() -> tuple[tuple[Model, MethodBinding], ...]:
                 reference=_WorkerReference(equity_fcf_yield_reference),
             ),
         ),
-        *_installed_v1_methods(),
     )
-
-
-def _installed_v1_methods() -> tuple[tuple[Model, MethodBinding], ...]:
-    """The installed objects and bindings of `ANALYSIS_V1_METHODS` that the v1 list installs."""
-    # Imported here because `bootstrap` imports this module to mount `/modeling/v2`.
-    from .bootstrap import installed_methods
-
-    registry, bindings = installed_methods()
-    return tuple((registry.resolve(*key), bindings[key]) for key in ANALYSIS_V1_METHODS if key in bindings)
 
 
 def installed_issuer_methods() -> tuple[ModelRegistry, dict[tuple[str, str], MethodBinding]]:

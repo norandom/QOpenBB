@@ -1,38 +1,28 @@
 """Chained v2 valuation and yield runs through real predecessor resolution and deterministic replay.
 
-This integration suite exercises task 11.2 on the registered v2 modeling path
-(`installed_issuer_methods()`, `installed_slice_tables()`, `open_resolved_orchestrator()`),
-with real `FileEvidenceStore`, real `FileRunStore`, real multiprocessing child processes, and
-reopening through `GET /modeling/v2/runs/{run_id}` (requirements 4.5, 6.3, 6.5;
-design-annual-fcf.md decisions 24, 27, 45, 72, 83, 87, 94, 95, 111 and section 11 step 6).
+This integration suite exercises the registered v2 modeling path
+(`installed_issuer_methods()`, `installed_slice_tables()`, `open_resolved_orchestrator()`)
+under `equity_evidence@2` (owner decisions 113 to 115), with real `FileEvidenceStore`,
+real `FileRunStore`, real multiprocessing child processes, and reopening through
+`GET /modeling/v2/runs/{run_id}` (requirements 4.4, 4.5, 6.3, 6.5; design-annual-fcf.md
+decisions 24, 27, 45, 72, 83, 87, 94, 95, 111, 113 to 115).
 
 Evidence bundle scope and parent evaluation:
-- One synthetic `EvidenceBundle` is saved in `FileEvidenceStore` holding the example listing
-  (`SYNA.TEST` / `SYNTHETIC-ISSUER-A`, ordinary share class, IFRS, XTS, consolidated perimeter),
-  the cutoff-date market facts (`closing_price.ordinary` = 7.60 and
-  `provider_market_capitalization` = 765, dated by one `market_data` receipt), and no statement
-  facts.
-- A committed evidence bundle cannot yet deliver house statement lines or `issuer_report`
-  anchors to an annual FCF child (task 11.3 reports on that gap). Annual FCF parents (FY2025
-  latest actual year with parsed anchors, and projected years 1 to 5 where year 1 resolves
-  FY2025's `validation_status` and `closing_operating_working_capital` through
-  `PredecessorResolver`) are therefore evaluated through the installed lifecycle using the
-  registered `issuer_annual_fcf@1` binding (its bound `STATUS_RULE` and independent reference)
-  on builder snapshots naming that bundle, parent slice and cutoff, and saved in the v2 store.
-
-Yield share-count carrier gap (input-mapping.md open point 1):
-- Under the mapping of task 4.3, `issuer_equity_fcf_yield@1` reads anchored shares outstanding
-  from table `share_counts` carrying `issuer_report` rows produced by the anchor-file parser.
-- Because `BundleCapture` admits only `provider_api` and `reviewed_filing`, a bundle-resolved
-  yield child cannot receive `issuer_report` share-count rows today: `_resolve_v2` emits
-  `share_counts` as an empty non-nullable table.
-- The chained yield child therefore verifies `parent_share` and `parent_fcf` from the FY2025
-  predecessor rows (keeping FCF visible without market value, requirement 4.4), withholds
-  `equity_market_value`, `share_count_note`, and `equity_fcf_yield` with `"market value missing"`,
-  and withholds `provider_market_capitalization_difference` with `"A required output was withheld"`
-  (decision 83). The caller/plan supplies FY2025 as the latest completed fiscal year because the
-  yield has no staleness check, and the chain covers one share class (`ordinary`; two-class cases
-  stay with task 9.1). Task 11.3 reports the gap.
+- One synthetic `equity_evidence@2` `EvidenceBundle` is saved in `FileEvidenceStore` holding
+  the example listing (`SYNA.TEST` / `SYNTHETIC-ISSUER-A`, ordinary share class, IFRS, XTS,
+  consolidated perimeter) and the cutoff-date market facts (`closing_price.ordinary` = 7.60
+  and `provider_market_capitalization` = 765, dated directly via `published_at`).
+- When `bundle.report_facts` is empty, `share_counts` resolves empty: the chained yield child
+  verifies `parent_share` and `parent_fcf` from FY2025 predecessor rows (keeping FCF visible
+  without market value, requirement 4.4), withholds `equity_market_value`, `share_count_note`
+  and `equity_fcf_yield` with `"market value missing"`, and withholds
+  `provider_market_capitalization_difference` with `"A required output was withheld"` (decision 83).
+- When `bundle.report_facts` carries `IssuerReportFact` share counts (`capture="issuer_report"`),
+  the real yield child resolves `share_counts` and all listed share classes of the issuer from
+  the bundle (closing open points 1 and 2 of `input-mapping.md`), verifying `equity_market_value`,
+  `parent_share`, `parent_fcf`, `equity_fcf_yield`, `share_count_note` and
+  `provider_market_capitalization_difference` for both single-class and two-class issuers while
+  keeping `provider_market_capitalization` out of `equity_market_value` and yield traces.
 
 Decision 111 nullability:
 - All three predecessor table kinds (`last_actual_year`, `annual_fcf_year_1` to
@@ -51,9 +41,9 @@ from fixtures import issuer_example_data as data
 from fixtures import issuer_example_tables as tables
 from fixtures.issuer_example_rows import Identity, Report
 from pydantic import ValidationError
-from qopenbb_data.modeling.contracts.equity_capture import ProviderFact, PublicationReceipt
-from qopenbb_data.modeling.contracts.equity_evidence import EvidenceBundle
-from qopenbb_data.modeling.contracts.inputs import EvaluationCutoff
+from qopenbb_data.modeling.contracts.equity_capture import IssuerReportFact, ProviderFact
+from qopenbb_data.modeling.contracts.equity_evidence import EvidenceBundle, ListingProfile
+from qopenbb_data.modeling.contracts.inputs import Assumption, AssumptionSet, EvaluationCutoff
 from qopenbb_data.modeling.contracts.results import VerificationEvidence
 from qopenbb_data.modeling.contracts.v2 import (
     EvaluationRequestV2,
@@ -105,25 +95,23 @@ YEAR_TABLES = tuple(f"annual_fcf_year_{number}" for number in range(1, 6))
 VALUATION_DATE = date(2025, 12, 31)
 CREATED_AT = datetime(2026, 4, 1, 9, 0, tzinfo=UTC)
 V2_CLASSES = {"candidate_class": CandidateResultV2, "output_class": OutputResultV2, "run_class": ModelRunV2}
-QUOTE_RECEIPT_ID = "quote.synthetic-ordinary-close"
+QUOTE_ID = "quote.synthetic-ordinary-close"
 QUOTE_DIGEST = "1" * 64
 
 
-def _synthetic_bundle(identity: Identity = IDENTITY, symbol: str = "SYNA") -> EvidenceBundle:
-    """One synthetic bundle holding the listing and cutoff-date market facts, with no statement facts."""
+def _synthetic_bundle(
+    identity: Identity = IDENTITY,
+    symbol: str = "SYNA",
+    *,
+    extra_listings: tuple[ListingProfile, ...] = (),
+    extra_provider_facts: tuple[ProviderFact, ...] = (),
+    report_facts: tuple[IssuerReportFact, ...] = (),
+    provider_cap_value: D = data.PROVIDER_MARKET_CAPITALIZATION,
+) -> EvidenceBundle:
+    """One synthetic `equity_evidence@2` bundle holding listings, market facts and optional report facts."""
     base = chain.bundle_of(identity, symbol=symbol)
     observed = identity.cutoff.observation_date
     stamped = identity.cutoff.decision_at
-    receipt = PublicationReceipt(
-        entity_id=identity.entity_id,
-        filing_id=QUOTE_RECEIPT_ID,
-        form="quote",
-        channel="market_data",
-        locator="synthetic cutoff market snapshot",
-        accepted_at=stamped,
-        content_digest=QUOTE_DIGEST,
-        review=None,
-    )
     shared = {
         "entity_id": identity.entity_id,
         "statement": "market",
@@ -138,7 +126,8 @@ def _synthetic_bundle(identity: Identity = IDENTITY, symbol: str = "SYNA") -> Ev
         "endpoint": "closing_quote",
         "query": (("symbol", symbol),),
         "response_digest": QUOTE_DIGEST,
-        "filing_id": QUOTE_RECEIPT_ID,
+        "report_id": QUOTE_ID,
+        "published_at": stamped,
     }
     price = ProviderFact(
         metric_id=f"closing_price.{data.SHARE_CLASS}",
@@ -152,17 +141,52 @@ def _synthetic_bundle(identity: Identity = IDENTITY, symbol: str = "SYNA") -> Ev
     provider_cap = ProviderFact(
         metric_id="provider_market_capitalization",
         original_label="provider_market_capitalization",
-        value=data.PROVIDER_MARKET_CAPITALIZATION,
+        value=provider_cap_value,
         unit="currency",
         scale=data.SCALE,
         quantity="stock",
         **shared,
     )
     document = base.model_dump()
-    document["receipts"] = (receipt.model_dump(),)
-    document["filing_facts"] = ()
-    document["provider_facts"] = (price.model_dump(), provider_cap.model_dump())
+    document["listings"] = (*document["listings"], *(item.model_dump() for item in extra_listings))
+    document["provider_facts"] = (
+        price.model_dump(), provider_cap.model_dump(), *(item.model_dump() for item in extra_provider_facts),
+    )
+    document["report_facts"] = tuple(item.model_dump() for item in report_facts)
     return EvidenceBundle.model_validate(document)
+
+
+def _share_count_report_fact(
+    identity: Identity,
+    share_class: str,
+    shares_millions: D,
+    *,
+    page: int = 210,
+    published_at: datetime | None = None,
+) -> IssuerReportFact:
+    report_id = tables.annual_report(Y3).report_id
+    return IssuerReportFact(
+        entity_id=identity.entity_id,
+        metric_id=f"shares_outstanding.{share_class}@{report_id}",
+        report_id=report_id,
+        report_type="annual",
+        statement="supplementary",
+        value=shares_millions,
+        unit="shares",
+        currency=None,
+        scale=data.SCALE,
+        basis="balance",
+        quantity="stock",
+        period_kind="balance_date",
+        period_start=None,
+        period_end=Y3.period_end,
+        fiscal_period=Y3.label,
+        perimeter="issuer_consolidated",
+        share_class=share_class,
+        report_title=data.report_title(Y3),
+        page=page,
+        published_at=published_at,
+    )
 
 
 def _output(run: ModelRunV2, output_id: str) -> OutputResultV2:
@@ -387,7 +411,7 @@ def test_saved_bundle_and_registered_annual_fcf_parents_establish_decision_94_ch
     )
     assert (listing.accounting_standard, listing.trading_currency, listing.reporting_currency) == ("ifrs", "XTS", "XTS")
     assert (listing.session_timezone, listing.perimeter) == ("UTC", "issuer_consolidated")
-    assert stored_bundle.filing_facts == ()
+    assert stored_bundle.report_facts == ()
     assert {fact.metric_id: fact.value for fact in stored_bundle.provider_facts} == {
         "closing_price.ordinary": D("7.60"),
         "provider_market_capitalization": D(765),
@@ -516,7 +540,7 @@ def test_chained_yield_runs_in_real_child_verifies_parent_fcf_and_withholds_on_m
 
     share_counts = _table(run, "share_counts")
     assert share_counts.rows == () and share_counts.nullable is False
-    assert dict(run.inputs.provenance.query)["table.share_counts"] == "unpopulated: bundle carries no rows for this table"
+    assert dict(run.inputs.provenance.query)["table.share_counts"] == installed_slice_tables()[EQUITY_YIELD][2].describe()
 
     # Requirement 4.4: FCF and parent share verify and remain visible without market value.
     assert (_output(run, PARENT_SHARE).value, _output(run, PARENT_SHARE).status) == (D("0.95"), "verified")
@@ -922,3 +946,157 @@ def test_parent_saved_under_another_owner_is_refused_before_any_child_starts(mon
     _assert_refused_before_child(
         orchestrator, run_root, _yield_request(bundle, foreign_owner_parent), "parent_not_found", gate
     )
+
+
+def test_chained_yield_runs_in_real_child_with_bundle_share_counts_and_verifies_end_to_end(monkeypatch, tmp_path):
+    """Decision 114: real-child `issuer_equity_fcf_yield@1` resolves `IssuerReportFact` share counts from the bundle."""
+    run_root = _make_run_root(tmp_path)
+    ordinary_shares = _share_count_report_fact(IDENTITY, data.SHARE_CLASS, D(100))
+    bundle = _synthetic_bundle(report_facts=(ordinary_shares,))
+    FileEvidenceStore(run_root / EVIDENCE_DIRECTORY).save(bundle, OWNER)
+
+    fy2025_snapshot = chain.with_tables(
+        tables.actual_year_snapshot(IDENTITY, Y3, anchored=False),
+        anchors=chain.parsed_anchors(IDENTITY, Y3),
+    )
+    fy2025 = _evaluate_and_save_annual_fcf(run_root, fy2025_snapshot, tables.actual_year_assumptions(Y3))
+
+    orchestrator = open_resolved_orchestrator(run_root, CapacityGate())
+    req = _yield_request(bundle, fy2025)
+    run = orchestrator.evaluate(req, OWNER)
+    assert type(run) is ModelRunV2 and run.owner_id == OWNER.subject
+    assert {output.status for output in run.outputs} == {"verified"}
+    assert {entry.status for entry in run.verification} == {"match"}
+
+    assert _output(run, MARKET_VALUE).value == D(760)
+    assert (_output(run, MARKET_VALUE).context.currency, _output(run, MARKET_VALUE).context.scale) == (
+        data.CURRENCY, data.SCALE,
+    )
+    assert _output(run, PARENT_SHARE).value == D("0.95")
+    assert _output(run, PARENT_FCF).value == D("51.3")
+    assert _output(run, YIELD).value == D("6.75")
+    assert _output(run, DIFFERENCE).value == D(5)
+    note = _output(run, NOTE).value
+    assert isinstance(note, str) and data.SHARE_CLASS in note and tables.annual_report(Y3).report_id in note
+
+    share_counts = _table(run, "share_counts")
+    (count_row,) = share_counts.rows
+    assert (count_row.capture, count_row.category, count_row.source_record_id) == (
+        "issuer_report", "raw", tables.annual_report(Y3).report_id,
+    )
+    assert count_row.transformations[0].transformation_id == "issuer_report_citation"
+
+    # Decisions 27 and 83: provider market capitalization enters only the comparison output's trace.
+    cap_row = next(row for row in _table(run, "market").rows if row.metric_id == "provider_market_capitalization")
+    assert cap_row.record_id not in set(chain.cited(run, MARKET_VALUE))
+    assert cap_row.record_id not in set(chain.cited(run, YIELD))
+    assert cap_row.record_id in set(chain.cited(run, DIFFERENCE))
+
+    # Deterministic replay and signed HTTP reopening.
+    replay = orchestrator.evaluate(req, OWNER)
+    assert replay.run_id != run.run_id
+    assert replay.inputs.fingerprint() == run.inputs.fingerprint()
+    assert _output_fingerprints(replay) == _output_fingerprints(run)
+    status, body = _reopen_via_http(monkeypatch, run_root, run.run_id, OWNER.subject)
+    assert status == 200 and ModelRunV2.model_validate_json(body) == run
+
+
+def test_chained_yield_values_two_listed_share_classes_from_one_bundle_end_to_end(tmp_path):
+    """Decision 114 / input-mapping open point 2: `issuer_market_values` exposes all listed share classes."""
+    run_root = _make_run_root(tmp_path)
+    base_listing = chain.bundle_of(IDENTITY).listing(IDENTITY.listing_id)
+    pref_listing = ListingProfile.model_validate(
+        base_listing.model_dump() | {"listing_id": "SYNAP.TEST", "symbol": "SYNAP", "share_class": "preference"}
+    )
+    pref_price = ProviderFact(
+        entity_id=IDENTITY.entity_id,
+        metric_id="closing_price.preference",
+        statement="market",
+        original_label="closing_price",
+        value=D("8.00"),
+        unit="currency_per_share",
+        currency=data.CURRENCY,
+        scale=0,
+        sign="additive",
+        quantity="rate",
+        period_kind="balance_date",
+        period_end=IDENTITY.cutoff.observation_date,
+        perimeter="issuer_consolidated",
+        share_class="preference",
+        retrieved_at=IDENTITY.cutoff.decision_at,
+        provider="synthetic_market",
+        endpoint="closing_quote",
+        query=(("symbol", "SYNAP"),),
+        response_digest="2" * 64,
+        report_id="quote.synthetic-preference-close",
+        published_at=IDENTITY.cutoff.decision_at,
+    )
+    ordinary_shares = _share_count_report_fact(IDENTITY, "ordinary", D(100), page=210)
+    pref_shares = _share_count_report_fact(IDENTITY, "preference", D(25), page=210)
+    # 100m * 7.60 + 25m * 8.00 = 760m + 200m = 960m; provider cap 965m => diff +5m; yield = 100 * 51.3 / 960 = 5.34375%.
+    bundle = _synthetic_bundle(
+        extra_listings=(pref_listing,),
+        extra_provider_facts=(pref_price,),
+        report_facts=(ordinary_shares, pref_shares),
+        provider_cap_value=D(965),
+    )
+    FileEvidenceStore(run_root / EVIDENCE_DIRECTORY).save(bundle, OWNER)
+
+    fy2025_snapshot = chain.with_tables(
+        tables.actual_year_snapshot(IDENTITY, Y3, anchored=False),
+        anchors=chain.parsed_anchors(IDENTITY, Y3),
+    )
+    fy2025 = _evaluate_and_save_annual_fcf(run_root, fy2025_snapshot, tables.actual_year_assumptions(Y3))
+
+    last = tables.annual_report(Y3)
+    two_class_assumptions = AssumptionSet(
+        version=f"share-classes.{last.report_id}",
+        effective_date=last.period_end,
+        assumptions=(
+            Assumption(
+                assumption_id="listed.ordinary", value_type="boolean", value=True,
+                origin="user_supplied", rationale="Ordinary class is listed", author=data.AUTHOR,
+            ),
+            Assumption(
+                assumption_id="listed.preference", value_type="boolean", value=True,
+                origin="user_supplied", rationale="Preference class is listed", author=data.AUTHOR,
+            ),
+        ),
+    )
+    predecessors = _predecessor_refs(IDENTITY, Y3, fy2025, "annual_fcf", tables.YIELD_OUTPUTS)
+    req = EvaluationRequestV2(
+        model_id=EQUITY_YIELD[0],
+        method_version=EQUITY_YIELD[1],
+        assumptions=two_class_assumptions,
+        resolved=ResolvedSource(
+            bundle_id=bundle.bundle_id, slice=tables.yield_slice(IDENTITY), predecessors=predecessors,
+        ),
+    )
+
+    orchestrator = open_resolved_orchestrator(run_root, CapacityGate())
+    run = orchestrator.evaluate(req, OWNER)
+    assert type(run) is ModelRunV2
+    assert {output.status for output in run.outputs} == {"verified"}
+    assert {entry.status for entry in run.verification} == {"match"}
+
+    assert {row.metric_id for row in _table(run, "market").rows} == {
+        "closing_price.ordinary", "closing_price.preference", "provider_market_capitalization",
+    }
+    assert {row.metric_id for row in _table(run, "share_counts").rows} == {
+        f"shares_outstanding.ordinary@{last.report_id}",
+        f"shares_outstanding.preference@{last.report_id}",
+    }
+    assert dict(run.inputs.provenance.query)["market_rows"] == "the issuer's listed share classes on observation_date"
+
+    assert _output(run, MARKET_VALUE).value == D(960)
+    assert _output(run, PARENT_SHARE).value == D("0.95")
+    assert _output(run, PARENT_FCF).value == D("51.3")
+    assert _output(run, YIELD).value == D("5.34375")
+    assert _output(run, DIFFERENCE).value == D(5)
+    note = _output(run, NOTE).value
+    assert isinstance(note, str) and "ordinary" in note and "preference" in note
+
+    cap_row = next(row for row in _table(run, "market").rows if row.metric_id == "provider_market_capitalization")
+    assert cap_row.record_id not in set(chain.cited(run, MARKET_VALUE))
+    assert cap_row.record_id not in set(chain.cited(run, YIELD))
+    assert cap_row.record_id in set(chain.cited(run, DIFFERENCE))
