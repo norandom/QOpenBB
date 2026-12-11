@@ -1,7 +1,7 @@
 {
   "feature_name": "equity-analysis-storybook",
   "created_at": "2026-11-29T18:44:49+00:00",
-  "updated_at": "2026-12-09",
+  "updated_at": "2026-12-11",
   "language": "en",
   "phase": "tasks-generated",
   "approvals": {
@@ -64,8 +64,8 @@
   },
   "fcf_method_review": {
     "scope": "Requirement 4 and its dependent design, tasks and acceptance evidence",
-    "status": "method confirmed and detailed by 110 owner decisions; requirements and design-annual-fcf.md approved by the owner in conversation on 2026-12-07; task plan regenerated on 2026-12-07 and approved; tasks 4 to 10 implemented on 2026-12-08 and 2026-12-09, each with an independent review; the owner accepted the calculation core on supplied tables on 2026-12-09 (decision 105; record: acceptance-calculation-core.md)",
-    "pending": "Implementation of tasks 11 and 12, approved on 2026-12-09, in one run that stops at each slice close or at any blocker or design question; the committed evidence machinery is decided after task 11.3's report (decision 112).",
+    "status": "method confirmed and detailed by 112 owner decisions; requirements and design-annual-fcf.md approved by the owner in conversation on 2026-12-07; task plan regenerated on 2026-12-07 and approved; tasks 4 to 10 implemented on 2026-12-08 and 2026-12-09, each with an independent review; the owner accepted the calculation core on supplied tables on 2026-12-09 (decision 105; record: acceptance-calculation-core.md); Slice 3 (tasks 11.1 to 11.3) registered the three methods on /modeling/v2, proved real-child chaining and replay on synthetic inputs, and delivered the evidence-bundle report on 2026-12-11 (record: slice-3-registration-and-evidence-report.md)",
+    "pending": "Execution stops at task 11.3 awaiting the owner's decision on the committed evidence machinery (decisions 11 and 112) before task 12 (SEC removal from FCF work) starts; the closing modeling impact gate from 50020c7 and full portable gate run after the task 11.3 commit. Real placeholder issuer acquisition, forecast drivers, peers and presentation remain open.",
     "confirmed": {
       "date": "2026-12-06",
       "method": "Indirect, from profit from continuing operations: plus depreciation, amortization and named non-cash items, less the increase in operating working capital, less gross capital spending and lease principal paid; validated only against the issuer's own reports, with no SEC or EDGAR source.",
@@ -77,6 +77,10 @@
     "scope": "Tasks 11 (register the three methods on the v2 path) and 12 (remove SEC sources from FCF work), in one run that stops at each slice close or at any blocker or design question.",
     "source": "Owner approved by menu in conversation on 2026-12-09, after accepting the calculation core. Design decision 111 settles the chain design of task 11.2 (nullable year tables); decision 112 defers the evidence machinery to after task 11.3's report.",
     "models": "Implementers: GLM-5.4 subagents in OpenCode (zai-coding-plan/glm-5.4). Reviewers: Mistral Large 4 subagents (vibe-oidc/mistral-large-4), another model family, paid per token, by the owner's menu choice. If a requested model is unavailable, the controller reports the fallback rather than claiming it was used.",
+    "model_fallback": {
+      "date": "2026-12-11",
+      "source": "Owner chose GLM-5.4 subagents at max effort (zai-coding-plan/glm-5.4#max) in fresh contexts for both implementation and independent review of task 11 by menu on 2026-12-11 because vibe-oidc/mistral-large-4 was unavailable in OpenCode. Independence rested on fresh context rather than a second model family."
+    },
     "handover": "../../handover.md"
   },
   "calculation_core_acceptance": {
@@ -85,6 +89,19 @@
     "record": "acceptance-calculation-core.md",
     "commits": "075db55 to 5ce8042 and the commit that records the acceptance",
     "limits": "Supplied tables only. Runtime liveness is unverified until task 11 registers the methods. Nothing is pushed."
+  },
+  "slice_3_registration": {
+    "date": "2026-12-11",
+    "status": "complete; awaiting owner decision on committed evidence machinery (decisions 11 and 112) before task 12 starts",
+    "tasks": [
+      "11.1",
+      "11.2",
+      "11.3"
+    ],
+    "commits": "f8ee91f (task 11.1), 982e36f (v2 bundle regeneration), 32032d1 (v1 source pin re-adoption), 9e01e13 (check 11.1), 795a425 (task 11.2), 0490e3d (check 11.2), plus task 11.3 slice-close commit",
+    "record": "slice-3-registration-and-evidence-report.md",
+    "models": "Implementers and fresh-context independent reviewers ran on zai-coding-plan/glm-5.4#max by owner menu choice on 2026-12-11 because vibe-oidc/mistral-large-4 was unavailable in OpenCode; 9/9 scratch mutants killed in task 11.1 review and 9/9 in task 11.2 review.",
+    "limits": "Synthetic inputs only. A committed EvidenceBundle (equity_evidence@1) carries closing price and provider capitalization for the listing's own share class and pairs with PredecessorResolver for verified parent runs, but cannot carry six required inputs of the three methods (house kind/basis and report-qualified naming, report identity without receipt/review, interim delivery and interim anchors, projected lines, issuer_report anchors/share counts, and bundle-side stated absences). Closing modeling impact gate from 50020c7 and full portable gate run after the task 11.3 commit. Nothing is pushed."
   },
   "acceptance_issuer_superseded": {
     "superseded": "2026-12-06",

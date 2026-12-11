@@ -227,10 +227,17 @@ def test_planned_storybook_capabilities_claim_no_executed_test():
             assert item["test_paths"] == [], item["id"]
 
 
+SLICE_3_TESTS = (
+    "tests/factors/test_the_issuer_methods_are_registered_on_the_v2_path.py",
+    "tests/factors/test_chained_valuation_and_yield_with_replay.py",
+)
+
+
 def test_annual_fcf_capability_names_three_methods_and_keeps_the_legacy_yield_apart():
     # The v1 yield was accepted under its own method identity. Its evidence must
-    # not read as verification of the annual FCF methods. Task 10.2 recorded those
-    # methods as executed on supplied tables only, so the capability is partial.
+    # not read as verification of the annual FCF methods. Slice 2 (task 10.2) and
+    # Slice 3 (tasks 11.1 to 11.3) still run on synthetic inputs only, so the
+    # capability stays partial.
     capability = next(item for item in storybook_capabilities()
                       if item["id"] == "equity-storybook-fcf-yield")
     assert capability["status"] == "partial" and capability["test_paths"]
@@ -238,5 +245,15 @@ def test_annual_fcf_capability_names_three_methods_and_keeps_the_legacy_yield_ap
         assert sum(method in check for check in capability["planned_checks"]) == 1, method
     assert "tests/factors/test_the_example_through_the_three_methods.py" in capability["test_paths"]
     assert "tests/factors/test_the_disproof_conditions_of_the_calculation_core.py" in capability["test_paths"]
+    for path in SLICE_3_TESTS:
+        assert path in capability["test_paths"], path
     legacy = [entry for entry in capability["evidence"] if "issuer_fcf_yield@1" in entry]
     assert legacy and all("legacy factor" in entry.lower() for entry in legacy)
+
+
+def test_reproducible_finding_capability_records_slice_3_registration_and_replay_tests():
+    capability = next(item for item in storybook_capabilities()
+                      if item["id"] == "equity-storybook-reproducible-finding")
+    assert capability["status"] == "partial" and capability["test_paths"]
+    for path in SLICE_3_TESTS:
+        assert path in capability["test_paths"], path

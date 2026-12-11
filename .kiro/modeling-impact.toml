@@ -521,6 +521,8 @@ selectors = [
   "tests/factors/test_v2_path_disproof_conditions.py::test_the_installed_rules_and_reference_helpers_judge_a_resolved_v2_snapshot_in_a_child",
   "tests/factors/test_v2_path_disproof_conditions.py::test_the_installed_helpers_refuse_a_v2_result_they_cannot_accept",
   "tests/factors/test_v2_path_disproof_conditions.py::test_no_v1_type_or_installed_helper_was_edited_for_v2",
+  "tests/factors/test_the_issuer_methods_are_registered_on_the_v2_path.py::test_the_three_issuer_methods_are_bound_with_limits_rules_and_references_in_order",
+  "tests/factors/test_the_issuer_methods_are_registered_on_the_v2_path.py::test_v2_discovery_lists_the_three_issuer_methods_beside_the_fixture_and_omits_v1_yield",
 ]
 
 [[mapping]]
@@ -540,6 +542,8 @@ paths = [
   "tests/factors/test_installed_yield_from_bundle_slice.py",
   "tests/factors/test_public_route_refuses_resolved_carriers.py",
   "tests/factors/test_v2_path_disproof_conditions.py",
+  "tests/factors/test_the_issuer_methods_are_registered_on_the_v2_path.py",
+  "tests/factors/test_chained_valuation_and_yield_with_replay.py",
 ]
 selectors = [
   "tests/factors/test_evidence_store.py::test_saved_bundle_reloads_identically_under_its_owner",
@@ -559,4 +563,11 @@ selectors = [
   "tests/factors/test_installed_yield_from_bundle_slice.py::test_the_run_is_admitted_as_a_v1_parent_and_a_public_run_on_the_same_inputs_is_not",
   "tests/factors/test_public_route_refuses_resolved_carriers.py::test_the_public_evaluation_route_refuses_each_carrier_and_evaluates_nothing",
   "tests/factors/test_v2_path_disproof_conditions.py::test_only_a_service_resolved_yield_enters_a_chain_and_no_public_path_forges_one",
+  "tests/factors/test_the_issuer_methods_are_registered_on_the_v2_path.py::test_slice_table_plans_match_descriptors_decision_111_and_pass_check_plan",
+  "tests/factors/test_the_issuer_methods_are_registered_on_the_v2_path.py::test_resolved_orchestrator_completes_omitted_declared_tables_as_empty_for_yield_and_annual_fcf",
+  "tests/factors/test_chained_valuation_and_yield_with_replay.py::test_chained_valuation_runs_in_real_child_cites_predecessor_rows_and_reopens",
+  "tests/factors/test_chained_valuation_and_yield_with_replay.py::test_chained_yield_runs_in_real_child_verifies_parent_fcf_and_withholds_on_missing_share_counts",
+  "tests/factors/test_chained_valuation_and_yield_with_replay.py::test_replaying_valuation_and_yield_produces_identical_input_and_output_fingerprints_with_no_network",
+  "tests/factors/test_chained_valuation_and_yield_with_replay.py::test_decision_111_withheld_net_borrowing_propagates_as_null_row_into_real_valuation_child",
+  "tests/factors/test_chained_valuation_and_yield_with_replay.py::test_parent_from_another_bundle_is_refused_before_any_child_starts",
 ]
