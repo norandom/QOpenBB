@@ -172,7 +172,7 @@ def test_the_status_the_codes_and_the_residuals_state_the_unit_and_context_of_th
         assert (output_of(run, name).unit, context.currency, context.scale) == ("currency", data.CURRENCY, data.SCALE)
 
 
-def test_the_descriptor_declares_the_five_check_outputs_and_one_warning_rule_and_stays_unregistered():
+def test_the_descriptor_declares_the_five_check_outputs_and_one_warning_rule_and_is_registered():
     descriptor = AnnualFcf().describe()
     units = {output.output_id: (output.unit, output.value_type, output.required_input_ids) for output in descriptor.outputs}
     assert tuple(output.output_id for output in descriptor.outputs) == OUTPUT_IDS
@@ -183,8 +183,14 @@ def test_the_descriptor_declares_the_five_check_outputs_and_one_warning_rule_and
     # No output requires the rule: a year that does not tie keeps every figure.
     assert all(output.required_check_ids == () for output in descriptor.outputs)
     registry, bindings = installed_issuer_methods()
-    assert ("issuer_annual_fcf", "1") not in bindings
-    assert ("issuer_annual_fcf", "1") not in {(item.model_id, item.method_version) for item in registry.descriptors()}
+    annual_key = ("issuer_annual_fcf", "1")
+    assert annual_key in bindings
+    assert annual_key in {(item.model_id, item.method_version) for item in registry.descriptors()}
+    assert bindings[annual_key].rules[0].rule_id == STATUS_RULE.rule_id
+    for key in (("issuer_annual_fcf", "1"), ("issuer_fcf_valuation", "1"), ("issuer_equity_fcf_yield", "1")):
+        declared = {rule.rule_id for rule in registry.resolve(*key).describe().rules}
+        bound = {rule.rule_id for rule in bindings[key].rules}
+        assert bound == declared
 
 
 # A year within rounding

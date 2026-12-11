@@ -4,9 +4,11 @@ The adopted v1 documents and v1 discovery are generated from `installed_methods(
 in `bootstrap.py`. A v2 method added there would change the v1 bundle, so v2
 methods register here and are served only under `/modeling/v2`.
 
-Today the list holds one test-only fixture; the issuer methods of later tasks join
-it. Each entry pairs the method with its execution limits, rules and independent
-reference, as a v1 registration does.
+The list holds the test-only fixture, the three issuer methods of the accepted
+calculation core (`issuer_annual_fcf@1`, `issuer_fcf_valuation@1`,
+`issuer_equity_fcf_yield@1`), and the installed v1 FCF yield. Each entry pairs
+the method with its execution limits, rules and independent reference, as a v1
+registration does.
 
 The registry also binds the installed v1 methods an analysis runs, today the FCF
 yield (design, "Installed v1 methods inside an analysis"). They are the installed
@@ -19,25 +21,73 @@ A method that the v1 list does not install is not bound here either.
 
 import os
 import stat
+from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 
 from ..contracts.inputs import AssumptionSet, InputSnapshot
 from ..contracts.v2.results import ModelRunV2
+from ..models.issuer.annual_fcf import AnnualFcf
+from ..models.issuer.annual_fcf_status import RULE_INPUTS, RULE_OUTPUTS, STATUS_RULE, status_outcome
+from ..models.issuer.equity_fcf_yield import EquityFcfYield
+from ..models.issuer.fcf_valuation import FcfValuation
 from ..models.issuer.fixture_sum import FIXTURE_MAX_ROWS, ContextSumFixture
 from ..models.protocol import Model
 from ..models.registry import ModelRegistry
+from ..validation.rules import Rule
+from ..verification.issuer.annual_fcf_reference import annual_fcf_reference
+from ..verification.issuer.equity_fcf_yield_reference import equity_fcf_yield_reference
+from ..verification.issuer.fcf_valuation_reference import fcf_valuation_reference
 from ..verification.issuer.fixture_sum_reference import fixture_sum_reference
+from ..verification.reference import Reference
 from .execution import ExecutionLimits
 from .orchestrator import MethodBinding
 from .run_store import FileRunStore
 
 V2_RUN_DIRECTORY = "v2"
+# Matches `evidence_resolver._MAX_ROWS` and `bootstrap.py` for single-slice issuer evaluations.
+ISSUER_MAX_ROWS = 10_000
 # Installed v1 methods an analysis evaluates on its bundle slices, by registry key.
 ANALYSIS_V1_METHODS = (("issuer_fcf_yield", "1"),)
 
 
+def _restore_reference(
+    factory: Callable[[], Reference], availability_check_ids: frozenset[str]
+) -> Reference:
+    return replace(factory(), availability_check_ids=availability_check_ids)
+
+
+class _WorkerReference(Reference):
+    """Wrap a factory-built `Reference` so child pickling rebuilds its closures from the factory."""
+
+    def __init__(
+        self, factory: Callable[[], Reference], availability_check_ids: frozenset[str] = frozenset()
+    ) -> None:
+        reference = factory()
+        super().__init__(
+            version=reference.version,
+            calculations=reference.calculations,
+            tolerances=reference.tolerances,
+            availability_check_ids=availability_check_ids or reference.availability_check_ids,
+        )
+        object.__setattr__(self, "_factory", factory)
+
+    def __reduce__(
+        self,
+    ) -> tuple[
+        Callable[[Callable[[], Reference], frozenset[str]], Reference],
+        tuple[Callable[[], Reference], frozenset[str]],
+    ]:
+        # Rebuild the exact verifier in the worker; nested calculation closures cannot be pickled directly.
+        return _restore_reference, (self._factory, self.availability_check_ids)
+
+
 def _single_period(_inputs: InputSnapshot, _assumptions: AssumptionSet) -> tuple[int, int]:
     return 1, 1
+
+
+def _five_year_horizon(_inputs: InputSnapshot, _assumptions: AssumptionSet) -> tuple[int, int]:
+    return 5, 1
 
 
 def _issuer_methods() -> tuple[tuple[Model, MethodBinding], ...]:
@@ -47,6 +97,28 @@ def _issuer_methods() -> tuple[tuple[Model, MethodBinding], ...]:
             MethodBinding(
                 ExecutionLimits(FIXTURE_MAX_ROWS, 1, 1, measure_dimensions=_single_period),
                 reference=fixture_sum_reference(),
+            ),
+        ),
+        (
+            AnnualFcf(),
+            MethodBinding(
+                ExecutionLimits(ISSUER_MAX_ROWS, 1, 1, measure_dimensions=_single_period),
+                rules=(Rule(STATUS_RULE.rule_id, RULE_INPUTS, RULE_OUTPUTS, status_outcome),),
+                reference=_WorkerReference(annual_fcf_reference),
+            ),
+        ),
+        (
+            FcfValuation(),
+            MethodBinding(
+                ExecutionLimits(ISSUER_MAX_ROWS, 5, 1, measure_dimensions=_five_year_horizon),
+                reference=_WorkerReference(fcf_valuation_reference),
+            ),
+        ),
+        (
+            EquityFcfYield(),
+            MethodBinding(
+                ExecutionLimits(ISSUER_MAX_ROWS, 1, 1, measure_dimensions=_single_period),
+                reference=_WorkerReference(equity_fcf_yield_reference),
             ),
         ),
         *_installed_v1_methods(),

@@ -48,7 +48,7 @@ from ..contracts.common import require_subset
 from ..contracts.descriptors import ModelDescriptor
 from ..contracts.inputs import InputSnapshot
 from ..contracts.results import ModelRun
-from ..contracts.v2.inputs import EvaluationRequestV2, ResolvedSource
+from ..contracts.v2.inputs import EvaluationRequestV2, InputSnapshotV2, ObservationTableV2, ResolvedSource
 from ..contracts.v2.results import ModelRunV2
 from ..models.protocol_v2 import ModelV2
 from ..models.registry import ModelRegistry
@@ -68,8 +68,23 @@ from .run_store import FileRunStore, RunStoreError
 
 EVIDENCE_DIRECTORY = "evidence"
 _FIXTURE = ("test-only-context-sum", "1")
+_ANNUAL_FCF = ("issuer_annual_fcf", "1")
+_VALUATION = ("issuer_fcf_valuation", "1")
+_EQUITY_YIELD = ("issuer_equity_fcf_yield", "1")
 _YIELD = ("issuer_fcf_yield", "1")
+_STATEMENTS = (
+    "balance_sheet",
+    "income_statement",
+    "cash_flow",
+    "comprehensive_income",
+    "equity_changes",
+    "note",
+    "supplementary",
+)
 _RUN_CLASSES = {"1": ModelRun, "2": ModelRunV2}
+_TABLE_KEYS = ("entity_id", "metric_id", "observation_date", "published_at")
+_UNPOPULATED_GRAIN = "Declared method table unpopulated because a committed evidence bundle carries no rows for it."
+_UNPOPULATED_QUERY = "unpopulated: bundle carries no rows for this table"
 
 
 def installed_slice_tables() -> dict[tuple[str, str], tuple[SliceTable, ...]]:
@@ -78,8 +93,26 @@ def installed_slice_tables() -> dict[tuple[str, str], tuple[SliceTable, ...]]:
     The test-only fixture adds same-context amounts, so it reads one capture of the
     cash-flow statement; mixing captures of one line would refuse the table.
 
-    The FCF yield reads the two cash-flow lines of its house proxy and the market
-    value. Its denominator is the equity value of the whole issuer, and the
+    `issuer_annual_fcf@1` reads statement rows into `house_lines` and nullable
+    predecessor rows from the last actual year into `last_actual_year` (decision 111).
+    Its `anchors` table requires `issuer_report` rows that a committed bundle cannot
+    carry (decision 79), so `anchors` is omitted from the bundle plan and emitted as
+    an empty non-nullable table by `_resolve_v2` (`_complete_declared_tables`,
+    input-mapping.md convention 12).
+
+    `issuer_fcf_valuation@1` reads five nullable predecessor-only tables
+    (`annual_fcf_year_1` to `annual_fcf_year_5`), one per forecast year so same-key
+    outputs of different projected years never collide (decision 111).
+
+    `issuer_equity_fcf_yield@1` reads nullable predecessor rows into `annual_fcf` and
+    consolidated market rows into `market`. Its `share_counts` table requires
+    `issuer_report` rows that a committed bundle cannot carry, so `share_counts` is
+    omitted from the bundle plan and emitted as an empty non-nullable table by
+    `_resolve_v2` (`_complete_declared_tables`) so every declared table of the method
+    is present (convention 12).
+
+    The installed v1 FCF yield reads the two cash-flow lines of its house proxy and
+    the market value. Its denominator is the equity value of the whole issuer, and the
     installed method accepts only `issuer_consolidated` rows, so both tables select
     the consolidated perimeter: a continuing-operations figure printed beside the
     consolidated total, as in SAP's Qualtrics years, never displaces it. Either
@@ -89,6 +122,18 @@ def installed_slice_tables() -> dict[tuple[str, str], tuple[SliceTable, ...]]:
     consolidated = ("issuer_consolidated",)
     return {
         _FIXTURE: (SliceTable(table_id="observations", statements=("cash_flow",), captures=("provider_api",)),),
+        _ANNUAL_FCF: (
+            SliceTable(table_id="house_lines", statements=_STATEMENTS),
+            SliceTable(table_id="last_actual_year", predecessors=True, nullable=True),
+        ),
+        _VALUATION: tuple(
+            SliceTable(table_id=f"annual_fcf_year_{number}", predecessors=True, nullable=True)
+            for number in range(1, 6)
+        ),
+        _EQUITY_YIELD: (
+            SliceTable(table_id="annual_fcf", predecessors=True, nullable=True),
+            SliceTable(table_id="market", statements=("market",), perimeters=consolidated),
+        ),
         _YIELD: (
             SliceTable(table_id="cash_flows", statements=("cash_flow",), perimeters=consolidated,
                        metric_ids=("operating_cash_flow", "capital_expenditures")),
@@ -158,10 +203,14 @@ class ResolvedOrchestrator:
             nonlocal wire, deadline
             wire, deadline = payload, execution_deadline
 
-        resolve = self._resolve_v1 if version == "1" else self._resolve
+        prepare_inputs = (
+            partial(self._resolve_v1, request.resolved, principal, descriptor.input_schema_id, tables)
+            if version == "1"
+            else partial(self._resolve_v2, request.resolved, principal, descriptor, tables)
+        )
         run = self._executor._evaluate(
             *key, request.assumptions, started=started, cancel=cancel,
-            prepare_inputs=partial(resolve, request.resolved, principal, descriptor.input_schema_id, tables),
+            prepare_inputs=prepare_inputs,
             result_type=_RUN_CLASSES[version], job_payload=job, context=context.model_dump(mode="json"),
             capture_result=capture_result,
         )
@@ -172,10 +221,17 @@ class ResolvedOrchestrator:
         run_id = self._stores[version]._publish_evaluated(wire, principal, deadline=deadline, cancel=cancel)
         return run.model_copy(update={"run_id": run_id})
 
+    def _resolve_v2(
+        self, source: ResolvedSource, principal: Principal, descriptor: ModelDescriptor,
+        tables: tuple[SliceTable, ...], deadline: float,
+    ) -> InputSnapshotV2:
+        snapshot = self._resolve(source, principal, descriptor.input_schema_id, tables, deadline)
+        return _complete_declared_tables(snapshot, descriptor.input_ids)
+
     def _resolve(
         self, source: ResolvedSource, principal: Principal, schema_id: str, tables: tuple[SliceTable, ...],
         deadline: float,
-    ) -> InputSnapshot:
+    ) -> InputSnapshotV2:
         return resolve_owned_slice(
             self._evidence, principal, source, tables, schema_id=schema_id, predecessor_rows=self._predecessor_rows,
         )
@@ -185,6 +241,26 @@ class ResolvedOrchestrator:
         deadline: float,
     ) -> InputSnapshot:
         return resolve_owned_v1_slice(self._evidence, principal, source, tables, schema_id=schema_id)
+
+
+def _complete_declared_tables(snapshot: InputSnapshotV2, input_ids: tuple[str, ...]) -> InputSnapshotV2:
+    """Emit empty non-nullable tables for declared method inputs a bundle cannot carry (convention 12)."""
+    missing = sorted(set(input_ids) - {table.table_id for table in snapshot.tables})
+    if not missing:
+        return snapshot
+    added = tuple(
+        ObservationTableV2(table_id=name, grain=_UNPOPULATED_GRAIN, keys=_TABLE_KEYS, nullable=False, rows=())
+        for name in missing
+    )
+    document = snapshot.model_dump()
+    document["tables"] = tuple(
+        table.model_dump() for table in sorted((*snapshot.tables, *added), key=lambda item: item.table_id)
+    )
+    other_query = tuple(entry for entry in snapshot.provenance.query if not entry[0].startswith("table."))
+    table_query = tuple(entry for entry in snapshot.provenance.query if entry[0].startswith("table."))
+    added_query = tuple((f"table.{name}", _UNPOPULATED_QUERY) for name in missing)
+    document["provenance"]["query"] = (*other_query, *sorted((*table_query, *added_query), key=lambda entry: entry[0]))
+    return InputSnapshotV2.model_validate(document)
 
 
 def open_resolved_orchestrator(run_root: str | Path, gate: CapacityGate) -> ResolvedOrchestrator:

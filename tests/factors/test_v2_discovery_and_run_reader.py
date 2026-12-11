@@ -137,6 +137,13 @@ def test_v2_discovery_is_signed_and_lists_only_v2_methods(app):
     assert models == [item.model_dump(mode="json") for item in registry.descriptors()
                       if item.input_schema_version == "2"]
     assert FIXTURE in keys and not keys & V1_METHODS
+    assert keys == {
+        FIXTURE,
+        ("issuer_annual_fcf", "1"),
+        ("issuer_fcf_valuation", "1"),
+        ("issuer_equity_fcf_yield", "1"),
+    }
+    assert ("issuer_fcf_yield", "1") not in keys
     assert {item["input_schema_version"] for item in models} == {"2"}
     fixture = next(item for item in models if item["model_id"] == FIXTURE[0])
     assert all(output["semantic_definition"].startswith(LABEL) for output in fixture["outputs"])

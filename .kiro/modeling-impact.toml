@@ -499,6 +499,7 @@ paths = [
   "tests/factors/test_forecast_year_one_refuses_a_predecessor_row_of_another_listing.py",
   "tests/factors/test_the_example_through_the_three_methods.py",
   "tests/factors/test_the_disproof_conditions_of_the_calculation_core.py",
+  "tests/factors/test_the_issuer_methods_are_registered_on_the_v2_path.py",
 ]
 selectors = [
   "tests/factors/test_resolved_input_contracts.py::test_v1_snapshot_contract_is_unchanged",
