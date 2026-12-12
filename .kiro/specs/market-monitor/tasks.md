@@ -88,7 +88,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 1.4_
   - _Requirements: 2.1, 2.2, 2.3, 4.2, 6.2, 6.9_
 
-- [ ] 2.5 Qualify receipts and cutoff evidence
+- [x] 2.5 Qualify receipts and cutoff evidence
   - Deduplicate exact matches with all receipt references and quarantine unresolved conflicts.
   - Keep date-only precision and separate observation, publication, vintage and UTC acquisition evidence.
   - Exclude later publications from point-in-time results and label unproven history retrospective and uncertain quote timing unknown.
