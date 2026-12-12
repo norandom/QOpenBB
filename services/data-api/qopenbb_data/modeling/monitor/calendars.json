@@ -1,0 +1,29 @@
+{
+  "revision": "monitor.2026r2",
+  "start": "2026-01-01",
+  "end": "2026-12-31",
+  "zone": "America/New_York",
+  "venues": {
+    "NYSE_ARCA": "https://www.nyse.com/publicdocs/nyse/ICE_NYSE_2026_Yearly_Trading_Calendar.pdf",
+    "NASDAQ": "https://www.nasdaq.com/market-activity/stock-market-holiday-schedule"
+  },
+  "holidays": [
+    "2026-01-01", "2026-01-19", "2026-02-16", "2026-04-03", "2026-05-25",
+    "2026-06-19", "2026-07-03", "2026-09-07", "2026-11-26", "2026-12-25"
+  ],
+  "regular_close": "16:00",
+  "early_close": "13:00",
+  "early_dates": ["2026-11-27", "2026-12-24"],
+  "week_ending_friday": {
+    "STLFSI4": "https://fred.stlouisfed.org/series/STLFSI4",
+    "NFCI": "https://fred.stlouisfed.org/series/NFCI"
+  },
+  "h15_reference": "https://www.federalreserve.gov/releases/h15/",
+  "h15_method": "https://www.federalreserve.gov/RELEASES/H15/about.htm",
+  "h15_release_date": "2026-12-11",
+  "h15_headings": ["2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10"],
+  "h15_release": "Weekdays at 16:15 America/New_York except holidays and Board closures.",
+  "nfci_release": "Wednesday 08:30 America/New_York through the preceding Friday. Thursday if a federal holiday falls on or before Wednesday that week.",
+  "nfci_reference": "https://www.chicagofed.org/research/data/nfci/current-data",
+  "delay_seconds": {"reason": "No verified provider delivery delay for these schedules."}
+}

@@ -72,3 +72,12 @@ def test_monitor_bundle_is_generated_but_its_contract_and_generator_are_measured
         assert owned(repo, path) == "market-monitor"
     generated = exclusion(repo, "contracts/consumers/monitor-v1.json")
     assert generated and generated["source"] == generator
+
+
+def test_calendar_rules_are_maintained_inputs():
+    from tools.quality.scope import exclusion, owned
+
+    repo = next(r for r in load_inventory(ROOT)["repositories"] if r["id"] == "qopenbb")
+    path = "services/data-api/qopenbb_data/modeling/monitor/calendars.json"
+    assert not exclusion(repo, path)
+    assert owned(repo, path) == "market-monitor"

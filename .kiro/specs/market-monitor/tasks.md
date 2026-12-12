@@ -33,7 +33,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Boundary: Contract and delivery_
   - _Requirements: 1.1, 1.4, 5.3, 7.2, 8.1_
 
-- [ ] 1.4 Register source evidence and limits
+- [x] 1.4 Register source evidence and limits
   - Map core identities to installed operations, attribution, permitted uses and independent feed budgets.
   - Version covered venue sessions, holiday exceptions, release cadence, documented delays and schedule bounds.
   - A missing calendar, entitlement or delay remains explicit and cannot enable an unsupported claim.
