@@ -83,7 +83,8 @@ def evaluate(bundle):
         if len(series[0]) != 9 or any(rows.keys() != series[0].keys() for rows in series):
             raise ValueError("Expected the same nine independent comparisons in every year")
         return ({key: [rows[key] for rows in series] for key in series[0]}, messages,
-                [(run.inputs.fingerprint(), fingerprints(run)) for run in runs])
+                [(run.inputs.fingerprint(), fingerprints(run), [check.model_dump(mode="json", exclude_none=True)
+                 for check in run.checks]) for run in runs])
 
 
 def fmt(value, signed=False):
@@ -199,10 +200,9 @@ def ledgers(checks):
     return '<div class="ledgers">' + "".join(sections) + '</div>'
 
 
-def document(bundle, results, digest):
+def reviewed_checks(bundle, series):
     from sap_checks import report_checks
 
-    series, messages, hashes = results
     checks = [report_checks(y) for y in YEARS]
     awards = series["noncash_stock_compensation", False]
     tax = series["noncash_deferred_tax", False]
@@ -214,6 +214,12 @@ def document(bundle, results, digest):
         raise ValueError("Unexpected FY2025 receivables comparison")
     if series["acquisitions", False][0][:2] != (-1259, -1168):
         raise ValueError("Unexpected FY2023 acquisitions comparison")
+    return checks
+
+
+def document(bundle, results, digest):
+    series, messages, hashes = results
+    checks = reviewed_checks(bundle, series)
     count = sum(a != b for points in series.values() for a, b, *_ in points)
     css = Path(__file__).with_name("sap_view.css").read_text()
     details = "".join(f'<details><summary>{label} · withheld</summary><p>{escape(reason)}</p>'

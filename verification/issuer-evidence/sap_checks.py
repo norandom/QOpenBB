@@ -38,6 +38,11 @@ _TOTAL_EXPENSE = (2220, 2385, 1695)
 _AWARDS_PAGES = (172, 254, 232)
 
 
+def operating_components(year: int) -> dict[str, int]:
+    column = _YEARS.index(year)
+    return {name: amounts[column] for name, amounts in _OPERATING_COMPONENTS.items()}
+
+
 def report_checks(year: int) -> dict[str, int]:
     """Return source observations and the signed component sum less printed operating cash flow."""
     column = _YEARS.index(year)
@@ -54,7 +59,7 @@ def report_checks(year: int) -> dict[str, int]:
     if equity + cash != total or total != _OPERATING_COMPONENTS["award_expense"][column]:
         raise ValueError(f"SAP FY{year} award expense does not reconcile")
 
-    component_sum = sum(amounts[column] for amounts in _OPERATING_COMPONENTS.values())
+    component_sum = sum(operating_components(year).values())
     return {
         "operating": operating,
         "received": received,

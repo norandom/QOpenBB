@@ -1,6 +1,6 @@
 # Handover for SAP annual evidence, 2026-12-12
 
-Start with the [SAP dashboard and source review](specs/equity-analysis-storybook/sap-review.md). Tasks 14.1 and 14.2 correct the equity-settled comparison and reconcile the change in interest presentation. Open `artifacts/sap-layout/app/review.html` in the local checkout. The private App uses a separate connector. The owner installation remains unchanged.
+Start with the [SAP dashboard and source review](specs/equity-analysis-storybook/sap-review.md). Tasks 14.1 and 14.2 correct the equity-settled comparison and reconcile the change in interest presentation. Tasks 15.1 and 15.2 move the review into a React widget in the QOpenBB fork. Use **SAP annual review** in the isolated Full Workspace. The HTML reference is for regression testing only. The private JSON connector is in `artifacts/sap-native/final/`. The owner installation remains unchanged. Workspace source `6c635f4` is local. Publish that source before relying on remote acquisition of the new root pin.
 
 Eight of 27 comparisons differ in this new capture. Positive financial acceptance still requires evidence for spending, owned-asset depreciation and award cash flows, plus resolution of the provider differences. Preserve the earlier bundles and keep all licensed files private.
 

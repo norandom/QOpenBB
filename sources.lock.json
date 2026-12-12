@@ -4,11 +4,11 @@
   "workspace": {
     "repository": "https://github.com/norandom/openbb-workspace.git",
     "upstream": "https://github.com/OpenBB-finance/workspace.git",
-    "revision": "61025471ece2e5432e9a7c418b86e01f7fec527c",
+    "revision": "6c635f42558fe4076039714ac5c6dd67d28e3ab7",
     "branch_at_acquisition": "main",
     "build_variant": "full",
     "local_checkout": "vendor/workspace",
-    "adaptations": "Tasks 2.1-2.8 and 2.13-2.18: historical Full packaging, Community/Perspective checkpoints and isolated ECharts state/lifecycle foundation accepted; original renderer parity, financial widget integration and renderer-complete image pending. Financial modeling task 10 adds the authenticated Workspace bridge. Task 11 binds issuer FCF evaluations and read-only saved results to native widgets. The commodities versus technology demo is retired. Earnings Review connects FMP observations and supporting documents to the signed earnings variance model."
+    "adaptations": "Tasks 2.1-2.8 and 2.13-2.18: historical Full packaging, Community/Perspective checkpoints and isolated ECharts state/lifecycle foundation accepted; original renderer parity, financial widget integration and renderer-complete image pending. Financial modeling task 10 adds the authenticated Workspace bridge. Task 11 binds issuer FCF evaluations and read-only saved results to native widgets. The commodities versus technology demo is retired. Earnings Review connects FMP observations and supporting documents to the signed earnings variance model. The Full shell uses QOpenBB branding and renders the private SAP annual evidence connector with a React widget."
   },
   "data_api": {
     "repository": "https://github.com/norandom/openbb-data-api.git",

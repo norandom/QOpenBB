@@ -2,7 +2,7 @@
 
 Build an **Issuer income review** dashboard to compare a company's three most recent annual revenues at a glance. The first widget plots a column per fiscal year end. Its companion table shows the fiscal dates and reported amounts. Profile below the pair identifies the listing. You can build it in your own Workspace or publish the same starting layout as an App for users of the connected backend.
 
-For a compact example with a linked chart, statement table and report pages, see the [SAP annual evidence review](../.kiro/specs/equity-analysis-storybook/sap-review.md). It uses a private frozen capture.
+For a compact example with a linked chart, statement table and report pages, see the [SAP annual evidence review](../.kiro/specs/equity-analysis-storybook/sap-review.md). This custom React widget requires the QOpenBB Full fork and a private frozen capture.
 
 To generate a different template, open this repository in Codex and try the [QOpenBB dashboard skill](../.agents/skills/qopenbb-dashboard/SKILL.md).
 

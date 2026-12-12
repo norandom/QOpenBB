@@ -46,3 +46,24 @@ def test_frozen_ledger_requires_the_reviewed_observations(view, change):
         facts.append(lease.model_copy(update={change: replacements[change]}))
     with pytest.raises(ValueError, match="Frozen SAP"):
         view.validate_reports(facts)
+
+
+def test_native_connector_pins_the_snapshot_and_refuses_replacement(view, tmp_path):
+    from hashlib import sha256
+    from sap_workspace import write_connector
+
+    data = {"issuer": "example"}
+    write_connector(tmp_path, data)
+    write_connector(tmp_path, data)
+    widgets = json.loads((tmp_path / "widgets.json").read_text())
+    app, = json.loads((tmp_path / "apps.json").read_text())
+    item, = app["tabs"]["Review"]["layout"]
+    widget = widgets[item["i"]]
+    assert item["i"] == "sap_annual_review" and widget["type"] == "table"
+    envelope = json.loads((tmp_path / widget["endpoint"]).read_text())
+    assert json.loads(envelope["payload"]) == data
+    assert sha256(envelope["payload"].encode()).hexdigest() == envelope["sha256"]
+    assert widget["endpoint"] == f'annual-{envelope["sha256"]}.json'
+    with pytest.raises(ValueError, match="new connector directory"):
+        write_connector(tmp_path, {"issuer": "different"})
+    assert json.loads((tmp_path / "widgets.json").read_text()) == widgets

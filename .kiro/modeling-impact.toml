@@ -523,6 +523,7 @@ selectors = [
   "tests/factors/test_sap_report_checks.py::test_award_classes_tie_to_expense_and_anchor_the_equity_class",
   "tests/factors/test_sap_report_checks.py::test_operating_interest_reconciles_to_2025_presentation",
   "tests/factors/test_sap_layout.py::test_frozen_ledger_requires_the_reviewed_observations",
+  "tests/factors/test_sap_layout.py::test_native_connector_pins_the_snapshot_and_refuses_replacement",
   "tests/factors/test_sap_layout.py::test_chart_and_table_preserve_opposite_signs_and_zero",
   "tests/factors/test_sap_layout.py::test_app_binds_the_generated_document_only",
   "tests/factors/test_issuer_mapping.py::test_fmp_direct_lines_preserve_capture_sign_and_field_provenance",

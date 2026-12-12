@@ -2,9 +2,47 @@
 
 **Eight of 27 comparisons differ. Annual free cash flow for 2023 to 2025 and the 2025 equity yield remain withheld.** The [earlier replay](slice-5-acquisition-report.md) compared total share-based expense with total expense. The new comparison uses the equity-settled expense required by the method. The earlier bundles remain unchanged.
 
-## Read the dashboard
+## Read the native dashboard
 
-Open `artifacts/sap-layout/app/review.html` locally. The first screen orders rows by the largest absolute difference across years. Select a row or use the arrow keys to see both sources, the latest difference and the report pages. When all three observations match, the calculation uses FY2025. On a narrow display, scroll horizontally within the comparison. Expand a withholding reason for the calculation's input fingerprint.
+Open **SAP annual review** from **My Dashboards** in the review Workspace. The Full fork at `6c635f4` renders the `sap_annual_review` widget directly in React. The widget owns the linked panels so a Workspace grid resize cannot separate the chart from its evidence. QOpenBB branding follows the Full runtime settings for login, sidebar and browser title. Explicit branding settings take precedence.
+
+Select a line in **Statement comparison**. Change the fiscal year in **Source check** to inspect the signed calculation and follow the linked report pages. In **Withholding reasons**, expand a year, its recalculation, then the 16 operating lines. Compare the original subtotal with the signed sum and the revised comparative. The annual rule disclosure names its inputs, expected outcome and observations. Its residuals use the report less the house amount in EUR. The dashboard uses FMP less the report in EUR millions. The FY2025 yield depends on the withheld annual numerator.
+
+This is an isolated review of a frozen SAP capture. The standard installation does not include the private connector or its licensed data. An older Workspace image lacks this renderer. The original HTML was retained for visual regression checks.
+
+## Reproduce the native connector
+
+Use the repository Python environment and pinned Node from the checkout root. Install the fork dependencies before running the snapshot checker. With the reviewed bundle present these commands need no network access.
+
+```sh
+export PYTHONPATH="$PWD/services/data-api:$PWD/pipeline:$PWD"
+export PYTHONDONTWRITEBYTECODE=1
+umask 077
+pipeline/.venv/bin/python verification/issuer-evidence/sap_workspace.py \
+  artifacts/sap-layout/observations.json artifacts/sap-native/final
+node verification/issuer-evidence/check_snapshot.mjs artifacts/sap-native/final
+```
+
+Serve the three JSON files together from a private Workspace connector. Add it under **Connections**, open **Apps**, select **SAP annual review** and save. Use a new directory for another capture. The endpoint filename contains the SHA-256 of the entire projection. The widget checks it against the envelope and payload before it displays any panel. This guards against accidental substitution. It does not authenticate the publisher. Use only a trusted connector.
+
+The annual runs and yield execute twice before publication. The React reader verifies the reporting periods, prior closing balances, signed differences, awards, interest reclassification, printed line sum, required rule identities and withheld statuses. The check script accepts the reviewed case and rejects 17 inconsistent inputs. A failure leaves the analysis unavailable until a valid response arrives.
+
+## Native verification on December 12
+
+The pinned fork compiled with Vite and ran against the packaged Full backend with a separate volume. The browser verified login branding, the sidebar, title, direct dashboard access, save, reopen, keyboard row selection and narrow keyboard scrolling. A deliberately damaged response hid the analysis and a valid reload restored it. The local browser record is `artifacts/sap-native-workspace/native-evidence.json`. This was a source build of the frontend. No release image was published.
+
+With a disposable loopback account, use the saved dashboard URL and the private environment file for that instance. The environment file supplies PUBLIC_URL, OPENBB_ADMIN_EMAIL and OPENBB_ADMIN_PASSWORD. The browser checks the native DOM against the verified connector. All 81 numeric cells, 54 chart marks, 27 source equations and report destinations, and 48 signed operating components matched.
+
+```sh
+node --env-file=artifacts/sap-native-workspace/private.env \
+  verification/issuer-evidence/check_workspace.mjs artifacts/sap-native/final "$SAVED_DASHBOARD_URL"
+```
+
+The focused Python suite passed 594 cases with one skip. The combined checker measured 1,044 files with no errors or violations. Strict TypeScript checks passed for the snapshot, chart, formatting, review and disclosure modules. The fork-wide typecheck remains open. The installed compiler rejects the configured deprecation version and reports an unbuilt runtime schema declaration. A separate dependency check also reports unrelated application diagnostics.
+
+## Original visual reference
+
+Open `artifacts/sap-layout/app/review.html` locally for comparison. The first screen orders rows by the largest absolute difference across years. Select a row or use the arrow keys to see both sources, the latest difference and the report pages. When all three observations match, the calculation uses FY2025. On a narrow display, scroll horizontally within the comparison. Expand a withholding reason for the calculation's input fingerprint.
 
 The same folder contains the Workspace App and widget definitions. Serve only that folder through a private, authorized connector. The HTML embeds provider values. Keep the generated files, screenshots and frozen observations out of version control. The installed data service and bundled Apps are unchanged.
 
@@ -33,7 +71,7 @@ SAP reclassified interest received to investing and interest paid to financing i
 
 The zeros indicate no interest reclassification needed in FY2025. The rounded operating components sum to +1, −2 and +1 relative to printed subtotals. This presentation check leaves the method's own reconciliation open. SAP combines tangible and intangible purchases. Separate cash outflows, owned-asset depreciation and award cash flows still require support. Asset additions cannot establish cash spending.
 
-## Reproduce the review
+## Reproduce the visual reference
 
 Use the repository Python environment and pinned Node with the verification dependencies installed. With the local capture present, both commands run offline.
 

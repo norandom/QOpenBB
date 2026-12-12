@@ -425,3 +425,12 @@ The owner requested continued investigation and a Bloomberg-style layout. Keep t
   - Controller owns the frozen run adapter, presentation, connector template, browser checks and shared inventory. Join 14.1 by fiscal year and exact report observations. Compare chart and table, test keyboard access and small windows and keep withheld amounts visible. Require independent review.
 
 [Dashboard and verification record](sap-review.md). Positive SAP financial acceptance remains open.
+
+## 15. Preserve the issuer review inside QOpenBB
+
+- [x] 15.1 Render one React widget inside the fork. Retain the reference layout, matrix navigation, fiscal source drill-down and disclosures. Load one replayed snapshot, verify the joins and calculations, and expose the model checks. Reject incomplete or inconsistent input. Verify the saved dashboard in the isolated Full shell.
+- [x] 15.2 Apply QOpenBB identity through Workspace branding controls. Check the login, sidebar and browser title. Retain attribution and existing explicit branding settings.
+
+Controller owns the projection, React data and interactions, branding and inventory. The visual lane owns Chart.tsx and review.css. The verification lane owns the disposable runtime and browser evidence. Require independent review and 400 physical, 300 logical and 50 per function across the fork and controller.
+
+[Native dashboard, verification and release limits](sap-review.md#native-verification-on-december-12).
