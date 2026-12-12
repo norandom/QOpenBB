@@ -1,0 +1,62 @@
+"""Check the real ownership rules with isolated Market Monitor changes."""
+
+from tools.quality.complexity import ROOT, inventory
+from tools.quality.scope import load_inventory
+
+UNLISTED = {
+    "qopenbb": "services/data-api/qopenbb_data/unlisted_monitor.py",
+    "workspace": "terminalpro/src/unlisted_monitor.tsx",
+    "data_api": "openbb_platform/providers/fmp/openbb_fmp/models/unlisted_monitor.py",
+}
+
+
+def check_snapshot(tmp_path, edits, source=""):
+    roots, changes = {}, {}
+    for repo in load_inventory(ROOT)["repositories"]:
+        key = repo["id"]
+        root = roots[key] = tmp_path / key
+        root.mkdir(parents=True)
+        # The checker requires every explicitly mapped path to exist, even in
+        # forks whose manifests contain only one change.
+        for owner in repo["owners"]:
+            for name in owner["files"]:
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.touch()
+        entries = []
+        if key in edits:
+            target = root / edits[key]
+            target.parent.mkdir(parents=True, exist_ok=True)
+            entries.append({"status": "M" if target.exists() else "A", "path": edits[key]})
+            target.write_text(source, encoding="utf-8")
+        if repo["mode"] == "changed":
+            changes[key] = {
+                "repository": repo["repository"], "base": repo["revision"],
+                "head": repo["revision"], "changes": entries,
+            }
+    return inventory(ROOT, repository_roots=roots, changes=changes)
+
+
+
+def test_unlisted_changes_block_all_three_inventories(tmp_path):
+    report = check_snapshot(tmp_path, UNLISTED)
+    assert report["coverage"]["combined_acceptance"] == "unverified"
+    assert sorted(report["errors"]) == sorted(
+        f"{repo}:{path}: unmapped or ambiguous production file; ownership review required"
+        for repo, path in UNLISTED.items()
+    )
+
+
+def test_whole_file_limits_block_acceptance(tmp_path):
+    path = "pipeline/qopenbb_ci/compose_checks.py"
+    at_limit = "def monitor():\n" + "    pass\n" * 50 + "pass\n" * 249 + "#\n" * 100
+    clean = check_snapshot(tmp_path / "limit", {"qopenbb": path}, at_limit)
+    assert clean["coverage"]["combined_acceptance"] == "passed"
+
+    source = at_limit.replace("def monitor():\n", "def monitor():\n    pass\n")
+    report = check_snapshot(tmp_path, {"qopenbb": path}, source)
+    assert not report["errors"]
+    assert report["coverage"]["combined_acceptance"] == "failed"
+    assert {(item["path"], item["metric"]) for item in report["violations"]} == {
+        (path, "physical"), (path, "logical"), (path, "function")
+    }

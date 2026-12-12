@@ -9,7 +9,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - For every production task enforce 400 physical lines per file, 300 logical units per applicable file and 50 per function. Use the [combined checker](../../../docs/complexity.md#run-the-portable-gate) with current fork changes. Include new paths and record exclusions. Each task needs independent review and fresh task-specific results before checkoff. Keep the [breadth inventory](../../breadth.toml) aligned with actual tests and reviewed evidence.
 
 - [ ] 1. Establish the shared prerequisites
-- [ ] 1.1 Verify the locked toolchain and size inventories
+- [x] 1.1 Verify the locked toolchain and size inventories
   - Restore the pinned Python and Node environments for the controller, data service and fork.
   - Run the combined checker with current fork manifests and verify all three inventories detect a deliberately unlisted maintained change.
   - Confirm an over-limit fixture fails and the clean baseline is reproducible.
