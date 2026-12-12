@@ -173,7 +173,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 1.3, 2.6, 3.6_
   - _Requirements: 6.1, 7.2, 7.5, 8.4_
 
-- [ ] 4.2 Integrate acquisition, calculations and independent checks
+- [x] 4.2 Integrate acquisition, calculations and independent checks
   - Join unique findings by identity, measure, effective dates and basis and calculate published minus independent residuals.
   - Bind evaluation identity and stable content revision to inputs, schedules, method and exclusions.
   - A missing match, nonzero exact residual or wrong rounded quotient blocks the finding while unrelated results remain available.
@@ -443,3 +443,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 2.1 requires fresh server resolution before using a saved identity. The installed FMP search and profile supplied a listing reference and ISIN without a share class for MSFT and AAPL.
 - 2.2 in Workspace revision `fbc878a` expects template `market-monitor`, widget type and ID `qopenbb_market_monitor`, and `storage.monitor`. The shell adapter must supply copy permissions and the actual provisioned instance IDs.
 - 2.3 requires one shared reader per service event loop for provider concurrency and cooldown. OpenBB supplies the decimal tokens retained by the monitor.
+- 4.2 reads deployment provider names from `QOPENBB_MONITOR_PROVIDERS` and per-subject grants from `QOPENBB_MONITOR_ENTITLEMENTS`. Missing permissions deny access. Setup must forward the configured values privately to the modeling listener.

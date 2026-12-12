@@ -22,9 +22,13 @@ from ..models.factors.sessions import WINDOW_SIZE
 from ..models.factors.volatility import VolatilityModel
 from ..models.protocol import Model
 from ..models.registry import ModelRegistry
+from ..monitor.gateway import Gateway
+from ..monitor.transport import Reader
 from ..validation.lifecycle import Calculate
 from ..validation.rules import Rule, RuleContext
-from ..verification.factors.earnings_variance_reference import earnings_variance_reference
+from ..verification.factors.earnings_variance_reference import (
+    earnings_variance_reference,
+)
 from ..verification.factors.etf import (
     comparison_reference,
     momentum_reference,
@@ -40,6 +44,7 @@ from .execution import CapacityGate, ExecutionLimits
 from .http import create_model_app
 from .identity import IdentityVerifier
 from .issuer_bootstrap import installed_issuer_methods, open_v2_run_store
+from .monitor_http import MonitorHandlers
 from .orchestrator import MethodBinding, Orchestrator
 from .run_store import FileRunStore
 from .runs_v2_http import create_v2_app
@@ -248,7 +253,9 @@ def create_app() -> FastAPI:
     service = Orchestrator(registry, bindings, store, snapshot_source=source, gate=gate)
     verifier = IdentityVerifier.from_env()
     app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
-    app.mount("/modeling/v1", create_model_app(service, registry, verifier))
+    gateway = Gateway(Reader())
+    monitor = MonitorHandlers(resolve=gateway.resolve, evaluate=gateway.evaluate)
+    app.mount("/modeling/v1", create_model_app(service, registry, verifier, monitor=monitor))
     # v2 only lists methods and reopens saved runs; no route accepts a resolved request.
     app.mount("/modeling/v2", create_v2_app(v2_store, installed_issuer_methods()[0], verifier))
     return app
