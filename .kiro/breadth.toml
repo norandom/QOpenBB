@@ -1953,7 +1953,7 @@ requirements = ["market-monitor/requirements.md:1.1-1.6", "market-monitor/requir
 planned_checks = ["MM1 sidebar, inner tabs and full-screen geometry", "MM2 saved context across width, theme, zoom and fresh login"]
 test_paths = ["verification/market-monitor/preflight.test.mjs", "verification/market-monitor/preflight.mjs", "tests/contracts/test_workspace_modeling_bridge.py", "tests/delivery/test_origin_routing.py", "tests/contracts/test_monitor_catalog.py"]
 status = "partial"
-evidence = ["Isolated Full preflight 9b587c0 verified anonymous denial, authenticated discovery and logout on an earlier build. Workspace fbc878a passed nine saved-state tests. Packaged MM1 and MM2 remain open."]
+evidence = ["Isolated Full preflight 9b587c0 verified anonymous denial, authenticated discovery and logout on an earlier build. Workspace 3bc87ff passed 28 state and refresh tests. Its validator accepted 830 observations for 14 provisioned instruments through a disposable signed service. Packaged MM1 and MM2 remain open."]
 
 [[capabilities]]
 id = "market-monitor-cross-asset"
