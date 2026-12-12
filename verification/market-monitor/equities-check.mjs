@@ -165,6 +165,7 @@ export function reconstruct(req, data, listings, stage = () => {}) {
   assert.equal(data.cohorts.length, 2);
   for (const type of ["fund", "stock"]) cohort(data, view[type], type, sources, req.horizon, view.returns);
   return { sources, view, receipt: { revision: data.revision, guide: data.guide_sha256,
-    history: symbols.map(symbol => ({ symbol, revision: sources[symbol].revision })),
+    history: symbols.map(symbol => ({ symbol, revision: sources[symbol].revision,
+      acquired: sources[symbol].rows[0].acquired, operation: sources[symbol].rows[0].operation })),
     horizon: req.horizon, selected, benchmark, datedReturns: symbols.length * 2 } };
 }

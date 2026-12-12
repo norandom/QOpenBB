@@ -1,13 +1,13 @@
 {
   "journey": "MM3",
   "candidate": {
-    "runtime_revision": "cf6a52d8a841f22ff5762fe591aa2885ab56a4dd",
-    "workspace": "f771c272c4435f79a4664629026dd50db4a40e53",
+    "runtime_revision": "db838cb540ef01875053d215c091cca7adac3acd",
+    "workspace": "14611ce1d4020bd41a74b0b32a0f106ae0df9a43",
     "data_api": "5efa7b6d24aae219a9dd80d4f61e0c6290f3368d",
     "images": {
-      "workspace": "sha256:2b301b6918cbfdf00f7433ae2d09c4bce8fce034811839d20b9b21d6b691ac6e",
-      "data-api": "sha256:5ce04761ea122e9dd66ff5263b29b4663a9f6982f3fd4cc5dbd97528536c6d36",
-      "modeling": "sha256:baf81e32cc5f992c4d3f1b6e84624285fc6c894fb999577ac236795c5aaf00f5"
+      "workspace": "sha256:aa2ecb2a8de7cbfde50b2c6ffb04820236c2fd9aebef83a667d9be7d611ffd54",
+      "data-api": "sha256:74b9ae14b27b9ce3c93b58123e41606ece73339b84d067534fd7b402c9f88dd8",
+      "modeling": "sha256:718caa81bbc407722fb0d51ae1bec2b3f032459033c4360e524473c551e906cb"
     },
     "guide_sha256": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
     "annual_overlay": true
@@ -45,7 +45,7 @@
     "series": [
       {
         "symbol": "DFII10",
-        "sourceHash": "696885f717e3d72ad9765276b3a260016807c96553a6a6df4ceb2cba645da6df",
+        "sourceHash": "07f057e38d3bd3584feb9d9bdc05ef03e8b49f58f0631b7e85db868271022292",
         "revision": "57af5c9266268feb85d4b9236bb82c14a8dc9318d392ba7170959a9203fab651",
         "guide": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
         "last": "2026-12-10",
@@ -64,7 +64,7 @@
       },
       {
         "symbol": "T10Y2Y",
-        "sourceHash": "75a40f1873049f593b2b253c82328712bf92fc206ff839ed54cc5e76b639b0bd",
+        "sourceHash": "414f0df7abb3f35b1ed05292ec110a29fd5ac1caa303fed9df797bc772c3685d",
         "revision": "b0b1c34e74473637726e70e852c9222d057bc607221a2cd39db855d55764862f",
         "guide": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
         "last": "2026-12-10",
@@ -77,7 +77,7 @@
       },
       {
         "symbol": "T10YIE",
-        "sourceHash": "392a31813d9b147546cd7f3232470a54e748c1d2659cfcf46918818482075be9",
+        "sourceHash": "bbbb2d28934061f631208a036934c8033251a8d2a6470f208e309a1c27efedbf",
         "revision": "59452f6e60bff6ecfd934d570a5d875a0915df9d26cdd1056b7d5990decaa792",
         "guide": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
         "last": "2026-12-10",
@@ -90,7 +90,7 @@
       },
       {
         "symbol": "DTWEXBGS",
-        "sourceHash": "bc99e59aed9abc2f63d6866858c53b50c6b9410a91e4d8fc020c4b6907f41ef3",
+        "sourceHash": "c0c2972633eaf306892637594cb1058d03d97d7e4b54254dc23a4f1c529c79b8",
         "revision": "25dde542f3f01c5c541748aa35d30f80e39daf1c0ac9c1c203a2ab7c16742dcb",
         "guide": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
         "last": "2026-12-04",
@@ -103,7 +103,7 @@
       },
       {
         "symbol": "STLFSI4",
-        "sourceHash": "da8dee723111ebca933682b23ca7c74a9a2af40cd82149a4d80e4a75ef4031f8",
+        "sourceHash": "025dd5f4d5bbd2b28738489ff39463123aa000c37f4aacada7af9cf770c051bb",
         "revision": "57d85c61de91f58fd4c3b7591a4a4b51c83d6fb848d9e2ff62f3c9ab766184c0",
         "guide": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
         "last": "2026-12-04",
@@ -122,7 +122,7 @@
       },
       {
         "symbol": "NFCI",
-        "sourceHash": "5fbdb4f3f07f2c86b724733600d7f4b56d61b63aeee29ecea8183fb264933970",
+        "sourceHash": "76a6cd2ac8f37afd505fb0b50ed87db4c2386d20784ab57834abe5a03f4c21d0",
         "revision": "43d4d3a41c6deafc2d2e09b6e14fcd45bf6e59edb3210e2ef6ecae4b8f08e441",
         "guide": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
         "last": "2026-12-04",

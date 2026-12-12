@@ -41,27 +41,39 @@
         "history": [
           {
             "symbol": "SPY",
-            "revision": "1b211c83388a3ab6f6d1f70e2272ef17905e13be4bd79db3f37f10b522fb908a"
+            "revision": "9be8d81d2bc21f2671e2f130c0c26361653f782eccbab4f7b08ca1330a888604",
+            "acquired": "2026-12-12T21:31:50.427650Z",
+            "operation": "equity/price/historical"
           },
           {
             "symbol": "XLK",
-            "revision": "066f3d4828ea63fcfa4ada20d99c8d3795a8f7ab0c300a321ec090edf7bcf435"
+            "revision": "2b1e97a77d4432c9c421db4c6ca827eb25520cfcd7108f1483e8c765e47bcdf5",
+            "acquired": "2026-12-12T21:31:51.560644Z",
+            "operation": "equity/price/historical"
           },
           {
             "symbol": "XLE",
-            "revision": "aa3d0391b62c845ec4b4890417f07c60489269c137eda635314d7ab0074198b1"
+            "revision": "4cf0cee415c3bd7fbb62a4fca74690779671d1d2ee8fd198cf0ba9a1848de3cd",
+            "acquired": "2026-12-12T21:31:52.708304Z",
+            "operation": "equity/price/historical"
           },
           {
             "symbol": "XLB",
-            "revision": "f275374e54827a7b3ed8f42a71c408ad3934240dfcad68f4f028fc27b95f2161"
+            "revision": "407a7a9fea4a82fb8f097af8aa7ff4c5f4e68449c6333d4a22857fd5f3fe8dcf",
+            "acquired": "2026-12-12T21:31:53.832985Z",
+            "operation": "equity/price/historical"
           },
           {
             "symbol": "MSFT",
-            "revision": "964c3eb5b8fc070753a131b92ad9f42468fc25d9d713ba6905eca310ed446751"
+            "revision": "8df5a301a49c48faf5e79fb9fb99a66ed1ba72e7480c2f2c0a086c4858c7debc",
+            "acquired": "2026-12-12T21:31:59.292221Z",
+            "operation": "equity/price/historical"
           },
           {
             "symbol": "AAPL",
-            "revision": "c4d694a266d0b95c35af1d03a69970d538bf17e5dcd812f1f67f6902b8cce9b5"
+            "revision": "d4263d7c4151504b34bd895be50b75c6ca84fb7b75d3cd1bd7c3b010dd4d3618",
+            "acquired": "2026-12-12T21:32:00.441785Z",
+            "operation": "equity/price/historical"
           }
         ],
         "horizon": "previous",
@@ -75,27 +87,39 @@
         "history": [
           {
             "symbol": "SPY",
-            "revision": "0e31781c84d73a635ee18ae1bdbc87a6991c9b1b5c431d23f427e3abb2ea092e"
+            "revision": "f3a6552004d71aca826b2568deb126370d6104f7750b84716726f68dba54552e",
+            "acquired": "2026-12-12T21:32:16.831653Z",
+            "operation": "equity/price/historical"
           },
           {
             "symbol": "XLK",
-            "revision": "01a24bc1f2a263348f6a5c14de5f0a39c747d8eb9249bd8c3ac351a33354c63e"
+            "revision": "94c0c1ed979271bf0c50474b898dc40dedcd629a4fc59eaf5885a297a524be64",
+            "acquired": "2026-12-12T21:32:17.941854Z",
+            "operation": "equity/price/historical"
           },
           {
             "symbol": "XLE",
-            "revision": "dc8f6ce6804dfec123cac6020203b8d51589877ba3f5a19b0dd8371eae940822"
+            "revision": "351da3c3b4c877121cfdce5529eb9825a213f530a022f1246896cad77983fabd",
+            "acquired": "2026-12-12T21:32:19.011016Z",
+            "operation": "equity/price/historical"
           },
           {
             "symbol": "XLB",
-            "revision": "7522dc1b9061e12c0798ca7e30356ce73b04657e66a33e1692d87299299eb8b5"
+            "revision": "b18d4d32d27d7db8e19de7f872f2947937b12670f7255793c406f070d4d6ebbd",
+            "acquired": "2026-12-12T21:32:20.103586Z",
+            "operation": "equity/price/historical"
           },
           {
             "symbol": "MSFT",
-            "revision": "af3172b246f73e14205e07b3538cbe8e4e64afd27fcf4ae20802844f2b6df998"
+            "revision": "754bd0acc2faabe707e3b71f93ecd0ceb7678cb5c874905f460ce07dffc352c5",
+            "acquired": "2026-12-12T21:32:25.764391Z",
+            "operation": "equity/price/historical"
           },
           {
             "symbol": "AAPL",
-            "revision": "ccca71105e4a4014b22f4dfea357446f874f16d4087ff2b784829511a817d45d"
+            "revision": "70a5e1c8b219a3b115986c693480fb8c2d0a977e7a5542ffaadc623d5c763dca",
+            "acquired": "2026-12-12T21:32:26.960308Z",
+            "operation": "equity/price/historical"
           }
         ],
         "horizon": "previous",
@@ -109,27 +133,39 @@
         "history": [
           {
             "symbol": "SPY",
-            "revision": "bcef81defb739ecbf5f13918aaf6b166125738b8caea432c021953f42917bf3b"
+            "revision": "b0e11261a363a32350e0bd23435ca2ca8dd98a0b223fdd0a1a95a0ee963f2542",
+            "acquired": "2026-12-12T21:32:40.999306Z",
+            "operation": "equity/price/historical"
           },
           {
             "symbol": "XLK",
-            "revision": "7afec36104c23817d1abcbaaacc7c688c3ff845025cbaf2fef806311e1a827dc"
+            "revision": "53a22766b533a45fcec5250a89a4d6d2ee6839ec630d7a0771e4510810f57667",
+            "acquired": "2026-12-12T21:32:42.217225Z",
+            "operation": "equity/price/historical"
           },
           {
             "symbol": "XLE",
-            "revision": "15e30793052605233004d3e425fd79f0e525b0047455ac508efa00dbc6fdd0f2"
+            "revision": "3f1ad86265f9cc83f09d9f59521ccbd39223bf77b39672d9c4b7cacd29519f3b",
+            "acquired": "2026-12-12T21:32:43.233141Z",
+            "operation": "equity/price/historical"
           },
           {
             "symbol": "XLB",
-            "revision": "4c51100a97dc7e53f1a06304138419e73f71dc5d65470d17209b86b4be38449e"
+            "revision": "9d0745d9dc54104bc3066bb31ff57d1df4ae29c41947c19e54a6a9a774779b9f",
+            "acquired": "2026-12-12T21:32:44.245816Z",
+            "operation": "equity/price/historical"
           },
           {
             "symbol": "MSFT",
-            "revision": "7853b30ffa9199bc296fab3e9efbeb5c5715a0cab457662e3b1b7275478009dc"
+            "revision": "15ca30b5e0c9f5523a1167436050d238b0ae6e068a61bae4c6bbbbf71cfdad1b",
+            "acquired": "2026-12-12T21:32:50.285841Z",
+            "operation": "equity/price/historical"
           },
           {
             "symbol": "AAPL",
-            "revision": "144f12be9d09cb4eaefcba94a94d000d4cca13fc7d1b3f38d7cd903c58fd4346"
+            "revision": "3a892311a95f0a2112e400ed94d6b53d6094708b74ff78a40e23fb48fdd382c5",
+            "acquired": "2026-12-12T21:32:51.308788Z",
+            "operation": "equity/price/historical"
           }
         ],
         "horizon": "previous",
