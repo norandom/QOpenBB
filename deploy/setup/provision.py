@@ -12,6 +12,7 @@ import tempfile
 from urllib.parse import urlsplit
 from uuid import UUID
 
+from provision_monitor import eligible_apps
 from provision_render import ProvisionError, app_template_id, make_dashboard, seed_id, upgrade_chart_defaults
 from provision_remodel import BASELINE, remodel_digest, upgrade_dashboard_layout
 from provision_starter import STARTER_NAME, upgrade_starter_layout
@@ -23,10 +24,10 @@ RETIRED_APP = "Commodities versus Technology"
 RETIRED_STORY_STATE = "afb66880c1dfb80bc85c63d08d43ee807f558ea9466088f67f17587dfadd0f7f"
 
 
-def request(path, *, data=None, token=None):
+def request(path, *, data=None, token=None, raw=False):
     # A fixed local transport avoids proxy settings and credential-bearing redirects.
     connection = HTTPConnection("127.0.0.1", int(os.environ.get("PORT", "3000")), timeout=30)
-    headers = {"Accept": "application/json"}
+    headers = {"Accept": "*/*" if raw else "application/json"}
     if data is not None:
         headers["Content-Type"] = "application/json"
     if token:
@@ -42,9 +43,9 @@ def request(path, *, data=None, token=None):
             if path == "/api/pro/login" and response.status == 429:
                 message += ". Wait a minute for the login limit to reset and rerun setup"
             raise ProvisionError(message)
-        return json.load(response)
+        return response.read() if raw else json.load(response)
     except (OSError, HTTPException, UnicodeError, ValueError):
-        raise ProvisionError(f"Could not read a JSON response from Workspace route {path}") from None
+        raise ProvisionError(f"Could not read a response from Workspace route {path}") from None
     finally:
         connection.close()
 
@@ -296,12 +297,7 @@ def provision(data_dir, *, migrate_only=False):
     seed_apps(data_dir, receipt, previous, origin)
 
 
-def seed_apps(data_dir, receipt, previous, origin):
-    apps = request("/data/apps.json")
-    if not isinstance(apps, list) or not apps:
-        raise ProvisionError("Workspace did not return the packaged data Apps")
-    apps = [app for app in apps if app["name"] != RETIRED_APP]
-    bootstrap = bootstrap_values(data_dir)
+def setup_fingerprint(data_dir, origin, bootstrap, apps, monitor):
     credentials_stat = (data_dir / "secrets.env").stat()
     identities = {
         label: os.environ.get(f"QOPENBB_SETUP_{label}")
@@ -313,19 +309,31 @@ def seed_apps(data_dir, receipt, previous, origin):
                     if layout.get("state", {}).get("storage", {}).get("showSourceTable")
                     or layout["i"] == "events_documents_story"]
     chart_digest = hashlib.sha256(json.dumps(chart_states, sort_keys=True).encode()).hexdigest() if chart_states else None
-    layout_digest = remodel_digest(apps)
-    fingerprint = {
+    return {
+        "monitor": monitor,
         "chartDefaults": chart_digest, "dataApps": sorted(app["name"] for app in apps), "origin": origin,
-        "layoutDefaults": layout_digest,
+        "layoutDefaults": remodel_digest(apps),
         "identities": identities, "admin": bootstrap.get("OPENBB_ADMIN_EMAIL"),
         "bootstrapMtime": credentials_stat.st_mtime_ns,
         "retiredApps": [RETIRED_APP],
     }
-    previous_origin = previous.get("fingerprint", {}).get("origin")
-    if all(identities.values()) and fingerprint == previous.get("fingerprint"):
+
+
+def seed_apps(data_dir, receipt, previous, origin):
+    apps = request("/data/apps.json")
+    if not isinstance(apps, list) or not apps:
+        raise ProvisionError("Workspace did not return the packaged data Apps")
+    apps = [app for app in apps if app["name"] != RETIRED_APP]
+    bootstrap = bootstrap_values(data_dir)
+    apps, monitor, session = eligible_apps(apps, request, login, bootstrap)
+    fingerprint = setup_fingerprint(data_dir, origin, bootstrap, apps, monitor)
+    prior = previous.get("fingerprint", {})
+    previous_origin = prior.get("origin")
+    if (all(fingerprint["identities"].values()) and fingerprint == prior
+            and (not session or session[0] == previous.get("owner"))):
         print(f'Workspace Apps previously provisioned ({previous["count"]}).')
         return
-    owner, token = login(bootstrap)
+    owner, token = session or login(bootstrap)
     if previous.get("pendingOrigin") and previous["owner"] != owner:
         raise ProvisionError("Sign in with the bootstrap administrator who owns the pending data origin migration")
     if previous.get("owner") == owner and previous_origin and previous_origin != origin:
@@ -348,8 +356,9 @@ def seed_apps(data_dir, receipt, previous, origin):
     retire_seeded_story(token, owner)
     names = {app["name"] for app in all_apps}
     created = 0
-    upgrade_charts = chart_digest and previous.get("fingerprint", {}).get("chartDefaults") != chart_digest
-    upgrade_layouts = layout_digest and previous.get("fingerprint", {}).get("layoutDefaults") != layout_digest
+    chart_digest, layout_digest = fingerprint["chartDefaults"], fingerprint["layoutDefaults"]
+    upgrade_charts = chart_digest and prior.get("chartDefaults") != chart_digest
+    upgrade_layouts = layout_digest and prior.get("layoutDefaults") != layout_digest
     if names - previously_seeded or upgrade_charts or upgrade_layouts:
         source = source_for(token, owner, origin + "/data")
         # The modeling renderer authenticates with the active user's Workspace session.

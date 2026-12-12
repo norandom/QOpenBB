@@ -338,7 +338,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 4.4, 5.8, 6.5_
   - _Requirements: 5.3, 6.4, 6.5, 6.6, 6.7, 7.5, 7.7_
 
-- [ ] 7.3 Integrate capability-aware setup
+- [x] 7.3 Integrate capability-aware setup
   - Extract compatibility checks before the early return and include contract and guide digests in the setup fingerprint.
   - Skip only the incompatible monitor and exclude it from the seeded receipt until successful retry.
   - Reprovisioning with restored compatibility adds it once and preserves existing personal edits.

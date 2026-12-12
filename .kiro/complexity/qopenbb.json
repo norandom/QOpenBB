@@ -7,8 +7,8 @@
   "owners": [
     {
       "spec": "market-monitor",
-      "include": ["services/data-api/qopenbb_data/modeling/service/monitor_*.py", "services/data-api/qopenbb_data/modeling/verification/monitor*.py", "services/data-api/qopenbb_data/modeling/monitor/**", "pipeline/qopenbb_ci/catalog_monitor.py", "pipeline/qopenbb_ci/monitor_documents.py", "verification/market-monitor/**"],
-      "patterns": ["services/data-api/qopenbb_data/modeling/service/monitor_*.py", "services/data-api/qopenbb_data/modeling/verification/monitor*.py", "services/data-api/qopenbb_data/modeling/monitor/calendars.json", "services/data-api/qopenbb_data/modeling/monitor/*.py", "verification/market-monitor/*.mjs", "pipeline/qopenbb_ci/catalog_monitor.py", "pipeline/qopenbb_ci/monitor_documents.py"],
+      "include": ["deploy/setup/provision_monitor.py", "services/data-api/qopenbb_data/modeling/service/monitor_*.py", "services/data-api/qopenbb_data/modeling/verification/monitor*.py", "services/data-api/qopenbb_data/modeling/monitor/**", "pipeline/qopenbb_ci/catalog_monitor.py", "pipeline/qopenbb_ci/monitor_documents.py", "verification/market-monitor/**"],
+      "patterns": ["deploy/setup/provision_monitor.py", "services/data-api/qopenbb_data/modeling/service/monitor_*.py", "services/data-api/qopenbb_data/modeling/verification/monitor*.py", "services/data-api/qopenbb_data/modeling/monitor/calendars.json", "services/data-api/qopenbb_data/modeling/monitor/*.py", "verification/market-monitor/*.mjs", "pipeline/qopenbb_ci/catalog_monitor.py", "pipeline/qopenbb_ci/monitor_documents.py"],
       "files": []
     },
     {

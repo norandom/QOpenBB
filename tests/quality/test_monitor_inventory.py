@@ -127,3 +127,12 @@ def test_workspace_measures_monitor_layout_styles_and_controls():
         path = f"terminalpro/src/components/Widgets/Monitor/{filename}"
         assert not exclusion(repo, path)
         assert owned(repo, path) == "market-monitor"
+
+
+def test_monitor_setup_is_a_measured_production_input():
+    from tools.quality.scope import exclusion, owned
+
+    repo = next(r for r in load_inventory(ROOT)["repositories"] if r["id"] == "qopenbb")
+    path = "deploy/setup/provision_monitor.py"
+    assert not exclusion(repo, path)
+    assert owned(repo, path) == "market-monitor"
