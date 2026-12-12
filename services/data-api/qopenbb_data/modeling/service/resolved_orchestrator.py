@@ -36,6 +36,7 @@ from time import monotonic
 
 from ..contracts.common import require_subset
 from ..contracts.descriptors import ModelDescriptor
+from ..contracts.inputs import AssumptionSet
 from ..contracts.v2.inputs import EvaluationRequestV2, InputSnapshotV2, ObservationTableV2, ResolvedSource
 from ..contracts.v2.results import ModelRunV2
 from ..models.protocol_v2 import ModelV2
@@ -45,6 +46,7 @@ from .evidence_resolver import EvidenceSource, PredecessorRows, check_plan, reso
 from .evidence_slice_tables import SliceTable
 from .evidence_store import FileEvidenceStore
 from .execution import CapacityGate, ExecutionError, ModelExecutor, _remaining
+from .issuer_annual_slice import annual_mappers
 from .issuer_bootstrap import installed_issuer_methods, open_v2_run_store
 from .issuer_evaluation import evaluate_v2_in_child
 from .orchestrator import MethodBinding, _bind, _principal, _validate_exceptions
@@ -76,7 +78,7 @@ def installed_slice_tables() -> dict[tuple[str, str], tuple[SliceTable, ...]]:
 
     Under owner decisions 111, 114 and 115:
     - `test-only-context-sum@1` reads annual `provider_api` cash-flow rows into `observations`.
-    - `issuer_annual_fcf@1` reads `provider_api` statement rows into `house_lines`,
+    - `issuer_annual_fcf@1` reads mapped provider rows and report disclosures into `house_lines`,
       parsed `issuer_report` anchors into `anchors` (both admitting interim rows),
       and nullable predecessor rows into `last_actual_year`.
     - `issuer_fcf_valuation@1` reads five nullable predecessor-only tables
@@ -89,8 +91,9 @@ def installed_slice_tables() -> dict[tuple[str, str], tuple[SliceTable, ...]]:
     return {
         _FIXTURE: (SliceTable(table_id="observations", statements=("cash_flow",), captures=("provider_api",)),),
         _ANNUAL_FCF: (
-            SliceTable(table_id="house_lines", statements=_STATEMENTS, captures=("provider_api",), include_interim=True),
-            SliceTable(table_id="anchors", statements=_STATEMENTS, captures=("issuer_report",), include_interim=True),
+            SliceTable(table_id="house_lines", statements=("balance_sheet", "income_statement", "cash_flow", "note"),
+                       captures=("provider_api", "issuer_report"), include_interim=True),
+            SliceTable(table_id="anchors", statements=("supplementary",), captures=("issuer_report",), include_interim=True),
             SliceTable(table_id="last_actual_year", predecessors=True, nullable=True),
         ),
         _VALUATION: tuple(
@@ -168,7 +171,7 @@ class ResolvedOrchestrator:
             nonlocal wire, deadline
             wire, deadline = payload, execution_deadline
 
-        prepare_inputs = partial(self._resolve_v2, request.resolved, principal, descriptor, tables)
+        prepare_inputs = partial(self._resolve_v2, request.resolved, principal, descriptor, tables, request.assumptions)
         run = self._executor._evaluate(
             *key, request.assumptions, started=started, cancel=cancel,
             prepare_inputs=prepare_inputs,
@@ -182,17 +185,19 @@ class ResolvedOrchestrator:
 
     def _resolve_v2(
         self, source: ResolvedSource, principal: Principal, descriptor: ModelDescriptor,
-        tables: tuple[SliceTable, ...], deadline: float,
+        tables: tuple[SliceTable, ...], assumptions: AssumptionSet, deadline: float,
     ) -> InputSnapshotV2:
-        snapshot = self._resolve(source, principal, descriptor.input_schema_id, tables, deadline)
+        snapshot = self._resolve(source, principal, descriptor.input_schema_id, tables, deadline,
+                                 assumptions=assumptions, annual=(descriptor.model_id, descriptor.method_version) == _ANNUAL_FCF)
         return _complete_declared_tables(snapshot, descriptor.input_ids)
 
     def _resolve(
         self, source: ResolvedSource, principal: Principal, schema_id: str, tables: tuple[SliceTable, ...],
-        deadline: float,
+        deadline: float, *, assumptions: AssumptionSet, annual: bool,
     ) -> InputSnapshotV2:
         return resolve_owned_slice(
             self._evidence, principal, source, tables, schema_id=schema_id, predecessor_rows=self._predecessor_rows,
+            table_mappers=annual_mappers(source.slice, assumptions) if annual else None,
         )
 
 

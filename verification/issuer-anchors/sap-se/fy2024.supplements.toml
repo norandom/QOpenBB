@@ -1,0 +1,29 @@
+rounding_unit = "EUR million"
+
+[[figure]]
+name = "net_income_nci"
+value = "26"
+unit = "EUR million"
+report = "SAP Integrated Report 2024"
+page = 234
+
+[[figure]]
+name = "da_intangibles"
+value = "481"
+unit = "EUR million"
+report = "SAP Integrated Report 2024"
+page = 282
+
+[[figure]]
+name = "da_right_of_use"
+value = "280"
+unit = "EUR million"
+report = "SAP Integrated Report 2024"
+page = 284
+
+[[figure]]
+name = "lease_principal"
+value = "-310"
+unit = "EUR million"
+report = "SAP Integrated Report 2024"
+page = 238

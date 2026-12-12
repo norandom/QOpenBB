@@ -26,7 +26,7 @@ transformation. Rows are ordered by fact ID so snapshot bytes and fingerprints
 are independent of bundle order.
 """
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Protocol
@@ -49,6 +49,7 @@ from .execution import ExecutionError
 from .ports import Principal
 
 Fact = ProviderFact | IssuerReportFact
+TableMapper = Callable[[tuple[tuple[Fact, ObservationV2], ...]], tuple[ObservationV2, ...]]
 # Two captures of one line for one period and publication share every key; the
 # resolver refuses that table instead of choosing between them.
 _KEYS = ("entity_id", "metric_id", "observation_date", "published_at")
@@ -98,6 +99,7 @@ class EvidenceSource(Protocol):
 def resolve_owned_slice(
     store: EvidenceSource, principal: Principal, source: ResolvedSource, tables: Sequence[SliceTable], *,
     schema_id: str, predecessor_rows: PredecessorRows | None = None,
+    table_mappers: Mapping[str, TableMapper] | None = None,
 ) -> InputSnapshotV2:
     """Load the caller's bundle and resolve the slice; a foreign or missing bundle is `BundleNotFound`."""
     bundle = store.load(source.bundle_id, principal)
@@ -106,12 +108,14 @@ def resolve_owned_slice(
         if predecessor_rows is None:
             raise SliceUnavailable("this service resolves no predecessor references")
         rows = predecessor_rows(bundle, source, principal, tables)
-    return resolve_slice(bundle, source, tables, schema_id=schema_id, predecessor_rows=rows)
+    return resolve_slice(bundle, source, tables, schema_id=schema_id, predecessor_rows=rows,
+                         table_mappers=table_mappers)
 
 
 def resolve_slice(
     bundle: EvidenceBundle, source: ResolvedSource, tables: Sequence[SliceTable], *,
     schema_id: str, predecessor_rows: Sequence[PredecessorRow] = (),
+    table_mappers: Mapping[str, TableMapper] | None = None,
 ) -> InputSnapshotV2:
     """Emit the v2 snapshot of one slice; the same bundle and slice give identical bytes."""
     selected = _slice_scope(bundle, source)
@@ -122,7 +126,7 @@ def resolve_slice(
         raise SliceUnavailable(f"a slice names 1 to {_MAX_TABLES} tables")
     extra = _predecessors_by_table(predecessor_rows, {table.table_id for table in tables if table.predecessors})
     built = tuple(
-        _table(table, selected, extra.get(table.table_id, ()))
+        _table(table, selected, extra.get(table.table_id, ()), (table_mappers or {}).get(table.table_id))
         for table in sorted(tables, key=lambda item: item.table_id)
     )
     if sum(len(table.rows) for table in built) > _MAX_ROWS:
@@ -259,15 +263,17 @@ def _predecessors_by_table(
 
 def _table(
     table: SliceTable, scope: _Scope, predecessors: tuple[ObservationV2, ...],
+    mapper: TableMapper | None,
 ) -> ObservationTableV2:
     if "market" in table.statements:
-        rows = [row for fact, row in scope.market_rows if table.selects(fact)]
+        pairs = tuple((fact, row) for fact, row in scope.market_rows if table.selects(fact))
     else:
-        rows = [
-            row for fact, annual, row in scope.statement_rows
+        pairs = tuple(
+            (fact, row) for fact, annual, row in scope.statement_rows
             if (annual or table.include_interim) and table.selects(fact)
-        ]
-    rows = sorted((*rows, *predecessors), key=lambda row: row.record_id)
+        )
+    mapped = mapper(pairs) if mapper else tuple(row for _, row in pairs)
+    rows = sorted((*mapped, *predecessors), key=lambda row: row.record_id)
     if len(rows) > _MAX_ROWS:
         raise SliceUnavailable(f"table {table.table_id} holds more than {_MAX_ROWS:,} observations")
     keys = [tuple(getattr(row, key) for key in _KEYS) for row in rows]

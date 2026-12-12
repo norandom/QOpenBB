@@ -1,0 +1,29 @@
+rounding_unit = "EUR million"
+
+[[figure]]
+name = "net_income_nci"
+value = "-33"
+unit = "EUR million"
+report = "SAP Integrated Report 2023"
+page = 153
+
+[[figure]]
+name = "da_intangibles"
+value = "528"
+unit = "EUR million"
+report = "SAP Integrated Report 2023"
+page = 204
+
+[[figure]]
+name = "da_right_of_use"
+value = "325"
+unit = "EUR million"
+report = "SAP Integrated Report 2023"
+page = 206
+
+[[figure]]
+name = "lease_principal"
+value = "-332"
+unit = "EUR million"
+report = "SAP Integrated Report 2023"
+page = 157

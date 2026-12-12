@@ -1,0 +1,117 @@
+rounding_unit = "EUR million"
+
+[[figure]]
+name = "net_income"
+value = "3150"
+unit = "EUR million"
+report = "SAP Integrated Report 2024"
+page = 234
+
+[[figure]]
+name = "discontinued_operations"
+value = "0"
+unit = "EUR million"
+report = "SAP Integrated Report 2024"
+page = 234
+
+[[figure]]
+name = "noncash_deferred_tax"
+value = "-320"
+unit = "EUR million"
+report = "SAP Integrated Report 2024"
+page = 270
+
+[[figure]]
+name = "current_tax_expense"
+value = "1934"
+unit = "EUR million"
+report = "SAP Integrated Report 2024"
+page = 270
+
+[[figure]]
+name = "noncash_stock_compensation"
+value = "2385"
+unit = "EUR million"
+report = "SAP Integrated Report 2024"
+page = 238
+
+[[figure]]
+name = "reported_operating_cash_flow"
+value = "5220"
+unit = "EUR million"
+report = "SAP Integrated Report 2024"
+page = 238
+
+[[figure]]
+name = "income_taxes_paid"
+value = "-2277"
+unit = "EUR million"
+report = "SAP Integrated Report 2024"
+page = 238
+
+[[figure]]
+name = "acquisitions"
+value = "-1114"
+unit = "EUR million"
+report = "SAP Integrated Report 2024"
+page = 238
+
+[[figure]]
+name = "owc_trade_receivables"
+value = "5892"
+unit = "EUR million"
+report = "SAP Integrated Report 2024"
+page = 250
+as_of = "2023-12-31"
+
+[[figure]]
+name = "owc_trade_receivables"
+value = "6231"
+unit = "EUR million"
+report = "SAP Integrated Report 2024"
+page = 250
+as_of = "2024-12-31"
+
+[[figure]]
+name = "owc_contract_liabilities"
+value = "4975"
+unit = "EUR million"
+report = "SAP Integrated Report 2024"
+page = 236
+as_of = "2023-12-31"
+
+[[figure]]
+name = "owc_contract_liabilities"
+value = "5978"
+unit = "EUR million"
+report = "SAP Integrated Report 2024"
+page = 236
+as_of = "2024-12-31"
+
+[[figure]]
+name = "net_income_nci"
+value = "26"
+unit = "EUR million"
+report = "SAP Integrated Report 2024"
+page = 234
+
+[[figure]]
+name = "da_intangibles"
+value = "481"
+unit = "EUR million"
+report = "SAP Integrated Report 2024"
+page = 282
+
+[[figure]]
+name = "da_right_of_use"
+value = "280"
+unit = "EUR million"
+report = "SAP Integrated Report 2024"
+page = 284
+
+[[figure]]
+name = "lease_principal"
+value = "-310"
+unit = "EUR million"
+report = "SAP Integrated Report 2024"
+page = 238

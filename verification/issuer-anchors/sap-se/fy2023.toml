@@ -1,0 +1,117 @@
+rounding_unit = "EUR million"
+
+[[figure]]
+name = "net_income"
+value = "3600"
+unit = "EUR million"
+report = "SAP Integrated Report 2023"
+page = 153
+
+[[figure]]
+name = "discontinued_operations"
+value = "2363"
+unit = "EUR million"
+report = "SAP Integrated Report 2023"
+page = 153
+
+[[figure]]
+name = "noncash_deferred_tax"
+value = "-211"
+unit = "EUR million"
+report = "SAP Integrated Report 2023"
+page = 188
+
+[[figure]]
+name = "current_tax_expense"
+value = "1952"
+unit = "EUR million"
+report = "SAP Integrated Report 2023"
+page = 188
+
+[[figure]]
+name = "noncash_stock_compensation"
+value = "2220"
+unit = "EUR million"
+report = "SAP Integrated Report 2023"
+page = 157
+
+[[figure]]
+name = "reported_operating_cash_flow"
+value = "6210"
+unit = "EUR million"
+report = "SAP Integrated Report 2023"
+page = 157
+
+[[figure]]
+name = "income_taxes_paid"
+value = "-2161"
+unit = "EUR million"
+report = "SAP Integrated Report 2023"
+page = 157
+
+[[figure]]
+name = "acquisitions"
+value = "-1168"
+unit = "EUR million"
+report = "SAP Integrated Report 2023"
+page = 157
+
+[[figure]]
+name = "owc_trade_receivables"
+value = "5782"
+unit = "EUR million"
+report = "SAP Integrated Report 2023"
+page = 168
+as_of = "2022-12-31"
+
+[[figure]]
+name = "owc_trade_receivables"
+value = "5892"
+unit = "EUR million"
+report = "SAP Integrated Report 2023"
+page = 168
+as_of = "2023-12-31"
+
+[[figure]]
+name = "owc_contract_liabilities"
+value = "5309"
+unit = "EUR million"
+report = "SAP Integrated Report 2023"
+page = 155
+as_of = "2022-12-31"
+
+[[figure]]
+name = "owc_contract_liabilities"
+value = "4975"
+unit = "EUR million"
+report = "SAP Integrated Report 2023"
+page = 155
+as_of = "2023-12-31"
+
+[[figure]]
+name = "net_income_nci"
+value = "-33"
+unit = "EUR million"
+report = "SAP Integrated Report 2023"
+page = 153
+
+[[figure]]
+name = "da_intangibles"
+value = "528"
+unit = "EUR million"
+report = "SAP Integrated Report 2023"
+page = 204
+
+[[figure]]
+name = "da_right_of_use"
+value = "325"
+unit = "EUR million"
+report = "SAP Integrated Report 2023"
+page = 206
+
+[[figure]]
+name = "lease_principal"
+value = "-332"
+unit = "EUR million"
+report = "SAP Integrated Report 2023"
+page = 157

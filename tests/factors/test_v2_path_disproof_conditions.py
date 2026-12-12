@@ -791,8 +791,8 @@ class CapexBasisStated(ResolvedOrchestrator):
     snapshot.
     """
 
-    def _resolve(self, source, principal, schema_id, tables, deadline):
-        snapshot = super()._resolve(source, principal, schema_id, tables, deadline)
+    def _resolve(self, source, principal, schema_id, tables, deadline, **options):
+        snapshot = super()._resolve(source, principal, schema_id, tables, deadline, **options)
         bundle = self._evidence.load(source.bundle_id, principal)
         signs = {
             fact.fact_id: fact.sign

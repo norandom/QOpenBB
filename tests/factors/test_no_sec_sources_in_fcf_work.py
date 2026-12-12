@@ -12,6 +12,7 @@ Scope:
   - `tests/factors`
   - `verification/financial-real-inputs`
   - `verification/modeling-journey`
+  - `verification/issuer-evidence`
 - Optional maintained directory scanned whenever present:
   - `verification/issuer-anchors`
 
@@ -58,6 +59,7 @@ REQUIRED_SCAN_DIRS: tuple[str, ...] = (
     "tests/factors",
     "verification/financial-real-inputs",
     "verification/modeling-journey",
+    "verification/issuer-evidence",
 )
 
 OPTIONAL_SCAN_DIRS: tuple[str, ...] = (

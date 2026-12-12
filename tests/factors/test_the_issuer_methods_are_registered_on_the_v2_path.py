@@ -222,15 +222,15 @@ def test_slice_table_plans_match_descriptors_decision_111_and_pass_check_plan():
     assert plans[ANNUAL_FCF] == (
         SliceTable(
             table_id="house_lines",
-            statements=ALL_STATEMENTS,
-            captures=("provider_api",),
+            statements=("balance_sheet", "income_statement", "cash_flow", "note"),
+            captures=("provider_api", "issuer_report"),
             include_interim=True,
             predecessors=False,
             nullable=False,
         ),
         SliceTable(
             table_id="anchors",
-            statements=ALL_STATEMENTS,
+            statements=("supplementary",),
             captures=("issuer_report",),
             include_interim=True,
             predecessors=False,
