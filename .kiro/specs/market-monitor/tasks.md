@@ -17,7 +17,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Boundary: Quality and evidence_
   - _Requirements: 7.6, 8.6_
 
-- [ ] 1.2 Prepare isolated service and browser checks
+- [x] 1.2 Prepare isolated service and browser checks
   - Use disposable storage, session identities, signing material and a private data origin in the existing Full setup.
   - Verify the browser can authenticate and anonymous access to the private service fails.
   - Exercise redaction on a synthetic credential and confirm the owner installation remains untouched.
