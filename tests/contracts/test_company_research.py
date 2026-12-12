@@ -90,7 +90,7 @@ def test_peer_storage_survives_direct_append_and_inputs_remain_unchanged(inputs)
     assert not any(item.get("widget") == "company_research"
                    for item in first["catalog-report.json"]["omitted"])
     assert {app["name"] for app in first["apps.json"]} == {
-        *(app["name"] for app in inputs[3]), "QOpenBB starter", "Company Research", "Events and Documents",
+        *(app["name"] for app in inputs[3]), "QOpenBB starter", "Company Research", "Events and Documents", "Market Monitor",
     }
     assert set(inputs[2]) <= first["widgets.json"].keys()
 

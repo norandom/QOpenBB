@@ -108,3 +108,12 @@ def test_private_monitor_routes_have_one_owner():
 
     repo = next(r for r in load_inventory(ROOT)["repositories"] if r["id"] == "qopenbb")
     assert owned(repo, "services/data-api/qopenbb_data/modeling/service/monitor_http.py") == "market-monitor"
+
+
+def test_monitor_template_generator_is_measured():
+    from tools.quality.scope import exclusion, owned
+
+    repo = next(r for r in load_inventory(ROOT)["repositories"] if r["id"] == "qopenbb")
+    path = "pipeline/qopenbb_ci/catalog_monitor.py"
+    assert not exclusion(repo, path)
+    assert owned(repo, path) == "market-monitor"

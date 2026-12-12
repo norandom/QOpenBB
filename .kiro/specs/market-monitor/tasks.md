@@ -201,7 +201,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 
 
 - [ ] 5. Build the Full Workspace surface
-- [ ] 5.1 (P) Generate the reusable dashboard template
+- [x] 5.1 (P) Generate the reusable dashboard template
   - Emit the three roles in order and one typed monitor per role without embedded example answers.
   - Regenerate catalog outputs and check instance rewriting and the single native strip.
   - A fresh template starts on Macro and repeated generation yields identical hashes.
@@ -446,3 +446,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 4.2 reads deployment provider names from `QOPENBB_MONITOR_PROVIDERS` and per-subject grants from `QOPENBB_MONITOR_ENTITLEMENTS`. Missing permissions deny access. Setup must forward the configured values privately to the modeling listener.
 - 4.3 checks `QOPENBB_MONITOR_REDISTRIBUTION` separately from view access. Missing or invalid per-subject grants deny export.
 - 4.4 in Workspace revision `564062e` requires a current Workspace session. A supplied Origin must match the configured public URL.
+- 5.1 seeds a 90-day inclusive UTC window when creating the copy. A direct Apps import also needs to initialize this window. Tab IDs sort in native order. Setup preserves the source-qualified template ID.

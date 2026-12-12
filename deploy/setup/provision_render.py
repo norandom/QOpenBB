@@ -1,7 +1,7 @@
 """Translate packaged Workspace templates into the saved dashboard API format."""
 
 from copy import deepcopy
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 import re
 from urllib.parse import urlsplit
 from uuid import NAMESPACE_URL, uuid5
@@ -119,6 +119,9 @@ def widget_for(definition, layout, identity, source, groups):
     }
     widget.update(external=True, sourceId=source["id"], sourceName=source["name"],
                   connectionType="advanced-backend")
+    if widget_id == "qopenbb_market_monitor":
+        return {**widget, "category": definition["category"], "isSharedWidget": False,
+                "disableRetrievalForCopilot": True, "storage": {"monitor": deepcopy(storage["monitor"])}}
     if widget_id == "events_documents_story":
         return {**widget, "category": definition["category"],
                 "description": definition["description"], "isSharedWidget": False,
@@ -222,10 +225,19 @@ def make_dashboard(template, dashboard_id, catalog, source, root_id):
             grid[tab["id"]].append(item)
     add_navigation(dashboard_id, tabs, widgets, grid)
     now = datetime.now(UTC)
+    created = now.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    marker = {}
+    if template.get("template") == "market-monitor":
+        marker["template"] = "market-monitor"
+        # Anchor the first 90 calendar days to copy creation, never to catalog generation or a later upgrade.
+        owner = widgets[0]["storage"]["monitor"]
+        owner["window"] = {"start": (now.date() - timedelta(days=89)).isoformat(),
+                           "end": now.date().isoformat(), "cutoff": created, "zone": "UTC"}
     return {
         "index": dashboard_id, "parentId": root_id, "isFolder": False,
-        "created_date": now.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+        "created_date": created,
         "data": {
+            **marker,
             "name": template["name"], "type": "template", "templateId": app_template_id(source, template["name"]),
             "widgets": widgets, "gridLayout": grid, "groups": list(groups.values()),
             "storedFileUUIDs": [], "currentTab": tabs[0]["id"], "numberOfChanges": 0,

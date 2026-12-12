@@ -14,6 +14,7 @@ from qopenbb_ci.catalog_financial import (
     validate_financial,
     validate_parameters,
 )
+from qopenbb_ci.catalog_monitor import monitor_app
 from qopenbb_ci.catalog_research import research_app
 
 
@@ -322,6 +323,7 @@ def generate(schema: dict, inventory: dict, raw: dict, bundled: list, prefix: st
     apps, omitted = adapt_apps(bundled, widgets)
     curated, research_status = research_app(inventory, mapping, widgets)
     curated.extend(events_documents_app(inventory, mapping, widgets))
+    curated.append(monitor_app(widgets))
     return {"openapi.json": deepcopy(schema), "routes.json": routes, "widgets.json": widgets,
             "datasets.json": installed,
             "apps.json": [starter(inventory, mapping), *apps, *curated],

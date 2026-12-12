@@ -1951,7 +1951,7 @@ evidence = ["2026-12-05: Registered by equity-analysis-storybook task 1.1. No im
 id = "market-monitor-workspace"
 requirements = ["market-monitor/requirements.md:1.1-1.6", "market-monitor/requirements.md:5.1-5.8", "market-monitor/requirements.md:8.1-8.7"]
 planned_checks = ["MM1 sidebar, inner tabs and full-screen geometry", "MM2 saved context across width, theme, zoom and fresh login"]
-test_paths = ["verification/market-monitor/preflight.test.mjs", "verification/market-monitor/preflight.mjs", "tests/contracts/test_workspace_modeling_bridge.py", "tests/delivery/test_origin_routing.py"]
+test_paths = ["verification/market-monitor/preflight.test.mjs", "verification/market-monitor/preflight.mjs", "tests/contracts/test_workspace_modeling_bridge.py", "tests/delivery/test_origin_routing.py", "tests/contracts/test_monitor_catalog.py"]
 status = "partial"
 evidence = ["Isolated Full preflight 9b587c0 verified anonymous denial, authenticated discovery and logout on an earlier build. Workspace fbc878a passed nine saved-state tests. Packaged MM1 and MM2 remain open."]
 
