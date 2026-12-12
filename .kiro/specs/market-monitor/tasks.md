@@ -366,7 +366,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Requirements: 8.5, 8.6, 8.7_
 
 
-- [ ] 8. Verify the packaged dashboard
+- [x] 8. Verify the packaged dashboard
 - [x] 8.1 MM1 Measure navigation and focus
   - Capture all three views at 1440 × 784 and 1920 × 1080 with keyboard and pointer.
   - Check 62 percent left width within two percentage points, 31 pixel pitch within three pixels, strip, source rows and clipping.
@@ -429,7 +429,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 7.5_
   - _Requirements: 6.4, 6.5, 6.6, 6.7, 6.8, 7.8, 8.4, 8.6_
 
-- [ ] 8.8 Verify integrated evidence and shared limits
+- [x] 8.8 Verify integrated evidence and shared limits
   - Run the final combined size audit across all changed modules and both fork manifests.
   - Validate journey records for image digests, source revisions, cutoff, parameters, redacted requests, browser, viewport and actual results.
   - Check breadth references against reviewed tests and reject unsupported parity claims, missing core receipts or unresolved major inconsistencies.
@@ -470,3 +470,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 8.1 in Workspace revision `14611ce` passed independent review. The [MM1 receipt](../../../docs/reference/market-monitor-mm1.json) records 62 percent left width and 31 pixel pitch at both reference content sizes. Small seed lists did not scroll. All ten sidebar cycles retained full monitor width.
 - 8.6 in Workspace revision `14611ce` passed independent review. The [MM6 receipt](../../../docs/reference/market-monitor-mm6.json) covers five live levels, five synthetic corruptions and three synthetic exports. Display guard tests reject altered chart coordinates, table labels and tooltips independently.
 - 8.2 in Workspace revision `14611ce` passed independent review. The [MM2 receipt](../../../docs/reference/market-monitor-mm2.json) records five authenticated sessions, a compact save and fresh desktop restore. Simulated read-only membership produced no dashboard writes. A fresh owner session confirmed the saved state.
+- 8.8 in Workspace revision `14611ce` passed independent review of all seven packaged receipts. Combined size audits covered 436 strict and 1168 total files without findings. The focused run passed 434 Python and 50 Node checks. Extended coverage remains open as listed in the [verification guide](../../../docs/market-monitor.md#packaged-verification).

@@ -1,3 +1,11 @@
+# Market Monitor candidate, 2026-12-12
+
+Open **Market Monitor** in the isolated Full Workspace. The [seven browser receipts](../docs/market-monitor.md#packaged-verification) identify the candidate from Workspace `14611ce`, data API fork `5efa7b6` and runtime source `db838cb`. The [method guide](../docs/market-monitor-methods.md) and [coverage boundaries](../docs/market-monitor.md#coverage-and-release-boundaries) explain the supported comparisons. Preserve the owner installation.
+
+The browser checks used signed sessions with FMP and FRED. The membership change and template upgrade were browser fixtures. The isolated account had no redistribution rights. Keep live futures chains, release consensus, nominal curves and sector membership open until independently qualified. A different image set needs its own evidence.
+
+Run the portable checks with the pinned Workspace and data API checkouts and the verification dependencies installed. See the [implementation record](specs/market-monitor/tasks.md) for the individual checks and the [roadmap](../docs/roadmap.md) for remaining coverage.
+
 # Handover for the private annual review, 2026-12-12
 
 Open **Annual Review** in the isolated Full Workspace. The release candidate uses Workspace `baa86b6`. The owner installation is unchanged.
