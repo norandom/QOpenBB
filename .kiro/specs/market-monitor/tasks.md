@@ -367,7 +367,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 
 
 - [ ] 8. Verify the packaged dashboard
-- [ ] 8.1 MM1 Measure navigation and focus
+- [x] 8.1 MM1 Measure navigation and focus
   - Capture all three views at 1440 × 784 and 1920 × 1080 with keyboard and pointer.
   - Check 62 percent left width within two percentage points, 31 pixel pitch within three pixels, strip, source rows and clipping.
   - Ten sidebar cycles through Annual Review preserve at least 90 percent available grid width with no fallback cells.
@@ -467,3 +467,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 8.7 in Workspace revision `14611ce` passed independent review. The [MM7 receipt](../../../docs/reference/market-monitor-mm7.json) records five simulated recoveries, foreign-origin rejection and a revoked session. All three service logs passed credential screening after the Workspace logging repair.
 - 8.5 in Workspace revision `14611ce` passed independent review. The [MM5 receipt](../../../docs/reference/market-monitor-mm5.json) covers four live exposures and the dated fallback. Contract chains remain fixture-only.
 - 8.4 in Workspace revision `14611ce` passed independent review. The [MM4 receipt](../../../docs/reference/market-monitor-mm4.json) records six FMP listings, three comparisons, two delayed responses and return to MSFT from both destinations.
+- 8.1 in Workspace revision `14611ce` passed independent review. The [MM1 receipt](../../../docs/reference/market-monitor-mm1.json) records 62 percent left width and 31 pixel pitch at both reference content sizes. Small seed lists did not scroll. All ten sidebar cycles retained full monitor width.

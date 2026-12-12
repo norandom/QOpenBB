@@ -1,0 +1,1497 @@
+{
+  "journey": "MM1",
+  "candidate": {
+    "runtime_revision": "db838cb540ef01875053d215c091cca7adac3acd",
+    "workspace": "14611ce1d4020bd41a74b0b32a0f106ae0df9a43",
+    "data_api": "5efa7b6d24aae219a9dd80d4f61e0c6290f3368d",
+    "images": {
+      "workspace": "sha256:aa2ecb2a8de7cbfde50b2c6ffb04820236c2fd9aebef83a667d9be7d611ffd54",
+      "data-api": "sha256:74b9ae14b27b9ce3c93b58123e41606ece73339b84d067534fd7b402c9f88dd8",
+      "modeling": "sha256:718caa81bbc407722fb0d51ae1bec2b3f032459033c4360e524473c551e906cb"
+    },
+    "guide_sha256": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
+    "annual_overlay": true
+  },
+  "request": {
+    "method": "POST",
+    "endpoint": "/modeling/v1/monitor/v1/evaluate",
+    "role": "all",
+    "scope": "monitor",
+    "selection": "default by tab",
+    "horizon": "previous",
+    "interaction": "keyboard and pointer"
+  },
+  "result": {
+    "chromium": "156.0.8078.4",
+    "results": [
+      {
+        "viewport": {
+          "width": 1730,
+          "height": 784
+        },
+        "mode": "1440 content",
+        "views": [
+          {
+            "role": "equities",
+            "input": "keyboard",
+            "metrics": {
+              "width": 1440.25,
+              "height": 784,
+              "available": 1440.25,
+              "cells": 2,
+              "full": true,
+              "share": 61.999033222007384,
+              "strip": 72,
+              "aligned": true,
+              "supplied": 4,
+              "visible": 4,
+              "sources": 5,
+              "minPitch": 31,
+              "maxPitch": 31,
+              "linked": true,
+              "headings": 5,
+              "controls": true,
+              "evidence": true,
+              "readable": true,
+              "bounds": [
+                [
+                  295.75,
+                  72,
+                  881.78125,
+                  450
+                ],
+                [
+                  1183.53125,
+                  72,
+                  540.46875,
+                  270
+                ],
+                [
+                  1183.53125,
+                  348,
+                  540.46875,
+                  174
+                ],
+                [
+                  295.75,
+                  528,
+                  881.78125,
+                  218
+                ],
+                [
+                  1183.53125,
+                  528,
+                  540.46875,
+                  218
+                ]
+              ]
+            },
+            "controls": 8,
+            "scrolled": false
+          },
+          {
+            "role": "commodities",
+            "input": "keyboard",
+            "metrics": {
+              "width": 1440.25,
+              "height": 784,
+              "available": 1440.25,
+              "cells": 2,
+              "full": true,
+              "share": 61.999033222007384,
+              "strip": 72,
+              "aligned": true,
+              "supplied": 4,
+              "visible": 4,
+              "sources": 5,
+              "minPitch": 31,
+              "maxPitch": 31,
+              "linked": true,
+              "headings": 5,
+              "controls": true,
+              "evidence": true,
+              "readable": true,
+              "bounds": [
+                [
+                  295.75,
+                  72,
+                  881.78125,
+                  450
+                ],
+                [
+                  1183.53125,
+                  72,
+                  540.46875,
+                  270
+                ],
+                [
+                  1183.53125,
+                  348,
+                  540.46875,
+                  174
+                ],
+                [
+                  295.75,
+                  528,
+                  881.78125,
+                  218
+                ],
+                [
+                  1183.53125,
+                  528,
+                  540.46875,
+                  218
+                ]
+              ]
+            },
+            "controls": 8,
+            "scrolled": false
+          },
+          {
+            "role": "macro",
+            "input": "keyboard",
+            "metrics": {
+              "width": 1440.25,
+              "height": 784,
+              "available": 1440.25,
+              "cells": 2,
+              "full": true,
+              "share": 61.999033222007384,
+              "strip": 72,
+              "aligned": true,
+              "supplied": 6,
+              "visible": 6,
+              "sources": 5,
+              "minPitch": 31,
+              "maxPitch": 31,
+              "linked": true,
+              "headings": 5,
+              "controls": true,
+              "evidence": true,
+              "readable": true,
+              "bounds": [
+                [
+                  295.75,
+                  72,
+                  881.78125,
+                  450
+                ],
+                [
+                  1183.53125,
+                  72,
+                  540.46875,
+                  270
+                ],
+                [
+                  1183.53125,
+                  348,
+                  540.46875,
+                  174
+                ],
+                [
+                  295.75,
+                  528,
+                  881.78125,
+                  218
+                ],
+                [
+                  1183.53125,
+                  528,
+                  540.46875,
+                  218
+                ]
+              ]
+            },
+            "controls": 8,
+            "scrolled": false
+          },
+          {
+            "role": "equities",
+            "input": "pointer",
+            "metrics": {
+              "width": 1440.25,
+              "height": 784,
+              "available": 1440.25,
+              "cells": 2,
+              "full": true,
+              "share": 61.999033222007384,
+              "strip": 72,
+              "aligned": true,
+              "supplied": 4,
+              "visible": 4,
+              "sources": 5,
+              "minPitch": 31,
+              "maxPitch": 31,
+              "linked": true,
+              "headings": 5,
+              "controls": true,
+              "evidence": true,
+              "readable": true,
+              "bounds": [
+                [
+                  295.75,
+                  72,
+                  881.78125,
+                  450
+                ],
+                [
+                  1183.53125,
+                  72,
+                  540.46875,
+                  270
+                ],
+                [
+                  1183.53125,
+                  348,
+                  540.46875,
+                  174
+                ],
+                [
+                  295.75,
+                  528,
+                  881.78125,
+                  218
+                ],
+                [
+                  1183.53125,
+                  528,
+                  540.46875,
+                  218
+                ]
+              ]
+            },
+            "controls": 8
+          },
+          {
+            "role": "commodities",
+            "input": "pointer",
+            "metrics": {
+              "width": 1440.25,
+              "height": 784,
+              "available": 1440.25,
+              "cells": 2,
+              "full": true,
+              "share": 61.999033222007384,
+              "strip": 72,
+              "aligned": true,
+              "supplied": 4,
+              "visible": 4,
+              "sources": 5,
+              "minPitch": 31,
+              "maxPitch": 31,
+              "linked": true,
+              "headings": 5,
+              "controls": true,
+              "evidence": true,
+              "readable": true,
+              "bounds": [
+                [
+                  295.75,
+                  72,
+                  881.78125,
+                  450
+                ],
+                [
+                  1183.53125,
+                  72,
+                  540.46875,
+                  270
+                ],
+                [
+                  1183.53125,
+                  348,
+                  540.46875,
+                  174
+                ],
+                [
+                  295.75,
+                  528,
+                  881.78125,
+                  218
+                ],
+                [
+                  1183.53125,
+                  528,
+                  540.46875,
+                  218
+                ]
+              ]
+            },
+            "controls": 8
+          },
+          {
+            "role": "macro",
+            "input": "pointer",
+            "metrics": {
+              "width": 1440.25,
+              "height": 784,
+              "available": 1440.25,
+              "cells": 2,
+              "full": true,
+              "share": 61.999033222007384,
+              "strip": 72,
+              "aligned": true,
+              "supplied": 6,
+              "visible": 6,
+              "sources": 5,
+              "minPitch": 31,
+              "maxPitch": 31,
+              "linked": true,
+              "headings": 5,
+              "controls": true,
+              "evidence": true,
+              "readable": true,
+              "bounds": [
+                [
+                  295.75,
+                  72,
+                  881.78125,
+                  450
+                ],
+                [
+                  1183.53125,
+                  72,
+                  540.46875,
+                  270
+                ],
+                [
+                  1183.53125,
+                  348,
+                  540.46875,
+                  174
+                ],
+                [
+                  295.75,
+                  528,
+                  881.78125,
+                  218
+                ],
+                [
+                  1183.53125,
+                  528,
+                  540.46875,
+                  218
+                ]
+              ]
+            },
+            "controls": 8
+          }
+        ]
+      },
+      {
+        "viewport": {
+          "width": 1440,
+          "height": 784
+        },
+        "mode": "1440 browser",
+        "views": [
+          {
+            "role": "equities",
+            "input": "keyboard",
+            "metrics": {
+              "width": 1198.6875,
+              "height": 784,
+              "available": 1198.6875,
+              "cells": 2,
+              "full": true,
+              "share": 66.77921392772356,
+              "strip": 110,
+              "aligned": false,
+              "supplied": 4,
+              "visible": 4,
+              "sources": 8,
+              "minPitch": 31,
+              "maxPitch": 31,
+              "linked": true,
+              "headings": 3,
+              "controls": true,
+              "evidence": false,
+              "readable": false,
+              "bounds": [
+                [
+                  247.3125,
+                  110,
+                  1186.6875,
+                  450
+                ],
+                [
+                  247.3125,
+                  566,
+                  590.34375,
+                  260
+                ],
+                [
+                  843.65625,
+                  566,
+                  590.34375,
+                  260
+                ],
+                [
+                  247.3125,
+                  832,
+                  590.34375,
+                  230
+                ],
+                [
+                  843.65625,
+                  832,
+                  590.34375,
+                  230
+                ]
+              ]
+            },
+            "controls": 8
+          },
+          {
+            "role": "commodities",
+            "input": "keyboard",
+            "metrics": {
+              "width": 1198.6875,
+              "height": 784,
+              "available": 1198.6875,
+              "cells": 2,
+              "full": true,
+              "share": 66.77921392772356,
+              "strip": 110,
+              "aligned": false,
+              "supplied": 4,
+              "visible": 4,
+              "sources": 8,
+              "minPitch": 31,
+              "maxPitch": 31,
+              "linked": true,
+              "headings": 3,
+              "controls": true,
+              "evidence": false,
+              "readable": false,
+              "bounds": [
+                [
+                  247.3125,
+                  110,
+                  1186.6875,
+                  450
+                ],
+                [
+                  247.3125,
+                  566,
+                  590.34375,
+                  260
+                ],
+                [
+                  843.65625,
+                  566,
+                  590.34375,
+                  260
+                ],
+                [
+                  247.3125,
+                  832,
+                  590.34375,
+                  230
+                ],
+                [
+                  843.65625,
+                  832,
+                  590.34375,
+                  230
+                ]
+              ]
+            },
+            "controls": 8
+          },
+          {
+            "role": "macro",
+            "input": "keyboard",
+            "metrics": {
+              "width": 1198.6875,
+              "height": 784,
+              "available": 1198.6875,
+              "cells": 2,
+              "full": true,
+              "share": 66.77921392772356,
+              "strip": 110,
+              "aligned": false,
+              "supplied": 6,
+              "visible": 6,
+              "sources": 8,
+              "minPitch": 31,
+              "maxPitch": 31,
+              "linked": true,
+              "headings": 3,
+              "controls": true,
+              "evidence": false,
+              "readable": false,
+              "bounds": [
+                [
+                  247.3125,
+                  110,
+                  1186.6875,
+                  450
+                ],
+                [
+                  247.3125,
+                  566,
+                  590.34375,
+                  260
+                ],
+                [
+                  843.65625,
+                  566,
+                  590.34375,
+                  260
+                ],
+                [
+                  247.3125,
+                  832,
+                  590.34375,
+                  230
+                ],
+                [
+                  843.65625,
+                  832,
+                  590.34375,
+                  230
+                ]
+              ]
+            },
+            "controls": 8
+          },
+          {
+            "role": "equities",
+            "input": "pointer",
+            "metrics": {
+              "width": 1198.6875,
+              "height": 784,
+              "available": 1198.6875,
+              "cells": 2,
+              "full": true,
+              "share": 66.77921392772356,
+              "strip": 110,
+              "aligned": false,
+              "supplied": 4,
+              "visible": 4,
+              "sources": 8,
+              "minPitch": 31,
+              "maxPitch": 31,
+              "linked": true,
+              "headings": 3,
+              "controls": true,
+              "evidence": false,
+              "readable": false,
+              "bounds": [
+                [
+                  247.3125,
+                  110,
+                  1186.6875,
+                  450
+                ],
+                [
+                  247.3125,
+                  566,
+                  590.34375,
+                  260
+                ],
+                [
+                  843.65625,
+                  566,
+                  590.34375,
+                  260
+                ],
+                [
+                  247.3125,
+                  832,
+                  590.34375,
+                  230
+                ],
+                [
+                  843.65625,
+                  832,
+                  590.34375,
+                  230
+                ]
+              ]
+            },
+            "controls": 8
+          },
+          {
+            "role": "commodities",
+            "input": "pointer",
+            "metrics": {
+              "width": 1198.6875,
+              "height": 784,
+              "available": 1198.6875,
+              "cells": 2,
+              "full": true,
+              "share": 66.77921392772356,
+              "strip": 110,
+              "aligned": false,
+              "supplied": 4,
+              "visible": 4,
+              "sources": 8,
+              "minPitch": 31,
+              "maxPitch": 31,
+              "linked": true,
+              "headings": 3,
+              "controls": true,
+              "evidence": false,
+              "readable": false,
+              "bounds": [
+                [
+                  247.3125,
+                  110,
+                  1186.6875,
+                  450
+                ],
+                [
+                  247.3125,
+                  566,
+                  590.34375,
+                  260
+                ],
+                [
+                  843.65625,
+                  566,
+                  590.34375,
+                  260
+                ],
+                [
+                  247.3125,
+                  832,
+                  590.34375,
+                  230
+                ],
+                [
+                  843.65625,
+                  832,
+                  590.34375,
+                  230
+                ]
+              ]
+            },
+            "controls": 8
+          },
+          {
+            "role": "macro",
+            "input": "pointer",
+            "metrics": {
+              "width": 1198.6875,
+              "height": 784,
+              "available": 1198.6875,
+              "cells": 2,
+              "full": true,
+              "share": 66.77921392772356,
+              "strip": 110,
+              "aligned": false,
+              "supplied": 6,
+              "visible": 6,
+              "sources": 8,
+              "minPitch": 31,
+              "maxPitch": 31,
+              "linked": true,
+              "headings": 3,
+              "controls": true,
+              "evidence": false,
+              "readable": false,
+              "bounds": [
+                [
+                  247.3125,
+                  110,
+                  1186.6875,
+                  450
+                ],
+                [
+                  247.3125,
+                  566,
+                  590.34375,
+                  260
+                ],
+                [
+                  843.65625,
+                  566,
+                  590.34375,
+                  260
+                ],
+                [
+                  247.3125,
+                  832,
+                  590.34375,
+                  230
+                ],
+                [
+                  843.65625,
+                  832,
+                  590.34375,
+                  230
+                ]
+              ]
+            },
+            "controls": 8
+          }
+        ]
+      },
+      {
+        "viewport": {
+          "width": 2306,
+          "height": 1080
+        },
+        "mode": "1920 content",
+        "views": [
+          {
+            "role": "equities",
+            "input": "keyboard",
+            "metrics": {
+              "width": 1920.0625,
+              "height": 1080,
+              "available": 1920.0625,
+              "cells": 2,
+              "full": true,
+              "share": 61.99981927364435,
+              "strip": 72,
+              "aligned": true,
+              "supplied": 4,
+              "visible": 4,
+              "sources": 5,
+              "minPitch": 31,
+              "maxPitch": 31,
+              "linked": true,
+              "headings": 5,
+              "controls": true,
+              "evidence": true,
+              "readable": true,
+              "bounds": [
+                [
+                  391.9375,
+                  72,
+                  1179.265625,
+                  613.765625
+                ],
+                [
+                  1577.203125,
+                  72,
+                  722.78125,
+                  433.765625
+                ],
+                [
+                  1577.203125,
+                  511.765625,
+                  722.78125,
+                  174
+                ],
+                [
+                  391.9375,
+                  691.765625,
+                  1179.265625,
+                  350.21875
+                ],
+                [
+                  1577.203125,
+                  691.765625,
+                  722.78125,
+                  350.21875
+                ]
+              ]
+            },
+            "controls": 8
+          },
+          {
+            "role": "commodities",
+            "input": "keyboard",
+            "metrics": {
+              "width": 1920.0625,
+              "height": 1080,
+              "available": 1920.0625,
+              "cells": 2,
+              "full": true,
+              "share": 61.99981927364435,
+              "strip": 72,
+              "aligned": true,
+              "supplied": 4,
+              "visible": 4,
+              "sources": 5,
+              "minPitch": 31,
+              "maxPitch": 31,
+              "linked": true,
+              "headings": 5,
+              "controls": true,
+              "evidence": true,
+              "readable": true,
+              "bounds": [
+                [
+                  391.9375,
+                  72,
+                  1179.265625,
+                  613.765625
+                ],
+                [
+                  1577.203125,
+                  72,
+                  722.78125,
+                  433.765625
+                ],
+                [
+                  1577.203125,
+                  511.765625,
+                  722.78125,
+                  174
+                ],
+                [
+                  391.9375,
+                  691.765625,
+                  1179.265625,
+                  350.21875
+                ],
+                [
+                  1577.203125,
+                  691.765625,
+                  722.78125,
+                  350.21875
+                ]
+              ]
+            },
+            "controls": 8
+          },
+          {
+            "role": "macro",
+            "input": "keyboard",
+            "metrics": {
+              "width": 1920.0625,
+              "height": 1080,
+              "available": 1920.0625,
+              "cells": 2,
+              "full": true,
+              "share": 61.99981927364435,
+              "strip": 72,
+              "aligned": true,
+              "supplied": 6,
+              "visible": 6,
+              "sources": 5,
+              "minPitch": 31,
+              "maxPitch": 31,
+              "linked": true,
+              "headings": 5,
+              "controls": true,
+              "evidence": true,
+              "readable": true,
+              "bounds": [
+                [
+                  391.9375,
+                  72,
+                  1179.265625,
+                  613.765625
+                ],
+                [
+                  1577.203125,
+                  72,
+                  722.78125,
+                  433.765625
+                ],
+                [
+                  1577.203125,
+                  511.765625,
+                  722.78125,
+                  174
+                ],
+                [
+                  391.9375,
+                  691.765625,
+                  1179.265625,
+                  350.21875
+                ],
+                [
+                  1577.203125,
+                  691.765625,
+                  722.78125,
+                  350.21875
+                ]
+              ]
+            },
+            "controls": 8
+          },
+          {
+            "role": "equities",
+            "input": "pointer",
+            "metrics": {
+              "width": 1920.0625,
+              "height": 1080,
+              "available": 1920.0625,
+              "cells": 2,
+              "full": true,
+              "share": 61.99981927364435,
+              "strip": 72,
+              "aligned": true,
+              "supplied": 4,
+              "visible": 4,
+              "sources": 5,
+              "minPitch": 31,
+              "maxPitch": 31,
+              "linked": true,
+              "headings": 5,
+              "controls": true,
+              "evidence": true,
+              "readable": true,
+              "bounds": [
+                [
+                  391.9375,
+                  72,
+                  1179.265625,
+                  613.765625
+                ],
+                [
+                  1577.203125,
+                  72,
+                  722.78125,
+                  433.765625
+                ],
+                [
+                  1577.203125,
+                  511.765625,
+                  722.78125,
+                  174
+                ],
+                [
+                  391.9375,
+                  691.765625,
+                  1179.265625,
+                  350.21875
+                ],
+                [
+                  1577.203125,
+                  691.765625,
+                  722.78125,
+                  350.21875
+                ]
+              ]
+            },
+            "controls": 8
+          },
+          {
+            "role": "commodities",
+            "input": "pointer",
+            "metrics": {
+              "width": 1920.0625,
+              "height": 1080,
+              "available": 1920.0625,
+              "cells": 2,
+              "full": true,
+              "share": 61.99981927364435,
+              "strip": 72,
+              "aligned": true,
+              "supplied": 4,
+              "visible": 4,
+              "sources": 5,
+              "minPitch": 31,
+              "maxPitch": 31,
+              "linked": true,
+              "headings": 5,
+              "controls": true,
+              "evidence": true,
+              "readable": true,
+              "bounds": [
+                [
+                  391.9375,
+                  72,
+                  1179.265625,
+                  613.765625
+                ],
+                [
+                  1577.203125,
+                  72,
+                  722.78125,
+                  433.765625
+                ],
+                [
+                  1577.203125,
+                  511.765625,
+                  722.78125,
+                  174
+                ],
+                [
+                  391.9375,
+                  691.765625,
+                  1179.265625,
+                  350.21875
+                ],
+                [
+                  1577.203125,
+                  691.765625,
+                  722.78125,
+                  350.21875
+                ]
+              ]
+            },
+            "controls": 8
+          },
+          {
+            "role": "macro",
+            "input": "pointer",
+            "metrics": {
+              "width": 1920.0625,
+              "height": 1080,
+              "available": 1920.0625,
+              "cells": 2,
+              "full": true,
+              "share": 61.99981927364435,
+              "strip": 72,
+              "aligned": true,
+              "supplied": 6,
+              "visible": 6,
+              "sources": 5,
+              "minPitch": 31,
+              "maxPitch": 31,
+              "linked": true,
+              "headings": 5,
+              "controls": true,
+              "evidence": true,
+              "readable": true,
+              "bounds": [
+                [
+                  391.9375,
+                  72,
+                  1179.265625,
+                  613.765625
+                ],
+                [
+                  1577.203125,
+                  72,
+                  722.78125,
+                  433.765625
+                ],
+                [
+                  1577.203125,
+                  511.765625,
+                  722.78125,
+                  174
+                ],
+                [
+                  391.9375,
+                  691.765625,
+                  1179.265625,
+                  350.21875
+                ],
+                [
+                  1577.203125,
+                  691.765625,
+                  722.78125,
+                  350.21875
+                ]
+              ]
+            },
+            "controls": 8
+          }
+        ]
+      },
+      {
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "mode": "1920 browser",
+        "views": [
+          {
+            "role": "equities",
+            "input": "keyboard",
+            "metrics": {
+              "width": 1598.53125,
+              "height": 1080,
+              "available": 1598.53125,
+              "cells": 2,
+              "full": true,
+              "share": 61.99952547600688,
+              "strip": 72,
+              "aligned": true,
+              "supplied": 4,
+              "visible": 4,
+              "sources": 5,
+              "minPitch": 31,
+              "maxPitch": 31,
+              "linked": true,
+              "headings": 5,
+              "controls": true,
+              "evidence": true,
+              "readable": true,
+              "bounds": [
+                [
+                  327.46875,
+                  72,
+                  979.921875,
+                  613.765625
+                ],
+                [
+                  1313.390625,
+                  72,
+                  600.609375,
+                  433.765625
+                ],
+                [
+                  1313.390625,
+                  511.765625,
+                  600.609375,
+                  174
+                ],
+                [
+                  327.46875,
+                  691.765625,
+                  979.921875,
+                  350.21875
+                ],
+                [
+                  1313.390625,
+                  691.765625,
+                  600.609375,
+                  350.21875
+                ]
+              ]
+            },
+            "controls": 8
+          },
+          {
+            "role": "commodities",
+            "input": "keyboard",
+            "metrics": {
+              "width": 1598.53125,
+              "height": 1080,
+              "available": 1598.53125,
+              "cells": 2,
+              "full": true,
+              "share": 61.99952547600688,
+              "strip": 72,
+              "aligned": true,
+              "supplied": 4,
+              "visible": 4,
+              "sources": 5,
+              "minPitch": 31,
+              "maxPitch": 31,
+              "linked": true,
+              "headings": 5,
+              "controls": true,
+              "evidence": true,
+              "readable": true,
+              "bounds": [
+                [
+                  327.46875,
+                  72,
+                  979.921875,
+                  613.765625
+                ],
+                [
+                  1313.390625,
+                  72,
+                  600.609375,
+                  433.765625
+                ],
+                [
+                  1313.390625,
+                  511.765625,
+                  600.609375,
+                  174
+                ],
+                [
+                  327.46875,
+                  691.765625,
+                  979.921875,
+                  350.21875
+                ],
+                [
+                  1313.390625,
+                  691.765625,
+                  600.609375,
+                  350.21875
+                ]
+              ]
+            },
+            "controls": 8
+          },
+          {
+            "role": "macro",
+            "input": "keyboard",
+            "metrics": {
+              "width": 1598.53125,
+              "height": 1080,
+              "available": 1598.53125,
+              "cells": 2,
+              "full": true,
+              "share": 61.99952547600688,
+              "strip": 72,
+              "aligned": true,
+              "supplied": 6,
+              "visible": 6,
+              "sources": 5,
+              "minPitch": 31,
+              "maxPitch": 31,
+              "linked": true,
+              "headings": 5,
+              "controls": true,
+              "evidence": true,
+              "readable": true,
+              "bounds": [
+                [
+                  327.46875,
+                  72,
+                  979.921875,
+                  613.765625
+                ],
+                [
+                  1313.390625,
+                  72,
+                  600.609375,
+                  433.765625
+                ],
+                [
+                  1313.390625,
+                  511.765625,
+                  600.609375,
+                  174
+                ],
+                [
+                  327.46875,
+                  691.765625,
+                  979.921875,
+                  350.21875
+                ],
+                [
+                  1313.390625,
+                  691.765625,
+                  600.609375,
+                  350.21875
+                ]
+              ]
+            },
+            "controls": 8
+          },
+          {
+            "role": "equities",
+            "input": "pointer",
+            "metrics": {
+              "width": 1598.53125,
+              "height": 1080,
+              "available": 1598.53125,
+              "cells": 2,
+              "full": true,
+              "share": 61.99952547600688,
+              "strip": 72,
+              "aligned": true,
+              "supplied": 4,
+              "visible": 4,
+              "sources": 5,
+              "minPitch": 31,
+              "maxPitch": 31,
+              "linked": true,
+              "headings": 5,
+              "controls": true,
+              "evidence": true,
+              "readable": true,
+              "bounds": [
+                [
+                  327.46875,
+                  72,
+                  979.921875,
+                  613.765625
+                ],
+                [
+                  1313.390625,
+                  72,
+                  600.609375,
+                  433.765625
+                ],
+                [
+                  1313.390625,
+                  511.765625,
+                  600.609375,
+                  174
+                ],
+                [
+                  327.46875,
+                  691.765625,
+                  979.921875,
+                  350.21875
+                ],
+                [
+                  1313.390625,
+                  691.765625,
+                  600.609375,
+                  350.21875
+                ]
+              ]
+            },
+            "controls": 8
+          },
+          {
+            "role": "commodities",
+            "input": "pointer",
+            "metrics": {
+              "width": 1598.53125,
+              "height": 1080,
+              "available": 1598.53125,
+              "cells": 2,
+              "full": true,
+              "share": 61.99952547600688,
+              "strip": 72,
+              "aligned": true,
+              "supplied": 4,
+              "visible": 4,
+              "sources": 5,
+              "minPitch": 31,
+              "maxPitch": 31,
+              "linked": true,
+              "headings": 5,
+              "controls": true,
+              "evidence": true,
+              "readable": true,
+              "bounds": [
+                [
+                  327.46875,
+                  72,
+                  979.921875,
+                  613.765625
+                ],
+                [
+                  1313.390625,
+                  72,
+                  600.609375,
+                  433.765625
+                ],
+                [
+                  1313.390625,
+                  511.765625,
+                  600.609375,
+                  174
+                ],
+                [
+                  327.46875,
+                  691.765625,
+                  979.921875,
+                  350.21875
+                ],
+                [
+                  1313.390625,
+                  691.765625,
+                  600.609375,
+                  350.21875
+                ]
+              ]
+            },
+            "controls": 8
+          },
+          {
+            "role": "macro",
+            "input": "pointer",
+            "metrics": {
+              "width": 1598.53125,
+              "height": 1080,
+              "available": 1598.53125,
+              "cells": 2,
+              "full": true,
+              "share": 61.99952547600688,
+              "strip": 72,
+              "aligned": true,
+              "supplied": 6,
+              "visible": 6,
+              "sources": 5,
+              "minPitch": 31,
+              "maxPitch": 31,
+              "linked": true,
+              "headings": 5,
+              "controls": true,
+              "evidence": true,
+              "readable": true,
+              "bounds": [
+                [
+                  327.46875,
+                  72,
+                  979.921875,
+                  613.765625
+                ],
+                [
+                  1313.390625,
+                  72,
+                  600.609375,
+                  433.765625
+                ],
+                [
+                  1313.390625,
+                  511.765625,
+                  600.609375,
+                  174
+                ],
+                [
+                  327.46875,
+                  691.765625,
+                  979.921875,
+                  350.21875
+                ],
+                [
+                  1313.390625,
+                  691.765625,
+                  600.609375,
+                  350.21875
+                ]
+              ]
+            },
+            "controls": 8
+          }
+        ]
+      }
+    ],
+    "sidebarCycles": [
+      {
+        "annual": 0.9727679705980099,
+        "monitor": 1,
+        "cells": 2
+      },
+      {
+        "annual": 0.9727679705980099,
+        "monitor": 1,
+        "cells": 2
+      },
+      {
+        "annual": 0.9727679705980099,
+        "monitor": 1,
+        "cells": 2
+      },
+      {
+        "annual": 0.9727679705980099,
+        "monitor": 1,
+        "cells": 2
+      },
+      {
+        "annual": 0.9727679705980099,
+        "monitor": 1,
+        "cells": 2
+      },
+      {
+        "annual": 0.9727679705980099,
+        "monitor": 1,
+        "cells": 2
+      },
+      {
+        "annual": 0.9727679705980099,
+        "monitor": 1,
+        "cells": 2
+      },
+      {
+        "annual": 0.9727679705980099,
+        "monitor": 1,
+        "cells": 2
+      },
+      {
+        "annual": 0.9727679705980099,
+        "monitor": 1,
+        "cells": 2
+      },
+      {
+        "annual": 0.9727679705980099,
+        "monitor": 1,
+        "cells": 2
+      }
+    ],
+    "period": {
+      "start": "2026-11-20",
+      "end": "2026-12-10",
+      "cutoff": "2026-12-11T00:00:00Z",
+      "zone": "UTC"
+    },
+    "repeatedResponses": 144,
+    "deepLink": true,
+    "providerEvidence": "open"
+  }
+}
