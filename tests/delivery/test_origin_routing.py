@@ -183,5 +183,6 @@ def test_modeling_location_uses_session_bridge():
     assert 'proxy_pass http://openbb_backend;' in bridge
     assert 'proxy_pass_request_headers off;' in bridge
     assert 'proxy_set_header Authorization $http_authorization;' in bridge
+    assert 'proxy_set_header Origin $http_origin;' in bridge
     assert 'location ^~ /data/modeling/ { return 404; }' in routes
     assert 'set $data_origin http://data-api:6900;' in routes
