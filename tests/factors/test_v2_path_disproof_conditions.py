@@ -900,7 +900,7 @@ def v1_bytes(path):
         return data
     # The monitor was mounted after v2. Pin its complete listener and reconstruct
     # the original bytes so every pre-existing line still has to match 50020c7.
-    assert sha256(data) == "c9b6cc0b68b7ac71cd8b77b2f9aa8b427d22cf23e788e2b5a604450d2cebcf9e"
+    assert sha256(data) == "3a229e71628805ec18aab3d4a4a637ce5881934bc74dc068bdb27101dadb9cc5"
     data = data.replace(b"from .monitor_http import MonitorHandlers, install_monitor\n", b"", 1)
     data = data.replace(b"    monitor: MonitorHandlers | None = None,\n", b"", 1)
     start = data.index(b"    install_monitor(\n")

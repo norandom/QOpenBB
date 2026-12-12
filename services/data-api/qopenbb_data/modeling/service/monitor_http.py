@@ -1,4 +1,4 @@
-"""Private monitor routes share admission and assertion checks with model evaluations."""
+"""Private monitor routes share identity checks and have a separate HTTP concurrency limit."""
 
 import json
 from collections.abc import Awaitable, Callable

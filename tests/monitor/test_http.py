@@ -65,14 +65,16 @@ def build(handler=None, **options):
     return app
 
 
-async def call(app, operation, payload=None, *, auth=True, disconnect=None):
+async def call(app, operation, payload=None, *, auth=True, disconnect=None, on_body=None):
     events = []
     headers = [(b"content-type", b"application/json")]
     if auth:
         headers.append((b"authorization", b"Bearer signed"))
     scope = {
         "type": "http",
-        "path": "/modeling/v1/monitor/v1/" + operation,
+        "path": "/modeling/v1/" + (
+            "evaluations" if operation == "evaluations" else "monitor/v1/" + operation
+        ),
         "method": "GET" if operation == "capabilities" else "POST",
         "query_string": b"",
         "headers": headers,
@@ -83,6 +85,8 @@ async def call(app, operation, payload=None, *, auth=True, disconnect=None):
 
     async def receive():
         if chunks:
+            if on_body:
+                await on_body()
             return {"type": "http.request", "body": chunks.pop()}
         if disconnect:
             await disconnect.wait()
@@ -93,7 +97,8 @@ async def call(app, operation, payload=None, *, auth=True, disconnect=None):
         events.append(event)
 
     await app(scope, receive, send)
-    assert dict(events[0]["headers"])[b"cache-control"] == b"private, no-store"
+    if operation != "evaluations":
+        assert dict(events[0]["headers"])[b"cache-control"] == b"private, no-store"
     return events[0]["status"], json.loads(events[-1]["body"])
 
 
@@ -214,9 +219,58 @@ def test_cancellation_releases_capacity(code):
 
     app = build(wait, request_timeout_seconds=0.1)
     signal = started if code == "cancelled" else None
-    status, error = asyncio.run(call(app, "resolve", QUERY, disconnect=signal))
-    assert status == 503 and error["code"] == code and stopped.is_set()
-    assert asyncio.run(call(app, "capabilities"))[0] == 200
+
+    async def exercise():
+        # Exercise every slot so leaked permits cannot hide behind spare capacity.
+        for _ in range(8):
+            started.clear()
+            stopped.clear()
+            status, error = await call(app, "resolve", QUERY, disconnect=signal)
+            assert status == 503 and error["code"] == code and stopped.is_set()
+        assert (await call(app, "capabilities"))[0] == 200
+
+    asyncio.run(exercise())
+
+
+def test_macro_groups_admit_discovery_and_interaction_independently_of_v1():
+    async def exercise():
+        app = build()
+        release = asyncio.Event()
+        pending = []
+
+        async def hold(operation, payload):
+            admitted = asyncio.Event()
+
+            async def wait_for_body():
+                admitted.set()
+                await release.wait()
+
+            task = asyncio.create_task(
+                call(app, operation, payload, on_body=wait_for_body)
+            )
+            pending.append(task)
+            task.add_done_callback(lambda _: admitted.set())
+            await asyncio.wait_for(admitted.wait(), timeout=2)
+            assert not task.done(), (operation, task.result())
+
+        try:
+            for generation in range(1, 7):
+                await hold("evaluate", REQUEST | {"generation": generation})
+            assert (await call(app, "capabilities"))[0] == 200
+            await hold("capabilities", None)
+            await hold("resolve", QUERY)
+            status, error = await call(app, "evaluate", REQUEST)
+            assert status == 503 and error["code"] == "capacity"
+            await hold("evaluations", {})
+            status, error = await call(app, "evaluations", {})
+            assert status == 503 and error["code"] == "capacity"
+        finally:
+            release.set()
+            await asyncio.gather(*pending)
+        assert (await call(app, "capabilities"))[0] == 200
+        assert (await call(app, "evaluations", {}))[0] == 422
+
+    asyncio.run(exercise())
 
 
 def test_changed_bundle_disables_acquisition(tmp_path, monkeypatch):

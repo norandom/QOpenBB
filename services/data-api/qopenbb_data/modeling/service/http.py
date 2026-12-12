@@ -63,7 +63,8 @@ def create_model_app(
         monitor or MonitorHandlers(),
         lambda request: _authenticate(request, verifier),
         _read_body,
-        admission,
+        # Six Macro groups can open alongside discovery and an interactive request.
+        BoundedSemaphore(8),
         body_timeout_seconds,
         request_timeout_seconds,
     )
