@@ -163,7 +163,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Requirements: 3.4, 3.6, 4.5, 7.2, 7.5_
 
 
-- [ ] 4. Expose authenticated evaluations
+- [x] 4. Expose authenticated evaluations
 - [x] 4.1 Validate the private monitor operations
   - Mount capabilities, resolution, evaluation and export behind verified assertions with strict schemas.
   - Validate scope, membership, supported version, size and time limits before provider access.
@@ -190,7 +190,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Boundary: Gateway_
   - _Requirements: 7.4, 7.8, 8.4_
 
-- [ ] 4.4 Integrate the signed Workspace bridge
+- [x] 4.4 Integrate the signed Workspace bridge
   - Allow only the four monitor operations through the existing authenticated origin and keep the private listener isolated.
   - Enforce body, response and time limits, cancellation, no-store responses and safe failure mapping.
   - Signed requests succeed while alternate origins, invalid assertions and unauthorized replay fail without changing saved-run operations.
@@ -445,3 +445,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 2.3 requires one shared reader per service event loop for provider concurrency and cooldown. OpenBB supplies the decimal tokens retained by the monitor.
 - 4.2 reads deployment provider names from `QOPENBB_MONITOR_PROVIDERS` and per-subject grants from `QOPENBB_MONITOR_ENTITLEMENTS`. Missing permissions deny access. Setup must forward the configured values privately to the modeling listener.
 - 4.3 checks `QOPENBB_MONITOR_REDISTRIBUTION` separately from view access. Missing or invalid per-subject grants deny export.
+- 4.4 in Workspace revision `564062e` requires a current Workspace session. A supplied Origin must match the configured public URL.

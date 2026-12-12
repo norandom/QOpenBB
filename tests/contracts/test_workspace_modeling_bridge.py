@@ -108,12 +108,34 @@ async def _workspace_process(modeling_python, payload):
             async with httpx.AsyncClient(
                 transport=transport, base_url="http://workspace.invalid"
             ) as client:
+                await _monitor_access(client, support, owner, owner_token, patch)
                 await _save_and_reopen(
                     client, support, payload, (owner, owner_token), (other, other_token)
                 )
             assert not sqlite.DENIED_READS
     finally:
         await engine.dispose()
+
+
+async def _monitor_access(client, support, owner, token, patch):
+    prefix = support.PREFIX + "/monitor/v1"
+    headers = support.bearer(token)
+    response = await client.get(prefix + "/capabilities", headers=headers)
+    assert response.status_code == 200, response.text
+    assert response.headers["cache-control"] == "private, no-store"
+    assert set(response.json()["operations"]) == {"resolve", "evaluate", "export"}
+    invalid = await client.post(
+        prefix + "/evaluate", headers=headers, json={"entitled": True}
+    )
+    assert invalid.status_code == 422 and invalid.json()["code"] == "invalid_request"
+
+    with patch.context() as mismatch:
+        mismatch.setenv("QFM_IDENTITY_CURRENT_SECRET", support.PREVIOUS_KEY)
+        invalid_token = support.modeling.issue_assertion(owner)
+    with patch.context() as mismatch:
+        mismatch.setattr(support.modeling, "issue_assertion", lambda _: invalid_token)
+        denied = await client.get(prefix + "/capabilities", headers=headers)
+    assert denied.status_code == 401 and denied.json()["code"] == "unauthorized"
 
 
 async def _save_and_reopen(client, support, payload, owner_session, other_session):
