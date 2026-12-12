@@ -1,0 +1,156 @@
+{
+  "journey": "MM4",
+  "candidate": {
+    "runtime_revision": "db838cb540ef01875053d215c091cca7adac3acd",
+    "workspace": "14611ce1d4020bd41a74b0b32a0f106ae0df9a43",
+    "data_api": "5efa7b6d24aae219a9dd80d4f61e0c6290f3368d",
+    "images": {
+      "workspace": "sha256:aa2ecb2a8de7cbfde50b2c6ffb04820236c2fd9aebef83a667d9be7d611ffd54",
+      "data-api": "sha256:74b9ae14b27b9ce3c93b58123e41606ece73339b84d067534fd7b402c9f88dd8",
+      "modeling": "sha256:718caa81bbc407722fb0d51ae1bec2b3f032459033c4360e524473c551e906cb"
+    },
+    "guide_sha256": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
+    "annual_overlay": true
+  },
+  "request": {
+    "method": "POST",
+    "endpoint": "/modeling/v1/monitor/v1/evaluate",
+    "role": "equities",
+    "scope": "monitor",
+    "selection": "MSFT and AAPL",
+    "provider": "fmp",
+    "horizon": "previous",
+    "benchmark": "SPY then XLK"
+  },
+  "result": {
+    "chromium": "156.0.8078.4",
+    "viewport": {
+      "width": 1440,
+      "height": 784
+    },
+    "period": {
+      "start": "2026-12-07",
+      "end": "2026-12-10",
+      "cutoff": "2026-12-11T00:00:00Z",
+      "zone": "UTC"
+    },
+    "receipts": [
+      {
+        "revision": "039de05bc669f816860a1911e6ffb59ba4b992faba71cdef6ceb8d61a8385b79",
+        "guide": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
+        "history": [
+          {
+            "symbol": "SPY",
+            "revision": "1b211c83388a3ab6f6d1f70e2272ef17905e13be4bd79db3f37f10b522fb908a"
+          },
+          {
+            "symbol": "XLK",
+            "revision": "066f3d4828ea63fcfa4ada20d99c8d3795a8f7ab0c300a321ec090edf7bcf435"
+          },
+          {
+            "symbol": "XLE",
+            "revision": "aa3d0391b62c845ec4b4890417f07c60489269c137eda635314d7ab0074198b1"
+          },
+          {
+            "symbol": "XLB",
+            "revision": "f275374e54827a7b3ed8f42a71c408ad3934240dfcad68f4f028fc27b95f2161"
+          },
+          {
+            "symbol": "MSFT",
+            "revision": "964c3eb5b8fc070753a131b92ad9f42468fc25d9d713ba6905eca310ed446751"
+          },
+          {
+            "symbol": "AAPL",
+            "revision": "c4d694a266d0b95c35af1d03a69970d538bf17e5dcd812f1f67f6902b8cce9b5"
+          }
+        ],
+        "horizon": "previous",
+        "selected": "AAPL",
+        "benchmark": "SPY",
+        "datedReturns": 12
+      },
+      {
+        "revision": "ce9c3a6edfea7f4685dd524d16140c25620e150938c2f7e71868f3f328ee13a8",
+        "guide": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
+        "history": [
+          {
+            "symbol": "SPY",
+            "revision": "0e31781c84d73a635ee18ae1bdbc87a6991c9b1b5c431d23f427e3abb2ea092e"
+          },
+          {
+            "symbol": "XLK",
+            "revision": "01a24bc1f2a263348f6a5c14de5f0a39c747d8eb9249bd8c3ac351a33354c63e"
+          },
+          {
+            "symbol": "XLE",
+            "revision": "dc8f6ce6804dfec123cac6020203b8d51589877ba3f5a19b0dd8371eae940822"
+          },
+          {
+            "symbol": "XLB",
+            "revision": "7522dc1b9061e12c0798ca7e30356ce73b04657e66a33e1692d87299299eb8b5"
+          },
+          {
+            "symbol": "MSFT",
+            "revision": "af3172b246f73e14205e07b3538cbe8e4e64afd27fcf4ae20802844f2b6df998"
+          },
+          {
+            "symbol": "AAPL",
+            "revision": "ccca71105e4a4014b22f4dfea357446f874f16d4087ff2b784829511a817d45d"
+          }
+        ],
+        "horizon": "previous",
+        "selected": "AAPL",
+        "benchmark": "XLK",
+        "datedReturns": 12
+      },
+      {
+        "revision": "673219938fdad5064123758225ccccd52b68dc563b16ee49b15c63e3a052c726",
+        "guide": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
+        "history": [
+          {
+            "symbol": "SPY",
+            "revision": "bcef81defb739ecbf5f13918aaf6b166125738b8caea432c021953f42917bf3b"
+          },
+          {
+            "symbol": "XLK",
+            "revision": "7afec36104c23817d1abcbaaacc7c688c3ff845025cbaf2fef806311e1a827dc"
+          },
+          {
+            "symbol": "XLE",
+            "revision": "15e30793052605233004d3e425fd79f0e525b0047455ac508efa00dbc6fdd0f2"
+          },
+          {
+            "symbol": "XLB",
+            "revision": "4c51100a97dc7e53f1a06304138419e73f71dc5d65470d17209b86b4be38449e"
+          },
+          {
+            "symbol": "MSFT",
+            "revision": "7853b30ffa9199bc296fab3e9efbeb5c5715a0cab457662e3b1b7275478009dc"
+          },
+          {
+            "symbol": "AAPL",
+            "revision": "144f12be9d09cb4eaefcba94a94d000d4cca13fc7d1b3f38d7cd903c58fd4346"
+          }
+        ],
+        "horizon": "previous",
+        "selected": "MSFT",
+        "benchmark": "XLK",
+        "datedReturns": 12
+      }
+    ],
+    "delayed": 2,
+    "returnedTo": "MSFT",
+    "destinations": [
+      "Company Research",
+      "Annual Review"
+    ],
+    "extendedCoverage": "open",
+    "syntheticPresentation": [
+      "listing mismatch",
+      "split",
+      "missing session",
+      "tie",
+      "currency mismatch"
+    ]
+  }
+}

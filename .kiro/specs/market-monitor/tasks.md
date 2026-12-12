@@ -393,7 +393,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 2.6, 7.5_
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 6.2, 6.3, 6.9, 8.6, 8.7_
 
-- [ ] 8.4 MM4 Qualify listings and handoffs
+- [x] 8.4 MM4 Qualify listings and handoffs
   - Exercise SPY, XLK, XLE, XLB, MSFT and another selected stock with installed FMP.
   - Change benchmark and symbol during delay and inject a split, missing session, tie and currency mismatch.
   - Check dated returns, ranks, counts, exclusions, both destination guards and return to the exact originating stock.
@@ -466,3 +466,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 8.3 in Workspace revision `f771c27` passed independent review and 85 focused checks. The [MM3 receipt](../../../docs/reference/market-monitor-mm3.json) covers all six series on rebuilt services cf6a52d. All three qualified changes matched exactly and three unreviewed calendars withheld changes. A gap and late revision were exercised separately with a fixture.
 - 8.7 in Workspace revision `14611ce` passed independent review. The [MM7 receipt](../../../docs/reference/market-monitor-mm7.json) records five simulated recoveries, foreign-origin rejection and a revoked session. All three service logs passed credential screening after the Workspace logging repair.
 - 8.5 in Workspace revision `14611ce` passed independent review. The [MM5 receipt](../../../docs/reference/market-monitor-mm5.json) covers four live exposures and the dated fallback. Contract chains remain fixture-only.
+- 8.4 in Workspace revision `14611ce` passed independent review. The [MM4 receipt](../../../docs/reference/market-monitor-mm4.json) records six FMP listings, three comparisons, two delayed responses and return to MSFT from both destinations.
