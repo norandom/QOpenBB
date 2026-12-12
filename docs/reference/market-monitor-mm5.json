@@ -1,0 +1,144 @@
+{
+  "journey": "MM5",
+  "candidate": {
+    "runtime_revision": "db838cb540ef01875053d215c091cca7adac3acd",
+    "workspace": "14611ce1d4020bd41a74b0b32a0f106ae0df9a43",
+    "data_api": "5efa7b6d24aae219a9dd80d4f61e0c6290f3368d",
+    "images": {
+      "workspace": "sha256:aa2ecb2a8de7cbfde50b2c6ffb04820236c2fd9aebef83a667d9be7d611ffd54",
+      "data-api": "sha256:74b9ae14b27b9ce3c93b58123e41606ece73339b84d067534fd7b402c9f88dd8",
+      "modeling": "sha256:718caa81bbc407722fb0d51ae1bec2b3f032459033c4360e524473c551e906cb"
+    },
+    "guide_sha256": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
+    "annual_overlay": true
+  },
+  "request": {
+    "method": "POST",
+    "endpoint": "/modeling/v1/monitor/v1/evaluate",
+    "role": "commodities",
+    "scope": "monitor",
+    "selection": "DCOILWTICO, DHHNGSP, DBC, GLD",
+    "provider": "fred and fmp",
+    "fallback": "Henry Hub history"
+  },
+  "result": {
+    "chromium": "156.0.8078.4",
+    "viewport": {
+      "width": 1440,
+      "height": 784
+    },
+    "period": {
+      "start": "2026-12-01",
+      "end": "2026-12-04",
+      "cutoff": "2026-12-11T00:00:00Z",
+      "zone": "UTC"
+    },
+    "series": [
+      {
+        "symbol": "DCOILWTICO",
+        "sourceHash": "d5a39a1697d0b6bf722ced0dcd38cb27f2d0e44e8bcdf0672b8064fb0a758961",
+        "request": "f085c22d081530bb8434c337c0953462a08fb1a07dbfa2d9737a9a4a6723ce01",
+        "revision": "5aab9b1bcffca991a33db4515a642f8ed16cbc45d946e287b7cd5bac90dca816",
+        "guide": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
+        "institution": "U.S. Energy Information Administration",
+        "unit": "Dollars per Barrel",
+        "currency": "USD",
+        "basis": "native",
+        "dates": [
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04"
+        ],
+        "exposure": "unresolved",
+        "changes": "unknown_schedule"
+      },
+      {
+        "symbol": "DHHNGSP",
+        "sourceHash": "5c3fd735367b59943765a03599fb839a9b55c2fe8187ad0568ff853f9bc65e8c",
+        "request": "b03b20c601d209d6a14b27ade3bac16e0be613d538ad67376551c8a3309332d2",
+        "revision": "7c193175590400c195f4de7dacfb0b8a30846b2d37b95d9e57c6d3eb9dc5b013",
+        "guide": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
+        "institution": "U.S. Energy Information Administration",
+        "unit": "Dollars per Million BTU",
+        "currency": "USD",
+        "basis": "native",
+        "dates": [
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04"
+        ],
+        "exposure": "spot",
+        "changes": "unknown_schedule"
+      },
+      {
+        "symbol": "GLD",
+        "sourceHash": "8004770463d18757c3be64f9e5bbde3b630a938444452d17d2c30bd5d1ec4331",
+        "request": "0dab9b207a8b8ed706add2b816a0865ee8ba6d6c21d7cc48effd72f70190820a",
+        "revision": "49279db0de85aceca49dfd53856064804b4851142e5edb45dd0358d6fc4f14c7",
+        "guide": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
+        "institution": "Financial Modeling Prep",
+        "unit": "currency/share",
+        "currency": "USD",
+        "basis": "splits_only",
+        "dates": [
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04"
+        ],
+        "exposure": "bullion",
+        "changes": {
+          "method": "return_pct",
+          "residual": "0",
+          "tolerance": "0"
+        }
+      },
+      {
+        "symbol": "DBC",
+        "sourceHash": "204760b45cf2808438fe736bfff76ed76ffb51402db79eff47945964d0870cf7",
+        "request": "7d05c3819ab0db44f0d1ad57da63a044130212976aba4372e4b2ae800fc8e086",
+        "revision": "edac02bba391efae9eda06ca6fef2574cc179eb80db612db399018c72415c889",
+        "guide": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
+        "institution": "Financial Modeling Prep",
+        "unit": "currency/share",
+        "currency": "USD",
+        "basis": "splits_only",
+        "dates": [
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04"
+        ],
+        "exposure": "futures",
+        "changes": {
+          "method": "return_pct",
+          "residual": "0",
+          "tolerance": "0"
+        }
+      }
+    ],
+    "fallback": {
+      "symbol": "DHHNGSP",
+      "sourceHash": "dce7407c8a05d2c338f6652a8018b4328a0aba91aaeb60f06269bdf2b53d3ce3",
+      "request": "53b75b6ef1a64320adad5493f6d7dd81a057a48ef5157bd04f7fecc0b94435a1",
+      "revision": "78b5f1a34508b544d58374900bec1a48d8ed5848a773c0d93e67e1a2d724c3c3",
+      "guide": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
+      "institution": "U.S. Energy Information Administration",
+      "unit": "Dollars per Million BTU",
+      "currency": "USD",
+      "basis": "native",
+      "dates": [
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04"
+      ],
+      "exposure": "spot",
+      "changes": "unknown_schedule"
+    },
+    "syntheticSignedAndMissing": true,
+    "liveChain": "open"
+  }
+}

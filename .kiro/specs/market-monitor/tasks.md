@@ -402,7 +402,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 6.4, 7.5_
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 6.4, 7.7, 8.6, 8.7_
 
-- [ ] 8.5 MM5 Qualify commodity exposures
+- [x] 8.5 MM5 Qualify commodity exposures
   - Exercise DCOILWTICO, DHHNGSP, DBC and GLD and check attribution, classification and native units.
   - Contrast negative, zero and missing prices and inspect the fallback without chain access.
   - Test two expiries, mismatched settlement and expiry retention with fixtures and keep live chain approval separate.
@@ -465,3 +465,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 7.5 in Workspace revision `f771c27` passed independent review and 29 focused checks. Dagger 0.21.8 produced the three images in [the installation evidence](../../../docs/market-monitor.md#candidate-installation-check). Chromium verified both ordinary Apps with modeling stopped. Rollback preserved the edited private copy. The combined checker covered 411 files without exceptions.
 - 8.3 in Workspace revision `f771c27` passed independent review and 85 focused checks. The [MM3 receipt](../../../docs/reference/market-monitor-mm3.json) covers all six series on rebuilt services cf6a52d. All three qualified changes matched exactly and three unreviewed calendars withheld changes. A gap and late revision were exercised separately with a fixture.
 - 8.7 in Workspace revision `14611ce` passed independent review. The [MM7 receipt](../../../docs/reference/market-monitor-mm7.json) records five simulated recoveries, foreign-origin rejection and a revoked session. All three service logs passed credential screening after the Workspace logging repair.
+- 8.5 in Workspace revision `14611ce` passed independent review. The [MM5 receipt](../../../docs/reference/market-monitor-mm5.json) covers four live exposures and the dated fallback. Contract chains remain fixture-only.
