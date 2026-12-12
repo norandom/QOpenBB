@@ -81,3 +81,13 @@ def test_calendar_rules_are_maintained_inputs():
     path = "services/data-api/qopenbb_data/modeling/monitor/calendars.json"
     assert not exclusion(repo, path)
     assert owned(repo, path) == "market-monitor"
+
+
+def test_workspace_owns_monitor_state_but_excludes_test_fixtures():
+    from tools.quality.scope import exclusion, owned
+
+    repo = next(r for r in load_inventory(ROOT)["repositories"] if r["id"] == "workspace")
+    path = "terminalpro/src/lib/monitor/state.ts"
+    assert not exclusion(repo, path)
+    assert owned(repo, path) == "market-monitor"
+    assert exclusion(repo, "terminalpro/tests/unit/monitor/state.test.ts")

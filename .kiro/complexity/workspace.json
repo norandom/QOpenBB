@@ -7,6 +7,12 @@
   "mode": "changed",
   "owners": [
     {
+      "spec": "market-monitor",
+      "include": ["terminalpro/src/lib/monitor/**"],
+      "patterns": ["terminalpro/src/lib/monitor/*.ts"],
+      "files": []
+    },
+    {
       "spec": "events-and-documents",
       "include": ["terminalpro/src/**"],
       "patterns": [

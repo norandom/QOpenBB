@@ -61,7 +61,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 1.5_
   - _Requirements: 3.1, 4.1, 6.1, 8.4_
 
-- [ ] 2.2 (P) Restore personal monitor state
+- [x] 2.2 (P) Restore personal monitor state
   - Resolve the active link or last role and find the shared window owner by role within the current copy.
   - Persist local list order, filters, comparisons, currency choice, selection, scale, scroll and desktop preferences through shell updates.
   - Test read-only copies, conflicts, missing currency choice and preservation of unknown versions.
@@ -437,3 +437,8 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Boundary: Quality and evidence_
   - _Depends: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7_
   - _Requirements: 7.6, 8.6, 8.7_
+
+## Implementation Notes
+
+- 2.1 requires fresh server resolution before using a saved identity. The installed FMP search and profile supplied a listing reference and ISIN without a share class for MSFT and AAPL.
+- 2.2 in Workspace revision `fbc878a` expects template `market-monitor`, widget type and ID `qopenbb_market_monitor`, and `storage.monitor`. The shell adapter must supply copy permissions and the actual provisioned instance IDs.
