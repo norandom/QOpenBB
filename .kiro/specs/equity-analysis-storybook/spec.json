@@ -127,6 +127,18 @@
     "gates": "At 49e75f1 (2026-12-12): official modeling impact gate (bash pipeline/ci.sh modeling-impact 50020c7 artifacts/equity-analysis-storybook/run-2026-12/scratch-evidence/impact-50020c7-at-49e75f1.json) passed in the main checkout with empty status before and after (49 changed identities, 56 affected mappings, 31 criteria, 0 gaps, 168/168 selectors passed, 314/314 test nodes passed, consumer compatibility compatible with 0 findings); full portable gate bash pipeline/ci.sh check exit 0 (5246 passed, 13 skipped, 1 deselected in 793.70s / 13m 13s); explicit tests/quality/ 217 passed, 1 skipped; example doctest exit 0; clean-worktree quality gate at 5cd7af2 exit 0 (0 errors, 0 violations).",
     "limits": "Synthetic inputs for the three v2 methods and retained FMP captures for legacy v1 records only. Real placeholder issuer acquisition and house-line mapping adapter, balance-sheet reconciliation (decision 106), forecast drivers (decision 107), peer factors and presentation (equity_revision v2) remain open. Nothing is pushed (origin/main is 50020c7); push is prepared in run_this.sh."
   },
+  "acquisition_mapping_design": {
+    "date": "2026-12-12",
+    "status": "draft; awaiting independent design review and owner approval before task generation",
+    "approved": false,
+    "record": "design-acquisition-mapping.md",
+    "decisions": [
+      "117: Placeholder issuer is SAP SE (SAP.DE), IFRS, EUR million, XETRA, validated against SAP SE's own Integrated Reports while keeping acquisition and mapping code issuer-neutral.",
+      "118: Map only exact 1:1 FMP standardized fields (refusing aggregates per decision 104) and allow explicit plain TOML report-disclosure supplements (statement='note', capture='issuer_report') only for footnote-only/provider-unsplit lines with strict disjointness to prevent circular validation.",
+      "119: Execute provider-to-house-line mapping at slice resolution, keeping raw ProviderFact and parsed IssuerReportFact in equity_evidence@2 with zero frozen contract bumps.",
+      "120: Draft design offline first with zero live FMP requests; require separate approval of the proposed 12-send live FMP allowance before any live capture."
+    ]
+  },
   "acceptance_issuer_superseded": {
     "superseded": "2026-12-06",
     "reason": "Owner: issuers such as SAP and Apple are examples and placeholders, not final results or acceptance anchors. The method must run on supplied inputs for any supported issuer. Test issuers are chosen as placeholders when acquisition is designed.",
