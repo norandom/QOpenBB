@@ -320,7 +320,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 
 
 - [ ] 7. Integrate the candidate in QOpenBB Full
-- [ ] 7.1 Integrate native navigation and shared state
+- [x] 7.1 Integrate native navigation and shared state
   - Route authorized links into the same saved copy and connect each active role to its market view.
   - Persist shared changes through the real Macro owner from every tab and restore each local selection on remount.
   - A navigation loop retains independent filters, layout and focus without leaking stale values.
@@ -459,3 +459,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 6.3 in Workspace revision `4efb472` passed independent re-review after restricting alternatives to eligible fund pairs and requiring checked chain evidence. Seventeen tests passed and the combined checker covered 392 files without exceptions.
 - 6.4 in Workspace revision `2651124` passed independent re-review with 119 monitor and company tests. The combined checker covered 393 files without exceptions. Connect useOpenIssuer inside IssuerBoundary. Recheck the exchange before presenting annual statements.
 - 6.5 in Workspace revision `83720c4` passed independent re-review with 133 monitor tests. The combined checker covered 395 files without exceptions. Verified pair marks use spread.<deferred key> on the near instrument with near-first operands. Contract export remains unavailable.
+- 7.1 in Workspace revision `13f6a16` passed independent review and 24 focused tests. The combined checker covered 401 files without exceptions. The shell adapter saves by outer dashboard ID. Pass evidence through Market inside IssuerBoundary.
