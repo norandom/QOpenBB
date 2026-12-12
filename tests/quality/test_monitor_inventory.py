@@ -117,3 +117,13 @@ def test_monitor_template_generator_is_measured():
     path = "pipeline/qopenbb_ci/catalog_monitor.py"
     assert not exclusion(repo, path)
     assert owned(repo, path) == "market-monitor"
+
+
+def test_workspace_measures_monitor_layout_styles_and_controls():
+    from tools.quality.scope import exclusion, owned
+
+    repo = next(r for r in load_inventory(ROOT)["repositories"] if r["id"] == "workspace")
+    for filename in ("Surface.tsx", "surface.css", "keys.ts"):
+        path = f"terminalpro/src/components/Widgets/Monitor/{filename}"
+        assert not exclusion(repo, path)
+        assert owned(repo, path) == "market-monitor"

@@ -219,7 +219,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 1.3, 2.2, 4.4_
   - _Requirements: 1.4, 6.4, 6.5, 6.6, 6.7, 7.7_
 
-- [ ] 5.3 Mount the measured monitor slot
+- [x] 5.3 Mount the measured monitor slot
   - Extract a small grid delegate and register only the exact seeded monitor mapping under native navigation.
   - Observe positive bounds after remount and dispose listeners without saving compact dimensions.
   - Each active view fills available space, hidden panels leave focus order and an invalid instance shows recovery instead of a tiny cell.
@@ -448,3 +448,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 4.4 in Workspace revision `564062e` requires a current Workspace session. A supplied Origin must match the configured public URL.
 - 5.1 seeds a 90-day inclusive UTC window when creating the copy. A direct Apps import also needs to initialize this window. Tab IDs sort in native order. Setup preserves the source-qualified template ID.
 - 5.2 in Workspace revision `3bc87ff` checks request digests and resets client state when the session changes. Each independently retried group needs its own client. Use a secure browser context for Web Crypto.
+- 5.3 in Workspace revision `17e2230` measures the space below the 36 px native navigation strip. Only marked copies or actual monitor widgets enter validation. Preserve the ordinary grid for similar names.

@@ -8,8 +8,8 @@
   "owners": [
     {
       "spec": "market-monitor",
-      "include": ["terminalpro/src/lib/monitor/**"],
-      "patterns": ["terminalpro/src/lib/monitor/*.ts"],
+      "include": ["terminalpro/src/lib/monitor/**", "terminalpro/src/components/Widgets/Monitor/**"],
+      "patterns": ["terminalpro/src/lib/monitor/*.ts", "terminalpro/src/components/Widgets/Monitor/*.ts", "terminalpro/src/components/Widgets/Monitor/*.tsx", "terminalpro/src/components/Widgets/Monitor/*.css"],
       "files": []
     },
     {
