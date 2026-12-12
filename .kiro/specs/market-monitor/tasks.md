@@ -126,7 +126,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 2.6_
   - _Requirements: 6.1, 6.3, 7.2, 7.5_
 
-- [ ] 3.3 (P) Calculate ranks and breadth
+- [x] 3.3 (P) Calculate ranks and breadth
   - Freeze visible identities and horizon and exclude stale or incompatible rows from current ranks.
   - Sort unrounded values with stable ties and count each eligible identity once.
   - Verify zero denominators, watchlist labeling and conditional sector weights including omitted weight.
