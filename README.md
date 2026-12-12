@@ -30,7 +30,7 @@ Sign in, complete the profile prompt if shown, and open **My Dashboards**. Open 
 
 Run setup again from the same directory to pull updates. Workspace and the data API default to `latest`. You can set `WORKSPACE_IMAGE`, `DATA_API_IMAGE`, and `MODELING_IMAGE` to select specific images. [Installation, storage and troubleshooting](docs/install.md)
 
-The [Market Monitor candidate](docs/market-monitor.md) combines Macro, Equities and Commodities in one dashboard. See the [calculation guide](docs/market-monitor-methods.md) and [verified Macro coverage](docs/market-monitor.md#macro-verification) before using its results.
+The [Market Monitor candidate](docs/market-monitor.md) combines Macro, Equities and Commodities in one dashboard. See the [calculation guide](docs/market-monitor-methods.md) and [packaged verification](docs/market-monitor.md#packaged-verification) before using its results.
 
 ## Build your own dashboard
 

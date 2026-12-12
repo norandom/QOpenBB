@@ -1,6 +1,6 @@
-# Market Monitor screen references
+# Market Monitor
 
-**Approved design for a follow-up to QOpenBB 1.0.0.** Open one dashboard and switch among **Macro**, **Equities** and **Commodities**. Each tab occupies the whole Workspace content area. A shared date window follows the analyst. Selections, benchmarks and list positions stay local to each tab.
+**Full Workspace candidate.** Open one dashboard and switch among **Macro**, **Equities** and **Commodities**. Each tab occupies the whole Workspace content area. A shared date window follows the analyst. Selections, benchmarks and list positions stay local to each tab.
 
 [Acceptance requirements](../.kiro/specs/market-monitor/requirements.md) · [Technical design](../.kiro/specs/market-monitor/design.md) · [Implementation progress](../.kiro/specs/market-monitor/tasks.md) · [Calculations and evidence](market-monitor-methods.md) · [Chart selection](dashboard-design.md#choose-a-visualization-by-question)
 
@@ -99,9 +99,24 @@ On 12 December 2026 the local Full candidate used QOpenBB runtime sources from `
 
 ## Macro verification
 
-The [MM3 receipt](reference/market-monitor-mm3.json) identifies the rebuilt services at `cf6a52d` and the installed Workspace. With the earlier listener, five of the six Macro groups received capacity refusals. The revised listener admitted all six concurrently. Provider reads remain serialized per source.
+The [MM3 receipt](reference/market-monitor-mm3.json) identifies the three installed images and the two date windows. With the earlier listener, five of the six Macro groups received capacity refusals. The revised listener admitted all six concurrently. Provider reads remain serialized per source.
 
 [Independent recalculation](../verification/market-monitor/macro-check.mjs) matched DFII10 changes in basis points for 4–10 December 2026 and STLFSI4 and NFCI changes in points for 20 November–4 December. The comparison used the 11 December 00:00 UTC cutoff. The series are retrospective and freshness is unknown. T10Y2Y, T10YIE and DTWEXBGS displayed levels only because their calendars lack review. A synthetic missing session split the chart and exposed the exclusion reason. Release consensus and a verified nominal curve remain open.
+
+## Packaged verification
+
+The following checks used the isolated Full installation with Workspace `14611ce`, data API fork `5efa7b6` and runtime sources from `db838cb`. Each receipt identifies the local images. The Annual Review overlay enabled the cross-dashboard checks. The earlier rollback exercise above used a separate set of images.
+
+| Evidence | What the analyst can verify |
+| --- | --- |
+| [MM1 · Layout](reference/market-monitor-mm1.json) | Each reference content area used a 62 percent watchlist and a 31 pixel row pitch. With the sidebar inside a 1440 pixel browser, the narrower content area used 66.8 percent. Across ten sidebar cycles Market Monitor retained full width and Annual Review retained at least 97 percent. The first keyboard pass used live reads. Repeated layout measurements reused 144 identical responses in memory within the same login. |
+| [MM3 · Macro](reference/market-monitor-mm3.json) | Compare the six series with the calendar restrictions above. The receipt separates observed levels from eligible moves. |
+| [MM4 · Equities](reference/market-monitor-mm4.json) | The signed FMP check compared AAPL with SPY and XLK, then MSFT with XLK. Each comparison checked previous-session and window returns for four funds and two stocks. Both issuer destinations returned to MSFT. Splits, ties, missing sessions and mixed currencies used fixtures. |
+| [MM5 · Commodities](reference/market-monitor-mm5.json) | Inspect source dates and units for WTI and Henry Hub via FRED and for GLD and DBC via FMP. The dated history fallback used Henry Hub. Negative and missing prices and paired futures settlements used fixtures. |
+| [MM6 · Recalculation](reference/market-monitor-mm6.json) | Compare five DFII10 observations with the chart, table and tooltip. The account lacked redistribution rights. Only synthetic records were downloaded at native, million and billion scales. Five corruptions were introduced and reversed. |
+| [MM7 · Access](reference/market-monitor-mm7.json) | Anonymous and signed-out discovery returned 401. The signed gateway rejected foreign origins on discovery and every operation. Missing credentials, throttling, provider failure, overlapping requests and revocation during display were simulated. |
+
+Use the [calculation guide](market-monitor-methods.md) to trace an instrument from its observation to the comparison. A successful historical comparison does not establish a current quote, an observation available at the time or a right to redistribute data.
 
 ## Acceptance journeys
 

@@ -126,6 +126,7 @@ export function reconstruct(symbol, data) {
   const { level, moves } = calculate(rows.map(o => o.amount), fund);
   const changes = movements(data, info, moves);
   const receipt = { symbol, sourceHash, request: digest(data.request_digest), revision: digest(data.revision), guide: digest(data.guide_sha256),
+    acquired: rows[0].acquired, operation: rows[0].operation,
     institution, unit, currency: "USD", basis: info.basis, dates: rows.map(o => o.observed),
     exposure: fund ? candidate.exposure : candidate.convention === "spot" ? "spot" : "unresolved",
     changes: fund ? { method: "return_pct", residual: "0", tolerance: "0" } : "unknown_schedule" };
