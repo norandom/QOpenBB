@@ -139,6 +139,7 @@
       "120: Offline draft completed first. The owner subsequently authorized FMP use as needed during implementation and verification."
     ],
     "verification": "slice-5-acquisition-report.md",
+    "sap_evidence_review": "sap-review.md",
     "producer_revision": "adf037ff10d57cb27e4a9741c59c871a0c66154b",
     "gate_revision": "023cf1e",
     "positive_financial_acceptance": false

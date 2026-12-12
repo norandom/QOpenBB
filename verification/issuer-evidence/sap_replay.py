@@ -28,11 +28,15 @@ SAP = ListingSpec(listing_id="listing:sap-de", entity_id="issuer:sap-se", symbol
                   reporting_currency="EUR")
 
 
-def capture(origin, retrospective):
-    facts = tuple(fact for year in YEARS for fact in load_annual_report(
+def report_facts():
+    return tuple(fact for year in YEARS for fact in load_annual_report(
         REPORTS, entity_id=SAP.entity_id, fiscal_period=f"FY{year}",
         period_start=date(year, 1, 1), period_end=date(year, 12, 31),
     ))
+
+
+def capture(origin, retrospective):
+    facts = report_facts()
     now = datetime.now(UTC)
     zone = ZoneInfo(SAP.session_timezone)
     decision = now if retrospective is None else datetime.combine(retrospective, time(23, 59), zone).astimezone(UTC)

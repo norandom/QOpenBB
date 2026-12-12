@@ -414,3 +414,14 @@ Owner direction on 2026-12-12 authorizes implementation, verification and live F
   - Join after 13.3. Record available issuer evidence and discrepancies. Withhold unsupported results. Run affected gates and check frozen versions.
 
 [Implementation and verification record](slice-5-acquisition-report.md). Task 13.4 establishes reproducible withholding. Positive SAP financial acceptance remains open pending evidence for the missing splits, resolution of provider differences and review of the interest classification.
+
+## 14. Explain the SAP differences in a compact evidence review
+
+The owner requested continued investigation and a Bloomberg-style layout. Keep the existing method and its acceptance gates. Compare actual provider and report rows from a new frozen capture. Preserve earlier captures unchanged. This verification view makes no valuation claim. The combined checker covers maintained code at 400 physical lines and 300 logical units per file and 50 per function.
+
+- [x] 14.1 Resolve the award comparison and reconcile the change in interest classification (4.1, 4.4, 6.4).
+  - Financial lane owns the SAP anchor corrections, verification/issuer-evidence/sap_checks.py and tests/factors/test_sap_report_checks.py. Verify expense classes against reported total and operating cash flow against the restated comparative. Preserve signed printed figures and source pages. Keep the method withheld.
+- [x] 14.2 Show the comparison in an issuer review App (6.1, 6.2, 6.4, 6.5).
+  - Controller owns the frozen run adapter, presentation, connector template, browser checks and shared inventory. Join 14.1 by fiscal year and exact report observations. Compare chart and table, test keyboard access and small windows and keep withheld amounts visible. Require independent review.
+
+[Dashboard and verification record](sap-review.md). Positive SAP financial acceptance remains open.

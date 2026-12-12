@@ -1,3 +1,11 @@
+# Handover for SAP annual evidence, 2026-12-12
+
+Start with the [SAP dashboard and source review](specs/equity-analysis-storybook/sap-review.md). Tasks 14.1 and 14.2 correct the equity-settled comparison and reconcile the change in interest presentation. Open `artifacts/sap-layout/app/review.html` in the local checkout. The private App uses a separate connector. The owner installation remains unchanged.
+
+Eight of 27 comparisons differ in this new capture. Positive financial acceptance still requires evidence for spending, owned-asset depreciation and award cash flows, plus resolution of the provider differences. Preserve the earlier bundles and keep all licensed files private.
+
+---
+
 # Handover: Annual FMP acquisition and mapping verified, 2026-12-12
 
 **Start with the [SAP replay report](specs/equity-analysis-storybook/slice-5-acquisition-report.md).** Tasks 13.1 to 13.4 implemented and tested the installed annual acquisition, report loading, slice mapping, child execution and reproducible withholding. The owner authorized FMP use as needed. Keep CI offline and licensed bundles local. The producer revision is `adf037f`. Impact and portable gates passed at `023cf1e`. No push was made.

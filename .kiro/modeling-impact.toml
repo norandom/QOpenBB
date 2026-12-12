@@ -474,7 +474,9 @@ paths = [
   "tests/factors/test_issuer_anchors.py",
   "tests/factors/test_issuer_annual_slice.py",
   "verification/issuer-anchors/*/*.toml",
-  "verification/issuer-evidence/sap_replay.py",
+  "verification/issuer-evidence/*",
+  "tests/factors/test_sap_report_checks.py",
+  "tests/factors/test_sap_layout.py",
   "services/data-api/qopenbb_data/modeling/service/issuer_bootstrap.py",
   "services/data-api/qopenbb_data/modeling/service/issuer_evaluation.py",
   "services/data-api/qopenbb_data/modeling/service/execution*.py",
@@ -518,6 +520,11 @@ paths = [
 ]
 selectors = [
   "tests/factors/test_issuer_acquisition.py::test_freezes_exact_provider_facts_with_installed_names_and_wire_labels",
+  "tests/factors/test_sap_report_checks.py::test_award_classes_tie_to_expense_and_anchor_the_equity_class",
+  "tests/factors/test_sap_report_checks.py::test_operating_interest_reconciles_to_2025_presentation",
+  "tests/factors/test_sap_layout.py::test_frozen_ledger_requires_the_reviewed_observations",
+  "tests/factors/test_sap_layout.py::test_chart_and_table_preserve_opposite_signs_and_zero",
+  "tests/factors/test_sap_layout.py::test_app_binds_the_generated_document_only",
   "tests/factors/test_issuer_mapping.py::test_fmp_direct_lines_preserve_capture_sign_and_field_provenance",
   "tests/factors/test_issuer_anchors.py::test_sap_reports_distinguish_deferred_from_total_tax_and_keep_cash_spending_unsplit",
   "tests/factors/test_issuer_annual_slice.py::test_replay_and_identifier_swap_keep_the_signed_values",
