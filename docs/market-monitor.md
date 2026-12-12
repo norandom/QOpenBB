@@ -4,6 +4,22 @@
 
 [Acceptance requirements](../.kiro/specs/market-monitor/requirements.md) · [Technical design](../.kiro/specs/market-monitor/design.md) · [Implementation progress](../.kiro/specs/market-monitor/tasks.md) · [Calculations and evidence](market-monitor-methods.md) · [Chart selection](dashboard-design.md#choose-a-visualization-by-question)
 
+## Configure an isolated Full installation
+
+Use matching Workspace, data API and modeling images. Full setup checks discovery and the calculation guide before adding Market Monitor. If the check fails, correct the image versions and run setup again. Setup preserves personal edits and respects a deleted copy. The base pair can serve ordinary Apps without the private modeling listener.
+
+Keep FMP_API_KEY and FRED_API_KEY on the data API. For a licensed analyst, replace the example UUID below with the Workspace account UUID (the `uuid` field returned at login). Keep session tokens private. Set the following values in the installation’s private `.env` and recreate the affected services.
+
+```dotenv
+QOPENBB_MONITOR_PROVIDERS=fred,fmp
+QOPENBB_MONITOR_ENTITLEMENTS='{"00000000-0000-4000-8000-000000000001":["fred","fmp"]}'
+QOPENBB_MONITOR_REDISTRIBUTION='{}'
+```
+
+The modeling service intersects the deployment list with the signed-in user’s grants. An absent grant denies access. Export also requires explicit redistribution rights for each source in the separate UUID map. The example grants no export rights.
+
+Refresh is manual by default. Set `QOPENBB_MONITOR_REFRESH_FLOOR_MS` on Workspace only when the feed budget permits scheduled updates. The value is a minimum interval in milliseconds. Review observation dates and source timestamps in Verify before treating a refreshed series as current.
+
 ## Visual target
 
 Use the dense watchlist, row-level trends, signed performance columns and stacked detail views in [Bloomberg's workstation illustration, page 19](https://lei.bloomberg.com/assets/resources/Bloomberg_LEI_Webportal_UserGuide.pdf#page=19) as the visual reference. The [Launchpad account](https://bloomberg.com/company/stories/innovating-a-modern-icon-how-bloomberg-keeps-the-terminal-cutting-edge) informs linked selections and page switching. These are QOpenBB proposals. Exact pixel parity with an individual terminal configuration remains unmeasured.

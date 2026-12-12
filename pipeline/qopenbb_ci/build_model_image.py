@@ -14,16 +14,23 @@ from .images import inspect_archive, load
 from .runtime_inputs import RUNTIME_FILES, copy_inputs
 
 ROOT = Path(__file__).resolve().parents[2]
-
-
+_MONITOR = "contracts/consumers/monitor-v1.json"
+_MONITOR_SHA256 = "7b72d0b60f08fc6a255e499763cf5813a2d1b693426b48f75361146dfbc7361d"
 MODELING_FILES = frozenset(name for name in RUNTIME_FILES
                           if name.startswith("services/data-api/qopenbb_data/modeling/")) | {
+    _MONITOR,
     "services/data-api/qopenbb_data/__init__.py", "services/modeling/pyproject.toml", "services/modeling/uv.lock",
 }
 
 
 def stage_modeling(root, stage):
-    return copy_inputs(root, stage, MODELING_FILES)
+    inputs = copy_inputs(root, stage, MODELING_FILES)
+    if inputs[_MONITOR] != _MONITOR_SHA256:
+        raise ValueError("monitor bundle differs from reviewed bytes")
+    guide = (root / "docs/market-monitor-methods.md").read_bytes()
+    if guide != json.loads((stage / _MONITOR).read_bytes())["guide"].encode():
+        raise ValueError("monitor guide differs from staged bundle")
+    return inputs
 
 
 def build(output, cli, sdk_python, engine_container=None):

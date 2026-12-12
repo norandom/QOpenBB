@@ -19,7 +19,7 @@ The [Annual cash flow review](issuer-review.md) searches FMP listings and reconc
 
 | Analyst question | Guide |
 | --- | --- |
-| What is proposed for Macro, Equities and Commodities? | [Market Monitor screen references](market-monitor.md) · [Calculation proposal](market-monitor-methods.md) |
+| How do I configure and inspect Macro, Equities and Commodities? | [Market Monitor screen references](market-monitor.md) · [Calculations and evidence](market-monitor-methods.md) |
 | How do I select the same listing across widgets and inspect its financial statements? | [Company selection](company-selection.md) · [Company Research](company-research.md) · [Starter statement charts checked against FMP](../verification/starter-layout.md) |
 | Where did reported earnings differ from FMP estimates, and which documents explain the release? | [Earnings Review](dashboard-design.md#earnings-review) · [Earnings input evidence](../verification/earnings-calendar/README.md) · [Provider coverage](provider-coverage.md) |
 | How are annual FCF, equity yield and equity valuation calculated and checked? | [Annual cash-flow method](annual-cash-flow.md) · [SAP evidence and withholding](annual-cash-flow.md#sap-evidence-and-withholding) |

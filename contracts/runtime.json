@@ -15,6 +15,9 @@
       ],
       "depends_on": [
         "data-api"
+      ],
+      "optional_environment": [
+        "QOPENBB_MONITOR_REFRESH_FLOOR_MS"
       ]
     },
     "data-api": {
@@ -48,7 +51,10 @@
       "compose_override": "deploy/compose.modeling.yaml",
       "optional_environment": [
         "QFM_IDENTITY_PREVIOUS_KID",
-        "QFM_IDENTITY_PREVIOUS_SECRET"
+        "QFM_IDENTITY_PREVIOUS_SECRET",
+        "QOPENBB_MONITOR_PROVIDERS",
+        "QOPENBB_MONITOR_ENTITLEMENTS",
+        "QOPENBB_MONITOR_REDISTRIBUTION"
       ]
     },
     "agent": {

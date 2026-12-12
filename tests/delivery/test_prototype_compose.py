@@ -27,7 +27,7 @@ def parse(tmp_path):
 
     def config(overrides=None, *, modeling=False):
         env = {key: value for key, value in os.environ.items()
-               if key not in {*INPUTS, "PUBLIC_URL", "OPENBB_ADMIN_EMAIL",
+               if not key.startswith("QOPENBB_MONITOR_") and key not in {*INPUTS, "PUBLIC_URL", "OPENBB_ADMIN_EMAIL",
                               "OPENBB_ADMIN_PASSWORD", "QFM_IDENTITY_CURRENT_KID",
                               "QFM_IDENTITY_CURRENT_SECRET", "QFM_IDENTITY_PREVIOUS_KID",
                               "QFM_IDENTITY_PREVIOUS_SECRET", "MODELING_IMAGE",
@@ -81,6 +81,7 @@ def test_credentials_stay_with_service_and_bootstrap_remains_optional(parse):
     selected = services(parse)
     assert selected["workspace"]["environment"] == {
         "PUBLIC_URL": "http://127.0.0.1:23003", "EXCEL_ENABLED": "false",
+        "QOPENBB_MONITOR_REFRESH_FLOOR_MS": None,
         "OPENBB_ADMIN_EMAIL": "", "OPENBB_ADMIN_PASSWORD": "",
         "QFM_IDENTITY_CURRENT_KID": "", "QFM_IDENTITY_CURRENT_SECRET": ""}
     assert selected["data-api"]["environment"] == {
@@ -171,3 +172,19 @@ def test_opt_in_requires_modeling_image_and_current_key_pair(parse, missing):
     result = parse(MODELING_INPUTS | {missing: None}, modeling=True)
     assert result.returncode != 0
     assert missing in result.stderr
+
+
+def test_monitor_grants_stay_private_and_refresh_budget_reaches_workspace(parse):
+    access = {
+        "QOPENBB_MONITOR_PROVIDERS": "fred,fmp",
+        "QOPENBB_MONITOR_ENTITLEMENTS": '{"test":["fred","fmp"]}',
+        "QOPENBB_MONITOR_REDISTRIBUTION": '{"test":["fred"]}',
+    }
+    floor = "QOPENBB_MONITOR_REFRESH_FLOOR_MS"
+    result = parse(MODELING_INPUTS | access | {floor: "900000"}, modeling=True)
+    assert result.returncode == 0, result.stderr
+    for name, service in json.loads(result.stdout)["services"].items():
+        environment = service["environment"]
+        assert {k: v for k, v in environment.items() if k.startswith("QOPENBB_MONITOR_")} == (
+            access if name == "modeling" else {floor: "900000"} if name == "workspace" else {}
+        )

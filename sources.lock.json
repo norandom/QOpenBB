@@ -4,11 +4,11 @@
   "workspace": {
     "repository": "https://github.com/norandom/openbb-workspace.git",
     "upstream": "https://github.com/OpenBB-finance/workspace.git",
-    "revision": "baa86b6c553685b0143fe82425d8405a8e66acd7",
+    "revision": "f771c272c4435f79a4664629026dd50db4a40e53",
     "branch_at_acquisition": "main",
     "build_variant": "full",
     "local_checkout": "vendor/workspace",
-    "adaptations": "Tasks 2.1-2.8 and 2.13-2.18: historical Full packaging, Community/Perspective checkpoints and isolated ECharts state/lifecycle foundation accepted; original renderer parity, financial widget integration and renderer-complete image pending. Financial modeling task 10 adds the authenticated Workspace bridge. Task 11 binds issuer FCF evaluations and read-only saved results to native widgets. The commodities versus technology demo is retired. Earnings Review connects FMP observations and supporting documents to the signed earnings variance model. The Full shell uses QOpenBB branding and renders the private SAP, Meta and Microsoft annual review with a shared financial dashboard style and a release-bound method guide. The same component supports live FMP listing search, statement inspection and independent provider cash flow checks."
+    "adaptations": "Tasks 2.1-2.8 and 2.13-2.18: historical Full packaging, Community/Perspective checkpoints and isolated ECharts state/lifecycle foundation accepted; original renderer parity, financial widget integration and renderer-complete image pending. Financial modeling task 10 adds the authenticated Workspace bridge. Task 11 binds issuer FCF evaluations and read-only saved results to native widgets. The commodities versus technology demo is retired. Earnings Review connects FMP observations and supporting documents to the signed earnings variance model. The Full shell uses QOpenBB branding and renders the private SAP, Meta and Microsoft annual review with a shared financial dashboard style and a release-bound method guide. The same component supports live FMP listing search, statement inspection and independent provider cash flow checks. Market Monitor adds three native views with signed evidence and permission-aware issuer navigation."
   },
   "data_api": {
     "repository": "https://github.com/norandom/openbb-data-api.git",

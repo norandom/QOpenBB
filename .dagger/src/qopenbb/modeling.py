@@ -37,6 +37,8 @@ def modeling_image(context: dagger.Directory, base: str, inputs: dict[str, str])
     return (python
             .with_directory('/opt/venv', builder.directory('/opt/venv'))
             .with_directory('/app/qopenbb_data', context.directory('services/data-api/qopenbb_data'))
+            .with_file('/app/contracts/consumers/monitor-v1.json',
+                       context.file('contracts/consumers/monitor-v1.json'))
             .with_exec(['install', '-d', '-m', '0700', '-o', '10001', '-g', '10001', RUN_DIR])
             .with_env_variable('PATH', '/opt/venv/bin:/usr/local/bin:/usr/bin:/bin')
             .with_env_variable('HOME', '/tmp')

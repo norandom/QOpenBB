@@ -347,7 +347,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 4.4, 5.1_
   - _Requirements: 1.1, 8.4, 8.5, 8.7_
 
-- [ ] 7.4 Integrate reviewed source revisions and runtime inputs
+- [x] 7.4 Integrate reviewed source revisions and runtime inputs
   - Verify the accepted fork revision is available upstream before updating the parent pin.
   - Include the method bundle, schedules, monitor discovery and schemas in the correct build inputs.
   - Portable checks reject a stale pin, changed method bytes or missing runtime input.
@@ -461,3 +461,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 6.5 in Workspace revision `83720c4` passed independent re-review with 133 monitor tests. The combined checker covered 395 files without exceptions. Verified pair marks use spread.<deferred key> on the near instrument with near-first operands. Contract export remains unavailable.
 - 7.1 in Workspace revision `13f6a16` passed independent review and 24 focused tests. The combined checker covered 401 files without exceptions. The shell adapter saves by outer dashboard ID. Pass evidence through Market inside IssuerBoundary.
 - 7.2 in Workspace revision `f771c27` passed independent review and the combined checker across 404 files. The 90-day live browser probe measured 31 px rows and no clipped watchlist columns. Forward optional QOPENBB_MONITOR_REFRESH_FLOOR_MS to Workspace for scheduled refresh. Unknown budgets keep refresh manual.
+- 7.4 in Workspace revision `f771c27` passed independent review and 34 focused checks. The maintained inventory covered 1,140 files in an isolated snapshot. The stricter audit covered 405 files without exceptions. The staged listener rejected altered guide bytes.

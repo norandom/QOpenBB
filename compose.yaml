@@ -13,6 +13,7 @@ services:
       # Dedicated Workspace-to-modeling signing key, provisioned only for modeling.
       QFM_IDENTITY_CURRENT_KID: ${QFM_IDENTITY_CURRENT_KID:-}
       QFM_IDENTITY_CURRENT_SECRET: ${QFM_IDENTITY_CURRENT_SECRET:-}
+      QOPENBB_MONITOR_REFRESH_FLOOR_MS:
       EXCEL_ENABLED: "false"
     volumes:
       - type: bind

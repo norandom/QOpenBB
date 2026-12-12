@@ -22,6 +22,7 @@ def test_modeling_stage_copies_exact_source_and_lock(tmp_path):
     sources = (ROOT / PACKAGE / 'modeling').rglob('*.py')
     expected = {path.relative_to(ROOT).as_posix() for path in sources}
     expected.add(str(PACKAGE / 'modeling/service/calendars/nyse_arca.json'))
+    expected.update({"contracts/consumers/monitor-v1.json", (PACKAGE / "modeling/monitor/calendars.json").as_posix()})
     expected.update((str(PACKAGE / '__init__.py'), str(PACKAGING / 'pyproject.toml'),
                      str(PACKAGING / 'uv.lock')))
     assert set(inputs) == expected
@@ -34,10 +35,10 @@ def test_modeling_stage_copies_exact_source_and_lock(tmp_path):
 def test_modeling_stage_excludes_private_inputs_and_rejects_linked_source(tmp_path):
     root = tmp_path / 'root'
     bootstrap = PACKAGE / 'modeling/service/bootstrap.py'
-    for relative in MODELING_FILES:
+    for relative in MODELING_FILES | {'docs/market-monitor-methods.md'}:
         target = root / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text('test source')
+        target.write_bytes((ROOT / relative).read_bytes())
     secret = root / PACKAGE / 'modeling/.env'
     secret.write_text('unrelated private input')
     (secret.parent / 'local_credentials.py').write_text('not in the runtime inventory')

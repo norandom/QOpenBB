@@ -12,6 +12,10 @@ from .catalog import digest, freeze_routes
 
 MODELING_CURRENT_KEYS = ('QFM_IDENTITY_CURRENT_KID', 'QFM_IDENTITY_CURRENT_SECRET')
 MODELING_PREVIOUS_KEYS = ('QFM_IDENTITY_PREVIOUS_KID', 'QFM_IDENTITY_PREVIOUS_SECRET')
+MONITOR_INPUTS = {
+    "workspace": ("QOPENBB_MONITOR_REFRESH_FLOOR_MS",),
+    "modeling": ("QOPENBB_MONITOR_PROVIDERS", "QOPENBB_MONITOR_ENTITLEMENTS", "QOPENBB_MONITOR_REDISTRIBUTION"),
+}
 MODELING_DEFAULTS = {
     'QOPENBB_MODEL_RUN_DIR': '/data/modeling',
     'QOPENBB_MODEL_DATA_ORIGIN': 'http://data-api:6900',
@@ -44,6 +48,8 @@ def service_contract(name: str) -> dict:
         result.update(binds=['./data/modeling:/data/modeling'], user='10001:10001',
                       state_mode='0700', compose_override='deploy/compose.modeling.yaml',
                       optional_environment=list(MODELING_PREVIOUS_KEYS))
+    if name in MONITOR_INPUTS:
+        result.setdefault("optional_environment", []).extend(MONITOR_INPUTS[name])
     if name == 'excel':
         result['profile'] = 'excel'
     return result
@@ -180,6 +186,7 @@ def configured_service(name: str, values: dict[str, str], origin: str, productio
             environment[key] = required(values, key)
     if name == 'modeling' and any(key in values for key in MODELING_PREVIOUS_KEYS):
         environment.update({key: required(values, key) for key in MODELING_PREVIOUS_KEYS})
+    environment.update({key: values[key] for key in MONITOR_INPUTS.get(name, ()) if values.get(key)})
     spec['environment'] = environment
     return spec
 

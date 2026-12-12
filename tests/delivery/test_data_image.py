@@ -23,6 +23,7 @@ MODELING_ROOT = ROOT / 'services/data-api/qopenbb_data/modeling'
 # Discover expectations from source so a new module missing from the allowlist fails staging.
 MODELING_FILES = tuple(path.relative_to(ROOT).as_posix() for path in sorted(MODELING_ROOT.rglob('*.py'))) + (
     'services/data-api/qopenbb_data/modeling/service/calendars/nyse_arca.json',
+    "services/data-api/qopenbb_data/modeling/monitor/calendars.json",
 )
 
 FILES = tuple('services/data-api/' + name for name in (
