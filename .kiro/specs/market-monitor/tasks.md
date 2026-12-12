@@ -51,7 +51,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Requirements: 5.1, 6.1, 7.1, 7.6, 8.7_
 
 
-- [ ] 2. Build acquisition and saved context independently
+- [x] 2. Build acquisition and saved context independently
 - [x] 2.1 (P) Resolve candidate identities
   - Constrain queries to approved providers and limits and reject browser-supplied values or destinations.
   - Match listing profile, class, exchange, type and currency with explicit aliases and support registered series selection.
@@ -97,7 +97,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 2.3, 2.4_
   - _Requirements: 6.1, 6.2, 6.3, 6.8_
 
-- [ ] 2.6 Resolve effective dates before selecting prices
+- [x] 2.6 Resolve effective dates before selecting prices
   - Compute expected previous, inclusive window and intersected comparison dates from qualified schedules.
   - Distinguish unknown timing from stale after a documented deadline and retain interior gaps.
   - A holiday resolves to the scheduled endpoint while a missing expected session never advances to another price.
