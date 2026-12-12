@@ -282,7 +282,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 5.8_
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 6.9_
 
-- [ ] 6.2 (P) Present listing comparisons and breadth
+- [x] 6.2 (P) Present listing comparisons and breadth
   - Keep stocks, funds and qualified indices distinct with identity, basis, currency, dates, returns and trend.
   - Switch from a single price to matched indexed paths and show original closes, dates and relative return.
   - Ranking has a signed zero center, breadth names its universe and exclusions and qualified sectors label area, horizon and classification date.
@@ -455,3 +455,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 5.7 in Workspace revision `e741e4b` links inspected marks to the source table. Supply snapshot.calendars to useHistory to preserve gaps.
 - 5.8 in Workspace revision `4e1835f` exposes verifiedGuide for the publication gate. Supply the active checked Display to useInspector. The Workspace guide copy must match the source and bundle byte for byte.
 - 6.1 in Workspace revision `0594305` passed independent review and 11 targeted tests. The combined checker covered 387 files without exceptions. Isolated browser checks found no clipped watchlist columns at 1440 or 1920 pixels. Verified releases and curves remain fixture-only.
+- 6.2 in Workspace revision `ba180c4` passed independent review and seven targeted tests. The combined checker covered 387 files without exceptions. The role harness showed five live source rows at 1440 × 784. Sector coverage remains fixture-only.
