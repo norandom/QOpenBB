@@ -254,7 +254,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 1.3, 4.2_
   - _Requirements: 5.2, 5.8, 7.2, 7.4, 7.5_
 
-- [ ] 5.7 Link marks and dated observations
+- [x] 5.7 Link marks and dated observations
   - Extend the existing chart host with optional keyed selection and dispose callbacks on remount.
   - Synchronize history, row and accessible fallback table while keeping the main cutoff intact.
   - A stale mark is ignored and chart failure leaves a readable, selectable dated table.
@@ -452,3 +452,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 5.4 in Workspace revision `8f8213b` passed isolated React geometry checks with synthetic rows and a simulated shell. The packaged sidebar and live evidence checks remain open.
 - 5.5 in Workspace revision `575f697` uses callback props for search, add, compare, refresh, dates and inspection. The integration must supply them and save last_focus for restoration.
 - 5.6 in Workspace revision `9b3a561` projects a client-validated snapshot. Check rendered equivalents with matchesDisplay before reveal. Prior sessions may precede the requested window.
+- 5.7 in Workspace revision `e741e4b` links inspected marks to the source table. Supply snapshot.calendars to useHistory to preserve gaps.
