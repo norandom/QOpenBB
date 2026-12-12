@@ -8,7 +8,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - Each worker owns only the [planned modules](design.md#file-structure-plan) in its boundary and separate focused tests. Shared fixtures are read-only after group 1. The controller serializes shared contract, host, inventory, fork pin and catalog edits, evidence collection and commits. Stop concurrent work on any contract change. Recheck affected consumers before resuming.
 - For every production task enforce 400 physical lines per file, 300 logical units per applicable file and 50 per function. Use the [combined checker](../../../docs/complexity.md#run-the-portable-gate) with current fork changes. Include new paths and record exclusions. Each task needs independent review and fresh task-specific results before checkoff. Keep the [breadth inventory](../../breadth.toml) aligned with actual tests and reviewed evidence.
 
-- [ ] 1. Establish the shared prerequisites
+- [x] 1. Establish the shared prerequisites
 - [x] 1.1 Verify the locked toolchain and size inventories
   - Restore the pinned Python and Node environments for the controller, data service and fork.
   - Run the combined checker with current fork manifests and verify all three inventories detect a deliberately unlisted maintained change.
@@ -41,7 +41,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Boundary: Acquisition_
   - _Requirements: 2.3, 3.2, 4.1, 6.1, 6.3, 6.7, 6.9_
 
-- [ ] 1.5 Freeze replayable test inputs
+- [x] 1.5 Freeze replayable test inputs
   - Create synthetic receipts for the three references and all worked examples including duplicates, conflicts, gaps and revisions.
   - Include distinct permissions, rewritten identifiers, clocks and optional feed cases.
   - Validate fixtures against the frozen contract and keep them out of production defaults.
