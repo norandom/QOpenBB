@@ -1,0 +1,79 @@
+{
+  "journey": "MM2",
+  "candidate": {
+    "runtime_revision": "db838cb540ef01875053d215c091cca7adac3acd",
+    "workspace": "14611ce1d4020bd41a74b0b32a0f106ae0df9a43",
+    "data_api": "5efa7b6d24aae219a9dd80d4f61e0c6290f3368d",
+    "images": {
+      "workspace": "sha256:aa2ecb2a8de7cbfde50b2c6ffb04820236c2fd9aebef83a667d9be7d611ffd54",
+      "data-api": "sha256:74b9ae14b27b9ce3c93b58123e41606ece73339b84d067534fd7b402c9f88dd8",
+      "modeling": "sha256:718caa81bbc407722fb0d51ae1bec2b3f032459033c4360e524473c551e906cb"
+    },
+    "guide_sha256": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
+    "annual_overlay": true
+  },
+  "request": {
+    "method": "POST",
+    "endpoint": "/modeling/v1/monitor/v1/evaluate",
+    "role": "all",
+    "scope": "monitor",
+    "selection": "DFII10, XLK, DHHNGSP",
+    "horizon": "window",
+    "benchmark": "SPY",
+    "currency_mode": "local_returns on Equities"
+  },
+  "result": {
+    "journey": "MM2",
+    "compact": {
+      "width": 480,
+      "height": 840
+    },
+    "desktop": {
+      "width": 1920,
+      "height": 920
+    },
+    "readOnly": {
+      "membership": "browser fixture",
+      "loads": 2,
+      "dashboardWrites": 0,
+      "suppressedPreferences": 0,
+      "selection": "temporary across tabs, reset on reload"
+    },
+    "window": {
+      "start": "2026-12-04",
+      "end": "2026-12-10",
+      "cutoff": "2026-12-11T00:00:00.000Z",
+      "zone": "UTC"
+    },
+    "chromium": "156.0.8078.4",
+    "geometry": [
+      {
+        "role": "commodities",
+        "width": 1011.53125,
+        "height": 531.953125,
+        "rows": 3
+      },
+      {
+        "role": "macro",
+        "width": 885.09375,
+        "height": 518.5625,
+        "rows": 5
+      },
+      {
+        "role": "equities",
+        "width": 948.3125,
+        "height": 525.234375,
+        "rows": 24
+      }
+    ],
+    "display": {
+      "signedCells": 3,
+      "trends": 1,
+      "cssZoom": 2
+    },
+    "catalog": "browser fixture",
+    "scroll": "saved row anchors",
+    "legacy": "unresolved EUR fixture, USD benchmark",
+    "providerEvidence": "open"
+  }
+}

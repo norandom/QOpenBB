@@ -26,7 +26,7 @@ function duplicate(seed) {
 function legacyView({ role, view }, index) {
   view.desktop = { left_percent: 56 + 4 * index, upper_percent: 63 + index };
   const [first, second, ...rest] = view.members;
-  view.members = [first, second, ...rest.reverse()];
+  view.members = [...(role === "macro" ? [second, first] : [first, second]), ...rest.reverse()];
   if (role === "equities") {
     delete view.currency_mode;
     view.comparison = "fmp:XETRA:MM2:EUR:fund";
@@ -34,14 +34,14 @@ function legacyView({ role, view }, index) {
     for (let n = 0; n < 20; n++) view.members.push("mm2:unresolved:" + n + ":fund");
   }
   view.active = [...view.members];
-  Object.assign(view, { filters: [], selected: first, scroll_anchor: null });
+  Object.assign(view, { filters: [], selected: view.members[0], scroll_anchor: null });
 }
 
 function edits({ role, view }, index) {
   const active = view.members.slice(0, -1);
   Object.assign(view, {
-    active, filters: [...active], selected: active[1], comparison: active[0],
-    scale: ["million", "billion", "native"][index], horizon: "window",
+    active, filters: [...active], selected: active[1], comparison: role === "macro" ? null : active[0],
+    scale: ["native", "billion", "million"][index], horizon: "window",
     currency_mode: role === "equities" ? "local_returns" : "same_currency",
     scroll_anchor: active[role === "equities" ? 1 : 0],
   });
@@ -49,7 +49,7 @@ function edits({ role, view }, index) {
 
 export function scenario(seed) {
   const legacy = duplicate(seed);
-  tabs(legacy)[0].storage.monitor.window = { start: "2026-11-30", end: "2026-12-10", cutoff: "2026-12-11T00:00:00Z", zone: "UTC" };
+  tabs(legacy)[0].storage.monitor.window = { start: "2026-12-03", end: "2026-12-10", cutoff: "2026-12-11T00:00:01Z", zone: "UTC" };
   tabs(legacy).forEach((w, index) => legacyView(w.storage.monitor, index));
   const expected = structuredClone(legacy);
   const widgets = tabs(expected);

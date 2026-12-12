@@ -376,7 +376,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 7.5_
   - _Requirements: 1.1, 1.2, 1.3, 1.5, 1.6, 5.1, 5.2, 5.5, 5.6, 8.3, 8.6_
 
-- [ ] 8.2 MM2 Reopen a compact save on desktop
+- [x] 8.2 MM2 Reopen a compact save on desktop
   - Save three distinct selections at 480 pixels and open a fresh authenticated desktop session.
   - Compare active role, geometry, shared dates, lists, order, filters, scale, scroll, benchmark and currency choice including legacy migration.
   - Back, Forward, theme, 200 percent zoom and template upgrade preserve readable content and personal edits.
@@ -469,3 +469,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 8.4 in Workspace revision `14611ce` passed independent review. The [MM4 receipt](../../../docs/reference/market-monitor-mm4.json) records six FMP listings, three comparisons, two delayed responses and return to MSFT from both destinations.
 - 8.1 in Workspace revision `14611ce` passed independent review. The [MM1 receipt](../../../docs/reference/market-monitor-mm1.json) records 62 percent left width and 31 pixel pitch at both reference content sizes. Small seed lists did not scroll. All ten sidebar cycles retained full monitor width.
 - 8.6 in Workspace revision `14611ce` passed independent review. The [MM6 receipt](../../../docs/reference/market-monitor-mm6.json) covers five live levels, five synthetic corruptions and three synthetic exports. Display guard tests reject altered chart coordinates, table labels and tooltips independently.
+- 8.2 in Workspace revision `14611ce` passed independent review. The [MM2 receipt](../../../docs/reference/market-monitor-mm2.json) records five authenticated sessions, a compact save and fresh desktop restore. Simulated read-only membership produced no dashboard writes. A fresh owner session confirmed the saved state.
