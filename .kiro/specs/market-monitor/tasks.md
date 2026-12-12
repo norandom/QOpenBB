@@ -108,7 +108,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 
 
 - [ ] 3. Calculate and independently reconstruct findings
-- [ ] 3.1 (P) Calculate exact changes and matched paths
+- [x] 3.1 (P) Calculate exact changes and matched paths
   - Implement rate and spread moves, point changes, native movements, returns, rebasing and relative percentage points.
   - Keep ratios exact and enforce currency choice, compatible conventions and positive bases.
   - Tests distinguish negative commodity prices, zero end, missing operands and unmatched dates.
