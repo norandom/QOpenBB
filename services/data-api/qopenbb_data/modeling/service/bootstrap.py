@@ -254,7 +254,9 @@ def create_app() -> FastAPI:
     verifier = IdentityVerifier.from_env()
     app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
     gateway = Gateway(Reader())
-    monitor = MonitorHandlers(resolve=gateway.resolve, evaluate=gateway.evaluate)
+    monitor = MonitorHandlers(
+        resolve=gateway.resolve, evaluate=gateway.evaluate, export=gateway.export
+    )
     app.mount("/modeling/v1", create_model_app(service, registry, verifier, monitor=monitor))
     # v2 only lists methods and reopens saved runs; no route accepts a resolved request.
     app.mount("/modeling/v2", create_v2_app(v2_store, installed_issuer_methods()[0], verifier))

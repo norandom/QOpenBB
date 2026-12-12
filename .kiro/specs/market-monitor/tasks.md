@@ -182,7 +182,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
   - _Requirements: 6.6, 7.2, 7.3, 7.5, 7.6_
 
-- [ ] 4.3 Authorize an export against fresh observations
+- [x] 4.3 Authorize an export against fresh observations
   - Recheck permissions, revision and requested scale for the exact selection.
   - Include permitted source fields, scope, units, effective dates, basis and exclusions in structured output.
   - Reject stale revisions and demonstrate that secrets, restricted payloads and private notes cannot escape.
@@ -444,3 +444,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 2.2 in Workspace revision `fbc878a` expects template `market-monitor`, widget type and ID `qopenbb_market_monitor`, and `storage.monitor`. The shell adapter must supply copy permissions and the actual provisioned instance IDs.
 - 2.3 requires one shared reader per service event loop for provider concurrency and cooldown. OpenBB supplies the decimal tokens retained by the monitor.
 - 4.2 reads deployment provider names from `QOPENBB_MONITOR_PROVIDERS` and per-subject grants from `QOPENBB_MONITOR_ENTITLEMENTS`. Missing permissions deny access. Setup must forward the configured values privately to the modeling listener.
+- 4.3 checks `QOPENBB_MONITOR_REDISTRIBUTION` separately from view access. Missing or invalid per-subject grants deny export.

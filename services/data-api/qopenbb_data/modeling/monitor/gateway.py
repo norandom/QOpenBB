@@ -11,7 +11,7 @@ from uuid import uuid4
 
 from ..service.ports import Principal
 from . import contracts as api
-from . import economics, prices, schedule, sources
+from . import economics, export, prices, schedule, sources
 from .evidence import Listing, Observation, Receipt
 from .ranking import ranking
 from .reconciliation import Evidence, Publication, comparison, history
@@ -44,11 +44,11 @@ def _unique_subjects(pairs):
     return subjects
 
 
-def _grants(principal):
+def _grants(principal, variable="QOPENBB_MONITOR_ENTITLEMENTS"):
     deployed = set(os.environ.get("QOPENBB_MONITOR_PROVIDERS", "").split(","))
     try:
         by_subject = json.loads(
-            os.environ.get("QOPENBB_MONITOR_ENTITLEMENTS", "{}"),
+            os.environ.get(variable, "{}"),
             object_pairs_hook=_unique_subjects,
         )
         allowed = by_subject.get(principal.subject)
@@ -133,9 +133,27 @@ async def _acquire(key, request, grants, reader):
         return _denied(key, "invalid_response")
 
 
+def _redistribution(principal):
+    return _grants(principal) & _grants(principal, "QOPENBB_MONITOR_REDISTRIBUTION")
+
+
 class Gateway:
     def __init__(self, reader: Reader):
         self.reader = reader
+
+    async def export(
+        self, payload: api.Export, principal: Principal
+    ) -> api.ExportRows | api.ExportFailure:
+        keys = export.selection(payload.request)
+        if not keys:
+            return export.failure(payload, "unsupported_selection")
+        providers = {key.partition(":")[0] for key in keys}
+        if not providers <= _redistribution(principal):
+            return export.failure(payload, "entitlement")
+        snapshot = await self.evaluate(payload.request, principal)
+        if not providers <= _redistribution(principal):
+            return export.failure(payload, "entitlement")
+        return export.project(payload, snapshot, keys)
 
     async def resolve(self, query: api.Query, principal: Principal) -> api.Candidates:
         grants = _grants(principal)
@@ -172,7 +190,7 @@ class Gateway:
                 for key in request.members
             }
         reads = {key: task.result() for key, task in jobs.items()}
-        result = Evaluation(request, reads)
+        result = Evaluation(request, reads, _redistribution(principal))
         for key, read in reads.items():
             result.member(key, read)
             await asyncio.sleep(0)
@@ -181,7 +199,8 @@ class Gateway:
 
 
 class Evaluation(Publication):
-    def __init__(self, request, reads):
+    def __init__(self, request, reads, redistribution):
+        self.redistribution = redistribution
         super().__init__(request)
         self.reads = reads
         self.observations = []
@@ -213,7 +232,9 @@ class Evaluation(Publication):
                 dimension=dimension,
                 status="available",
                 evidence_revision=revision,
-                operations=("evaluate",),
+                operations=("export",)
+                if dimension == "redistribution"
+                else ("evaluate",),
             )
         )
 
@@ -223,8 +244,12 @@ class Evaluation(Publication):
             self.unavailable(key, "access", read.failure.code)
             return
         source = read.source
-        self.available(key, "access", _digest(source.model_dump(mode="json")))
-        self.unavailable(key, "redistribution", source.redistribution.reason)
+        revision = _digest(source.model_dump(mode="json"))
+        self.available(key, "access", revision)
+        if source.candidate.provider in self.redistribution:
+            self.available(key, "redistribution", revision)
+        else:
+            self.unavailable(key, "redistribution", source.redistribution.reason)
         evidence = self.evidence((key,))
         plan = evidence.schedule
         data = plan.qualified
