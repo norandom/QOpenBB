@@ -21,6 +21,7 @@ RUNTIME_FILES = frozenset('services/data-api/' + name for name in (
     'qopenbb_data/modeling/monitor/evidence.py',
     'qopenbb_data/modeling/monitor/export.py',
     'qopenbb_data/modeling/monitor/gateway.py',
+    'qopenbb_data/modeling/monitor/http_worker.py',
     'qopenbb_data/modeling/monitor/observations.py',
     'qopenbb_data/modeling/monitor/prices.py',
     'qopenbb_data/modeling/monitor/ranking.py',
