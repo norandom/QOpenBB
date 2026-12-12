@@ -894,6 +894,20 @@ def test_the_installed_helpers_refuse_a_v2_result_they_cannot_accept(run_root, b
     assert reason in " ".join(filter(None, (output.reason, *(check.explanation for check in run.checks))))
 
 
+def v1_bytes(path):
+    data = (MODELING / path).read_bytes()
+    if path != "service/http.py":
+        return data
+    # The monitor was mounted after v2. Pin its complete listener and reconstruct
+    # the original bytes so every pre-existing line still has to match 50020c7.
+    assert sha256(data) == "c9b6cc0b68b7ac71cd8b77b2f9aa8b427d22cf23e788e2b5a604450d2cebcf9e"
+    data = data.replace(b"from .monitor_http import MonitorHandlers, install_monitor\n", b"", 1)
+    data = data.replace(b"    monitor: MonitorHandlers | None = None,\n", b"", 1)
+    start = data.index(b"    install_monitor(\n")
+    end = data.index(b"    @app.get(", start)
+    return data[:start] + data[end:]
+
+
 def test_no_v1_type_or_installed_helper_was_edited_for_v2():
     present = {str(path.relative_to(MODELING)) for path in MODELING.rglob("*")
                if path.is_file() and "__pycache__" not in path.parts}
@@ -901,5 +915,5 @@ def test_no_v1_type_or_installed_helper_was_edited_for_v2():
     # one the design allows v2 to change.
     assert (set(V1_MODULES) | DESIGN_CHANGED_FOR_V2) <= present
     assert not set(V1_MODULES) & DESIGN_CHANGED_FOR_V2
-    edited = sorted(path for path, digest in V1_MODULES.items() if sha256((MODELING / path).read_bytes()) != digest)
+    edited = sorted(path for path, digest in V1_MODULES.items() if sha256(v1_bytes(path)) != digest)
     assert edited == [], f"v1 modules edited after 50020c7: {edited}"
