@@ -60,3 +60,15 @@ def test_whole_file_limits_block_acceptance(tmp_path):
     assert {(item["path"], item["metric"]) for item in report["violations"]} == {
         (path, "physical"), (path, "logical"), (path, "function")
     }
+
+
+def test_monitor_bundle_is_generated_but_its_contract_and_generator_are_measured():
+    from tools.quality.scope import exclusion, owned
+
+    repo = next(r for r in load_inventory(ROOT)["repositories"] if r["id"] == "qopenbb")
+    generator = "pipeline/qopenbb_ci/monitor_documents.py"
+    for path in (generator, "services/data-api/qopenbb_data/modeling/monitor/contracts.py"):
+        assert not exclusion(repo, path)
+        assert owned(repo, path) == "market-monitor"
+    generated = exclusion(repo, "contracts/consumers/monitor-v1.json")
+    assert generated and generated["source"] == generator

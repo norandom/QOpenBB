@@ -6,6 +6,12 @@
   "mode": "all",
   "owners": [
     {
+      "spec": "market-monitor",
+      "include": ["services/data-api/qopenbb_data/modeling/monitor/**", "pipeline/qopenbb_ci/monitor_documents.py", "verification/market-monitor/**"],
+      "patterns": ["services/data-api/qopenbb_data/modeling/monitor/*.py", "verification/market-monitor/*.mjs", "pipeline/qopenbb_ci/monitor_documents.py"],
+      "files": []
+    },
+    {
       "spec": "events-and-documents",
       "include": ["pipeline/qopenbb_ci/*", "verification/earnings-calendar/candidate.json"],
       "patterns": ["pipeline/qopenbb_ci/catalog_events_documents.py"],
@@ -146,6 +152,16 @@
     }
   ],
   "exclusions": [
+    {
+      "patterns": ["contracts/consumers/monitor-v1.json"],
+      "reason": "Deterministic consumer contract generated from the measured monitor models and reviewed calculation guide",
+      "source": "pipeline/qopenbb_ci/monitor_documents.py"
+    },
+    {
+      "patterns": [".potato-review/scan-*/*.json", ".potato-review/scan-*/report.html", ".potato-review/scan-*/report.sarif"],
+      "reason": "Generated local review reports and scan manifests",
+      "source": "Potato review scan metadata"
+    },
     {
       "patterns": ["services/modeling/uv.lock"],
       "reason": "Resolved Modeling dependencies with artifact hashes",

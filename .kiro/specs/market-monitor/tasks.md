@@ -25,7 +25,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Boundary: Quality and evidence_
   - _Requirements: 8.6, 8.7_
 
-- [ ] 1.3 Freeze monitor identity and evidence contracts
+- [x] 1.3 Freeze monitor identity and evidence contracts
   - Specify tab roles after instance rewriting, saved version, currency choice, request scope, generation and mark identity.
   - Bind strict request and result schemas to the exact guide bytes and publish reproducible consumer digests locally.
   - Reject extra fields, mismatched guides and nonrepeatable contract generation.
