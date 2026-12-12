@@ -273,7 +273,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 
 
 - [ ] 6. Build the three market views
-- [ ] 6.1 (P) Present macro levels and dated comparisons
+- [x] 6.1 (P) Present macro levels and dated comparisons
   - Group real yields, breakevens, spreads, dollar and stress by measure and cadence with native intervals and source labels.
   - Expose chronological observations, seasonal and publication metadata, exact FRED notice and originating institution in chart headings.
   - Verified tenors and releases display with dated gaps and consensus status while absent coverage offers dated like-unit changes.
@@ -454,3 +454,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 5.6 in Workspace revision `9b3a561` projects a client-validated snapshot. Check rendered equivalents with matchesDisplay before reveal. Prior sessions may precede the requested window.
 - 5.7 in Workspace revision `e741e4b` links inspected marks to the source table. Supply snapshot.calendars to useHistory to preserve gaps.
 - 5.8 in Workspace revision `4e1835f` exposes verifiedGuide for the publication gate. Supply the active checked Display to useInspector. The Workspace guide copy must match the source and bundle byte for byte.
+- 6.1 in Workspace revision `0594305` passed independent review and 11 targeted tests. The combined checker covered 387 files without exceptions. Isolated browser checks found no clipped watchlist columns at 1440 or 1920 pixels. Verified releases and curves remain fixture-only.
