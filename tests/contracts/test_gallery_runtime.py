@@ -37,7 +37,9 @@ def packaged(tmp_path):
                   {"field": "AAPL", "cellDataType": "number"}]}}}
     app = {"name": "QOpenBB Historical Chart Gallery - January 2025", "allowCustomization": True,
            "tabs": {"Overview": {"layout": [{"i": "qopenbb_gallery_line", "state": {"chartView": {
-               "enabled": True, "chartType": "line"}}}]}}}
+               "enabled": True, "chartType": "line", "cellRangeCols": {"line": ["date", "AAPL"]}},
+               "chartModel": {"chartType": "line", "cellRange": {"columns": ["date", "AAPL"]}},
+               "columnState": {"default": [{"colId": "date"}, {"colId": "AAPL"}]}}}]}}}
     envelope = {"schemaVersion": 1, "snapshotId": "fmp-historical-2025-01-v1"}
     files = {"widgets.json": {"canonical": {"widgetId": "canonical", "extra": [1, 2]}},
              "apps.json": [{"name": "QOpenBB starter", "tabs": {"Data": {"layout": [{"i": "canonical"}]}}}],
@@ -227,3 +229,40 @@ def test_app_registers_local_discovery_and_read_only_dataset_before_upstream(pac
     (packaged.root / "gallery/data.json").unlink()
     with pytest.raises(FileNotFoundError):
         module.create_app()
+
+
+@pytest.mark.parametrize("change", ["order", "unknown", "family", "selection", "removed"])
+def test_discovery_blocks_disagreement_between_plot_and_source(packaged, change):
+    state = packaged.app["tabs"]["Overview"]["layout"][0]["state"]
+    load_gallery(packaged.write())
+    if change == "removed":
+        del state["chartModel"], state["chartView"]["cellRangeCols"]
+    elif change == "order":
+        state["columnState"]["default"].reverse()
+    elif change == "unknown":
+        packaged.widget["data"]["table"]["columnsDefs"].pop()
+    elif change == "selection":
+        state["chartView"]["cellRangeCols"]["line"].reverse()
+    else:
+        state["chartModel"]["chartType"] = "pie"
+    with pytest.raises(ValueError, match="invalid packaged gallery"):
+        load_gallery(packaged.write())
+
+
+@pytest.mark.parametrize("damage", ["source", "sort", "range"])
+def test_dynamic_series_require_paired_chronological_rows(packaged, damage):
+    identity = "economy_fred_series_fred_obb"
+    packaged.files["widgets.json"][identity] = {"widgetId": identity}
+    state = {"chartView": {"enabled": True, "chartType": "line", "ignoreCellRange": True},
+             "columnState": {"default": [{"colId": "date", "sort": "asc"}]},
+             "storage": {"showSourceTable": True}}
+    packaged.files["apps.json"][0]["tabs"]["Data"]["layout"].append({"i": identity, "state": state})
+    load_gallery(packaged.write())
+    if damage == "source":
+        state["storage"].clear()
+    elif damage == "range":
+        state["chartView"]["ignoreCellRange"] = False
+    else:
+        state["columnState"]["default"][0]["sort"] = "desc"
+    with pytest.raises(ValueError, match="dynamic series"):
+        load_gallery(packaged.write())

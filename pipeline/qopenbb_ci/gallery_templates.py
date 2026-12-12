@@ -48,7 +48,7 @@ def gallery_state(chart):
 def tab(name, chart_types, contract, columns):
     width = 40 // columns
     layout = [{"i": "qopenbb_gallery_" + chart_type, "x": (index % columns) * width,
-               "y": (index // columns) * 18, "w": width, "h": 18,
+               "y": 2 + (index // columns) * 18, "w": width, "h": 18,
                "state": gallery_state(contract["charts"][chart_type])}
               for index, chart_type in enumerate(chart_types)]
     return {"id": name, "name": name, "layout": layout}
@@ -61,8 +61,8 @@ def build_catalog(contract):
     widgets = {"qopenbb_gallery_" + chart_type: widget(
         chart_type, chart, contract["datasets"][chart["datasetId"]]["columns"])
         for chart_type, chart in contract["charts"].items()}
-    tabs = {"Overview": tab("Overview", OVERVIEW, contract, 4)}
-    tabs.update({name: tab(name, charts, contract, 2) for name, charts in FAMILIES.items()})
+    tabs = {"Overview": tab("Overview", OVERVIEW, contract, 2)}
+    tabs.update({name: tab(name, charts, contract, 1) for name, charts in FAMILIES.items()})
     app = {"name": contract["appName"], "allowCustomization": True,
            "description": "Fixed historical FMP observations: January 2025 prices and reported Apple fiscal quarters. Open family tabs for all 36 chart types.",
            "tabs": tabs}

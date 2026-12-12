@@ -53,6 +53,22 @@ def test_seed_preserves_authored_widgets_and_layouts(monkeypatch):
         assert app == original
 
 
+def test_fred_tabs_keep_their_own_series_and_comparison_view(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "deploy/setup"))
+    render = importlib.import_module("provision_render")
+    app, catalog, source = next(row for row in bundled() if row[0]["name"] == "FRED")
+    seeded = render.make_dashboard(app, "fred", catalog, source, "root")["data"]
+    chart, table = [widget for widget in seeded["widgets"] if widget["widgetId"] == "economy_fred_series_fred_obb"]
+    assert chart["innerTab"] == "ReleaseTables" and table["innerTab"] == "Search"
+    assert chart["storage"]["params"]["symbol"] == "RSAFS"
+    assert chart["paramGroups"] == {"symbol": seeded["groups"][0]["id"]}
+    assert chart["storage"]["showSourceTable"] and chart["storage"]["chartView"]["enabled"]
+    assert table["storage"]["params"]["symbol"] == "RPI,PCE"
+    assert not table.get("paramGroups") and not table["storage"]["chartView"]["enabled"]
+    for slot in seeded["gridLayout"].values():
+        assert slot[0]["y"] == 0 and slot[1]["y"] == 2
+
+
 @pytest.mark.parametrize("legacy_layout", [
     "profile_first", "income_first", "browser_serialized", "table_only", "custom_geometry", "custom_symbol", "custom_title",
 ])
@@ -106,9 +122,9 @@ def test_upgrade_starter_issuer_context(monkeypatch, legacy_layout):
         "annual-income", "company-profile", "company-peers", "annual-cash-flow", "annual-balance-sheet",
     )]
     assert [(slot["x"], slot["y"], slot["w"], slot["h"]) for slot in overview[1:3]] == [
-        (0, 17, 24, 7), (24, 17, 16, 7),
+        (0, 14, 24, 8), (24, 14, 16, 8),
     ]
-    assert overview[3]["y"] == 24
+    assert overview[3]["y"] == 22
     assert all(slot["state"]["params"]["symbol"] == "AAPL" for slot in overview)
     assert all(slot["state"]["params"] == {"symbol": "AAPL", "period": "annual", "limit": 3, "provider": "fmp"}
                for slot in (overview[0], *overview[3:]))
@@ -463,8 +479,8 @@ def test_upgrade_leads_with_income_only_when_both_original_positions_survive(mon
     render = importlib.import_module("provision_render")
     app, catalog, source = next(row for row in bundled() if row[0]["name"] == "Company Research")
     old = deepcopy(app)
-    profile, income = old["tabs"]["Research"]["layout"][:2]
-    profile["y"], income["y"] = 0, 15
+    for index, slot in enumerate(old["tabs"]["Research"]["layout"]):
+        slot.update(y=index * 15, h=20 if slot["i"] == "company_research" else 15)
     dashboard = render.make_dashboard(old, "saved", catalog, source, "root")
     grid = dashboard["data"]["gridLayout"]["Research"]
     if edit == "move":

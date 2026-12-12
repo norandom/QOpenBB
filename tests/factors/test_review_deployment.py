@@ -15,6 +15,7 @@ class Client:
         self.app = app
 
     def get(self, path):
+        path, _, query = path.partition("?")
         events = []
 
         async def receive():
@@ -24,7 +25,7 @@ class Client:
             events.append(event)
 
         asyncio.run(self.app({"type": "http", "method": "GET", "path": path, "root_path": "",
-                              "query_string": b"", "headers": [], "scheme": "http",
+                              "query_string": query.encode(), "headers": [], "scheme": "http",
                               "server": ("localhost", 80), "http_version": "1.1"}, receive, send))
         body = b"".join(event.get("body", b"") for event in events)
         return SimpleNamespace(status_code=events[0]["status"], text=body.decode(), json=lambda: json.loads(body))
@@ -99,3 +100,35 @@ def test_method_table_tracks_the_installed_valuation_registry(deployment):
     content = GUIDE.read_text()
     assert all(f"`{method}`" in content for method in METHODS)
     assert all(term in content for term in ("US GAAP", "IFRS", "FY2026", "−54", "2,998"))
+
+
+def test_live_only_install_has_no_private_evidence_dependency(tmp_path, deployment, monkeypatch):
+    import live_issuer
+
+    client = Client(deployment.overlay(tmp_path, FastAPI(), {}, []))
+    card = client.get("/widgets.json").json()["issuer_annual_review"]
+    assert card["endpoint"] == "annual/start"
+    assert client.get("/annual/start").json() == {"mode": "search"}
+    text = deployment.live_guide()
+    method = client.get("/method/live-cash-flow?revision=" + sha256(text).hexdigest())
+    assert method.status_code == 200 and "Reconstructed FCF" in method.text
+    assert client.get("/method/live-cash-flow?revision=changed").status_code == 409
+    monkeypatch.setattr(live_issuer, "live_review", lambda origin, symbol: {"symbol": symbol, "mode": "live"})
+    assert client.get("/annual/live?symbol=NVDA").json() == {"mode": "live", "symbol": "NVDA"}
+    assert client.get("/annual/live?symbol=BAD%20INPUT").status_code == 422
+    monkeypatch.setattr(live_issuer, "live_review", lambda *args: {"symbol": "MSFT", "mode": "live"})
+    assert client.get("/annual/live?symbol=NVDA").status_code == 502
+
+
+@pytest.mark.parametrize("reason,code", [("missing_data", 404), ("entitlement", 403), ("throttling", 429)])
+def test_live_failure_reaches_the_widget_without_substituting_a_listing(tmp_path, deployment, monkeypatch, reason, code):
+    import live_issuer
+
+    def unavailable(*args):
+        raise live_issuer.AcquisitionError(reason)
+
+    monkeypatch.setattr(live_issuer, "live_review", unavailable)
+    client = Client(deployment.overlay(tmp_path, FastAPI(), {}, []))
+    response = client.get("/annual/live?symbol=NVDA")
+    assert response.status_code == code
+    assert response.json()["detail"] == str(live_issuer.AcquisitionError(reason))

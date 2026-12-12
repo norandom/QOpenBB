@@ -23,10 +23,10 @@ LABELS = {
     "owc_contract_liabilities": "Current contract liabilities",
 }
 NOTES = {
-    "noncash_deferred_tax": "The FMP field equals total income tax expense in this capture. The report shows a deferred tax benefit. The difference equals current tax expense.",
-    "noncash_stock_compensation": "The FMP amount matches both award classes combined. Adding cash-settled expense again would double count it. The comparison uses only the equity-settled charge in Note B.3.",
-    "owc_trade_receivables": "The FY2025 provider balance matches trade and other receivables on page 213. The report comparison uses current net trade receivables only.",
-    "acquisitions": "The FY2023 gap matches a separate derivative outflow on sales of businesses (p.157). Whether FMP grouped these lines is unconfirmed. Acquisitions stay outside FCF.",
+    "noncash_deferred_tax": "Compare the signed deferred tax adjustment with the report. Check current and deferred components separately before attributing any difference.",
+    "noncash_stock_compensation": "Compare the provider add-back with equity-settled expense and total expense separately. Avoid counting cash-settled expense twice.",
+    "owc_trade_receivables": "Compare current net trade receivables with the provider balance. Check whether other receivables are included.",
+    "acquisitions": "Check the scope of acquisition cash flows separately from disposals and derivatives. Acquisitions stay outside this method.",
     "net_income": "Profit from continuing operations is the starting line. It includes the share attributable to noncontrolling interests.",
     "discontinued_operations": "The method keeps the result from discontinued operations separate from continuing profit.",
     "owc_contract_liabilities": "Only current contract liabilities enter this comparison. Long-term balances remain outside this line.",
@@ -180,11 +180,11 @@ def ledgers(checks):
     labels = [
         ("Continuing operating cash flow", [("As first published", "operating"), ("Interest received in operations", "received"),
          ("Interest paid in operations", "paid"), ("On FY2025 basis", "restated")],
-         "Subtract both signed interest lines from the original amount. SAP moved receipts to investing and payments to financing in FY2025."),
+         "Subtract both signed interest lines from the original amount. Check their classification in each report."),
         ("Share-based awards", [("Equity-settled expense", "equity"), ("Cash-settled expense", "cash"),
-         ("Total expense", "total")], "Expense is distinct from cash paid. The FMP amount matches total expense."),
+         ("Total expense", "total")], "Expense is distinct from cash paid. Compare the FMP amount with both totals."),
         ("Investment and leases", [("Combined asset purchases", "capex"), ("Lease principal", "lease")],
-         "SAP combines tangible and intangible purchases. The method requires separate cash outflows and owned-asset depreciation."),
+         "The method requires separate cash outflows and owned-asset depreciation."),
     ]
     sections = []
     for i, (title, items, note) in enumerate(labels):

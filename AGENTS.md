@@ -76,6 +76,8 @@ Use a fresh context for each independent implementer or reviewer, passing the ta
 - Default files: `product.md`, `tech.md`, `structure.md`
 - Custom files are supported (managed via `$kiro-steering-custom`)
 
+Read [financial dashboard steering](.kiro/steering/financial-dashboards.md) for all changes to financial ingestion, calculations, dashboard presentation and their verification.
+
 ## Issuer valuation work
 
 Start with the [annual FCF requirements](.kiro/specs/equity-analysis-storybook/requirements.md#4-model-annual-fcf-and-interpret-yield) and the [current method review](.kiro/specs/equity-analysis-storybook/spec.json). Trace statement inputs through historical FCF, forecast drivers, five annual cash flows and terminal value before wiring acquisition or presentation. A test issuer, provider field or filing receipt establishes evidence for its own case. The installed v1 yield has a separate method identity and acceptance history.

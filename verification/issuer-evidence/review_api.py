@@ -1,13 +1,16 @@
-"""Private deployment overlay. Only published financial projections are browser-facing."""
+"""Private deployment overlay. Serve published examples and on-demand annual observations."""
 
+from html import escape
 import json
 import os
 import re
 from hashlib import sha256
 from pathlib import Path
+from threading import BoundedSemaphore
 
 from fastapi import FastAPI, HTTPException, Request, Response
 
+LIVE_CAPACITY = BoundedSemaphore(2)
 KEY = re.compile(r"[a-f0-9]{64}")
 HEADERS = {"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"}
 
@@ -43,16 +46,24 @@ def verify_contents(root, key, raw):
     return raw, rendered
 
 
+def live_guide():
+    here = Path(__file__).resolve().parent
+    default = here / "live-cash-flow.md" if here == Path("/app") else here.parent.parent / "docs/live-cash-flow.md"
+    path = Path(os.environ.get("QOPENBB_LIVE_GUIDE", default))
+    return read(path.parent, path.name)
+
+
 def catalog(root, widgets, apps):
-    key = read(root, "active").decode()
-    verified(root, key)
+    key = read(root, "active").decode() if (root / "active").exists() else None
+    if key is not None:
+        verified(root, key)
     widget_id = "issuer_annual_review"
     layout = [dict(i=widget_id, x=0, y=0, w=40, h=32)]
     widget = dict(name="Annual cash flow", type="table", category="Equity",
                   description="IFRS and US GAAP annual evidence, source comparisons and method checks",
-                  endpoint=f"review-{key}.json", params=[], gridData=dict(w=40, h=32))
+                  endpoint=f"review-{key}.json" if key else "annual/start", params=[], gridData=dict(w=40, h=32))
     app = dict(name="Annual cash flow review", allowCustomization=True,
-               description="SAP · Meta · Microsoft | Annual statements and verification",
+               description="Search FMP listings" + (" or open a reviewed annual comparison" if key else ""),
                tabs={"Review": dict(id="Review", name="Review", layout=layout)})
     if widget_id in widgets or any(other["name"] == app["name"] for other in apps):
         raise ValueError("Review conflicts with a bundled catalog entry")
@@ -75,6 +86,43 @@ def overlay(root, upstream, widgets, apps):
     @api.get("/apps.json")
     def app_catalog():
         return catalog(root, widgets, apps)[1]
+
+    @api.get("/annual/start")
+    def start():
+        return {"mode": "search"}
+
+    @api.get("/method/live-cash-flow")
+    def live_method(revision: str):
+        raw = live_guide()
+        if sha256(raw).hexdigest() != revision:
+            raise HTTPException(409, "Method revision changed. Refresh the annual observations.")
+        html = ('<!doctype html><meta charset="utf-8"><title>QOpenBB | Annual cash flow check</title>'
+                '<style>body{background:#090e14;color:#e4edf5;margin:auto;max-width:900px;padding:24px}'
+                'pre{white-space:pre-wrap;font:16px/1.6 system-ui}</style><pre>'
+                + escape(raw.decode()) + '</pre>')
+        return Response(html, media_type="text/html", headers=HEADERS)
+
+    @api.get("/annual/live")
+    def annual(symbol: str):
+        from live_issuer import AcquisitionError, live_review
+
+        if not re.fullmatch(r"[A-Z0-9][A-Z0-9.^_/-]{0,49}", symbol):
+            raise HTTPException(422, "Use a listed equity symbol")
+        if not LIVE_CAPACITY.acquire(blocking=False):
+            raise HTTPException(429, "Annual review is busy. Retry shortly.")
+        try:
+            view = live_review("http://127.0.0.1:6900", symbol)
+            if view["symbol"] != symbol or view["mode"] != "live":
+                raise ValueError("Unexpected identity")
+            headers = {**HEADERS, "X-Method-Sha256": sha256(live_guide()).hexdigest()}
+            return Response(json.dumps(view, allow_nan=False), media_type="application/json", headers=headers)
+        except AcquisitionError as exc:
+            status = {"throttling": 429, "entitlement": 403, "timeout": 504, "missing_data": 404}.get(exc.code, 502)
+            raise HTTPException(status, str(exc)) from None
+        except Exception:
+            raise HTTPException(502, "No consistent annual evidence available for this listing") from None
+        finally:
+            LIVE_CAPACITY.release()
 
     @api.get("/review-{key}.json")
     def review(key: str):

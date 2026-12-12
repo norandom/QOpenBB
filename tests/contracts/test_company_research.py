@@ -112,6 +112,26 @@ def test_partial_inventory_reports_missing_research_capability(inputs):
     assert "company_research" not in output["widgets.json"]
 
 
+def test_curated_rows_fill_the_grid_without_empty_bands(inputs):
+    output = generate(*inputs, "/data")["apps.json"]
+    assert canonical(output) == (ROOT / "contracts/apps.json").read_bytes()
+    for app in output:
+        for tab in app["tabs"].values():
+            expected_y = 0 if len(app["tabs"]) == 1 else 2
+            rows = {}
+            for slot in tab["layout"]:
+                rows.setdefault(slot["y"], []).append(slot)
+            for y, row in sorted(rows.items()):
+                assert y == expected_y
+                assert len({slot["h"] for slot in row}) == 1
+                expected_x = 0
+                for slot in sorted(row, key=lambda item: item["x"]):
+                    assert slot["x"] == expected_x
+                    expected_x += slot["w"]
+                assert expected_x == 40
+                expected_y += row[0]["h"]
+
+
 def test_packaged_analyst_charts_pair_one_query_with_its_ordered_source_fields():
     widgets = json.loads((ROOT / "contracts/widgets.json").read_text())
     apps = json.loads((ROOT / "contracts/apps.json").read_text())
@@ -145,3 +165,5 @@ def test_packaged_analyst_charts_pair_one_query_with_its_ordered_source_fields()
             if fields[0] == "period_ending":
                 assert columns[2] == "reported_currency"
                 assert state["columnState"]["default"][-1]["pinned"] is None
+            if fields[-1] == "free_cash_flow":
+                assert "FMP free cash flow" in state["chartModel"]["chartOptions"]["bar"]["title"]["text"]

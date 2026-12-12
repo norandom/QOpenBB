@@ -111,7 +111,7 @@ async function inspect(page) {
     for (const [i, run] of data.runs.entries()) {
       const row = panel.locator(".record > details").nth(i);
       await row.locator("summary").first().click();
-      await row.getByText("Missing inputs and method decision",{exact:true}).click();
+      await row.getByText("Inputs and method decision",{exact:true}).click();
       await expect(row).toContainText(run.fingerprint);
       await expect(row).toContainText(run.inputs);
       await expect(row.locator("summary").first()).toContainText(String(run.year));

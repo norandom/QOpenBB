@@ -141,7 +141,7 @@ def events_documents_app(inventory: dict, mapping: list, widgets: dict) -> list:
         "description": QUESTION, "category": "Research", "gridData": grid, "params": [],
     }
     layout = {
-        "i": RENDERER_ID, "x": 0, "y": 0, **grid,
+        "i": RENDERER_ID, "x": 0, "y": 0, "w": 40, "h": 27,
         "view_order": ["question", *SOURCES, "conclusion"],
         "state": {"storage": {"eventsDocuments": state}},
     }

@@ -1,5 +1,11 @@
 # Starter dashboard verification
 
+## Responsive layout on December 12, 2026
+
+On Full fork `653a8f3`, the Apple profile and peers occupied adjacent panels of 769 and 509 pixels at a 1600 pixel viewport. At 480 pixels both occupied 459 pixels in reading order. After saving at 480 pixels, a fresh desktop login restored both original widths and the same top position. The previous child grid attributes could overwrite desktop geometry on a viewport change.
+
+Use the [authenticated browser check](issuer-evidence/check_live_workspace.mjs) on an isolated disposable Starter copy. Supply the output directory, local Starter App URL and `--starter` after the script name. Use the same private login environment as the [annual review](../docs/issuer-review.md). The check saves the dashboard.
+
 ## Synthetic upgrade and persistence
 
 On 2026-11-29, headless Chromium opened Starter after an in-place upgrade of a disposable Compose installation. Provisioning kept all 30 native widget instance IDs and added navigation for the five tabs. A second setup run reused the receipt. The retired Commodities versus Technology App was absent from discovery and its seeded dashboard and folder link were removed. A separately saved dashboard copy retained its original content.

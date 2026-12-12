@@ -444,3 +444,23 @@ Controller owns the projection, React data and interactions, branding and invent
 The method lane owns skill and method pages. The US GAAP lane owns us_review and issuer-specific sources and tests. The controller owns cross-source joins, presentation, deployment, tests and inventory. Review independently before acceptance. Enforce 400 physical and 300 logical units per file and 50 per function.
 
 [Private release, source versions, refresh and verification](../../../docs/issuer-review.md). The December 12 browser check matched 207 numeric cells, 138 bars and 69 equations and links. All ten withheld runs opened with their fingerprints. A fresh login preserved Microsoft, and a damaged response cleared the matrix before recovery.
+
+## 17. Apply the annual review pattern across dashboards
+
+- [x] 17.1 Establish always-loaded Kiro guidance covering ingestion, calculation, presentation and verification. Keep chart selection in the existing design guide. Reference the global from the dashboard skill.
+- [x] 17.2 Remodel Starter, Company Research, FRED, Events and Documents, and the historical gallery. Preserve user copies, saved identifiers, chart assignments, provider semantics and controls.
+- [x] 17.3 Verify the generated catalogs against the API, independent values against rendered evidence, and native layouts in the private Workspace. Record scope and unavailable data explicitly.
+
+The controller owns guidance, shared style, gallery templates, deployment and verification. The layout lane owns the four base Apps and catalog tests. The events lane owns the events widget. Require independent review and the existing scope inventory and complexity checker with limits of 400 physical lines and 300 logical units per file and 50 per function.
+
+[Starter verification](../../../verification/starter-layout.md) covers the narrow save and desktop reopen. Installed catalog checks covered all five Apps. The isolated browser loaded independent FRED series and exercised the earnings model with unknown reporting currency preserved.
+
+## 18. Reuse annual review components across FMP listings
+
+- [x] 18.1 Offer ticker and name search and a live annual data path. Reuse installed financial API observations, validate statement periods, preserve reporting currency and identify evidence limits.
+- [x] 18.2 Derive the chart, matrix, provider cash flow check and decision details from the chosen listing. Leave interpretation, report selection and assumptions to the analyst. Keep published historical examples separate.
+- [x] 18.3 Test changes between listings, rejected inputs and recovery against the running Workspace. Exercise the exact arithmetic, model status and cross-listing protections.
+
+The ingestion lane owns the live provider projection. The verification lane owns the typed decoder and exact cash check. The controller owns the service boundary, reusable view, delivery, inventory and integration tests. Require independent review and 400 physical lines and 300 logical units per file with 50 per function.
+
+[Live verification](../../../verification/issuer-evidence/check_live_workspace.mjs) checked 99 amounts and nine cash flow identities across NVDA, MSFT and AAPL. A fresh session restored AAPL. A mismatched response cleared the view. [The live guide](../../../docs/live-cash-flow.md) explains why provider arithmetic leaves report validation and forecast assumptions open. The example replay changed only the line notes.

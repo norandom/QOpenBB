@@ -1,0 +1,111 @@
+{
+  "Company Research": {
+    "charts": {
+      "Research": {
+        "equity_fundamental_cash_fmp_obb": "edf268aa2df49b34bc2906cd648b9a8f1ce66155d75bd1ff893d2623e1f62aee",
+        "equity_profile_fmp_obb": "69a2890b791f8f4722bad3f525424af8e4e8364dd5e267d40a0b57bf1b7d000e"
+      }
+    },
+    "grid": {
+      "Research": [
+        "3df6f018fc8e7d8c3f9c5827431216ec0510debda2e250ea9edbf3994ec3224d"
+      ]
+    }
+  },
+  "Events and Documents": {
+    "grid": {
+      "Research": [
+        "ca3dcad2c423db52e7b1ff6b7d1f5aebf289e926c3d3eb74385c06c9c95e4cb7"
+      ]
+    }
+  },
+  "FRED": {
+    "charts": {
+      "ReleaseTables": {
+        "economy_fred_series_fred_obb": "c2eea4cfb698f4387e9079fee2f00c21cc9e3cd7f4de99a563c50f6476ebc867"
+      },
+      "Search": {
+        "economy_fred_series_fred_obb": "fe7515b668f18ee2f8a191f9d2509926b3cd01d14b121a4d0f83180be6b35a55"
+      }
+    },
+    "grid": {
+      "ReleaseTables": [
+        "59b57d1f405cfa26279243b62c0d3143abf1b2bc62fed3056a79dfe84c67c5de",
+        "c0fd589ce0dfef66e6e38de4218bde04646a8e633b52a20d8b7ea896b02d4667"
+      ],
+      "Search": [
+        "6e062722a752b9b6fa903bc9eeeeec5a152715fb54ab7f5782f973abc3a49eca",
+        "92cccade94ae90264a751fb57db131e13139a851393f8ab4fe0a6786ae6d3463"
+      ]
+    },
+    "navigation": [
+      {
+        "id": "ReleaseTables",
+        "name": "Release Tables"
+      },
+      {
+        "id": "Search",
+        "name": "Search & Series"
+      }
+    ]
+  },
+  "QOpenBB Historical Chart Gallery - January 2025": {
+    "grid": {
+      "Columns and Bars": [
+        "111953802452b021c6832d7c8c3ca983359835747ae0d51441398a05ade34867",
+        "290cf41624340e6e8bd7eaabdb3826fc26794a4908b3dd9051456b22468e11f3"
+      ],
+      "Combinations": [
+        "1cb35a2b184d6c4d822f4a3a61fb9fd109fa416084c85225040d5de5e25bfa1d",
+        "fd9c2b90671e92ef79e2b85891a359693c5fc2de6ad101c7f1bb52b151128d34"
+      ],
+      "Hierarchy and Income": [
+        "0485b0a47013b1ef262d31bd0c69f8f2aa033e2de820c6dfc0686a2b2a4795be",
+        "6d585612de122f294a05b6cee98a59caffbc852746b3aaead2fb6cda53467a03"
+      ],
+      "Lines and Areas": [
+        "65565061457d99e7a4d442efadae9e55750be1a55bd109b4c1716c1f8e53efa0",
+        "c033a23c81ce4f314df96390f75f691383f8244e980249869a09846e8779a5c6"
+      ],
+      "Overview": [
+        "22aca4161bf21eaefac79158a7582cd2feaf789b7b809755f5661e09357aa1be",
+        "49f26bdc1b51af69f25cb5fbe9b0da4aa7f8bafdc038928fdee6caea6d283e7b"
+      ],
+      "Polar and Composition": [
+        "ce3fe9916c52f56a2b0f3eacc9134df14216b4aa666adc47c18e4715cc1f023d",
+        "e20eb6f01ca1c471a2cfce3a55a16ee5db8528907cbea0ace36104d7b7e53a99"
+      ],
+      "Relationships and Distributions": [
+        "d6121d328437c95ccf30c3c14e7b2b59f8c241f7b495ab0ebbbbe6e498a47e62",
+        "fb32b68868597a9b2e8458de092e08d3f609b4e4c6aa3320c7d14bf14dee5140"
+      ]
+    }
+  },
+  "QOpenBB starter": {
+    "charts": {
+      "Data": {
+        "equity_fundamental_cash_fmp_obb": "edf268aa2df49b34bc2906cd648b9a8f1ce66155d75bd1ff893d2623e1f62aee"
+      },
+      "Macro and lookup": {
+        "economy_fred_series_fred_obb": "c2eea4cfb698f4387e9079fee2f00c21cc9e3cd7f4de99a563c50f6476ebc867"
+      }
+    },
+    "grid": {
+      "Data": [
+        "547296f6d49569f122e5b382a3dab2bd6fb7ab3ba9b915fcf6ac6e267989af9c"
+      ],
+      "Estimates and segments": [
+        "c9598b8680391611f58dfeae27c8ebe599bb699fdc1138cfc25be8f56edc8aa5"
+      ],
+      "Events": [
+        "41f78982cb43d32282197b77e80a11ffe7e6758fa35745743230c529511131f6"
+      ],
+      "Macro and lookup": [
+        "9e2f863b8c02168c74e1d38490d0c0b2940fc614787607f80d51a331d024ef01"
+      ],
+      "Valuation and market": [
+        "1eebd9545fbf1828e4bba7010f5fae4c1003fc855b2cb6f2f1b663908cbd687f"
+      ]
+    }
+  }
+}

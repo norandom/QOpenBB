@@ -8,3 +8,9 @@ services:
       - ${QOPENBB_REVIEW_DIR:?Choose the private published directory}:/review:ro
       - ./verification/issuer-evidence/review_api.py:/app/review_api.py:ro
       - ./services/data-api/qopenbb_data/financial_policy.py:/app/qopenbb_data/financial_policy.py:ro
+      - ./verification/issuer-evidence/live_issuer.py:/app/live_issuer.py:ro
+      - ./contracts/apps.json:/app/qopenbb_data/catalog/apps.json:ro
+      - ./contracts/gallery/catalog.json:/app/qopenbb_data/catalog/gallery/catalog.json:ro
+      - ./services/data-api/qopenbb_data/gallery.py:/app/qopenbb_data/gallery.py:ro
+      - ./docs/live-cash-flow.md:/app/live-cash-flow.md:ro
+      - ./verification/issuer-evidence/reviewed_listings.toml:/app/reviewed_listings.toml:ro

@@ -4,11 +4,11 @@
   "workspace": {
     "repository": "https://github.com/norandom/openbb-workspace.git",
     "upstream": "https://github.com/OpenBB-finance/workspace.git",
-    "revision": "a35bc8f8efebaf3bde3a2ccf3bea77f589b45484",
+    "revision": "653a8f3105c38ea372d39b0435f5ba113d34a2da",
     "branch_at_acquisition": "main",
     "build_variant": "full",
     "local_checkout": "vendor/workspace",
-    "adaptations": "Tasks 2.1-2.8 and 2.13-2.18: historical Full packaging, Community/Perspective checkpoints and isolated ECharts state/lifecycle foundation accepted; original renderer parity, financial widget integration and renderer-complete image pending. Financial modeling task 10 adds the authenticated Workspace bridge. Task 11 binds issuer FCF evaluations and read-only saved results to native widgets. The commodities versus technology demo is retired. Earnings Review connects FMP observations and supporting documents to the signed earnings variance model. The Full shell uses QOpenBB branding and renders the private SAP, Meta and Microsoft annual review with a shared financial dashboard style and a release-bound method guide."
+    "adaptations": "Tasks 2.1-2.8 and 2.13-2.18: historical Full packaging, Community/Perspective checkpoints and isolated ECharts state/lifecycle foundation accepted; original renderer parity, financial widget integration and renderer-complete image pending. Financial modeling task 10 adds the authenticated Workspace bridge. Task 11 binds issuer FCF evaluations and read-only saved results to native widgets. The commodities versus technology demo is retired. Earnings Review connects FMP observations and supporting documents to the signed earnings variance model. The Full shell uses QOpenBB branding and renders the private SAP, Meta and Microsoft annual review with a shared financial dashboard style and a release-bound method guide. The same component supports live FMP listing search, statement inspection and independent provider cash flow checks."
   },
   "data_api": {
     "repository": "https://github.com/norandom/openbb-data-api.git",

@@ -1,7 +1,7 @@
 """Compose a research App without adapting away analyst-owned widget storage."""
 from copy import deepcopy
 
-from qopenbb_ci.catalog_charts import chart_defaults, lead_with_income
+from qopenbb_ci.catalog_charts import chart_defaults, issuer_context_columns
 
 RENDERER_ID = "company_research"
 PRIMARY = {
@@ -12,13 +12,18 @@ PRIMARY = {
     "daily-prices": ("equity_price_historical_fmp_obb", "/api/v1/equity/price/historical"),
 }
 STATEMENTS = {"annual-income", "annual-balance-sheet", "annual-cash-flow"}
+# Keep PRIMARY's array order because setup derives saved instance IDs from it.
+PANELS = {
+    "annual-income": (0, 15), "company-profile": (15, 7), "annual-balance-sheet": (22, 12),
+    "annual-cash-flow": (34, 12), "daily-prices": (46, 12),
+}
 
 
 def primary_layout(inventory: dict, mapping: list, widgets: dict) -> list:
     datasets = {item["id"]: item for item in inventory["datasets"]}
     ids = {item["dataset"]: item["widget"] for item in mapping}
     layout = []
-    for index, (dataset, (widget_id, endpoint)) in enumerate(PRIMARY.items()):
+    for dataset, (widget_id, endpoint) in PRIMARY.items():
         widget = widgets.get(ids.get(dataset), {})
         if (ids.get(dataset) != widget_id or widget.get("type") != "table"
                 or widget.get("widgetId") != widget_id or widget.get("endpoint") != endpoint
@@ -30,9 +35,10 @@ def primary_layout(inventory: dict, mapping: list, widgets: dict) -> list:
         if dataset in STATEMENTS:
             params.update(period="annual", limit=3)
             groups.append("Statement period")
-        layout.append({"i": widget_id, "x": 0, "y": index * 15, "w": 40, "h": 15,
-                       "groups": groups, "state": {"params": params, **chart_defaults(widget_id)}})
-    return lead_with_income(layout)
+        y, height = PANELS[dataset]
+        layout.append({"i": widget_id, "x": 0, "y": y, "w": 40, "h": height, "groups": groups,
+                       "state": {"params": params, **chart_defaults(widget_id), **issuer_context_columns(widget_id)}})
+    return layout
 
 
 def research_app(inventory: dict, mapping: list, widgets: dict) -> tuple[list, dict]:
@@ -46,7 +52,8 @@ def research_app(inventory: dict, mapping: list, widgets: dict) -> tuple[list, d
         "category": "Equity", "gridData": {"w": 40, "h": 20}, "params": [],
     }
     # Peers own their frequency and selections; primary-company groups cannot rewrite them.
-    layout.append({"i": RENDERER_ID, "x": 0, "y": 75, "w": 40, "h": 20, "groups": [],
+    price = layout[-1]
+    layout.append({"i": RENDERER_ID, "x": 0, "y": price["y"] + price["h"], "w": 40, "h": 12, "groups": [],
                    "state": {"storage": {"companyResearch": {
                        "version": 1, "peers": [], "period": "annual", "limit": 3}}}})
     app = {

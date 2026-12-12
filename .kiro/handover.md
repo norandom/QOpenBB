@@ -1,8 +1,12 @@
 # Handover for the private annual review, 2026-12-12
 
-Open **Annual cash flow review** in the isolated Full Workspace. [Operate and verify the release](../docs/issuer-review.md) · [Calculation guide](../docs/annual-cash-flow.md) · [Task 16](specs/equity-analysis-storybook/tasks.md#16-deploy-a-consistent-issuer-review). The local fork pin is `a35bc8f`. Remote acquisition needs publication of the fork first. The owner installation is unchanged.
+Open **Annual cash flow review** in the isolated Full Workspace. The local fork pin is `653a8f3`. Remote acquisition needs publication of the fork first. The owner installation is unchanged.
 
-The release digest is `94a2fe5dd27a05e435d4558079dd735fa843490693f3ce66787decc005d3469a`. The isolated runtime reads `artifacts/issuer-ui/catalog`. Private replay inputs are in `artifacts/issuer-live`. Monthly or daily refresh is not scheduled. Keep the financial acceptance gate closed for all nine annual results and SAP yield. Resolve missing splits and independent annual evidence before projecting future issuer cash flows.
+**Live FMP** searches by ticker or name and fetches annual statements through the private QOpenBB data API. [Read the calculation steps](../docs/live-cash-flow.md) and [operate the deployment](../docs/issuer-review.md). Analysts supply assumptions, independent sources and interpretation. Reviewed listing metadata qualifies an accounting basis. A provider reconciliation alone cannot qualify a house forecast.
+
+[Tasks 17 and 18](specs/equity-analysis-storybook/tasks.md#17-apply-the-annual-review-pattern-across-dashboards) apply the [global standard](steering/financial-dashboards.md) to Starter, Company Research, FRED, Events and Documents, the historical gallery and annual review. The [existing chart guide](../docs/dashboard-design.md#choose-a-visualization-by-question) governs chart choice.
+
+The optional historical release digest is `bdba61a790f5cea2b869028173800ec6bf30b169434fbc0acccb56f5ac598d3e`. The isolated runtime reads `artifacts/issuer-ui/catalog`. Private replay inputs are in `artifacts/issuer-live`. Monthly or daily refresh is not scheduled. Keep the financial acceptance gate closed for all nine annual results and SAP yield. Resolve missing splits and independent annual evidence before projecting future issuer cash flows.
 
 ## Previous SAP-only capture
 

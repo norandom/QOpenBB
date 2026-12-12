@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 from uuid import UUID
 
 from provision_render import ProvisionError, app_template_id, make_dashboard, seed_id, upgrade_chart_defaults
+from provision_remodel import BASELINE, remodel_digest, upgrade_dashboard_layout
 from provision_starter import STARTER_NAME, upgrade_starter_layout
 
 
@@ -96,7 +97,20 @@ def source_for(token, owner, url):
     raise ProvisionError("Workspace did not persist the QOpenBB data connection")
 
 
-def save_apps(token, owner, bundled, previously_seeded, *, upgrade_charts=False):
+def upgrade_seed(template, dashboard_id, existing, catalog, source, upgrade_charts, upgrade_layouts):
+    name = template["name"]
+    if upgrade_layouts and name in BASELINE:
+        if upgrade_dashboard_layout(template, dashboard_id, existing, catalog, source):
+            return True
+        # Older Starter seeds predate the current navigation and have their own guard.
+        return name == STARTER_NAME and upgrade_starter_layout(template, dashboard_id, existing)
+    if not upgrade_charts:
+        return False
+    upgrade = upgrade_starter_layout if name == STARTER_NAME else upgrade_chart_defaults
+    return upgrade(template, dashboard_id, existing)
+
+
+def save_apps(token, owner, bundled, previously_seeded, *, upgrade_charts=False, upgrade_layouts=False):
     owned = request(DASHBOARDS + "/owned", token=token)["owned"]
     contents = {key: item["content"] for key, item in owned.items() if item.get("content")}
     roots = [(key, item) for key, item in contents.items() if item.get("isRoot")]
@@ -111,10 +125,9 @@ def save_apps(token, owner, bundled, previously_seeded, *, upgrade_charts=False)
         name = template["name"]
         dashboard_id = seed_id(owner, "app/" + name)
         existing = contents.get(dashboard_id)
-        if upgrade_charts and name in previously_seeded and existing:
-            upgrade = upgrade_starter_layout if name == STARTER_NAME else upgrade_chart_defaults
-            if upgrade(template, dashboard_id, existing):
-                updates[dashboard_id] = existing
+        if (name in previously_seeded and existing
+                and upgrade_seed(template, dashboard_id, existing, catalog, source, upgrade_charts, upgrade_layouts)):
+            updates[dashboard_id] = existing
         if name in previously_seeded or existing or app_template_id(source, name) in known:
             continue
         created.append(dashboard_id)
@@ -300,8 +313,10 @@ def seed_apps(data_dir, receipt, previous, origin):
                     if layout.get("state", {}).get("storage", {}).get("showSourceTable")
                     or layout["i"] == "events_documents_story"]
     chart_digest = hashlib.sha256(json.dumps(chart_states, sort_keys=True).encode()).hexdigest() if chart_states else None
+    layout_digest = remodel_digest(apps)
     fingerprint = {
         "chartDefaults": chart_digest, "dataApps": sorted(app["name"] for app in apps), "origin": origin,
+        "layoutDefaults": layout_digest,
         "identities": identities, "admin": bootstrap.get("OPENBB_ADMIN_EMAIL"),
         "bootstrapMtime": credentials_stat.st_mtime_ns,
         "retiredApps": [RETIRED_APP],
@@ -334,13 +349,15 @@ def seed_apps(data_dir, receipt, previous, origin):
     names = {app["name"] for app in all_apps}
     created = 0
     upgrade_charts = chart_digest and previous.get("fingerprint", {}).get("chartDefaults") != chart_digest
-    if names - previously_seeded or upgrade_charts:
+    upgrade_layouts = layout_digest and previous.get("fingerprint", {}).get("layoutDefaults") != layout_digest
+    if names - previously_seeded or upgrade_charts or upgrade_layouts:
         source = source_for(token, owner, origin + "/data")
         # The modeling renderer authenticates with the active user's Workspace session.
         modeling_source = {"id": "qopenbb-modeling", "name": "QOpenBB Modeling", "url": origin + "/modeling/v1"}
         bundled = [(app, catalog, source) for app in apps]
         bundled += [(app, model_catalog, modeling_source) for app in model_apps]
-        created = save_apps(token, owner, bundled, previously_seeded, upgrade_charts=upgrade_charts)
+        created = save_apps(token, owner, bundled, previously_seeded, upgrade_charts=upgrade_charts,
+                            upgrade_layouts=upgrade_layouts)
     # Preserve intentional deletions while allowing new catalog entries on upgrades.
     write_receipt(receipt, {"owner": owner, "apps": sorted(previously_seeded | names),
                             "count": len(names), "fingerprint": fingerprint})

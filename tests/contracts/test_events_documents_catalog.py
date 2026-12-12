@@ -31,7 +31,9 @@ def assert_story(outputs):
     tab, = app["tabs"].values()
     original = EXAMPLE["layout"]
     layout, = tab["layout"]
-    assert {k: v for k, v in layout.items() if k != "state"} == {k: v for k, v in original.items() if k != "state"}
+    assert {k: v for k, v in layout.items() if k != "state"} == {
+        **{k: v for k, v in original.items() if k != "state"}, "h": 27,
+    }
     choices = layout["state"]["storage"]["eventsDocuments"]
     assert choices["symbol"] == "MSFT"
     assert choices["transcript"] == {"year": 2025, "quarter": 4}

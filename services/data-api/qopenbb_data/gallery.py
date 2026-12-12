@@ -165,6 +165,36 @@ def _widgets(value: object, datasets: dict) -> dict:
     return widgets
 
 
+def _verify_chart_binding(entry: dict, widget: dict) -> None:
+    state = _object(entry.get("state", {}))
+    view = _object(state.get("chartView", {}))
+    if not view.get("enabled"):
+        return
+    storage = _object(state.get("storage", {}))
+    model = state.get("chartModel", _object(storage.get("default", {})).get("chartModel"))
+    if entry["i"] == "economy_fred_series_fred_obb":
+        # FRED resolves value columns from the selected series in the response.
+        dates = _object(state.get("columnState")).get("default")
+        _require(view.get("ignoreCellRange") is True and view.get("chartType") == "line"
+                 and storage.get("showSourceTable") is True and model is None and not view.get("cellRangeCols")
+                 and isinstance(dates, list) and dates and _object(dates[0]).get("colId") == "date"
+                 and dates[0].get("sort") == "asc", "dynamic series chart binding")
+        return
+    model = _object(model)
+    family = _text(view.get("chartType"))
+    fields = _strings(_object(model.get("cellRange")).get("columns"))
+    selected = _object(view.get("cellRangeCols")).get(family)
+    _require(fields and len(set(fields)) == len(fields) and selected == fields
+             and family == model.get("chartType"), "chart and saved selection disagree")
+    table = _object(_object(widget.get("data")).get("table"))
+    columns = {_object(column).get("field") for column in table.get("columnsDefs", [])}
+    _require(set(fields) <= columns, "chart field missing from source schema")
+    ordered = [_object(column).get("colId") for column in _object(state.get("columnState")).get("default", [])]
+    _require([key for key in ordered if key in fields] == fields, "chart and source row order disagree")
+    _require(entry["i"].startswith("qopenbb_gallery_") or storage.get("showSourceTable") is True,
+             "chart missing paired source table")
+
+
 def _apps(value: object, widgets: dict) -> list:
     _require(isinstance(value, list), "expected apps")
     identities = set()
@@ -183,6 +213,7 @@ def _apps(value: object, widgets: dict) -> list:
             for entry in layout:
                 identity = _object(entry).get("i")
                 _require(isinstance(identity, str) and identity in widgets, "app widget reference")
+                _verify_chart_binding(entry, widgets[identity])
         groups = app.get("groups", [])
         _require(isinstance(groups, list), "expected app groups")
         for group in groups:

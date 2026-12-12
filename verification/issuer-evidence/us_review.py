@@ -28,20 +28,14 @@ METRICS = {
                                     "The reported compensation adjustment alone does not establish its settlement split."),
     "net_income": ("Consolidated net income", "income_statement", "consolidated_net_income",
                    "The cash flow reconciliation starts with consolidated net income."),
-    "reported_operating_cash_flow": ("Cash from operations", "cash_flow", "net_cash_from_operating_activities", ""),
+    "reported_operating_cash_flow": ("Cash from operations", "cash_flow", "net_cash_from_operating_activities",
+        "Check the reporting period, consolidation scope and audit status of the linked cash flow statement."),
     "ppe_purchases": ("Property and equipment purchases", "cash_flow", "purchase_of_property_plant_and_equipment",
                       "Cash paid is negative. The line alone does not establish separate intangible purchases."),
-    "acquisitions": ("Acquisitions and other assets", "cash_flow", "acquisitions", ""),
-    "da": ("Depreciation and amortization", "cash_flow", "depreciation_and_amortization", ""),
-}
-SCOPES = {
-    "MSFT": {"reported_operating_cash_flow": "Microsoft reports the total in each year's annual cash flows statement.",
-             "acquisitions": "Microsoft includes acquired companies and purchases of intangible and other assets. "
-                             "Its FY2025 and FY2026 captions also include divestitures.",
-             "da": "Microsoft includes other adjustments. The original FY2024 and FY2025 figures differ from the recast comparatives in FY2026."},
-    "META": {"reported_operating_cash_flow": "Meta's full-year earnings releases present unaudited consolidated cash flows.",
-             "acquisitions": "Meta groups business acquisitions and purchases of intangible assets on this line.",
-             "da": "Meta reports depreciation and amortization together. The asset-class split remains open."},
+    "acquisitions": ("Acquisitions and other assets", "cash_flow", "acquisitions",
+        "Check the treatment of business combinations, other asset purchases and divestitures in the linked statement."),
+    "da": ("Depreciation and amortization", "cash_flow", "depreciation_and_amortization",
+        "Check the asset split, other adjustments and any recast comparatives in the original statement."),
 }
 
 
@@ -155,7 +149,7 @@ def comparison_lines(bundle, spec, ends):
     for metric, (label, statement, provider_field, note) in METRICS.items():
         points = [point(facts.get((statement, provider_field, end)), metric, end, report)
                   for end, report in zip(ends, reports, strict=True)]
-        lines.append(dict(id=metric, label=label, note=note or SCOPES[spec.symbol][metric], points=points))
+        lines.append(dict(id=metric, label=label, note=note, points=points))
     return lines
 
 

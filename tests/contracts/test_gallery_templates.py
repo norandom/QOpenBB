@@ -42,16 +42,20 @@ def test_widgets_cover_exactly_36_native_charts_with_typed_columns():
         assert [c["chartDataType"] for c in columns] == [chart_types[c["type"]] for c in expected]
 
 
-def test_overview_is_four_columns_three_rows_and_families_cover_every_type():
+def test_overview_pairs_charts_and_families_give_each_source_table_full_width():
     app, = CATALOG["apps"]
     assert app["name"] == "QOpenBB Historical Chart Gallery - January 2025"
     assert app["allowCustomization"] is True
     assert next(iter(app["tabs"])) == "Overview"
     overview = app["tabs"]["Overview"]["layout"]
     assert [row["i"] for row in overview] == ["qopenbb_gallery_" + x for x in OVERVIEW]
-    assert len(overview) == 12 and {row["x"] for row in overview} == {0, 10, 20, 30}
-    assert {row["y"] for row in overview} == {0, 18, 36}
-    assert all(row["w"] == 10 and row["h"] == 18 for row in overview)
+    assert len(overview) == 12 and {row["x"] for row in overview} == {0, 20}
+    assert {row["y"] for row in overview} == set(range(2, 110, 18))
+    assert all(row["w"] == 20 and row["h"] == 18 for row in overview)
+    for name, tab in app["tabs"].items():
+        if name != "Overview":
+            for index, row in enumerate(tab["layout"]):
+                assert (row["x"], row["y"], row["w"], row["h"]) == (0, 2 + 18 * index, 40, 18)
     family_ids = [row["i"] for name, tab in app["tabs"].items() if name != "Overview" for row in tab["layout"]]
     assert len(family_ids) == len(set(family_ids)) == 36
     assert set(family_ids) == set(CATALOG["widgets"])

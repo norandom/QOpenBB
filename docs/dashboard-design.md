@@ -1,8 +1,19 @@
 # Design a financial dashboard
 
-Use the SAP annual review as the layout template across QOpenBB dashboards. The opening view identifies the listing, question, period and currency, then pairs the main comparison with a way to inspect its evidence. Put the conclusion or specific withholding reason near the comparison. For a modeled finding, link its method and verification from the same view. [SAP native review and browser evidence](../.kiro/specs/equity-analysis-storybook/sap-review.md) · [Dashboard authoring skill](../.agents/skills/qopenbb-dashboard/SKILL.md)
+Follow the [global financial dashboard standard](../.kiro/steering/financial-dashboards.md) for ingestion, calculation, layout and verification. Use this guide to choose the chart and its denominator. [Annual cash flow review](issuer-review.md) · [Dashboard authoring skill](../.agents/skills/qopenbb-dashboard/SKILL.md)
 
-The [three-issuer App](issuer-review.md) applies this pattern across accounting standards. Use the shared [Workspace styles](../vendor/workspace/terminalpro/src/components/Widgets/EquityAnalysis/workspace.css) for card borders, header contrast and tabular digits. Preserve each chart's financial color meanings. In a source comparison use amber for FMP, cyan for the issuer and explicit labels for both. Reserve the right column for the selected equation, field and links. Place the full-width matrix below and open validation details in context.
+## Bundled layouts
+
+| App | Opening comparison | Evidence |
+| --- | --- | --- |
+| QOpenBB starter | Income above a shared company and peer row | Linked annual statements and period controls |
+| Company Research | Income and company profile, then balance, cash flow and prices | Independent peer choices |
+| FRED | Selected series with its chronological observations | The second tab has its own income and spending series |
+| Events and Documents | Earnings measures beside their reported and estimated values | Signed variance and supporting documents |
+| Historical Chart Gallery | Two charts per overview row and one per family row | Historical source tables with fixed observation windows |
+| Annual cash flow review | Selected FMP listing or optional frozen comparison | Exact statement cells, signed checks and method links |
+
+Setup can update prior bundled dashboard layouts when their saved identities and geometry match the shipped defaults. Personal copies and user-rearranged dashboards retain their layouts. Source checks remain independent of the selected visual style.
 
 ## Follow the SAP review layout
 

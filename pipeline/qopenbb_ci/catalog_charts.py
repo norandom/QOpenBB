@@ -8,7 +8,7 @@ CHARTS = {
         "groupedBar", "Current assets and current liabilities (reported currency)",
         ["period_ending", "total_current_assets", "total_current_liabilities"]),
     "equity_fundamental_cash_fmp_obb": (
-        "groupedColumn", "Operating cash flow and free cash flow (reported currency)",
+        "groupedColumn", "Operating cash flow and FMP free cash flow",
         ["period_ending", "operating_cash_flow", "free_cash_flow"]),
     "equity_price_historical_fmp_obb": (
         "line", "Daily split-adjusted close (quote currency per share)", ["date", "close"]),
@@ -21,7 +21,7 @@ def chart_defaults(widget_id: str) -> dict:
     if widget_id == "economy_fred_series_fred_obb":
         # The FRED adapter names each value column after the selected series.
         return {"storage": {"showSourceTable": True}, "chartView": {"enabled": True, "chartType": "line", "ignoreCellRange": True,
-                              "xLabel": "Observation date", "yLabel": "Published series units"},
+                              "xLabel": "Observation date", "yLabel": "Selected series units"},
                 "columnState": {"default": [{"colId": "date", "sort": "asc", "width": 104}]}}
     if widget_id not in CHARTS:
         return {}
@@ -48,37 +48,14 @@ def chart_defaults(widget_id: str) -> dict:
     }
 
 
-def lead_with_income(layout):
-    # Keep array positions stable because setup derives saved instance IDs from them.
-    income = next((slot for slot in layout if slot["i"] == "equity_fundamental_income_fmp_obb"), None)
-    profile = next((slot for slot in layout if slot["i"] == "equity_profile_fmp_obb"), None)
-    if income and profile and income["y"] > profile["y"]:
-        income["y"], profile["y"] = profile["y"], income["y"]
-    return layout
+ISSUER_CONTEXT_COLUMNS = {
+    "equity_profile_fmp_obb": [("symbol", 72), ("name", 140), ("sector", 106), ("stock_exchange", 118)],
+    "equity_compare_peers_fmp_obb": [("symbol", 72), ("name", 135), ("exchange_short_name", 104)],
+}
 
 
-def starter_issuer_context(layout):
-    profile = "equity_profile_fmp_obb"
-    peers = "equity_compare_peers_fmp_obb"
-    slots = {slot["i"]: slot for slot in layout}
-    if profile not in slots or peers not in slots:
-        return layout
-
-    y = layout[0]["y"]
-    for slot in layout:
-        if slot["i"] == peers:
-            continue
-        slot["y"] = y
-        if slot["i"] == profile:
-            slot.update(w=24, h=7)
-            slots[peers].update(x=24, y=y, w=16, h=7)
-        y += slot["h"]
-
-    for widget, columns in (
-        (profile, [("symbol", 72), ("name", 140), ("sector", 106), ("stock_exchange", 118)]),
-        (peers, [("symbol", 72), ("name", 135), ("exchange_short_name", 104)]),
-    ):
-        slots[widget]["state"]["columnState"] = {"default": [
-            {"colId": field, "width": width} for field, width in columns
-        ]}
-    return layout
+def issuer_context_columns(widget_id):
+    columns = ISSUER_CONTEXT_COLUMNS.get(widget_id)
+    if not columns:
+        return {}
+    return {"columnState": {"default": [{"colId": field, "width": width} for field, width in columns]}}

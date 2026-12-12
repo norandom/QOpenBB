@@ -1,5 +1,7 @@
 # Preserve the OpenBB experience
 
+The December 12, 2026 dashboard redesign follows [global financial dashboard steering](financial-dashboards.md) for layout, framing and colors. Preserve controls, saved behavior and renderer functionality. The parity requirements below apply to renderer substitutions.
+
 Owner direction, 2026-10-16: replace the rendering library while preserving OpenBB's UX, flow, design and themes. This is an internal library substitution, with no intended visible redesign or new visual effects.
 
 Owner selected Apache ECharts as the replacement chart engine. Use its public APIs behind the existing OpenBB controls. Perspective remains the candidate analytical engine; this choice does not authorize replacing the table UI or adding another chart editor. Existing Plotly widgets remain in scope. Library selection is approved, while compatibility design, implementation tasks and parity acceptance remain separate gates.

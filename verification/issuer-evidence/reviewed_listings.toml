@@ -1,0 +1,28 @@
+# Listing identities and reporting bases reviewed in docs/annual-cash-flow.md.
+# Do not infer the reporting basis from the exchange or trading currency.
+["SAP.DE"]
+listing_id = "listing:sap-de"
+entity_id = "issuer:sap-se"
+exchange = "XETRA"
+share_class = "ordinary"
+session_timezone = "Europe/Berlin"
+accounting_standard = "ifrs"
+reporting_currency = "EUR"
+
+[MSFT]
+listing_id = "listing:msft"
+entity_id = "issuer:microsoft"
+exchange = "NASDAQ"
+share_class = "common"
+session_timezone = "America/New_York"
+accounting_standard = "us_gaap"
+reporting_currency = "USD"
+
+[META]
+listing_id = "listing:meta"
+entity_id = "issuer:meta"
+exchange = "NASDAQ"
+share_class = "class-a"
+session_timezone = "America/New_York"
+accounting_standard = "us_gaap"
+reporting_currency = "USD"

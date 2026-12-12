@@ -4,7 +4,7 @@ import json
 from copy import deepcopy
 
 from qopenbb_ci.catalog_batch_b import project, validate_bindings
-from qopenbb_ci.catalog_charts import chart_defaults, starter_issuer_context
+from qopenbb_ci.catalog_charts import chart_defaults, issuer_context_columns
 from qopenbb_ci.catalog_events_documents import events_documents_app
 from qopenbb_ci.catalog_financial import (
     EXTENSION,
@@ -141,6 +141,29 @@ STARTER_TABS = {
                              "income-statement-growth", "cash-flow-growth", "balance-sheet-growth"),
 }
 STARTER_STATEMENTS = {"annual-income", "annual-cash-flow", "annual-balance-sheet"}
+STARTER_GEOMETRY = {
+    "Data": ((12, (40,)), (8, (24, 16)), (12, (40,)), (12, (40,))),
+    "Estimates and segments": ((10, (40,)), (9, (20, 20)), (9, (20, 20))),
+    "Events": ((8, (40,)), (10, (40,)), (12, (40,)), (9, (40,)), (8, (20, 20)), (8, (20, 20))),
+    "Macro and lookup": ((12, (40,)), (7, (40,))),
+    "Valuation and market": ((12, (40,)), (6, (40,)), (12, (40,)), (8, (40,)),
+                              (8, (20, 20)), (8, (20, 20)), (8, (20, 20))),
+}
+
+
+def size_starter_tab(name: str, layout: list) -> list:
+    rows = STARTER_GEOMETRY.get(name, ())
+    if sum(len(widths) for _, widths in rows) != len(layout):
+        rows = [(12, (40,))] * len(layout)
+    slots = iter(layout)
+    y = 2
+    for height, widths in rows:
+        x = 0
+        for width in widths:
+            next(slots).update(x=x, y=y, w=width, h=height)
+            x += width
+        y += height
+    return layout
 
 
 def starter(inventory: dict, mapping: list) -> dict:
@@ -165,11 +188,11 @@ def starter(inventory: dict, mapping: list) -> dict:
                 if dataset in STARTER_STATEMENTS:
                     params.update(limit=3, period="annual")
                     groups.append("Statement period")
-            layout.append({"i": widget, "x": 0, "y": 2 + len(layout) * 15, "w": 40, "h": 15,
-                           "groups": groups, "state": {"params": params, **chart_defaults(widget)}})
+            columns = issuer_context_columns(widget) if name == "Data" else {}
+            layout.append({"i": widget, "groups": groups,
+                           "state": {"params": params, **chart_defaults(widget), **columns}})
         if layout:
-            tabs[name] = {"id": name, "name": name,
-                          "layout": starter_issuer_context(layout) if name == "Data" else layout}
+            tabs[name] = {"id": name, "name": name, "layout": size_starter_tab(name, layout)}
     groups = [
         {"name": "Symbol", "type": "param", "paramName": "symbol", "defaultValue": "AAPL"},
         {"name": "Statement period", "type": "param", "paramName": "period", "defaultValue": "annual"},
@@ -219,8 +242,28 @@ def adapt_apps(bundled: list, widgets: dict) -> tuple[list, list]:
             app["tabs"] = tabs
             app["groups"], excluded = adapt_groups(app.get("groups", []), widgets, app["name"])
             omitted.extend(excluded)
+            if app["name"] == "FRED":
+                arrange_fred_series(app)
             apps.append(app)
     return apps, omitted
+
+
+def arrange_fred_series(app: dict) -> None:
+    tabs = app["tabs"]
+    settings = {"ReleaseTables": ("Series chart", 12), "Search": ("Series table", 9)}
+    for tab_id, (name, height) in settings.items():
+        tab = tabs.get(tab_id)
+        if not tab or [slot["i"] for slot in tab["layout"]] != ["economy_fred_series_fred_obb"]:
+            continue
+        slot = tab["layout"][0]
+        tab["name"] = name
+        slot.update(x=0, y=2 if len(tabs) > 1 else 0, w=40, h=height)
+        if tab_id == "Search":
+            # Both tabs use the same widget ID. The table owns its income and spending selection.
+            slot["groups"] = []
+            slot["state"]["columnState"] = {"default": [{"colId": "date", "sort": "asc", "width": 104}]}
+    if all(tabs.get(tab_id, {}).get("name") == name for tab_id, (name, _) in settings.items()):
+        app["description"] = "Chart FRED observations with their source rows, or compare income and spending by date."
 
 
 def adapt_groups(groups: list, widgets: dict, app: str) -> tuple[list, list]:
