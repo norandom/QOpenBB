@@ -411,7 +411,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 6.5, 7.5_
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 8.6, 8.7_
 
-- [ ] 8.6 MM6 Challenge every displayed calculation
+- [x] 8.6 MM6 Challenge every displayed calculation
   - Recompute worked examples from exact source records independently of both product calculation paths.
   - Compare actual marks, tables, tooltips, substitutions, scales, exports and method hashes.
   - Corrupt each boundary in turn and prove the affected finding and release acceptance remain blocked until a regression passes.
@@ -468,3 +468,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 8.5 in Workspace revision `14611ce` passed independent review. The [MM5 receipt](../../../docs/reference/market-monitor-mm5.json) covers four live exposures and the dated fallback. Contract chains remain fixture-only.
 - 8.4 in Workspace revision `14611ce` passed independent review. The [MM4 receipt](../../../docs/reference/market-monitor-mm4.json) records six FMP listings, three comparisons, two delayed responses and return to MSFT from both destinations.
 - 8.1 in Workspace revision `14611ce` passed independent review. The [MM1 receipt](../../../docs/reference/market-monitor-mm1.json) records 62 percent left width and 31 pixel pitch at both reference content sizes. Small seed lists did not scroll. All ten sidebar cycles retained full monitor width.
+- 8.6 in Workspace revision `14611ce` passed independent review. The [MM6 receipt](../../../docs/reference/market-monitor-mm6.json) covers five live levels, five synthetic corruptions and three synthetic exports. Display guard tests reject altered chart coordinates, table labels and tooltips independently.
