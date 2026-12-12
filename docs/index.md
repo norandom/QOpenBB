@@ -11,6 +11,7 @@ The [Annual cash flow review](issuer-review.md) searches FMP listings and reconc
 | Update the images and keep account connections and saved dashboards | [Persistence and updates](install.md#persistence-and-updates) |
 | Set up remote access or change administrator credentials | [Remote access](tips-and-tricks.md) · [Password update](install.md#update-the-bootstrap-administrator-password) |
 | Operate the modeling service independently | [Modeling deployment](modeling-deployment.md) |
+| Connect desktop Excel to a self-hosted Workspace | [Excel add-in installation and current requirements](excel-add-in.md) |
 
 ## Research companies and markets
 
