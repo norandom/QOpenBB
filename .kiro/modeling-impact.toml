@@ -617,3 +617,28 @@ selectors = [
   "tests/factors/test_no_sec_sources_in_fcf_work.py::test_anchor_file_matches_stay_inside_decision_70_refusal_list_only",
   "tests/factors/test_no_sec_sources_in_fcf_work.py::test_equity_capture_and_retired_v1_snapshot_hold_no_regulator_or_receipt_machinery",
 ]
+
+[[mapping]]
+ids = ["capability:market-monitor"]
+criteria = ["3.4", "4.5", "5.1", "5.2", "5.3", "5.4"]
+paths = [
+  "services/data-api/qopenbb_data/modeling/monitor/**",
+  "services/data-api/qopenbb_data/modeling/service/monitor_http.py",
+  "services/data-api/qopenbb_data/modeling/service/bootstrap.py",
+  "services/data-api/qopenbb_data/modeling/service/http.py",
+  "services/data-api/qopenbb_data/modeling/verification/monitor*.py",
+  "docs/market-monitor-methods.md",
+  "sources.lock.json",
+  "tests/monitor/**",
+]
+selectors = [
+  "tests/monitor/test_http.py::test_operations_bind_authenticated_principal_and_typed_payload",
+  "tests/monitor/test_monitor_dates.py::test_revision_cutoff_and_retrospective_label",
+  "tests/monitor/test_monitor_math.py::test_relative_requires_matched_dates_basis_and_currency_choice",
+  "tests/monitor/test_gateway.py::test_corrupt_arithmetic_scoped",
+  "tests/monitor/test_gateway.py::test_comparison_and_visible_ranking",
+  "tests/monitor/test_gateway.py::test_unsupported_commodity_schedule_retains_evidence",
+  "tests/monitor/test_export.py::test_rights_distinct_from_access",
+  "tests/monitor/test_replay.py::test_three_screens_and_guide",
+  "tests/contracts/test_modeling_impact_map.py::test_integration_inputs_select_source_checks",
+]

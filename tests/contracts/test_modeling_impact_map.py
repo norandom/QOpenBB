@@ -314,6 +314,21 @@ def test_shared_changes_select_numeric_checks_for_dependent_methods(
             "tests/delivery/test_prototype_workflow.py::test_release_trigger_checkout_and_unique_build_identity",
         ),
         (
+            "services/data-api/qopenbb_data/modeling/monitor/calendars.json",
+            "capability:market-monitor",
+            "tests/monitor/test_monitor_dates.py::test_revision_cutoff_and_retrospective_label",
+        ),
+        (
+            "services/data-api/qopenbb_data/modeling/verification/monitor.py",
+            "capability:market-monitor",
+            "tests/monitor/test_gateway.py::test_corrupt_arithmetic_scoped",
+        ),
+        (
+            "services/data-api/qopenbb_data/modeling/service/monitor_http.py",
+            "capability:market-monitor",
+            "tests/monitor/test_http.py::test_operations_bind_authenticated_principal_and_typed_payload",
+        ),
+        (
             "sources.lock.json",
             "capability:modeling-source-runtime",
             "tests/delivery/test_data_image.py::test_staged_modeling_modules_are_importable",
