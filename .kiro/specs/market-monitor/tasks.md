@@ -236,7 +236,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Boundary: Surface_
   - _Requirements: 1.3, 5.1, 5.2, 5.7, 5.8_
 
-- [ ] 5.5 Connect accessible commands to the surface
+- [x] 5.5 Connect accessible commands to the surface
   - Provide named keyboard, pointer and touch controls for tab activation, search, add, compare, refresh, focus, restore and help.
   - Yield to editors, composition and shell shortcuts and remember the previous focus target.
   - Exercise all reference shortcuts with visible focus and a single announcement per settled choice.
@@ -450,3 +450,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 5.2 in Workspace revision `3bc87ff` checks request digests and resets client state when the session changes. Each independently retried group needs its own client. Use a secure browser context for Web Crypto.
 - 5.3 in Workspace revision `17e2230` measures the space below the 36 px native navigation strip. Only marked copies or actual monitor widgets enter validation. Preserve the ordinary grid for similar names.
 - 5.4 in Workspace revision `8f8213b` passed isolated React geometry checks with synthetic rows and a simulated shell. The packaged sidebar and live evidence checks remain open.
+- 5.5 in Workspace revision `575f697` uses callback props for search, add, compare, refresh, dates and inspection. The integration must supply them and save last_focus for restoration.
