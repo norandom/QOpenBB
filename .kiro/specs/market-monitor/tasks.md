@@ -79,7 +79,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 2.1, 2.2_
   - _Requirements: 3.2, 4.3, 6.1, 6.6, 6.7_
 
-- [ ] 2.4 Read native economic and physical observations
+- [x] 2.4 Read native economic and physical observations
   - Fetch one untransformed series per request and budget metadata calls as well as observations.
   - Carry source institution, frequency, seasonal adjustment, dates, source classification and notice through normalization.
   - Weekly Friday records stay weekly and explicit refresh bypasses supported caches.
