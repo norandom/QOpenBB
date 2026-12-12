@@ -164,7 +164,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 
 
 - [ ] 4. Expose authenticated evaluations
-- [ ] 4.1 Validate the private monitor operations
+- [x] 4.1 Validate the private monitor operations
   - Mount capabilities, resolution, evaluation and export behind verified assertions with strict schemas.
   - Validate scope, membership, supported version, size and time limits before provider access.
   - Anonymous, oversized and malformed requests cannot start acquisition and discovery returns the expected digests.

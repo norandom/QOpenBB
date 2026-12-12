@@ -20,6 +20,7 @@ from .evaluation import EvaluationRequest
 from .execution import ExecutionError
 from .http_errors import execution_failure, failure, validation_failure
 from .identity import IdentityError
+from .monitor_http import MonitorHandlers, install_monitor
 from .orchestrator import Orchestrator
 from .ports import Principal
 from .run_store import RunNotFound, RunPublishedError, RunStoreError
@@ -38,6 +39,7 @@ def create_model_app(
     registry: ModelRegistry,
     verifier: IdentityVerifier,
     *,
+    monitor: MonitorHandlers | None = None,
     capacity: int = 1,
     body_timeout_seconds: float = 30,
     request_timeout_seconds: float = 60,
@@ -54,6 +56,16 @@ def create_model_app(
     admission = BoundedSemaphore(capacity)
     app = FastAPI(
         docs_url=None, redoc_url=None, openapi_url=None, redirect_slashes=False
+    )
+
+    install_monitor(
+        app,
+        monitor or MonitorHandlers(),
+        lambda request: _authenticate(request, verifier),
+        _read_body,
+        admission,
+        body_timeout_seconds,
+        request_timeout_seconds,
     )
 
     @app.get("/models")

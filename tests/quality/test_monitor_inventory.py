@@ -101,3 +101,10 @@ def test_independent_monitor_checks_share_the_same_limits():
         path = f"services/data-api/qopenbb_data/modeling/verification/{module}.py"
         assert not exclusion(repo, path)
         assert owned(repo, path) == "market-monitor"
+
+
+def test_private_monitor_routes_have_one_owner():
+    from tools.quality.scope import owned
+
+    repo = next(r for r in load_inventory(ROOT)["repositories"] if r["id"] == "qopenbb")
+    assert owned(repo, "services/data-api/qopenbb_data/modeling/service/monitor_http.py") == "market-monitor"

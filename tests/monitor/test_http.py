@@ -1,0 +1,233 @@
+"""Exercise the private listener without an upstream network or provider account."""
+
+import asyncio
+import json
+from pathlib import Path
+from unittest.mock import AsyncMock
+
+import pytest
+from fastapi import FastAPI
+from qopenbb_data.modeling.monitor import contracts as api
+from qopenbb_data.modeling.service.http import create_model_app
+from qopenbb_data.modeling.service.identity import IdentityError
+from qopenbb_data.modeling.service.ports import Principal
+
+BUNDLE = json.loads(
+    (
+        Path(__file__).resolve().parents[2] / "contracts/consumers/monitor-v1.json"
+    ).read_bytes()
+)
+PIN = {"schema_version": "monitor-v1", "guide_sha256": BUNDLE["guide_sha256"]}
+QUERY = dict(**PIN, text="DFII10", role="macro", limit=1)
+WINDOW = {
+    "start": "2026-01-01",
+    "end": "2026-02-01",
+    "cutoff": "2026-02-02T00:00:00Z",
+    "zone": "UTC",
+}
+REQUEST = dict(
+    **PIN,
+    role="macro",
+    members=["fred:DFII10"],
+    active=["fred:DFII10"],
+    selected="fred:DFII10",
+    comparison=None,
+    horizon="window",
+    currency_mode="same_currency",
+    window=WINDOW,
+    generation=1,
+    scope="history",
+    method_version="v1",
+)
+EXPORT = {
+    "scope": "history",
+    "request": REQUEST,
+    "expected_revision": "a" * 64,
+    "scale": "native",
+}
+OWNER = Principal(subject="owner")
+
+
+class Verifier:
+    def authenticate(self, authorization):
+        if authorization != "Bearer signed":
+            raise IdentityError("private")
+        return OWNER
+
+
+def build(handler=None, **options):
+    if handler:
+        from qopenbb_data.modeling.service.monitor_http import MonitorHandlers
+
+        options["monitor"] = MonitorHandlers(handler, handler, handler)
+    app = FastAPI()
+    app.mount("/modeling/v1", create_model_app(None, None, Verifier(), **options))
+    return app
+
+
+async def call(app, operation, payload=None, *, auth=True, disconnect=None):
+    events = []
+    headers = [(b"content-type", b"application/json")]
+    if auth:
+        headers.append((b"authorization", b"Bearer signed"))
+    scope = {
+        "type": "http",
+        "path": "/modeling/v1/monitor/v1/" + operation,
+        "method": "GET" if operation == "capabilities" else "POST",
+        "query_string": b"",
+        "headers": headers,
+        "root_path": "",
+    }
+    body = payload if isinstance(payload, bytes) else json.dumps(payload).encode()
+    chunks = [body if payload is not None else b""]
+
+    async def receive():
+        if chunks:
+            return {"type": "http.request", "body": chunks.pop()}
+        if disconnect:
+            await disconnect.wait()
+            return {"type": "http.disconnect"}
+        await asyncio.Future()
+
+    async def send(event):
+        events.append(event)
+
+    await app(scope, receive, send)
+    assert dict(events[0]["headers"])[b"cache-control"] == b"private, no-store"
+    return events[0]["status"], json.loads(events[-1]["body"])
+
+
+@pytest.mark.parametrize("operation", ["capabilities", "resolve", "evaluate", "export"])
+def test_assertion_required_before_body(operation):
+    status, error = asyncio.run(call(build(), operation, b"private", auth=False))
+    assert status == 401 and error["code"] == "unauthorized"
+    assert "private" not in str(error)
+
+
+def test_discovery_and_unavailable_operations():
+    app = build()
+    assert asyncio.run(call(app, "capabilities")) == (
+        200,
+        PIN | {"schemas_sha256": BUNDLE["schemas_sha256"], "operations": []},
+    )
+    assert asyncio.run(call(app, "resolve", QUERY))[0] == 503
+    status, result = asyncio.run(call(build(AsyncMock()), "capabilities"))
+    assert status == 200 and result["operations"] == ["resolve", "evaluate", "export"]
+
+
+@pytest.mark.parametrize(
+    "operation,payload",
+    [
+        ("resolve", QUERY | {"limit": True}),
+        ("resolve", QUERY | {"credentials": "private"}),
+        ("resolve", QUERY | {"text": "https://private"}),
+        ("resolve", b'{"role":"a","role":"b"}'),
+        ("evaluate", REQUEST | {"guide_sha256": "b" * 64}),
+        ("evaluate", REQUEST | {"method_version": "v2"}),
+        ("evaluate", REQUEST | {"scope": "chain"}),
+        ("evaluate", REQUEST | {"active": ["foreign"]}),
+        ("evaluate", REQUEST | {"selected": "foreign"}),
+        ("evaluate", REQUEST | {"members": ["fred:DFII10"] * 2}),
+        ("evaluate", REQUEST | {"window": WINDOW | {"start": "2027-01-01"}}),
+        ("export", EXPORT | {"scope": "monitor"}),
+    ],
+)
+def test_preflight(operation, payload):
+    handler = AsyncMock()
+    status, error = asyncio.run(call(build(handler), operation, payload))
+    assert status == 422 and error["code"] == "invalid_request"
+    assert "private" not in str(error)
+    handler.assert_not_called()
+
+
+def test_size_limits(monkeypatch):
+    from qopenbb_data.modeling.service import monitor_http
+
+    handler = AsyncMock(return_value=api.Candidates(**PIN, candidates=()))
+    app = build(handler)
+    assert asyncio.run(call(app, "resolve", b"x" * (2**21 + 1)))[0] == 413
+    handler.assert_not_called()
+    monkeypatch.setattr(monitor_http, "_MAX_RESPONSE_BYTES", 1)
+    status, error = asyncio.run(call(app, "resolve", QUERY))
+    assert status == 422 and error["code"] == "row_limit"
+
+
+def test_operations_bind_authenticated_principal_and_typed_payload():
+    failure = api.Failure(
+        instruments=("fred:DFII10",), scope="history", code="access", retryable=False
+    )
+    snapshot = api.Snapshot(
+        **PIN,
+        evaluation_id="test",
+        generation=1,
+        request_digest="a" * 64,
+        revision="a" * 64,
+        method_version="v1",
+        capabilities=(),
+        observations=(),
+        receipts=(),
+        calendars=(),
+        cohorts=(),
+        findings=(),
+        failures=(failure,),
+    )
+    for op, payload, model, result in [
+        ("resolve", QUERY, api.Query, api.Candidates(**PIN, candidates=())),
+        ("evaluate", REQUEST, api.Request, snapshot),
+        (
+            "export",
+            EXPORT,
+            api.Export,
+            api.ExportFailure(**PIN, status="failed", failure=failure),
+        ),
+    ]:
+        handler = AsyncMock(return_value=result)
+        assert asyncio.run(call(build(handler), op, payload)) == (
+            200,
+            result.model_dump(mode="json"),
+        )
+        handler.assert_awaited_once_with(
+            model.model_validate_json(json.dumps(payload)), OWNER
+        )
+
+
+def test_bad_result_or_exception_does_not_leak():
+    for handler in (
+        AsyncMock(return_value={"private": True}),
+        AsyncMock(side_effect=RuntimeError("private")),
+    ):
+        status, result = asyncio.run(call(build(handler), "resolve", QUERY))
+        assert status == 500 and "private" not in str(result)
+
+
+@pytest.mark.parametrize("code", ["cancelled", "timeout"])
+def test_cancellation_releases_capacity(code):
+    started = asyncio.Event()
+    stopped = asyncio.Event()
+
+    async def wait(*args):
+        started.set()
+        try:
+            await asyncio.Future()
+        finally:
+            stopped.set()
+
+    app = build(wait, request_timeout_seconds=0.1)
+    signal = started if code == "cancelled" else None
+    status, error = asyncio.run(call(app, "resolve", QUERY, disconnect=signal))
+    assert status == 503 and error["code"] == code and stopped.is_set()
+    assert asyncio.run(call(app, "capabilities"))[0] == 200
+
+
+def test_changed_bundle_disables_acquisition(tmp_path, monkeypatch):
+    from qopenbb_data.modeling.service import monitor_http
+
+    path = tmp_path / "monitor-v1.json"
+    path.write_text(json.dumps(BUNDLE | {"schemas": {}}))
+    monkeypatch.setattr(monitor_http, "_BUNDLE", path)
+    handler = AsyncMock()
+    app = build(handler)
+    for operation, payload in [("capabilities", None), ("resolve", QUERY)]:
+        status, error = asyncio.run(call(app, operation, payload))
+        assert status == 503 and error["code"] == "discovery_unavailable"
+    handler.assert_not_called()
