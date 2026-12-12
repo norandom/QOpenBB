@@ -70,7 +70,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 1.5_
   - _Requirements: 1.1, 1.4, 1.5, 8.1, 8.2, 8.5_
 
-- [ ] 2.3 Read historical listing closes
+- [x] 2.3 Read historical listing closes
   - Use fixed internal routes, bounded concurrency, daily split-adjusted dividend-exclusive history and sufficient prior coverage.
   - Preserve source decimal precision, trading sessions and acquisition instants.
   - Mismatched identities, adjusted bases, timeout and throttling yield scoped failures with safe retry information.
@@ -442,3 +442,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 
 - 2.1 requires fresh server resolution before using a saved identity. The installed FMP search and profile supplied a listing reference and ISIN without a share class for MSFT and AAPL.
 - 2.2 in Workspace revision `fbc878a` expects template `market-monitor`, widget type and ID `qopenbb_market_monitor`, and `storage.monitor`. The shell adapter must supply copy permissions and the actual provisioned instance IDs.
+- 2.3 requires one shared reader per service event loop for provider concurrency and cooldown. OpenBB supplies the decimal tokens retained by the monitor.
