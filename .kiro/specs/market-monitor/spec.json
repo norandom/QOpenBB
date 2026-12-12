@@ -1,16 +1,16 @@
 {
   "feature_name": "market-monitor",
   "created_at": "2026-12-12T15:09:56+00:00",
-  "updated_at": "2026-12-12T15:15:36+00:00",
+  "updated_at": "2026-12-12T15:51:18+00:00",
   "language": "en",
-  "phase": "requirements-generated",
+  "phase": "design-generated",
   "approvals": {
     "requirements": {
       "generated": true,
-      "approved": false
+      "approved": true
     },
     "design": {
-      "generated": false,
+      "generated": true,
       "approved": false
     },
     "tasks": {
@@ -18,5 +18,10 @@
       "approved": false
     }
   },
-  "ready_for_implementation": false
+  "ready_for_implementation": false,
+  "requirements_approval": {
+    "date": "2026-12-12",
+    "basis": "Owner reviewed the three full-screen references and requested continuation to technical design.",
+    "revision": "a903a8f"
+  }
 }
