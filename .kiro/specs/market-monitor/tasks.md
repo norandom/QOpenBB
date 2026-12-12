@@ -300,7 +300,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 6.1, 6.2_
   - _Requirements: 4.1, 4.2, 4.3, 4.7_
 
-- [ ] 6.4 (P) Guard issuer navigation
+- [x] 6.4 (P) Guard issuer navigation
   - Pass exact stock identity and return selection through temporary same-session intent.
   - Guard both destinations before mounting defaults and require acknowledgement when dates cannot follow.
   - An inaccessible listing, lost intent or missing overlay withholds other companies and provides a return path.
@@ -457,3 +457,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 6.1 in Workspace revision `0594305` passed independent review and 11 targeted tests. The combined checker covered 387 files without exceptions. Isolated browser checks found no clipped watchlist columns at 1440 or 1920 pixels. Verified releases and curves remain fixture-only.
 - 6.2 in Workspace revision `ba180c4` passed independent review and seven targeted tests. The combined checker covered 387 files without exceptions. The role harness showed five live source rows at 1440 × 784. Sector coverage remains fixture-only.
 - 6.3 in Workspace revision `4efb472` passed independent re-review after restricting alternatives to eligible fund pairs and requiring checked chain evidence. Seventeen tests passed and the combined checker covered 392 files without exceptions.
+- 6.4 in Workspace revision `2651124` passed independent re-review with 119 monitor and company tests. The combined checker covered 393 files without exceptions. Connect useOpenIssuer inside IssuerBoundary. Recheck the exchange before presenting annual statements.
