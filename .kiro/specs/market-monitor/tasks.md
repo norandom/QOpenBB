@@ -245,7 +245,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 2.2_
   - _Requirements: 1.6, 3.1, 5.5, 5.6, 5.8_
 
-- [ ] 5.6 Create a shared checked presentation
+- [x] 5.6 Create a shared checked presentation
   - Bind labels, signed values, axes, hover text, scale and substitution to the same exact observation keys.
   - Preserve below-increment signs and distinguish source, arithmetic and freshness statuses.
   - Changing scale preserves source amounts and a mismatched label or guide digest prevents publication.
@@ -451,3 +451,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 5.3 in Workspace revision `17e2230` measures the space below the 36 px native navigation strip. Only marked copies or actual monitor widgets enter validation. Preserve the ordinary grid for similar names.
 - 5.4 in Workspace revision `8f8213b` passed isolated React geometry checks with synthetic rows and a simulated shell. The packaged sidebar and live evidence checks remain open.
 - 5.5 in Workspace revision `575f697` uses callback props for search, add, compare, refresh, dates and inspection. The integration must supply them and save last_focus for restoration.
+- 5.6 in Workspace revision `9b3a561` projects a client-validated snapshot. Check rendered equivalents with matchesDisplay before reveal. Prior sessions may precede the requested window.
