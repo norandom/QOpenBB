@@ -107,7 +107,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Requirements: 2.3, 3.3, 6.3, 6.6, 7.3_
 
 
-- [ ] 3. Calculate and independently reconstruct findings
+- [x] 3. Calculate and independently reconstruct findings
 - [x] 3.1 (P) Calculate exact changes and matched paths
   - Implement rate and spread moves, point changes, native movements, returns, rebasing and relative percentage points.
   - Keep ratios exact and enforce currency choice, compatible conventions and positive bases.
@@ -153,7 +153,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 3.3, 3.4_
   - _Requirements: 2.4, 2.5, 2.6, 2.7, 4.4, 4.5, 4.6, 4.8_
 
-- [ ] 3.6 Independently verify aggregate and conditional measures
+- [x] 3.6 Independently verify aggregate and conditional measures
   - Rebuild the eligible set, signs, denominator, weighted areas and exclusions directly from evidence.
   - Reconstruct nominal slopes, surprises and signed spreads without importing calculator logic.
   - Alter membership, reverse legs and move consensus past publication to demonstrate independent rejection.
