@@ -22,11 +22,11 @@ export function checkDiagnostics(probe, authenticated) {
   assert.deepEqual(authenticated, []);
 }
 
-async function isolatedPage(browser, origin) {
-  const context = await browser.newContext({ viewport, serviceWorkers: "block" });
+export async function isolatedPage(browser, origin, size = viewport, annual = false) {
+  const context = await browser.newContext({ viewport: size, serviceWorkers: "block" });
   await context.route("**/*", route => {
     const url = new URL(route.request().url());
-    if (url.origin !== origin || url.pathname.startsWith("/data/annual/live")) return route.abort();
+    if (url.origin !== origin || (!annual && url.pathname.startsWith("/data/annual/live"))) return route.abort();
     return route.continue();
   });
   await context.routeWebSocket("**/*", socket => {
@@ -55,7 +55,7 @@ async function anonymousProbe(browser, origin) {
   return probe.events;
 }
 
-async function signIn(page, origin) {
+export async function signIn(page, origin) {
   await page.goto(origin + "/login");
   assert.equal(new URL(page.url()).origin, origin);
   await page.getByLabel("Email", { exact: true }).fill(process.env.OPENBB_ADMIN_EMAIL);

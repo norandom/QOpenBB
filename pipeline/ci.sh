@@ -9,7 +9,7 @@ case "${1:-}" in
     pipeline/.venv/bin/python -m qopenbb_ci.quality_cli --output artifacts/ci-quality.json
     PYTHONPATH="$PWD/services/data-api${PYTHONPATH:+:$PYTHONPATH}" \
     pipeline/.venv/bin/python -m pytest -c pipeline/pyproject.toml \
-      tests/delivery/test_monitor_pin.py tests/delivery/test_monitor_runtime.py tests/delivery/test_monitor_setup.py \
+      tests/delivery/task25_dockerfile_test.py tests/delivery/test_monitor_candidate.py tests/delivery/test_monitor_pin.py tests/delivery/test_monitor_runtime.py tests/delivery/test_monitor_setup.py \
       tests/contracts/test_configuration.py::test_monitor_configuration_matches_the_private_overlay \
       tests/delivery/test_image_builds.py tests/delivery/test_workspace_image.py \
       tests/contracts/test_configuration.py::test_modeling_inventory_targets_workspace_and_keeps_listener_private \

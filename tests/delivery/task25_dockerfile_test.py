@@ -24,3 +24,13 @@ def test_remote_add_preserves_checksum_and_mode():
 def test_unsupported_add_fails_closed(line):
     with pytest.raises(ValueError):
         remote_assets(line)
+
+
+def test_workspace_limits_parallel_downloads_only_during_locked_sync():
+    root = Path(__file__).resolve().parents[2]
+    source = (root / 'vendor/workspace/lite/Dockerfile').read_text()
+    translated, _ = remote_assets(source)
+    prefix = 'UV_CONCURRENT_DOWNLOADS=4 UV_HTTP_RETRIES=6 '
+    assert translated.count(prefix + 'safe-chain uv sync --locked') == 1
+    assert translated.count(prefix) == 1
+    assert 'RUN safe-chain uv safe-chain-verify' in translated

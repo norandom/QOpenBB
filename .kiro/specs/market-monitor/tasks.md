@@ -319,7 +319,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Requirements: 4.4, 4.5, 4.6, 4.8, 5.3_
 
 
-- [ ] 7. Integrate the candidate in QOpenBB Full
+- [x] 7. Integrate the candidate in QOpenBB Full
 - [x] 7.1 Integrate native navigation and shared state
   - Route authorized links into the same saved copy and connect each active role to its market view.
   - Persist shared changes through the real Macro owner from every tab and restore each local selection on remount.
@@ -356,7 +356,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 7.1, 7.2, 7.3_
   - _Requirements: 7.2, 7.5, 8.6_
 
-- [ ] 7.5 Build and smoke-test the isolated candidate
+- [x] 7.5 Build and smoke-test the isolated candidate
   - Build candidate images only through Dagger and record immutable identities.
   - Use an isolated Full setup with signing keys, private listener, provider configuration, test identities and approved feed access.
   - Verify monitor discovery, ordinary Apps on the base pair and rollback to prior images with saved copies intact.
@@ -462,3 +462,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 7.1 in Workspace revision `13f6a16` passed independent review and 24 focused tests. The combined checker covered 401 files without exceptions. The shell adapter saves by outer dashboard ID. Pass evidence through Market inside IssuerBoundary.
 - 7.2 in Workspace revision `f771c27` passed independent review and the combined checker across 404 files. The 90-day live browser probe measured 31 px rows and no clipped watchlist columns. Forward optional QOPENBB_MONITOR_REFRESH_FLOOR_MS to Workspace for scheduled refresh. Unknown budgets keep refresh manual.
 - 7.4 in Workspace revision `f771c27` passed independent review and 34 focused checks. The maintained inventory covered 1,140 files in an isolated snapshot. The stricter audit covered 405 files without exceptions. The staged listener rejected altered guide bytes.
+- 7.5 in Workspace revision `f771c27` passed independent review and 29 focused checks. Dagger 0.21.8 produced the three images in [the installation evidence](../../../docs/market-monitor.md#candidate-installation-check). Chromium verified both ordinary Apps with modeling stopped. Rollback preserved the edited private copy. The combined checker covered 411 files without exceptions.

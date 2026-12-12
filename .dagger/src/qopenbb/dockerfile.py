@@ -17,6 +17,9 @@ def remote_assets(content: str) -> tuple[str, list[dict]]:
             assets.append(entry)
             mode = '--chmod=' + entry['mode'] + ' ' if entry['mode'] else ''
             lines.append('COPY ' + mode + entry['path'] + ' ' + entry['target'])
+        elif line.startswith('    && safe-chain uv sync --locked '):
+            # Bound simultaneous wheel downloads without changing the final runtime environment.
+            lines.append(line.replace('&& ', '&& UV_CONCURRENT_DOWNLOADS=4 UV_HTTP_RETRIES=6 ', 1))
         else:
             lines.append(line)
     return '\n'.join(lines) + '\n', assets

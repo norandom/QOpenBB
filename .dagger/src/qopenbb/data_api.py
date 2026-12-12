@@ -20,6 +20,8 @@ async def data_image(context: dagger.Directory, base: str, runtime_inputs: dict,
                .with_file('/usr/local/bin/safe-chain', dag.http(SAFE_URL, checksum='sha256:' + SAFE_SHA), permissions=0o755)
                .with_env_variable('SAFE_CHAIN_MINIMUM_PACKAGE_AGE_HOURS', '48')
                .with_env_variable('UV_PROJECT_ENVIRONMENT', '/opt/venv')
+               .with_env_variable('UV_CONCURRENT_DOWNLOADS', '4')
+               .with_env_variable('UV_HTTP_RETRIES', '6')
                .with_env_variable('UV_PYTHON_DOWNLOADS', 'never')
                .with_directory('/build/vendor/data-api', context.directory('sources/data_api'))
                .with_directory('/build/services/data-api', context.directory('runtime/services/data-api'))

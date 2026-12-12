@@ -83,6 +83,20 @@ The [November 18 checkpoint](provider-coverage.md#cross-asset-and-macro-inputs-c
 
 Use the installed FMP listing search, profile and historical price operations and FRED series retrieval as starting points. The quote operation alone establishes no streaming or delay guarantee. Verify each operation against [the maintained route inventory](../contracts/routes.json). Where coverage is absent, give the missing eligibility condition and retain the useful part of the view. Ship neither licensed rows nor example results as live defaults. The default proposed refresh mode is manual. The sample freshness count means eligible rows divided by requested rows in the displayed groups. In the product the status must name any stale, excluded or failed rows. Scheduled refresh is opt-in within documented feed limits.
 
+## Candidate installation check
+
+On 12 December 2026 the local Full candidate used QOpenBB runtime sources from `cc04efe`, Workspace `f771c27` and data API `5efa7b6`. Dagger 0.21.8 built the Linux images with four concurrent Python downloads and six retries. The table records the local image manifest digests without the `sha256:` prefix.
+
+| Service | Candidate | Rollback |
+| --- | --- | --- |
+| Workspace | `2b301b6918cbfdf00f7433ae2d09c4bce8fce034811839d20b9b21d6b691ac6e` | `bcc3d6a041fa5d5ce50f890cadd29c4c697307b5e661c61e339ed2925b443575` |
+| Data API | `a99339e7eb8a718a097064b4b4c8870d18e7da84a503cb5b9661b74861323027` | `d40c01019b9753353444416b642e9d86efe11f8f044944d496a79e5a1261c73c` |
+| Modeling | `ce4fd937f44fd6117952c684c6816750418a63f9b4529343e070ef74987d9928` | `f5c7c7f1e776f217233b16810d5d3ad5913cc3d9d9cfe32c720a40a8949dbdf4` |
+
+[The installation probe](../verification/market-monitor/candidate.py) verified seven seeded Apps, anonymous denial and signed monitor discovery. Setup added no duplicates on rerun. The edited private copy retained its ownership and content digest across rollback. The restored containers matched all three candidate identities.
+
+[The base-pair check](../verification/market-monitor/ordinary.mjs) opened Starter and FRED in Chromium 156.0.8078.4 at 1440 × 784 with modeling stopped. Both source tables rendered and the Starter panels retained their side-by-side layout. [The restored listener check](../verification/market-monitor/preflight.mjs) found eight models, no authenticated diagnostic failures and successful logout. The journeys below qualify monitor behavior separately.
+
 ## Acceptance journeys
 
 | Journey | Required evidence before acceptance |
