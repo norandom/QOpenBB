@@ -329,7 +329,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 5.2, 5.5, 6.5_
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 6.4, 8.1, 8.3_
 
-- [ ] 7.2 Integrate live snapshots with linked inspection
+- [x] 7.2 Integrate live snapshots with linked inspection
   - Connect resolution, evaluation, Verify and export to authenticated transport and invalidate obsolete chart keys.
   - Publish dependent groups atomically, label eligible over requested and retry only affected scopes.
   - A filter or symbol change recomputes all descriptions while unrelated groups and analyst annotations survive a delayed response.
@@ -460,3 +460,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 6.4 in Workspace revision `2651124` passed independent re-review with 119 monitor and company tests. The combined checker covered 393 files without exceptions. Connect useOpenIssuer inside IssuerBoundary. Recheck the exchange before presenting annual statements.
 - 6.5 in Workspace revision `83720c4` passed independent re-review with 133 monitor tests. The combined checker covered 395 files without exceptions. Verified pair marks use spread.<deferred key> on the near instrument with near-first operands. Contract export remains unavailable.
 - 7.1 in Workspace revision `13f6a16` passed independent review and 24 focused tests. The combined checker covered 401 files without exceptions. The shell adapter saves by outer dashboard ID. Pass evidence through Market inside IssuerBoundary.
+- 7.2 in Workspace revision `f771c27` passed independent review and the combined checker across 404 files. The 90-day live browser probe measured 31 px rows and no clipped watchlist columns. Forward optional QOPENBB_MONITOR_REFRESH_FLOOR_MS to Workspace for scheduled refresh. Unknown budgets keep refresh manual.
