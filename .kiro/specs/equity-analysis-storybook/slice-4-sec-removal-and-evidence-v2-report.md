@@ -101,7 +101,9 @@ Commit `a1249d8` modified 20 files and deleted 3 retired files, followed by v1 s
 | `a1249d8` | Task 12.2: migrate to `equity_evidence@2`, remove SEC/regulator/receipt/review machinery, add `IssuerReportFact` and multi-class/interim resolution, retire legacy v1 bundle-slice binding (`evidence_v1_snapshot.py`, `ANALYSIS_V1_METHODS`, `_YIELD`, `_resolve_v1`) and rebuild disproof condition 2 on v2 yield |
 | `a8ba151` | Re-adopt v1 modeling source pin (`contracts/modeling/v1/manifest.json`, `contracts/consumers/financial-modeling/provider.lock.json`) after task 12.2; 14 adopted v1 payload documents byte-identical |
 | `82f6c0c` | Check task 12.2 in `tasks.md` after clean-worktree verification at `a8ba151` |
-| Task 12.3 (pending commit) | Add portable-gate zero-hit SEC check (`tests/factors/test_no_sec_sources_in_fcf_work.py`), deliver this Slice 4 report and update `.kiro/modeling-impact.toml`, `.kiro/breadth.toml`, `tests/quality/test_storybook_inventory.py`, `spec.json`, `docs/index.md`, `docs/roadmap.md` and `.kiro/steering/roadmap.md` |
+| `5cd7af2` | Task 12.3: add portable-gate zero-hit SEC check (`tests/factors/test_no_sec_sources_in_fcf_work.py`), deliver this Slice 4 report and update `.kiro/modeling-impact.toml`, `.kiro/breadth.toml`, `tests/quality/test_storybook_inventory.py`, `spec.json`, `docs/index.md`, `docs/roadmap.md` and `.kiro/steering/roadmap.md` |
+| `49e75f1` | Add Slice 4 handover section to `.kiro/handover.md` before running Slice 4 closing gates |
+| Closing commit on `49e75f1` | Record Slice 4 closing gate results and task 12.3 review in this report and `spec.json`, check tasks `12.3` and `12` in `tasks.md`, and update `.kiro/handover.md` |
 
 ### 3.3 Complexity measurements (task 12.2 production files)
 
@@ -127,7 +129,7 @@ Under owner decision 116 ([spec.json](spec.json)), `vibe-oidc/mistral-large-4` r
 | --- | --- | --- | --- |
 | 12.1 | 1 (approved) | 12/12 scratch mutants killed | [`2026-12-11T1714-review-12.1-oc-d99e5777.md`](../../../artifacts/equity-analysis-storybook/run-2026-12/reports/2026-12-11T1714-review-12.1-oc-d99e5777.md) |
 | 12.2 | 1 (approved) | 15/19 scratch mutants killed (14/14 primary invariants killed); all 4 non-blocking edge-case suggestions applied verbatim before commit | [`2026-12-11T1809-review-12.2-oc-d99bd773.md`](../../../artifacts/equity-analysis-storybook/run-2026-12/reports/2026-12-11T1809-review-12.2-oc-d99bd773.md) |
-| 12.3 | Review pending controller close | Pending independent review | Recorded by controller upon task 12.3 close |
+| 12.3 | 1 (approved) | 16/16 scratch mutants killed (`M1` to `M11`, including sub-mutants); `339 passed, 1 skipped` on required suite; `32 passed` under exact `ci.sh check` invocation; `0` factual drift | [`2026-12-11T1847-review-12.3-oc-d99965e4.md`](../../../artifacts/equity-analysis-storybook/run-2026-12/reports/2026-12-11T1847-review-12.3-oc-d99965e4.md) |
 
 ### 3.5 Clean-worktree verification and Slice 4 closing gates
 
@@ -137,7 +139,8 @@ All recorded runs executed with pinned Node 24.22.1 first on `PATH` and pytest c
 | --- | --- | --- |
 | `a12bfa8` (task 12.1) | Clean-worktree focused, compatibility, disproof and quality suites plus quality gate | `301 passed, 1 skipped`; quality gate exit `0` (`0` errors, `0` violations). |
 | `a8ba151` (task 12.2 + v1 source pin) | Clean-worktree factor, contract, adoption, impact, delivery and quality suites, example doctest, quality gate, plus main-checkout v1 adoption check | `1129 passed, 2 skipped`; doctest exit `0`; quality gate exit `0` (`0` errors, `0` violations); `test_modeling_adoption.py` `4/4` passed in main checkout. |
-| Task 12.3 (Slice 4 close) | Slice 4 closing gates (`bash pipeline/ci.sh modeling-impact 50020c7`, `bash pipeline/ci.sh check`, `tests/quality`) | Recorded by the controller after task 12.3 commit and independent review. |
+| `5cd7af2` (task 12.3) | Clean-worktree quality gate | Quality gate exit `0` (`0` errors, `0` violations). |
+| `49e75f1` (Slice 4 closing gates, 2026-12-12) | Official modeling impact gate (`bash pipeline/ci.sh modeling-impact 50020c7 artifacts/equity-analysis-storybook/run-2026-12/scratch-evidence/impact-50020c7-at-49e75f1.json`) in main checkout with empty status before and after; full portable gate (`bash pipeline/ci.sh check`); explicit `tests/quality/` (`-n 2`); example doctest (`annual-fcf-net-income-example.md`) | Modeling impact `decision: passed` (`49` changed identities, `56` affected mappings, `31` criteria, `0` gaps, `168/168` selectors passed, `314/314` test nodes passed, consumer compatibility `compatible` with `0` findings); `ci.sh check` exit `0` (`5246 passed, 13 skipped, 1 deselected` in `793.70s` / `13m 13s`, empty status after); `tests/quality/` `217 passed, 1 skipped` in `18.68s`; doctest exit `0`. |
 
 ---
 
@@ -150,4 +153,4 @@ All tasks approved in [tasks.md](tasks.md) (tasks 4 to 12) are implemented on sy
 3. **Forecast drivers** (requirement 3, decision 107): sales growth to revenue, cost to margin and collections to balances, feeding `analyst_projection` rows outside the frozen `equity_evidence@2` bundle.
 4. **Peer factors** (requirement 5): peer median, lease qualifiers, enterprise-value claims bridge and excluded-peer handling.
 5. **Presentation and `equity_revision` v2** (requirement 6): add `issuer_report` and `analyst_projection` to `RowOrigin`, drop `publication_receipt` from `EvidenceReference.kind`, and build analyst-facing Workspace views.
-6. **Owner push:** local `main` remains unpushed (`origin/main` is `50020c7`); push via `bash run_this.sh` once the controller records the Slice 4 closing gates.
+6. **Owner push:** local `main` remains unpushed (`origin/main` is `50020c7`); Slice 4 closing gates passed at `49e75f1` and push is prepared in [`run_this.sh`](../../../run_this.sh) (`bash run_this.sh`).

@@ -341,7 +341,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - Caps: no production code; production caps do not apply.
   - _Requirements: 6.4_
 
-- [ ] 12. Remove SEC sources from FCF work
+- [x] 12. Remove SEC sources from FCF work
 - [x] 12.1 Date the legacy v1 real-input records by provider retrieval time
   - In the retained SAP and Apple v1 records, remove the SEC dating, references and links, and date the cash-flow rows by the time the provider response was retrieved, as section 9 of the design lists file by file.
   - Update the expected records and the acceptance tests with the outcomes the design states: SAP stays verified with the same value and trace; the Apple quote-event case becomes withheld because its cash-flow receipt falls after its decision time; the Apple historical strict case stays withheld.
@@ -357,7 +357,7 @@ Lane B needs only the frozen outputs of annual FCF, which task 5.3 fixes. Lane C
   - Caps: `equity_capture.py`, `equity_evidence.py`, `equity_contract_versions.py`, `evidence_store.py`, `evidence_slice_tables.py`, `evidence_resolver.py`, `issuer_bootstrap.py` and `resolved_orchestrator.py` as whole files.
   - _Requirements: 4.1_
 
-- [ ] 12.3 Prove that no SEC source remains in FCF work and close the slice
+- [x] 12.3 Prove that no SEC source remains in FCF work and close the slice
   - Add a check to the portable gate that searches the maintained FCF and valuation code, tests and verification files for SEC and EDGAR references, SEC form names and accession numbers. The events and company-filings document features are outside its scope and are listed as such.
   - Done: the search returns nothing in scope; the full gate passes; the slice-close updates are made.
   - Caps: tests only; production caps do not apply.

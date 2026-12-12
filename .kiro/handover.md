@@ -1,6 +1,6 @@
-# Handover: Slice 4 (task 12) implemented, reviewed and committed; Slice 4 closing gates pending, 2026-12-11
+# Handover: Slice 4 (task 12) closed and all closing gates passed, 2026-12-12
 
-**Where it stands.** Tasks 12.1, 12.2 and 12.3 (Slice 4: SEC removal from FCF work, incorporating owner decisions 113 to 116) of [tasks.md](specs/equity-analysis-storybook/tasks.md) are all implemented, independently reviewed (`APPROVED` round 1 on every sub-task), and committed on local `main` at `5cd7af2` (plus this handover commit). Tasks 12.1 and 12.2 are checked in `tasks.md` after detached clean-worktree verification and v1 source pin re-adoption (`a8ba151`). Task 12.3's clean-worktree quality gate passed at `5cd7af2` (`0` errors, `0` violations), and tasks 12.3 and 12 remain unchecked in `tasks.md` ONLY until the Slice 4 closing gates (`bash pipeline/ci.sh modeling-impact 50020c7 <output>`, `bash pipeline/ci.sh check` and explicit `tests/quality/`) are run and recorded on the committed tree. Nothing is pushed: `origin/main` is `50020c7`; local `main` is 119 commits ahead before this handover commit (120 with this handover commit), and `run_this.sh` still reflects the Slice 3 summary until updated after the Slice 4 closing gates pass.
+**Where it stands.** Tasks 12.1, 12.2 and 12.3 (Slice 4: SEC removal from FCF work, incorporating owner decisions 113 to 116) of [tasks.md](specs/equity-analysis-storybook/tasks.md) are all implemented, independently reviewed (`APPROVED` round 1 on every sub-task), verified through the Slice 4 closing gates at `49e75f1`, checked in `tasks.md` (`12.1`, `12.2`, `12.3` and `12`), and committed on local `main`. All tasks approved in `tasks.md` (tasks 4 to 12) are now complete on synthetic inputs. Nothing is pushed: `origin/main` is `50020c7`; local `main` is 121 commits ahead (including the Slice 4 closing-gates commit), and `run_this.sh` at the repository root is updated for the owner push (`bash run_this.sh`). The v1 modeling source pin remains at `a8ba151` because no modeling source changed after task 12.2.
 
 **Session state.** Nothing is in progress, no subagent and no background process (`pytest` or `qopenbb_ci`) is running, and the working tree is completely clean (untracked files included). Session memory is saved in mmhmem under project `QOpenBB`, harness `opencode`, task `equity-analysis-storybook-impl`: call `session_resume_or_handoff` without `updated_working_state_md` using that exact identity before reading on.
 
@@ -17,10 +17,15 @@ Read first: this handover section, the [Slice 4 SEC removal and `equity_evidence
 | `a8ba151` | Re-adopt v1 modeling source pin (`contracts/modeling/v1/manifest.json`, `contracts/consumers/financial-modeling/provider.lock.json`) after task 12.2 (`test_financial_compat_cases.py`: 12 passed; `test_modeling_v2_adoption.py`: 15 passed; `test_modeling_adoption.py`: 4 passed; 14 adopted v1 payload documents byte-identical; `contracts/modeling/v2/` unchanged) |
 | `82f6c0c` | Check task 12.2 in `tasks.md` after clean-worktree verification at `a8ba151` |
 | `5cd7af2` | Task 12.3: add fail-closed portable-gate zero-hit SEC check `tests/factors/test_no_sec_sources_in_fcf_work.py` (with AST confinement of decision 70's refusal list in `anchor_file.py` and explicit out-of-scope events/company-filings listing) and close Slice 4 (`slice-4-sec-removal-and-evidence-v2-report.md`, `.kiro/modeling-impact.toml`, `.kiro/breadth.toml`, `tests/quality/test_storybook_inventory.py`, `spec.json`, `docs/index.md`, `docs/roadmap.md`, `.kiro/steering/roadmap.md`) |
-| handover commit on `5cd7af2` | Add this handover section to `.kiro/handover.md` for session clear |
+| `49e75f1` | Add Slice 4 handover section to `.kiro/handover.md` before running Slice 4 closing gates |
+| closing commit on `49e75f1` | Record Slice 4 closing gate results and task 12.3 review in `slice-4-sec-removal-and-evidence-v2-report.md` and `spec.json`, check tasks `12.3` and `12` in `tasks.md`, and update this handover section |
 
-## Verified evidence for Slice 4 so far
+## Verified evidence for Slice 4
 
+- **Slice 4 closing gates at `49e75f1` (2026-12-12, Node 24.22.1 first on `PATH`, `PYTHONDONTWRITEBYTECODE=1`, empty `git status --porcelain --untracked-files=normal` before and after):**
+  - **Official modeling impact gate** (`bash pipeline/ci.sh modeling-impact 50020c7 artifacts/equity-analysis-storybook/run-2026-12/scratch-evidence/impact-50020c7-at-49e75f1.json`): `decision: passed`, `49` changed identities, `56` affected mappings, `31` criteria, `0` gaps, `168/168` selectors passed, `314/314` test nodes passed, consumer compatibility `compatible` with `0` findings.
+  - **Full portable gate** (`bash pipeline/ci.sh check`): exit `0`, `5246 passed, 13 skipped, 1 deselected` in `793.70s` (`13m 13s`), empty status after.
+  - **Explicit `tests/quality/` + example doctest:** `217 passed, 1 skipped` in `18.68s`; doctest (`annual-fcf-net-income-example.md`) exit `0`.
 - **Independent reviews (decision 116: fresh-context `zai-coding-plan/glm-5.4#max`, because `vibe-oidc/mistral-large-4` remained unavailable in OpenCode):**
   - **Task 12.1:** `APPROVED` round 1 (`12/12` scratch mutants killed; 85 focused/compat/disproof tests passed; 0 SEC/EDGAR/form/accession/CIK hits). Report: `artifacts/equity-analysis-storybook/run-2026-12/reports/2026-12-11T1714-review-12.1-oc-d99e5777.md`.
   - **Task 12.2:** `APPROVED` round 1 (`15/19` scratch mutants killed, including `14/14` primary invariants; all 4 non-blocking edge-case suggestions applied verbatim by the controller before commit, passing `95/95` on the updated test files; `1126 passed, 2 skipped` + `326 passed` across regression suites; independent 24-row anchor-bridge check verified all 3 actual years at `validation_status == 1`). Report: `artifacts/equity-analysis-storybook/run-2026-12/reports/2026-12-11T1809-review-12.2-oc-d99bd773.md`.
@@ -31,26 +36,17 @@ Read first: this handover section, the [Slice 4 SEC removal and `equity_evidence
   - `5cd7af2` (task 12.3): clean-worktree quality gate exit 0 (`0` errors, `0` violations).
 - **Untouched frozen invariants:** `modeling_v2_inputs@2`, `modeling_v2_results@2`, `equity_revision@1`, `contracts/modeling/v2/`, all 14 adopted v1 payload documents (`ADOPTED_V1_PAYLOADS`), and all 53 pinned v1 modeling files (`V1_MODULES`) remain byte-identical to their pinned baselines.
 
-## What remains to close Slice 4 (next session starts here)
+## What awaits the owner after Slice 4 close
 
-The initial attempt to run `bash pipeline/ci.sh modeling-impact 50020c7 ...` at `5cd7af2` hit the 300-second shell timeout before finishing (no stray process and clean tree confirmed afterward), and the owner requested a handover for session clear. Zero code or test work remains for tasks 11 and 12; only the Slice 4 closing gates and final record updates remain:
+All approved tasks (tasks 4 to 12) are implemented on synthetic inputs, independently reviewed and verified through all Slice 4 closing gates. Execution stops here until the owner pushes and selects the next design revision:
 
-1. **Resume.** Call mmhmem `session_resume_or_handoff` (project `QOpenBB`, harness `opencode`, without `updated_working_state_md`). Confirm `git status --porcelain --untracked-files=normal` is empty.
-2. **Run the Slice 4 closing gates sequentially in the main checkout** (Node 24.22.1 first on `PATH`, `PYTHONDONTWRITEBYTECODE=1`, empty status before and after):
-   - **Official modeling impact gate** (pass timeout `>= 600000` ms, as 168 selectors + consumer compat take ~5 to 8 minutes):
-     `export PATH=/home/mc/.nvm/versions/node/v24.22.1/bin:$PATH && PYTHONDONTWRITEBYTECODE=1 bash pipeline/ci.sh modeling-impact 50020c7 artifacts/equity-analysis-storybook/run-2026-12/scratch-evidence/impact-50020c7-at-$(git rev-parse --short HEAD).json`
-   - **Full portable gate** (pass timeout `>= 1200000` ms, as `ci.sh check` takes ~12 to 15 minutes):
-     `export PATH=/home/mc/.nvm/versions/node/v24.22.1/bin:$PATH && PYTHONDONTWRITEBYTECODE=1 bash pipeline/ci.sh check`
-   - **Explicit `tests/quality/` + doctest** (`tests/quality` is outside `ci.sh check`):
-     `export PATH=/home/mc/.nvm/versions/node/v24.22.1/bin:$PATH && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD/services/data-api:$PWD/pipeline:$PWD" pipeline/.venv/bin/python -m pytest -c pipeline/pyproject.toml tests/quality/ -p no:cacheprovider -n 2 -q && python3 -m doctest .kiro/specs/equity-analysis-storybook/annual-fcf-net-income-example.md`
-3. **Record closing gates and check off task 12:**
-   - Update `.kiro/specs/equity-analysis-storybook/slice-4-sec-removal-and-evidence-v2-report.md` (record task 12.3 review result `16/16` mutants killed, commit `5cd7af2`, exact closing gate numbers, and include the `<output>` path argument in the `modeling-impact` command per review FYI 2).
-   - Update `.kiro/specs/equity-analysis-storybook/spec.json` (`slice_4_sec_removal` status, gates, task 12.3 review/commit).
-   - Check tasks `12.3` and `12` in `.kiro/specs/equity-analysis-storybook/tasks.md`.
-   - Confirm `tests/quality/` and `qopenbb_ci.quality_cli` pass, then commit with explicit paths only (no modeling source changes, so the v1 source pin stays at `a8ba151`).
-4. **Prepare push and stop for next-work direction:**
-   - Update git-ignored `run_this.sh` comment with the final commit count and Slice 4 closing gate numbers, verify with `bash -n run_this.sh`, and hand `bash run_this.sh` to the owner.
-   - Present next open workstreams for owner choice (nothing after task 12 is approved yet): real placeholder issuer acquisition and provider-to-house-line mapping adapter, balance-sheet reconciliation (decision 106), forecast drivers (decision 107), peer factors, or presentation (`equity_revision` v2 adding `issuer_report`/`analyst_projection` and dropping `publication_receipt`).
+1. **Owner push:** run `bash run_this.sh` to push local `main` (121 commits ahead of `origin/main` `50020c7`, v1 source pin at `a8ba151`).
+2. **Choose the next design workstream** (nothing after task 12 is approved yet):
+   - Real placeholder issuer acquisition and provider-to-house-line mapping adapter (design build step 8, requirement 6.4),
+   - Balance-sheet reconciliation (requirement 2, decision 106),
+   - Forecast drivers (requirement 3, decision 107),
+   - Peer factors (requirement 5), or
+   - Presentation and `equity_revision` v2 (requirement 6: add `issuer_report` and `analyst_projection` to `RowOrigin`, drop `publication_receipt` from `EvidenceReference.kind`, and build Workspace views).
 
 ## Working rules carried forward
 
