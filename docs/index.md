@@ -1,5 +1,7 @@
 # QOpenBB documentation
 
+[QOpenBB 1.0.0 release notes](release-v1.md)
+
 The [Annual cash flow review](issuer-review.md) searches FMP listings and reconciles provider observations using the [live cash flow check](live-cash-flow.md). Optional reviewed examples cover SAP, Meta and Microsoft. All nine annual FCF results and SAP’s latest equity yield are withheld on the December 12 capture. The annual FCF, current yield and five-year valuation methods have calculation-core acceptance on supplied synthetic cases. The full storybook with linked projections and peer factors remains open. [SAP review](../.kiro/specs/equity-analysis-storybook/sap-review.md) · [Annual cash-flow method](annual-cash-flow.md) · [Acceptance record](../.kiro/specs/equity-analysis-storybook/acceptance-calculation-core.md) · [Specification](../.kiro/specs/equity-analysis-storybook/requirements.md) · [v2 modeling path](modeling-contract.md#read-the-v2-issuer-analysis-path)
 
 ## Install and operate

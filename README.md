@@ -1,5 +1,7 @@
 # QOpenBB
 
+[QOpenBB 1.0.0 release notes](docs/release-v1.md) · [Documentation](docs/index.md)
+
 QOpenBB is a self-hosted OpenBB workspace for financial research. Use it to compare a company's reported and estimated earnings, inspect filings and transcripts, or put company financials alongside FRED economic series. Docker Compose runs Workspace, the data API, and the private financial modeling service.
 
 ## Start with Docker Compose
