@@ -1,0 +1,82 @@
+# Market Monitor screen references
+
+**Proposal for review after QOpenBB 1.0.0.** Open one dashboard and switch among **Macro**, **Equities** and **Commodities**. Each tab occupies the whole Workspace content area. A shared date window follows the analyst. Selections, benchmarks and list positions stay local to each tab.
+
+[Acceptance requirements](../.kiro/specs/market-monitor/requirements.md) · [Calculations and evidence](market-monitor-methods.md) · [Chart selection](dashboard-design.md#choose-a-visualization-by-question)
+
+## Visual target
+
+Use the dense watchlist, row-level trends, signed performance columns and stacked detail views in [Bloomberg's workstation illustration, page 19](https://lei.bloomberg.com/assets/resources/Bloomberg_LEI_Webportal_UserGuide.pdf#page=19) as the visual reference. The [Launchpad account](https://bloomberg.com/company/stories/innovating-a-modern-icon-how-bloomberg-keeps-the-terminal-cutting-edge) informs linked selections and page switching. These are QOpenBB proposals. Exact pixel parity with an individual terminal configuration remains unmeasured.
+
+All three drawings show the content area with **synthetic figures**, including the contract identifiers. They specify placement, density, reading order and worked calculations. They establish no market observation or entitlement. The deployed App must load the installation's data and derive all figures, instrument descriptions and statuses from that evidence.
+
+## Macro
+
+![Macro monitor with grouped rates and funding on the left, a ten-year real-yield chart and source rows on the right, and the nominal curve and rate check below.](assets/market-monitor-macro.svg)
+
+Start with the change in the real yield. Select a date to see its source level and the preceding observation. The nominal curve below is a separate comparison. Cyan identifies the selected date and amber the prior date, with text labels on each line required in the working view. Tenors are ordered categories. The two-year nominal example uses [FRED DGS2](https://fred.stlouisfed.org/series/DGS2). A real yield does not fill a missing nominal tenor. Switch the lower panel among Curve, Changes and Releases when covered. Weekly financial conditions occupy their own group below the visible daily rows.
+
+## Equities
+
+![Equities monitor with a stock list and a separate fund group, the selected listing's close, dated observations, a zero-centered ranking and the return calculation.](assets/market-monitor-equities.svg)
+
+Scan the largest moves, then select a stock. The opening state shows a single price series. Pin SPY to switch the history to two indexed paths and inspect both original closes. The fund group remains separate from the six-stock ranking. Turn the context panel to Breadth to see three advancing, one unchanged and two declining stocks in this fixture. A benchmark qualifies as a comparator only on matching dates and price conventions.
+
+## Commodities
+
+![Commodities monitor with physical observations, funds and illustrative dated contracts in separate blocks, a WTI price history, matched dates, a settlement curve and signed return.](assets/market-monitor-commodities.svg)
+
+The top selection inspects WTI Cushing. The lower curve is an independently labeled hypothetical oil contract chain. Selecting its January and February points exposes a deferred-minus-near spread of −0.40 USD per barrel. No WTI benchmark observation enters the curve. Without a verified contract feed the lower panel explains the coverage gap and offers the eligible benchmark or fund comparison. Never populate the contract block with exchange-traded fund rows.
+
+## Visual acceptance
+
+Measure inside the QOpenBB content area after subtracting the sidebar and Workspace chrome. Open each SVG at native size for the 1440 × 784 reference. Use the same grouping and comparable synthetic inputs for geometry review.
+
+| Surface | Observable target |
+| --- | --- |
+| Common strip | First 72 px contain identity, active tab, search, date window, cutoff, refresh and focus controls. Retain the three tabs while a panel is focused. |
+| Main monitor | Approximately 62% of usable width. Keep the ID, instrument, unit, last, previous change, window change, trend and date aligned. Show at least nine instrument rows when supplied. |
+| Detail | Remaining 38% holds selected history above five dated source observations. The active point and source row share a date. |
+| Lower band | Context and Verify align with the columns above. Keep the formula, status and evidence actions visible without opening another page. |
+| Typography | Tabular numbers, 14 px reference body, at least 12 px metadata, 31 px reference row pitch, thin square dividers and 6 px gutters. Apply the [global palette and interaction rules](../.kiro/steering/financial-dashboards.md). |
+| Wide and compact | At 1920 × 1080 reveal more rows and history. From 720 to 1199 px allow local table scrolling and stack the lower pair if needed. Below 720 px use monitor, history, source, context, Verify in that order. Never scale the entire desktop canvas down to fit. |
+
+At reference size, use ±2 percentage points for column share and ±3 px for row pitch. Require no clipped signs, values, controls or headings. Green and red accompany explicit direction and sign. They express numeric movement only. Provide non-color series identifiers, visible focus, chart data tables, an accessible name for each control and a light theme with equivalent contrast. Accept the dense desktop view only when the list and evidence remain legible at 100% and usable at 200% zoom.
+
+## Keyboard and focus
+
+| Action | While focus is in the dashboard |
+| --- | --- |
+| Change view | Left and Right on the tab strip, Enter to activate. Remember last focus per tab. |
+| Find and add | Slash opens search. Up and Down move through matches. Enter confirms identity. Plus adds a row. |
+| Inspect | Up and Down move between rows. Enter opens evidence. Shift+Enter pins a compatible comparison. |
+| Verify | With Verify focused, 1 opens source rows, 2 the method, 3 the independent checks. |
+| Control | R refreshes, F toggles focused panel, Escape closes the topmost overlay or restores focus, question mark opens shortcut help. |
+
+Provide pointer and touch equivalents. Preserve the shell's save, navigation and accessibility shortcuts. Avoid global shortcuts while typing. A screen reader should announce the newly selected instrument, date, unit and result once per settled selection.
+
+## Coverage and release boundaries
+
+The [November 18 checkpoint](provider-coverage.md#cross-asset-and-macro-inputs-checkpoint-2026-11-18) and [input register](reference/cross-asset-inputs.json) establish historical API examples only. Revalidate each initial row against the installed provider, requested dates and entitlement. Candidate names in a reference drawing do not expand accepted coverage.
+
+| Tab | Initial evidence to exercise | Further evidence required |
+| --- | --- | --- |
+| Macro | FRED DFII10, T10Y2Y, T10YIE, DTWEXBGS, STLFSI4 and NFCI. Preserve Friday cadence on the last two. | Nominal tenors, overnight rates, vintage histories and actual publication times. Release-calendar consensus needs pre-release evidence. |
+| Equities | FMP historical prices for SPY, XLK, XLE and XLB. Verify MSFT and at least one other individually selected stock on the release build. | Cash indices, point-in-time members, sector weights, intraday quotes, adjustments and exchange-specific calendars require separate qualification. |
+| Commodities | FRED DCOILWTICO and DHHNGSP with EIA attribution. FMP DBC and GLD as funds. Only Henry Hub carries an explicit spot classification in the accepted input register. | Dated contracts, settlement feeds, calendars and contract specifications. Preserve the [instrument distinctions](provider-coverage.md#commodity-prices-and-futures-are-different-instruments). |
+
+Use the installed FMP listing search, profile and historical price operations and FRED series retrieval as starting points. The quote operation alone establishes no streaming or delay guarantee. Verify each operation against [the maintained route inventory](../contracts/routes.json). Where coverage is absent, give the missing eligibility condition and retain the useful part of the view. Ship neither licensed rows nor example results as live defaults. The default proposed refresh mode is manual. The sample freshness count means eligible rows divided by requested rows in the displayed groups. In the product the status must name any stale, excluded or failed rows. Scheduled refresh is opt-in within documented feed limits.
+
+## Acceptance journeys
+
+| Journey | Required evidence before acceptance |
+| --- | --- |
+| MM1 · Navigation | At 1440 × 784 and 1920 × 1080, open each tab via keyboard and pointer. Capture bounds, headings and focus order. Switch to Annual Review through the sidebar and return ten times. Require the active grid to occupy at least 90% of available width with no fallback cells. |
+| MM2 · Saved context | Set three distinct selections and a shared cutoff. Save at 480 px. Sign in again at desktop width. Compare all list identities, ordering, tab, benchmark, period, widths and positions. Exercise Back, Forward, theme switch and 200% zoom. |
+| MM3 · Macro | Independently recompute the displayed move for a daily rate and a weekly index. Inject a missing observation and a post-cutoff revision. Require visible gaps and the correct availability classification. Verify the FRED notice and institution attribution. |
+| MM4 · Equities | Change the selected listing and benchmark. Delay the old response, remove a session, simulate a split and mix currencies. Verify ranks, counts, source fields and withholding. Open issuer research and return to the same selection. |
+| MM5 · Commodities | Contrast a negative WTI observation with a missing one. Verify Henry Hub units and both fund identities. Without a chain require the explained fallback. Qualify chain support separately with two expiries, a mismatched settlement and expiry rollover. |
+| MM6 · Evidence | Recalculate all worked examples from the operands independently of the displayed answers. Compare exact source rows, chart points, values, scales, units, tooltips, exported rows and method hashes. A deliberately corrupted result must block acceptance. |
+| MM7 · Operations | Test no credentials, revoked access, throttling, late responses, loss of one provider and recovery. Preserve unaffected selections. Verify no provider key, session token or restricted payload enters an export or public evidence. |
+
+Record the packaged image digests, cutoff, parameters, source editions, browser and viewport, redacted request evidence and actual results per journey. Use the [isolated browser rules](../.kiro/steering/testing.md). Track unavailable checks as open. Screenshots alone cannot qualify a result.

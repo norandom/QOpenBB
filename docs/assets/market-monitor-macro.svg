@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="784" viewBox="0 0 1440 784" role="img" aria-labelledby="title desc" font-family="DejaVu Sans Mono,monospace"><title id="title">Macro monitor proposal</title><desc id="desc">Synthetic example with grouped instruments, selected history, context and arithmetic evidence. All numbers are illustrative.</desc>
+<rect x="0" y="0" width="1440" height="784" fill="#090e14"/>
+<rect x="0" y="0" width="1440" height="36" fill="#17212d"/>
+<text x="12" y="24" font-size="19" fill="#ffb648" text-anchor="start" font-weight="700">QOpenBB</text>
+<text x="122" y="24" font-size="16" fill="#ecf2f7" text-anchor="start" font-weight="700">MARKET MONITOR</text>
+<rect x="315" y="0" width="170" height="36" fill="#ffb648"/>
+<text x="327" y="24" font-size="15" fill="#090e14" text-anchor="start" font-weight="700">1  Macro</text>
+<text x="499" y="24" font-size="15" fill="#a8b8c9" text-anchor="start" font-weight="700">2  Equities</text>
+<text x="671" y="24" font-size="15" fill="#a8b8c9" text-anchor="start" font-weight="700">3  Commodities</text>
+<text x="1426" y="24" font-size="14" fill="#ffb648" text-anchor="end" font-weight="700">ILLUSTRATIVE DATA   /   PROPOSAL</text>
+<text x="12" y="60" font-size="14" fill="#51d6dc" text-anchor="start" font-weight="400">›  Find instrument or series</text>
+<text x="475" y="60" font-size="14" fill="#ecf2f7" text-anchor="start" font-weight="400">01–11 DEC 2026   ▾</text>
+<text x="700" y="60" font-size="14" fill="#a8b8c9" text-anchor="start" font-weight="400">AS OF  11 DEC 2026   23:00 UTC</text>
+<text x="1424" y="60" font-size="14" fill="#ecf2f7" text-anchor="end" font-weight="400">09/09 OK   [R] Refresh   [F] Focus   [?] Keys</text>
+<rect x="6" y="72" width="881" height="450" fill="#2a3846"/>
+<rect x="7" y="73" width="879" height="448" fill="#0e151d"/>
+<rect x="7" y="73" width="879" height="28" fill="#1b2836"/>
+<text x="15" y="92" font-size="14" fill="#ffb648" text-anchor="start" font-weight="700">01  RATES &amp; CONDITIONS</text>
+<text x="878" y="92" font-size="13" fill="#a8b8c9" text-anchor="end" font-weight="400">DAILY   /   Δ PREV   /   WINDOW</text>
+<text x="16" y="123" font-size="13" fill="#a8b8c9" text-anchor="start" font-weight="400">ID</text>
+<text x="140" y="123" font-size="13" fill="#a8b8c9" text-anchor="start" font-weight="400">INSTRUMENT</text>
+<text x="330" y="123" font-size="13" fill="#a8b8c9" text-anchor="start" font-weight="400">UNIT</text>
+<text x="491" y="123" font-size="13" fill="#a8b8c9" text-anchor="end" font-weight="400">LAST</text>
+<text x="600" y="123" font-size="13" fill="#a8b8c9" text-anchor="end" font-weight="400">Δ PREV</text>
+<text x="707" y="123" font-size="13" fill="#a8b8c9" text-anchor="end" font-weight="400">WINDOW</text>
+<text x="805" y="123" font-size="13" fill="#a8b8c9" text-anchor="end" font-weight="400">TREND</text>
+<text x="876" y="123" font-size="13" fill="#a8b8c9" text-anchor="end" font-weight="400">DATE</text>
+<rect x="7" y="133" width="879" height="23" fill="#202930"/>
+<text x="16" y="149" font-size="13" fill="#a8b8c9" text-anchor="start" font-weight="700">US RATES  /  daily percent levels</text>
+<rect x="7" y="156" width="879" height="31" fill="#103a47"/>
+<rect x="7" y="156" width="3" height="31" fill="#51d6dc"/>
+<rect x="7" y="186" width="879" height="1" fill="#2a3846"/>
+<text x="16" y="177" font-size="14" fill="#ffb648" text-anchor="start" font-weight="400">DFII10</text>
+<text x="140" y="177" font-size="14" fill="#ecf2f7" text-anchor="start" font-weight="400">10Y real yield</text>
+<text x="330" y="177" font-size="14" fill="#a8b8c9" text-anchor="start" font-weight="400">%</text>
+<text x="491" y="177" font-size="15" fill="#ecf2f7" text-anchor="end" font-weight="700">2.12</text>
+<rect x="500" y="158" width="105" height="27" fill="#0c382d"/>
+<text x="600" y="177" font-size="14" fill="#5bf3a2" text-anchor="end" font-weight="700">+7 bp</text>
+<rect x="607" y="158" width="105" height="27" fill="#0c382d"/>
+<text x="707" y="177" font-size="14" fill="#5bf3a2" text-anchor="end" font-weight="700">+22 bp</text>
+<polyline points="724.0,178.5 734.0,171.0 744.0,180.0 754.0,180.0 764.0,165.8 774.0,174.8 784.0,174.0 794.0,167.2 804.0,162.0" fill="none" stroke="#51d6dc" stroke-width="1.7"/>
+<text x="876" y="177" font-size="13" fill="#ecf2f7" text-anchor="end" font-weight="400">11 Dec</text>
+<rect x="7" y="217" width="879" height="1" fill="#2a3846"/>
+<text x="16" y="208" font-size="14" fill="#ffb648" text-anchor="start" font-weight="400">T10YIE</text>
+<text x="140" y="208" font-size="14" fill="#ecf2f7" text-anchor="start" font-weight="400">10Y breakeven</text>
+<text x="330" y="208" font-size="14" fill="#a8b8c9" text-anchor="start" font-weight="400">%</text>
+<text x="491" y="208" font-size="15" fill="#ecf2f7" text-anchor="end" font-weight="700">2.30</text>
+<rect x="500" y="189" width="105" height="27" fill="#401c27"/>
+<text x="600" y="208" font-size="14" fill="#ff7884" text-anchor="end" font-weight="700">−4 bp</text>
+<rect x="607" y="189" width="105" height="27" fill="#0c382d"/>
+<text x="707" y="208" font-size="14" fill="#5bf3a2" text-anchor="end" font-weight="700">+5 bp</text>
+<polyline points="724.0,211.0 734.0,207.0 744.0,207.0 754.0,201.0 764.0,203.0 774.0,195.0 784.0,197.0 794.0,193.0 804.0,201.0" fill="none" stroke="#a8b8c9" stroke-width="1.7"/>
+<text x="876" y="208" font-size="13" fill="#ecf2f7" text-anchor="end" font-weight="400">11 Dec</text>
+<rect x="7" y="248" width="879" height="1" fill="#2a3846"/>
+<text x="16" y="239" font-size="14" fill="#ffb648" text-anchor="start" font-weight="400">T10Y2Y</text>
+<text x="140" y="239" font-size="14" fill="#ecf2f7" text-anchor="start" font-weight="400">10Y less 2Y</text>
+<text x="330" y="239" font-size="14" fill="#a8b8c9" text-anchor="start" font-weight="400">%</text>
+<text x="491" y="239" font-size="15" fill="#ecf2f7" text-anchor="end" font-weight="700">0.48</text>
+<rect x="500" y="220" width="105" height="27" fill="#0c382d"/>
+<text x="600" y="239" font-size="14" fill="#5bf3a2" text-anchor="end" font-weight="700">+2 bp</text>
+<rect x="607" y="220" width="105" height="27" fill="#401c27"/>
+<text x="707" y="239" font-size="14" fill="#ff7884" text-anchor="end" font-weight="700">−6 bp</text>
+<polyline points="724.0,233.0 734.0,234.6 744.0,232.2 754.0,224.0 764.0,228.9 774.0,242.0 784.0,238.7 794.0,239.5 804.0,237.9" fill="none" stroke="#a8b8c9" stroke-width="1.7"/>
+<text x="876" y="239" font-size="13" fill="#ecf2f7" text-anchor="end" font-weight="400">11 Dec</text>
+<rect x="7" y="279" width="879" height="1" fill="#2a3846"/>
+<text x="16" y="270" font-size="14" fill="#ffb648" text-anchor="start" font-weight="400">DGS2</text>
+<text x="140" y="270" font-size="14" fill="#ecf2f7" text-anchor="start" font-weight="400">2Y nominal</text>
+<text x="330" y="270" font-size="14" fill="#a8b8c9" text-anchor="start" font-weight="400">%</text>
+<text x="491" y="270" font-size="15" fill="#ecf2f7" text-anchor="end" font-weight="700">3.94</text>
+<rect x="500" y="251" width="105" height="27" fill="#0c382d"/>
+<text x="600" y="270" font-size="14" fill="#5bf3a2" text-anchor="end" font-weight="700">+1 bp</text>
+<rect x="607" y="251" width="105" height="27" fill="#0c382d"/>
+<text x="707" y="270" font-size="14" fill="#5bf3a2" text-anchor="end" font-weight="700">+33 bp</text>
+<polyline points="724.0,273.0 734.0,264.8 744.0,266.5 754.0,268.1 764.0,267.5 774.0,255.5 784.0,256.6 794.0,255.5 804.0,255.0" fill="none" stroke="#a8b8c9" stroke-width="1.7"/>
+<text x="876" y="270" font-size="13" fill="#ecf2f7" text-anchor="end" font-weight="400">11 Dec</text>
+<rect x="7" y="310" width="879" height="1" fill="#2a3846"/>
+<text x="16" y="301" font-size="14" fill="#ffb648" text-anchor="start" font-weight="400">DGS10</text>
+<text x="140" y="301" font-size="14" fill="#ecf2f7" text-anchor="start" font-weight="400">10Y nominal</text>
+<text x="330" y="301" font-size="14" fill="#a8b8c9" text-anchor="start" font-weight="400">%</text>
+<text x="491" y="301" font-size="15" fill="#ecf2f7" text-anchor="end" font-weight="700">4.42</text>
+<rect x="500" y="282" width="105" height="27" fill="#0c382d"/>
+<text x="600" y="301" font-size="14" fill="#5bf3a2" text-anchor="end" font-weight="700">+3 bp</text>
+<rect x="607" y="282" width="105" height="27" fill="#0c382d"/>
+<text x="707" y="301" font-size="14" fill="#5bf3a2" text-anchor="end" font-weight="700">+27 bp</text>
+<polyline points="724.0,304.0 734.0,295.3 744.0,295.3 754.0,290.7 764.0,294.0 774.0,290.0 784.0,288.7 794.0,288.0 804.0,286.0" fill="none" stroke="#a8b8c9" stroke-width="1.7"/>
+<text x="876" y="301" font-size="13" fill="#ecf2f7" text-anchor="end" font-weight="400">11 Dec</text>
+<rect x="7" y="341" width="879" height="1" fill="#2a3846"/>
+<text x="16" y="332" font-size="14" fill="#ffb648" text-anchor="start" font-weight="400">DGS30</text>
+<text x="140" y="332" font-size="14" fill="#ecf2f7" text-anchor="start" font-weight="400">30Y nominal</text>
+<text x="330" y="332" font-size="14" fill="#a8b8c9" text-anchor="start" font-weight="400">%</text>
+<text x="491" y="332" font-size="15" fill="#ecf2f7" text-anchor="end" font-weight="700">4.65</text>
+<rect x="500" y="313" width="105" height="27" fill="#401c27"/>
+<text x="600" y="332" font-size="14" fill="#ff7884" text-anchor="end" font-weight="700">−3 bp</text>
+<rect x="607" y="313" width="105" height="27" fill="#0c382d"/>
+<text x="707" y="332" font-size="14" fill="#5bf3a2" text-anchor="end" font-weight="700">+8 bp</text>
+<polyline points="724.0,335.0 734.0,335.0 744.0,325.2 754.0,328.5 764.0,321.9 774.0,317.0 784.0,318.6 794.0,317.0 804.0,321.9" fill="none" stroke="#a8b8c9" stroke-width="1.7"/>
+<text x="876" y="332" font-size="13" fill="#ecf2f7" text-anchor="end" font-weight="400">11 Dec</text>
+<rect x="7" y="342" width="879" height="23" fill="#202930"/>
+<text x="16" y="358" font-size="13" fill="#a8b8c9" text-anchor="start" font-weight="700">CURRENCY &amp; FUNDING  /  daily</text>
+<rect x="7" y="395" width="879" height="1" fill="#2a3846"/>
+<text x="16" y="386" font-size="14" fill="#ffb648" text-anchor="start" font-weight="400">DTWEXBGS</text>
+<text x="140" y="386" font-size="14" fill="#ecf2f7" text-anchor="start" font-weight="400">Broad dollar</text>
+<text x="330" y="386" font-size="14" fill="#a8b8c9" text-anchor="start" font-weight="400">index</text>
+<text x="491" y="386" font-size="15" fill="#ecf2f7" text-anchor="end" font-weight="700">121.24</text>
+<rect x="500" y="367" width="105" height="27" fill="#0c382d"/>
+<text x="600" y="386" font-size="14" fill="#5bf3a2" text-anchor="end" font-weight="700">+0.38%</text>
+<rect x="607" y="367" width="105" height="27" fill="#0c382d"/>
+<text x="707" y="386" font-size="14" fill="#5bf3a2" text-anchor="end" font-weight="700">+1.37%</text>
+<polyline points="724.0,386.2 734.0,389.0 744.0,379.2 754.0,379.4 764.0,383.8 774.0,383.9 784.0,376.5 794.0,375.3 804.0,371.0" fill="none" stroke="#a8b8c9" stroke-width="1.7"/>
+<text x="876" y="386" font-size="13" fill="#ecf2f7" text-anchor="end" font-weight="400">11 Dec</text>
+<rect x="7" y="426" width="879" height="1" fill="#2a3846"/>
+<text x="16" y="417" font-size="14" fill="#ffb648" text-anchor="start" font-weight="400">SOFR</text>
+<text x="140" y="417" font-size="14" fill="#ecf2f7" text-anchor="start" font-weight="400">Overnight rate</text>
+<text x="330" y="417" font-size="14" fill="#a8b8c9" text-anchor="start" font-weight="400">%</text>
+<text x="491" y="417" font-size="15" fill="#ecf2f7" text-anchor="end" font-weight="700">3.86</text>
+<rect x="500" y="398" width="105" height="27" fill="#401c27"/>
+<text x="600" y="417" font-size="14" fill="#ff7884" text-anchor="end" font-weight="700">−2 bp</text>
+<rect x="607" y="398" width="105" height="27" fill="#401c27"/>
+<text x="707" y="417" font-size="14" fill="#ff7884" text-anchor="end" font-weight="700">−3 bp</text>
+<polyline points="724.0,406.5 734.0,415.5 744.0,402.0 754.0,406.5 764.0,411.0 774.0,411.0 784.0,406.5 794.0,411.0 804.0,420.0" fill="none" stroke="#a8b8c9" stroke-width="1.7"/>
+<text x="876" y="417" font-size="13" fill="#ecf2f7" text-anchor="end" font-weight="400">11 Dec</text>
+<rect x="7" y="457" width="879" height="1" fill="#2a3846"/>
+<text x="16" y="448" font-size="14" fill="#ffb648" text-anchor="start" font-weight="400">EFFR</text>
+<text x="140" y="448" font-size="14" fill="#ecf2f7" text-anchor="start" font-weight="400">Fed funds</text>
+<text x="330" y="448" font-size="14" fill="#a8b8c9" text-anchor="start" font-weight="400">%</text>
+<text x="491" y="448" font-size="15" fill="#ecf2f7" text-anchor="end" font-weight="700">3.83</text>
+<rect x="500" y="429" width="105" height="27" fill="#202930"/>
+<text x="600" y="448" font-size="14" fill="#a8b8c9" text-anchor="end" font-weight="700">+0 bp</text>
+<rect x="607" y="429" width="105" height="27" fill="#202930"/>
+<text x="707" y="448" font-size="14" fill="#a8b8c9" text-anchor="end" font-weight="700">+0 bp</text>
+<polyline points="724.0,445.0 734.0,433.0 744.0,451.0 754.0,451.0 764.0,445.0 774.0,451.0 784.0,445.0 794.0,445.0 804.0,445.0" fill="none" stroke="#a8b8c9" stroke-width="1.7"/>
+<text x="876" y="448" font-size="13" fill="#ecf2f7" text-anchor="end" font-weight="400">11 Dec</text>
+<text x="16" y="512" font-size="13" fill="#a8b8c9" text-anchor="start" font-weight="400">↑ ↓ Select    Enter Inspect    / Search    + Add row    Shift+Enter Compare</text>
+<rect x="893" y="72" width="541" height="269" fill="#2a3846"/>
+<rect x="894" y="73" width="539" height="267" fill="#0e151d"/>
+<rect x="894" y="73" width="539" height="28" fill="#1b2836"/>
+<text x="902" y="92" font-size="14" fill="#ffb648" text-anchor="start" font-weight="700">02  DFII10   /   %</text>
+<text x="1425" y="92" font-size="13" fill="#a8b8c9" text-anchor="end" font-weight="400">Board of Governors via FRED</text>
+<text x="908" y="134" font-size="22" fill="#ecf2f7" text-anchor="start" font-weight="700">2.12  %</text>
+<text x="1419" y="134" font-size="15" fill="#5bf3a2" text-anchor="end" font-weight="400">+7 bp   vs 10 Dec</text>
+<rect x="909" y="157" width="439" height="1" fill="#2a3846"/>
+<text x="1420" y="162" font-size="12" fill="#a8b8c9" text-anchor="end" font-weight="400">2.12</text>
+<rect x="909" y="204" width="439" height="1" fill="#2a3846"/>
+<text x="1420" y="209" font-size="12" fill="#a8b8c9" text-anchor="end" font-weight="400">2.04</text>
+<rect x="909" y="251" width="439" height="1" fill="#2a3846"/>
+<text x="1420" y="256" font-size="12" fill="#a8b8c9" text-anchor="end" font-weight="400">1.96</text>
+<rect x="909" y="298" width="439" height="1" fill="#2a3846"/>
+<text x="1420" y="303" font-size="12" fill="#a8b8c9" text-anchor="end" font-weight="400">1.88</text>
+<polyline points="909.0,286.2 963.9,227.5 1018.8,298.0 1073.6,298.0 1128.5,186.4 1183.4,256.9 1238.2,251.0 1293.1,198.1 1348.0,157.0" fill="none" stroke="#51d6dc" stroke-width="1.7"/>
+<text x="909" y="326" font-size="12" fill="#a8b8c9" text-anchor="start" font-weight="400">01 Dec</text>
+<text x="1348" y="326" font-size="12" fill="#a8b8c9" text-anchor="end" font-weight="400">11 Dec</text>
+<rect x="893" y="347" width="541" height="175" fill="#2a3846"/>
+<rect x="894" y="348" width="539" height="173" fill="#0e151d"/>
+<rect x="894" y="348" width="539" height="28" fill="#1b2836"/>
+<text x="902" y="367" font-size="14" fill="#ffb648" text-anchor="start" font-weight="700">03  SOURCE OBSERVATIONS</text>
+<text x="1425" y="367" font-size="13" fill="#a8b8c9" text-anchor="end" font-weight="400">ORIGINAL PRECISION</text>
+<text x="909" y="397" font-size="14" fill="#a8b8c9" text-anchor="start" font-weight="400">11 Dec 2026</text>
+<text x="1170" y="397" font-size="14" fill="#ecf2f7" text-anchor="end" font-weight="400">2.12</text>
+<text x="1190" y="397" font-size="14" fill="#51d6dc" text-anchor="start" font-weight="400">%</text>
+<text x="1419" y="397" font-size="14" fill="#a8b8c9" text-anchor="end" font-weight="400">Level</text>
+<text x="909" y="424" font-size="14" fill="#a8b8c9" text-anchor="start" font-weight="400">10 Dec 2026</text>
+<text x="1170" y="424" font-size="14" fill="#ecf2f7" text-anchor="end" font-weight="400">2.05</text>
+<text x="1190" y="424" font-size="14" fill="#51d6dc" text-anchor="start" font-weight="400">%</text>
+<text x="1419" y="424" font-size="14" fill="#a8b8c9" text-anchor="end" font-weight="400">Level</text>
+<text x="909" y="451" font-size="14" fill="#a8b8c9" text-anchor="start" font-weight="400">09 Dec 2026</text>
+<text x="1170" y="451" font-size="14" fill="#ecf2f7" text-anchor="end" font-weight="400">1.96</text>
+<text x="1190" y="451" font-size="14" fill="#51d6dc" text-anchor="start" font-weight="400">%</text>
+<text x="1419" y="451" font-size="14" fill="#a8b8c9" text-anchor="end" font-weight="400">Level</text>
+<text x="909" y="478" font-size="14" fill="#a8b8c9" text-anchor="start" font-weight="400">08 Dec 2026</text>
+<text x="1170" y="478" font-size="14" fill="#ecf2f7" text-anchor="end" font-weight="400">1.95</text>
+<text x="1190" y="478" font-size="14" fill="#51d6dc" text-anchor="start" font-weight="400">%</text>
+<text x="1419" y="478" font-size="14" fill="#a8b8c9" text-anchor="end" font-weight="400">Level</text>
+<text x="909" y="505" font-size="14" fill="#a8b8c9" text-anchor="start" font-weight="400">07 Dec 2026</text>
+<text x="1170" y="505" font-size="14" fill="#ecf2f7" text-anchor="end" font-weight="400">2.07</text>
+<text x="1190" y="505" font-size="14" fill="#51d6dc" text-anchor="start" font-weight="400">%</text>
+<text x="1419" y="505" font-size="14" fill="#a8b8c9" text-anchor="end" font-weight="400">Level</text>
+<rect x="6" y="528" width="881" height="218" fill="#2a3846"/>
+<rect x="7" y="529" width="879" height="216" fill="#0e151d"/>
+<rect x="7" y="529" width="879" height="28" fill="#1b2836"/>
+<text x="15" y="548" font-size="14" fill="#ffb648" text-anchor="start" font-weight="700">04  US NOMINAL CURVE   /   %</text>
+<text x="878" y="548" font-size="13" fill="#a8b8c9" text-anchor="end" font-weight="400"></text>
+<text x="630" y="548" font-size="14" fill="#51d6dc" text-anchor="start" font-weight="700">━ 11 DEC</text>
+<text x="760" y="548" font-size="14" fill="#ffb648" text-anchor="start" font-weight="700">┄ 10 DEC</text>
+<rect x="75" y="591" width="731" height="1" fill="#2a3846"/>
+<rect x="75" y="650" width="731" height="1" fill="#2a3846"/>
+<rect x="75" y="709" width="731" height="1" fill="#2a3846"/>
+<polyline points="75.0,709.0 440.0,636.6 805.0,591.0" fill="none" stroke="#ffb648" stroke-dasharray="6 3" stroke-width="1.7"/>
+<polyline points="75.0,707.4 440.0,631.9 805.0,595.7" fill="none" stroke="#51d6dc" stroke-width="1.7"/>
+<text x="75.0" y="698.4266666666666" font-size="14" fill="#51d6dc" text-anchor="middle" font-weight="700">3.94</text>
+<text x="75.0" y="734" font-size="14" fill="#a8b8c9" text-anchor="middle" font-weight="400">2Y</text>
+<text x="440.0" y="622.9066666666666" font-size="14" fill="#51d6dc" text-anchor="middle" font-weight="700">4.42</text>
+<text x="440.0" y="734" font-size="14" fill="#a8b8c9" text-anchor="middle" font-weight="400">10Y</text>
+<text x="805.0" y="586.72" font-size="14" fill="#51d6dc" text-anchor="middle" font-weight="700">4.65</text>
+<text x="805.0" y="734" font-size="14" fill="#a8b8c9" text-anchor="middle" font-weight="400">30Y</text>
+<rect x="893" y="528" width="541" height="218" fill="#2a3846"/>
+<rect x="894" y="529" width="539" height="216" fill="#0e151d"/>
+<rect x="894" y="529" width="539" height="28" fill="#1b2836"/>
+<text x="902" y="548" font-size="14" fill="#ffb648" text-anchor="start" font-weight="700">05  VERIFY   /   DFII10</text>
+<text x="1425" y="548" font-size="13" fill="#a8b8c9" text-anchor="end" font-weight="400">Δ PREV   •   10 → 11 DEC</text>
+<text x="909" y="586" font-size="14" fill="#ecf2f7" text-anchor="start" font-weight="400">Rate change · percentage points to bp</text>
+<text x="909" y="620" font-size="16" fill="#51d6dc" text-anchor="start" font-weight="700">(2.12 − 2.05) × 100 = +7 bp</text>
+<text x="909" y="654" font-size="14" fill="#a8b8c9" text-anchor="start" font-weight="400">Residual  0 bp    /    Exact example</text>
+<text x="909" y="692" font-size="14" fill="#ffb648" text-anchor="start" font-weight="400">[1] Source rows    [2] Method    [3] Checks</text>
+<text x="909" y="726" font-size="13" fill="#a8b8c9" text-anchor="start" font-weight="400">Synthetic fixture · no provider request</text>
+<text x="12" y="770" font-size="12" fill="#a8b8c9" text-anchor="start" font-weight="400">This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.</text>
+<text x="1426" y="770" font-size="12" fill="#ffb648" text-anchor="end" font-weight="400">QOpenBB    MM 01</text>
+</svg>
