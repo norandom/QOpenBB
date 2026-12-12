@@ -1,3 +1,13 @@
+# Handover: Annual FMP acquisition and mapping verified, 2026-12-12
+
+**Start with the [SAP replay report](specs/equity-analysis-storybook/slice-5-acquisition-report.md).** Tasks 13.1 to 13.4 implemented and tested the installed annual acquisition, report loading, slice mapping, child execution and reproducible withholding. The owner authorized FMP use as needed. Keep CI offline and licensed bundles local. The producer revision is `adf037f`. Impact and portable gates passed at `023cf1e`. No push was made.
+
+**Positive financial acceptance remains open.** SAP reports cash purchases of tangible and intangible assets together. FMP deferred income tax differs from the report in all three years. Resolve the differences and the missing report disclosures before treating any year as validated. Review the interest classification change and the evidence required for combined spending with the owner. Never fill gaps from comparison anchors or invented zeros. The retrospective December 11 close and Saturday missing-price case are separate. No rerun requires a live fetch while the local bundles are present.
+
+Earlier handovers below describe historical approval and evidence states.
+
+---
+
 # Handover: Slice 4 closed; acquisition and mapping design drafted (decisions 117 to 120), 2026-12-12
 
 **Where it stands.** Slice 4 (task 12: SEC removal from FCF work, `equity_evidence@2`, legacy v1 bundle-slice retirement, and the portable-gate zero-hit SEC check) passed all closing gates at `49e75f1` and is closed in commit `3038e7f` (tasks `12.3` and `12` checked in [tasks.md](specs/equity-analysis-storybook/tasks.md)). All tasks approved in `tasks.md` (tasks 4 to 12) are complete on synthetic inputs. Following Slice 4 close, the owner chose **Acquisition and provider-to-house-line mapping** (design build step 8, requirement 6.4) as the next design workstream and settled decisions **117 to 120** by menu. Commit `5016a5e` records those decisions and delivers the offline draft [design-acquisition-mapping.md](specs/equity-analysis-storybook/design-acquisition-mapping.md) (`approved: false` in [spec.json](specs/equity-analysis-storybook/spec.json)). Zero production code, zero frozen contracts, and zero live FMP calls have been made for this new design. Nothing is pushed: `origin/main` is `50020c7`; local `main` is 123 commits ahead (including this handover commit), the v1 modeling source pin stays at `a8ba151`, and `run_this.sh` at the repository root is updated and ready for the owner (`bash run_this.sh`).

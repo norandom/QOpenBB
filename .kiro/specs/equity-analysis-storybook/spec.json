@@ -129,7 +129,7 @@
   },
   "acquisition_mapping_design": {
     "date": "2026-12-12",
-    "status": "implementation and verification requested by owner, live FMP authorized as needed",
+    "status": "Implemented and independently reviewed. Annual and yield withholding reproduced. Positive SAP acceptance remains open.",
     "approved": true,
     "record": "design-acquisition-mapping.md",
     "decisions": [
@@ -137,7 +137,11 @@
       "118: Map only exact 1:1 FMP standardized fields (refusing aggregates per decision 104) and allow explicit plain TOML report-disclosure supplements (statement='note', capture='issuer_report') only for footnote-only/provider-unsplit lines with strict disjointness to prevent circular validation.",
       "119: Execute provider-to-house-line mapping at slice resolution, keeping raw ProviderFact and parsed IssuerReportFact in equity_evidence@2 with zero frozen contract bumps.",
       "120: Offline draft completed first. The owner subsequently authorized FMP use as needed during implementation and verification."
-    ]
+    ],
+    "verification": "slice-5-acquisition-report.md",
+    "producer_revision": "adf037ff10d57cb27e4a9741c59c871a0c66154b",
+    "gate_revision": "023cf1e",
+    "positive_financial_acceptance": false
   },
   "acceptance_issuer_superseded": {
     "superseded": "2026-12-06",

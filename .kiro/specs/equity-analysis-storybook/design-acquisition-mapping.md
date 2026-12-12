@@ -57,7 +57,7 @@ The acquisition service calls only the local configured data-API origin (`http:/
 - **Exact decimal decoding:** Decode JSON numbers directly as `Decimal` (rejecting NaN, Infinity, tokens > 128 chars, duplicate object keys, and nesting > 32) so monetary amounts and prices never pass through binary float.
 - **Verbatim provenance on every `ProviderFact`:**
   - `provider = "fmp"`, `endpoint = <installed route>`, `query = <sorted effective query pairs>`, `retrieved_at = <UTC capture time>`, `response_digest = sha256(raw_response_bytes)`.
-  - `metric_id = <installed FMP data-model field name>` (for example `net_income_from_continuing_operations`, `accounts_receivables`, `stock_based_compensation`); `original_label = <verbatim FMP wire alias>` (for example `netIncome`, `accountPayables`).
+  - `metric_id = <installed FMP data-model field name>` (for example `net_income_from_continuing_operations`, `accounts_receivables`, `stock_based_compensation`); `original_label = <wire alias declared by the installed FMP model>` (for example `netIncome`, `accountPayables`).
   - `scale = 0`, `unit = "currency"`, `currency = reported_currency` (taken from each statement row's `reported_currency`, never inferred from profile; trading currency from `/profile` applies only to `market` facts).
   - `provider_filing_date` and `provider_accepted_date` stay verbatim strings on `ProviderFact` and **never** populate `published_at`. `published_at` is always `None` on FMP statement facts (decisions 2, 21 and 113).
   - `report_id = f"annual.{period_end.isoformat()}"` and `report_type = "annual"` for annual statement rows; `report_type = None` for `statement = "market"` rows (matching `ProviderFact.validate_fact()`).
@@ -172,6 +172,8 @@ Build step 8 states: *"lines copied from the same report would make that validat
 The installed orchestrator binds the mapper to the annual method and version. The resolver applies it after issuer, cutoff and table selection. The annual adapter narrows the provider series to the requested fiscal window and reads only absence assumptions bound to that report. IFRS and US GAAP use a common standardized mapping table. Qualified synthetic rows retain their existing path. Unqualified fields from unsupported providers fail closed.
 
 ## 5. Real placeholder acceptance case: SAP SE (`SAP.DE`)
+
+[Observed evidence and open financial questions](slice-5-acquisition-report.md). The following acceptance target remains open for a positive result.
 
 ### 5.1 Scope and issuer identity (decision 117)
 
