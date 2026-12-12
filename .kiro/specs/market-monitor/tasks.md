@@ -117,7 +117,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 2.6_
   - _Requirements: 2.2, 3.3, 4.2, 7.1, 7.3_
 
-- [ ] 3.2 (P) Reconstruct source eligibility independently
+- [x] 3.2 (P) Reconstruct source eligibility independently
   - Read original receipts and calendar evidence without calling the production selector.
   - Derive identity, basis, vintage and effective dates independently.
   - A shifted endpoint, duplicate conflict or post-cutoff revision fails the matching check.

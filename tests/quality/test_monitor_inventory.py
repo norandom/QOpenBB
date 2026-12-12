@@ -91,3 +91,13 @@ def test_workspace_owns_monitor_state_but_excludes_test_fixtures():
     assert not exclusion(repo, path)
     assert owned(repo, path) == "market-monitor"
     assert exclusion(repo, "terminalpro/tests/unit/monitor/state.test.ts")
+
+
+def test_independent_monitor_checks_share_the_same_limits():
+    from tools.quality.scope import exclusion, owned
+
+    repo = next(r for r in load_inventory(ROOT)["repositories"] if r["id"] == "qopenbb")
+    for module in ("monitor", "monitor_dates"):
+        path = f"services/data-api/qopenbb_data/modeling/verification/{module}.py"
+        assert not exclusion(repo, path)
+        assert owned(repo, path) == "market-monitor"
