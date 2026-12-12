@@ -272,7 +272,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Requirements: 5.5, 7.2, 7.4, 7.8_
 
 
-- [ ] 6. Build the three market views
+- [x] 6. Build the three market views
 - [x] 6.1 (P) Present macro levels and dated comparisons
   - Group real yields, breakevens, spreads, dollar and stress by measure and cadence with native intervals and source labels.
   - Expose chronological observations, seasonal and publication metadata, exact FRED notice and originating institution in chart headings.
@@ -309,7 +309,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 6.1, 6.2_
   - _Requirements: 3.7, 3.8_
 
-- [ ] 6.5 Inspect qualified contract chains
+- [x] 6.5 Inspect qualified contract chains
   - Show exchange, product, month, expiry, settlement date and quote basis in expiry order.
   - Bind the lower selection to both contract identities, leg amounts, original unit and signed spread.
   - Mismatched points remain disconnected with the failing condition and expired selections keep their final observation.
@@ -458,3 +458,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 6.2 in Workspace revision `ba180c4` passed independent review and seven targeted tests. The combined checker covered 387 files without exceptions. The role harness showed five live source rows at 1440 × 784. Sector coverage remains fixture-only.
 - 6.3 in Workspace revision `4efb472` passed independent re-review after restricting alternatives to eligible fund pairs and requiring checked chain evidence. Seventeen tests passed and the combined checker covered 392 files without exceptions.
 - 6.4 in Workspace revision `2651124` passed independent re-review with 119 monitor and company tests. The combined checker covered 393 files without exceptions. Connect useOpenIssuer inside IssuerBoundary. Recheck the exchange before presenting annual statements.
+- 6.5 in Workspace revision `83720c4` passed independent re-review with 133 monitor tests. The combined checker covered 395 files without exceptions. Verified pair marks use spread.<deferred key> on the near instrument with near-first operands. Contract export remains unavailable.
