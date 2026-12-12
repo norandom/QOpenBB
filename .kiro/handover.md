@@ -1,4 +1,64 @@
+# Handover: Slice 4 closed; acquisition and mapping design drafted (decisions 117 to 120), 2026-12-12
+
+**Where it stands.** Slice 4 (task 12: SEC removal from FCF work, `equity_evidence@2`, legacy v1 bundle-slice retirement, and the portable-gate zero-hit SEC check) passed all closing gates at `49e75f1` and is closed in commit `3038e7f` (tasks `12.3` and `12` checked in [tasks.md](specs/equity-analysis-storybook/tasks.md)). All tasks approved in `tasks.md` (tasks 4 to 12) are complete on synthetic inputs. Following Slice 4 close, the owner chose **Acquisition and provider-to-house-line mapping** (design build step 8, requirement 6.4) as the next design workstream and settled decisions **117 to 120** by menu. Commit `5016a5e` records those decisions and delivers the offline draft [design-acquisition-mapping.md](specs/equity-analysis-storybook/design-acquisition-mapping.md) (`approved: false` in [spec.json](specs/equity-analysis-storybook/spec.json)). Zero production code, zero frozen contracts, and zero live FMP calls have been made for this new design. Nothing is pushed: `origin/main` is `50020c7`; local `main` is 123 commits ahead (including this handover commit), the v1 modeling source pin stays at `a8ba151`, and `run_this.sh` at the repository root is updated and ready for the owner (`bash run_this.sh`).
+
+**Session state.** Nothing is in progress, no subagent and no background process (`pytest` or `qopenbb_ci`) is running, and the working tree is completely clean (untracked files included). Session memory is saved in mmhmem under project `QOpenBB`, harness `opencode`, task `equity-analysis-storybook-impl`: call `session_resume_or_handoff` without `updated_working_state_md` using that exact identity before reading on.
+
+Read first: this handover section, [design-acquisition-mapping.md](specs/equity-analysis-storybook/design-acquisition-mapping.md), [spec.json](specs/equity-analysis-storybook/spec.json), section 10 of [design-annual-fcf.md](specs/equity-analysis-storybook/design-annual-fcf.md) (decisions 113 to 120), and the [Slice 4 report](specs/equity-analysis-storybook/slice-4-sec-removal-and-evidence-v2-report.md).
+
+## Commits since the Slice 4 pre-gate handover (`49e75f1`)
+
+| Commit | Content |
+| --- | --- |
+| `3038e7f` | Record Slice 4 closing gate results (run at `49e75f1`) and task 12.3 review (`16/16` mutants killed) in `slice-4-sec-removal-and-evidence-v2-report.md`, `spec.json` and `.kiro/handover.md`; check tasks `12.3` and `12` in `tasks.md` |
+| `5016a5e` | Record owner decisions 117 to 120 in `design-annual-fcf.md` and `spec.json` and draft offline `.kiro/specs/equity-analysis-storybook/design-acquisition-mapping.md` (`approved: false`) |
+| handover commit on `5016a5e` | Add this handover section to `.kiro/handover.md` for session continuation |
+
+## Verified evidence
+
+- **Slice 4 closing gates at `49e75f1` (2026-12-12, Node 24.22.1 first on `PATH`, `PYTHONDONTWRITEBYTECODE=1`, empty `git status --porcelain --untracked-files=normal` before and after):**
+  - **Official modeling impact gate** (`bash pipeline/ci.sh modeling-impact 50020c7 artifacts/equity-analysis-storybook/run-2026-12/scratch-evidence/impact-50020c7-at-49e75f1.json`): `decision: passed`, `49` changed identities, `56` affected mappings, `31` criteria, `0` gaps, `168/168` selectors passed, `314/314` test nodes passed, consumer compatibility `compatible` with `0` findings.
+  - **Full portable gate** (`bash pipeline/ci.sh check`): exit `0`, `5246 passed, 13 skipped, 1 deselected` in `793.70s` (`13m 13s`), empty status after.
+  - **Explicit `tests/quality/` + example doctest:** `217 passed, 1 skipped` in `18.68s`; doctest (`annual-fcf-net-income-example.md`) exit `0`.
+- **Checks after `3038e7f` and `5016a5e`:**
+  - `tests/quality/` + `tests/factors/test_no_sec_sources_in_fcf_work.py` (`-n 2`): `249 passed, 1 skipped`.
+  - `qopenbb_ci.quality_cli`: exit `0` (`0` errors, `0` violations).
+  - Valid JSON, `0` COBESY typography hits (no em/en dashes or curly quotes), `0` broken relative links.
+- **Untouched frozen invariants:** `equity_evidence@2` (`bae5b10a6beedbb77fc716b2bc79dc3e4e820726bf56f43f7f971c940ee40825`), `modeling_v2_inputs@2`, `modeling_v2_results@2`, `equity_revision@1`, `contracts/modeling/v2/`, all 14 adopted v1 payload documents, and all 53 pinned v1 modeling files remain byte-identical.
+
+## Owner decisions 117 to 120 and draft design summary
+
+- **Decision 117:** Real placeholder issuer is **SAP SE (`SAP.DE`)** (IFRS, EUR million, XETRA, FY2023 to FY2025 plus FY2022 opening balance), validated against anchors typed from SAP SE's own IFRS Integrated Reports while keeping acquisition and mapping code issuer-neutral.
+- **Decision 118:** Handle FMP standardized granularity gaps with **1:1 FMP mapping + explicit report-disclosure supplements**:
+  - **Bucket A (`provider_1to1`):** `net_income`, `noncash_stock_compensation`, `noncash_deferred_tax`, operating working capital balances, `acquisitions`, `discontinued_operations` come exclusively from `provider_api` (or `stated_absent`); any `statement="note"` supplement for a Bucket A line fails closed so a supplement can never mask an altered provider line.
+  - **Bucket B (refused, decision 104):** `operating_cash_flow`, `free_cash_flow`, `net_cash_from_operating_activities`, `change_in_other_non_cash_items`, `change_in_working_capital`, `ebitda`, `total_debt`, `net_debt` never enter `house_lines`.
+  - **Bucket C (combined totals):** FMP `depreciation_and_amortization` and `capital_expenditure` cross-check supplement splits via `provider_split_check` rather than entering `house_lines` as lumps.
+  - **Bucket D (`supplement_allowed`):** Footnote-only/unsplit lines (`da_*`, split `capex_*`, `lease_principal`, `net_income_nci`, `noncash_impairment`, cash-settled SBC, named `noncash_*`, `owc_movement_*`) load from optional `fy<year>.supplements.toml` with `statement="note"` and `capture="issuer_report"` and remain subject to the cross-statement OCF reconciliation tie.
+- **Decision 119:** Execute provider-to-house-line mapping **at slice resolution** (`table_mappers` hook in `evidence_resolver.py` / `resolved_orchestrator.py`), keeping raw `ProviderFact` and parsed `IssuerReportFact` in `equity_evidence@2` with **zero frozen contract bumps**.
+- **Decision 120:** **Offline design first** (zero live FMP calls); proposed **12-send** live FMP allowance in Section 5.3 requires separate owner approval before any live capture.
+- **Planned modules (all matched by `.kiro/complexity/qopenbb.json` `issuer_*.py` ownership, under 400/300/50 caps):** `service/issuer_acquisition_http.py`, `service/issuer_acquisition.py`, `service/issuer_anchors.py`, `service/issuer_mapping.py`, `service/issuer_mapping_ifrs.py`, `service/issuer_mapping_us_gaap.py`, plus minimal hooks in `service/evidence_resolver.py` and `service/resolved_orchestrator.py`.
+
+## Next steps for the new session
+
+1. **Resume.** Call mmhmem `session_resume_or_handoff` (project `QOpenBB`, harness `opencode`, without `updated_working_state_md`). Confirm `git status --porcelain --untracked-files=normal` is empty.
+2. **Confirm review and approval path for `design-acquisition-mapping.md` with the owner (by menu if needed):**
+   - **Recommended:** Run an independent fresh-context design review of `.kiro/specs/equity-analysis-storybook/design-acquisition-mapping.md` first (checking `tools.opencode.models` before dispatch; on 2026-12-12 `vibe-oidc/mistral-large-4` remained unavailable and `zai-coding-plan/glm-5.4#max` was the active top model, so confirm the reviewer model with the owner if `vibe-oidc` is still absent), apply any findings, and obtain owner design approval.
+   - **Alternative:** If the owner approves `design-acquisition-mapping.md` directly, record approval in `spec.json` and generate the implementation task plan (including explicit owner approval of the proposed 12-send live FMP allowance before any live fetch).
+3. **Owner push:** `bash run_this.sh` remains ready whenever the owner chooses to push local `main` to `origin/main`. Do not push automatically.
+
+## Working rules carried forward
+
+- **Models:** Check `tools.opencode.models` before dispatching any review or implementation subagent; on 2026-12-12 only `zai-coding-plan` (`glm-5.4`, `glm-5.3-flash`) and `opencode` free models were listed (`vibe-oidc/mistral-large-4` remained unavailable).
+- **Node first:** `export PATH=/home/mc/.nvm/versions/node/v24.22.1/bin:$PATH` in every shell running tests or gates (Node 24.22.1 required by `tests/quality`).
+- **Pytest and gates:** Cap xdist at 2 workers (`-n 2`), set `PYTHONDONTWRITEBYTECODE=1`, add `-p no:cacheprovider`, `PYTHONPATH="$PWD/services/data-api:$PWD/pipeline:$PWD"`. Quality gate: `PYTHONPATH="$PWD/pipeline:$PWD" pipeline/.venv/bin/python -m qopenbb_ci.quality_cli --output <file>`. Official impact gate runs in the main checkout with empty `git status --porcelain --untracked-files=normal` and timeout `>= 600000` ms; `bash pipeline/ci.sh check` needs timeout `>= 1200000` ms. `tests/quality` is outside `ci.sh check`.
+- **Sequential dependent steps & explicit staging:** Never run dependent commands in parallel; never use `git add -A`; stage explicit paths only.
+- **Standing constraints:** Zero SEC, EDGAR, SEC form-name, accession-number or `cik` references in maintained FCF/valuation code, tests or verification files (enforced inside `bash pipeline/ci.sh check` by `tests/factors/test_no_sec_sources_in_fcf_work.py`); zero live FMP requests without explicit task-plan approval; COBESY documentation (zero em/en dashes, straight quotes); size caps 400 physical lines / 300 logical units / 50 per function; keep all 14 adopted v1 payload documents byte-identical; re-adopt the v1 modeling source pin (`source_revision` only) after commits touching modeling source.
+
+---
+
 # Handover: Slice 4 (task 12) closed and all closing gates passed, 2026-12-12
+
+**Superseded on 2026-12-12 by the handover above. Kept unchanged below as the record of Slice 4 close:** the owner has since selected Acquisition and mapping as the next design workstream, recorded decisions 117 to 120, and `.kiro/specs/equity-analysis-storybook/design-acquisition-mapping.md` has been drafted offline (`5016a5e`).
 
 **Where it stands.** Tasks 12.1, 12.2 and 12.3 (Slice 4: SEC removal from FCF work, incorporating owner decisions 113 to 116) of [tasks.md](specs/equity-analysis-storybook/tasks.md) are all implemented, independently reviewed (`APPROVED` round 1 on every sub-task), verified through the Slice 4 closing gates at `49e75f1`, checked in `tasks.md` (`12.1`, `12.2`, `12.3` and `12`), and committed on local `main`. All tasks approved in `tasks.md` (tasks 4 to 12) are now complete on synthetic inputs. Nothing is pushed: `origin/main` is `50020c7`; local `main` is 121 commits ahead (including the Slice 4 closing-gates commit), and `run_this.sh` at the repository root is updated for the owner push (`bash run_this.sh`). The v1 modeling source pin remains at `a8ba151` because no modeling source changed after task 12.2.
 
