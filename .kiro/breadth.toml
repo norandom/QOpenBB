@@ -1969,4 +1969,4 @@ requirements = ["market-monitor/requirements.md:6.1-6.9", "market-monitor/requir
 planned_checks = ["MM6 independent arithmetic and source-to-display consistency", "MM7 provider failure, access limits and recovery"]
 test_paths = ["tests/contracts/test_monitor.py", "tests/monitor/test_replay.py", "tests/monitor/test_observations.py", "tests/quality/test_monitor_inventory.py", "tests/monitor/test_monitor_math.py", "tests/monitor/test_monitor_dates.py", "tests/monitor/test_monitor_groups.py", "tests/monitor/test_http.py", "tests/monitor/test_gateway.py", "tests/monitor/test_export.py"]
 status = "partial"
-evidence = ["Through 031115a, independent checks covered dates, amounts and groups. Signed service tests covered revision changes and separate viewing and export rights. Packaged MM6–MM7 remain open."]
+evidence = ["Through 031115a, independent checks covered dates, amounts and groups. Signed service tests covered revision changes and separate viewing and export rights. Workspace 4e1835f passed a synthetic browser check of the guide bytes and six exported rows. Packaged MM6–MM7 remain open."]

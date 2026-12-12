@@ -336,3 +336,14 @@ def test_compatibility_and_scoped_failure():
         "tolerance": "0",
     }
     assert parse(evidence.Blocked, conflict).residual == "-1"
+
+
+def test_workspace_guide_matches_the_model_and_the_client_contract():
+    workspace = ROOT / "vendor/workspace/terminalpro"
+    served = workspace / "public/docs/market-monitor-methods.md"
+    bundle = json.loads((ROOT / "contracts/consumers/monitor-v1.json").read_bytes())
+    client = (workspace / "src/lib/monitor/contract.ts").read_text(encoding="utf-8")
+    assert served.read_bytes() == GUIDE == bundle["guide"].encode()
+    assert sha256(GUIDE).hexdigest() == bundle["guide_sha256"] == api.GUIDE_SHA256
+    for digest in (bundle["guide_sha256"], bundle["schemas_sha256"]):
+        assert f'"{digest}"' in client

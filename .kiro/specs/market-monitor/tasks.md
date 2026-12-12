@@ -200,7 +200,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Requirements: 6.4, 6.6, 6.7, 8.4_
 
 
-- [ ] 5. Build the Full Workspace surface
+- [x] 5. Build the Full Workspace surface
 - [x] 5.1 (P) Generate the reusable dashboard template
   - Emit the three roles in order and one typed monitor per role without embedded example answers.
   - Regenerate catalog outputs and check instance rewriting and the single native strip.
@@ -262,7 +262,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Boundary: Inspector_
   - _Requirements: 5.3, 5.4, 5.8, 6.2_
 
-- [ ] 5.8 Integrate Verify and selection download
+- [x] 5.8 Integrate Verify and selection download
   - Expose operands, fields, dates, conversion, formula, independent result, residual, tolerance and the matching packaged guide.
   - Connect the three Verify shortcuts and compare returned export values to the active display before download.
   - A changed selection or revision blocks the download and keeps authorized evidence visible.
@@ -453,3 +453,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 5.5 in Workspace revision `575f697` uses callback props for search, add, compare, refresh, dates and inspection. The integration must supply them and save last_focus for restoration.
 - 5.6 in Workspace revision `9b3a561` projects a client-validated snapshot. Check rendered equivalents with matchesDisplay before reveal. Prior sessions may precede the requested window.
 - 5.7 in Workspace revision `e741e4b` links inspected marks to the source table. Supply snapshot.calendars to useHistory to preserve gaps.
+- 5.8 in Workspace revision `4e1835f` exposes verifiedGuide for the publication gate. Supply the active checked Display to useInspector. The Workspace guide copy must match the source and bundle byte for byte.
