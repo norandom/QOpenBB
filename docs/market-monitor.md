@@ -1,8 +1,8 @@
 # Market Monitor screen references
 
-**Approved requirements for a follow-up to QOpenBB 1.0.0.** Open one dashboard and switch among **Macro**, **Equities** and **Commodities**. Each tab occupies the whole Workspace content area. A shared date window follows the analyst. Selections, benchmarks and list positions stay local to each tab.
+**Approved design for a follow-up to QOpenBB 1.0.0.** Open one dashboard and switch among **Macro**, **Equities** and **Commodities**. Each tab occupies the whole Workspace content area. A shared date window follows the analyst. Selections, benchmarks and list positions stay local to each tab.
 
-[Acceptance requirements](../.kiro/specs/market-monitor/requirements.md) · [Technical design for review](../.kiro/specs/market-monitor/design.md) · [Calculations and evidence](market-monitor-methods.md) · [Chart selection](dashboard-design.md#choose-a-visualization-by-question)
+[Acceptance requirements](../.kiro/specs/market-monitor/requirements.md) · [Technical design](../.kiro/specs/market-monitor/design.md) · [Implementation plan for review](../.kiro/specs/market-monitor/tasks.md) · [Calculations and evidence](market-monitor-methods.md) · [Chart selection](dashboard-design.md#choose-a-visualization-by-question)
 
 ## Visual target
 
