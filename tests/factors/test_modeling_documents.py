@@ -48,9 +48,20 @@ def test_openapi_covers_internal_routes_and_safe_errors(bundle):
     assert api["jsonSchemaDialect"] == Draft202012Validator.META_SCHEMA["$id"]
     assert api["security"] == [{"ModelingIdentity": []}]
     app = create_model_app(None, None, None)
-    assert {
+    documented = {
         (path, method.upper()) for path, ops in api["paths"].items() for method in ops
-    } == {(route.path, method) for route in app.routes for method in route.methods}
+    }
+    # The separately versioned monitor shares the listener with the adopted model API.
+    monitor = {
+        ("/monitor/v1/capabilities", "GET"),
+        ("/monitor/v1/resolve", "POST"),
+        ("/monitor/v1/evaluate", "POST"),
+        ("/monitor/v1/export", "POST"),
+    }
+    assert documented.isdisjoint(monitor)
+    assert documented | monitor == {
+        (route.path, method) for route in app.routes for method in route.methods
+    }
     ids = [op["operationId"] for ops in api["paths"].values() for op in ops.values()]
     assert len(ids) == len(set(ids))
     widget = api["paths"]["/widget-results"]["get"]
