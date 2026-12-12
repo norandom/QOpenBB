@@ -1,8 +1,10 @@
 # Review annual cash flow in QOpenBB
 
-Open **Apps → Annual cash flow review** in QOpenBB Full. Under **Live FMP**, choose **Ticker** or **Company**, enter a search term and select an exchange listing. **Refresh** requests a new set of annual observations. Saving retains the live symbol. Reopening requests current data. Provider coverage and access vary by listing.
+Open **Apps → Annual Review** in QOpenBB Full. Under **Live FMP**, choose **Ticker** or **Company**, enter a search term and select an exchange listing. **Refresh** requests a new set of annual observations. Saving retains the live symbol. Reopening requests current data. Provider coverage and access vary by listing.
 
 Select a line and period to inspect the exact amount, reporting currency and source field. Expand **FMP free cash flow check** to see the signed arithmetic. **House annual cash flow** shows the independent model decision or the reason it could not run. The analyst supplies interpretation, source qualification and forward assumptions. [Live cash flow check](live-cash-flow.md) · [Annual method and valuation](annual-cash-flow.md)
+
+**Display** switches the chart and statement tables between millions and billions of the reporting currency. The reviewed comparison, signed differences and ledgers follow the same scale. The live source observation and provider reconciliation retain original currency units. Detailed report calculations retain the labeled report scale. Changing scale never converts between currencies.
 
 ## Run with public code and your own data access
 

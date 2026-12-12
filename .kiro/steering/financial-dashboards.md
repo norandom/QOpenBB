@@ -19,7 +19,7 @@ Build reusable open-source components. Bind factual descriptions to returned obs
 
 ## Organize the view in calculation order
 
-Use the [Annual cash flow review](../../docs/issuer-review.md) as the reference. Lead with the question, selected entity or series, dates, source, unit and status. Keep common controls together. Pair the comparison with its source observations or selected equation, then show the exact matrix and expandable checks. Link marks, rows, substitutions and source destinations by observation identity. A raw observation needs its source and unit. A derived result also needs its formula, inputs, method and verification.
+Use the [Annual Review](../../docs/issuer-review.md) as the reference. Lead with the question, selected entity or series, dates, source, unit and status. Keep common controls together. Pair the comparison with its source observations or selected equation, then show the exact matrix and expandable checks. Link marks, rows, substitutions and source destinations by observation identity. A raw observation needs its source and unit. A derived result also needs its formula, inputs, method and verification.
 
 Use the [chart selection guide](../../docs/dashboard-design.md#choose-a-visualization-by-question), [denominator rules](../../docs/dashboard-design.md#choose-the-denominator-before-choosing-the-shape) and [worked gallery](../../docs/chart-gallery.md) before choosing a chart. Keep chart selection guidance there. Use the existing Workspace controls, linked parameters and saved-state contracts. Preserve personal copies when changing bundled templates.
 

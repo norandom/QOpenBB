@@ -4,7 +4,7 @@
 
 ## Read the native dashboard
 
-Open **SAP annual review** from **My Dashboards** in the review Workspace. The Full fork at `6c635f4` renders the `sap_annual_review` widget directly in React. The widget owns the linked panels so a Workspace grid resize cannot separate the chart from its evidence. QOpenBB branding follows the Full runtime settings for login, sidebar and browser title. Explicit branding settings take precedence.
+Open **Annual Review** from **My Dashboards** in the review Workspace. The Full fork at `6c635f4` renders the `sap_annual_review` widget directly in React. The widget owns the linked panels so a Workspace grid resize cannot separate the chart from its evidence. QOpenBB branding follows the Full runtime settings for login, sidebar and browser title. Explicit branding settings take precedence.
 
 Select a line in **Statement comparison**. Change the fiscal year in **Source check** to inspect the signed calculation and follow the linked report pages. In **Model decisions**, expand a year, its recalculation, then the 16 operating lines. Compare the original subtotal with the signed sum and the revised comparative. The annual rule disclosure names its inputs, expected outcome and observations. Its residuals use the report less the house amount in EUR. The dashboard uses FMP less the report in EUR millions. The FY2025 yield depends on the withheld annual numerator.
 
@@ -23,7 +23,7 @@ pipeline/.venv/bin/python verification/issuer-evidence/sap_workspace.py \
 node verification/issuer-evidence/check_snapshot.mjs artifacts/sap-native/final
 ```
 
-Serve the three JSON files together from a private Workspace connector. Add it under **Connections**, open **Apps**, select **SAP annual review** and save. Use a new directory for another capture. The endpoint filename contains the SHA-256 of the entire projection. The widget checks it against the envelope and payload before it displays any panel. This guards against accidental substitution. It does not authenticate the publisher. Use only a trusted connector.
+Serve the three JSON files together from a private Workspace connector. Add it under **Connections**, open **Apps**, select **Annual Review** and save. Use a new directory for another capture. The endpoint filename contains the SHA-256 of the entire projection. The widget checks it against the envelope and payload before it displays any panel. This guards against accidental substitution. It does not authenticate the publisher. Use only a trusted connector.
 
 The annual runs and yield execute twice before publication. The React reader verifies the reporting periods, prior closing balances, signed differences, awards, interest reclassification, printed line sum, required rule identities and withheld statuses. The check script accepts the reviewed case and rejects 17 inconsistent inputs. A failure leaves the analysis unavailable until a valid response arrives.
 

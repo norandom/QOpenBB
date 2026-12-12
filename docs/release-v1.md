@@ -7,7 +7,7 @@ This release brings company research, reported earnings, historical charts and a
 Use the [installation guide](install.md) with the source archive for this tag. For a reproducible installation, copy the release environment template to a new private `.env` or transfer its two image references to your existing environment. Preserve your credentials and data volumes. The repository's development defaults follow `latest`. The [modeling service](modeling-deployment.md) has its own release cycle.
 
 - Starter, Company Research, FRED, Events and Documents and the [historical gallery](chart-gallery.md) share compact layouts. The upgrade preserves personal copies. Switching dashboards and inner tabs keeps each grid's geometry.
-- [Annual cash flow review](issuer-review.md) is an optional Full deployment. Use the review override and an empty evidence directory to start with live FMP search. The source archive includes the adapter and the step-by-step guides. Supply your own provider access. Private captures and credentials stay outside the release.
+- [Annual Review](issuer-review.md) is an optional Full deployment. Use the review override and an empty evidence directory to start with live FMP search. The source archive includes the adapter and the step-by-step guides. Supply your own provider access. Private captures and credentials stay outside the release.
 - The [provider cash flow check](live-cash-flow.md) reconciles signed inputs before rounding. The [house method](annual-cash-flow.md) separately checks listing identity, accounting basis and annual evidence. Analysts choose independent sources, explain differences and supply forecast assumptions. Provider coverage varies by listing.
 
 ## Verification scope

@@ -29,7 +29,7 @@ async function compare(panel, line) {
   assert.deepEqual(marks, line.points.flatMap(p => [p.provider, p.report]));
   for (const [i, p] of line.points.entries()) {
     await panel.getByLabel("Source fiscal year").selectOption(String(i));
-    const numbers = (await panel.locator(".equation").innerText()).match(/[+−]?[\d,]+/g);
+    const numbers = (await panel.locator(".equation").innerText()).match(/[+−]?[\d,.]+/g);
     assert.deepEqual(numbers.map(amount), [p.provider, p.report, p.delta]);
     await expect(panel.locator(".pair .refs a").nth(i)).toHaveAttribute("href",
       `https://www.sap.com/docs/download/investors/${p.year}/sap-${p.year}-integrated-report.pdf#page=${p.page}`);
@@ -40,7 +40,17 @@ async function inspect(page) {
   await page.goto(url.href);
   const review = page.locator("#workarea .widget-sap_annual_review .sap-review").first();
   await expect(review).toBeVisible({ timeout: 20000 });
+  await expect(page.getByRole("tree").first().getByText("Annual Review",{exact:true})).toBeVisible();
+  await expect(review.locator(".legend")).toContainText("EUR million");
   for (const line of data.lines) await compare(review, line);
+  await review.getByLabel("Display scale").selectOption("bn");
+  await expect(review.locator(".legend")).toContainText("EUR billion");
+  await expect(review.locator(".ledgers th").first()).toHaveText("EUR billion");
+  for (const line of data.lines) {
+    await compare(review, {...line,points:line.points.map(p=>({...p,
+      provider:p.provider/1000, report:p.report/1000, delta:p.delta/1000}))});
+  }
+  await review.getByLabel("Display scale").selectOption("m");
   for (const [i, c] of data.checks.entries()) {
     const record = review.locator(".record > details").nth(i);
     await record.locator("summary").first().click();

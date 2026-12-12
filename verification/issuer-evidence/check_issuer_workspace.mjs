@@ -108,6 +108,19 @@ async function inspect(page) {
     await expect(panel.locator(".headline")).toContainText("withheld");
     await page.screenshot({path:resolve(directory,data.symbol+".png")});
     for (const line of data.lines) await compare(panel,line);
+    const unit=data.unit.slice(0,3)+" billion";
+    await panel.getByLabel("Display scale").selectOption("bn");
+    await expect(panel.locator(".legend")).toContainText(unit);
+    if (data.runs.some(run=>run.rules.length)) {
+      await expect(panel.locator(".record")).toContainText("opposite sign in "+unit);
+    }
+    await expect(panel.locator(".matrix th").first()).toHaveText(unit);
+    await expect(panel.locator(".pair aside h2")).toContainText(unit);
+    const scale=n=>n===null ? null : n/1000;
+    for (const line of data.lines) await compare(panel,{...line,points:line.points.map(p=>({
+      ...p,provider:scale(p.provider),report:scale(p.report),delta:scale(p.delta)
+    }))});
+    await panel.getByLabel("Display scale").selectOption("m");
     for (const [i, run] of data.runs.entries()) {
       const row = panel.locator(".record > details").nth(i);
       await row.locator("summary").first().click();

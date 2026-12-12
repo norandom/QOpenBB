@@ -62,7 +62,7 @@ def catalog(root, widgets, apps):
     widget = dict(name="Annual cash flow", type="table", category="Equity",
                   description="IFRS and US GAAP annual evidence, source comparisons and method checks",
                   endpoint=f"review-{key}.json" if key else "annual/start", params=[], gridData=dict(w=40, h=32))
-    app = dict(name="Annual cash flow review", allowCustomization=True,
+    app = dict(name="Annual Review", allowCustomization=True,
                description="Search FMP listings" + (" or open a reviewed annual comparison" if key else ""),
                tabs={"Review": dict(id="Review", name="Review", layout=layout)})
     if widget_id in widgets or any(other["name"] == app["name"] for other in apps):

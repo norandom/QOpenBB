@@ -41,6 +41,10 @@ async function select(page, symbol, query = symbol) {
   assert.equal(response.status(),200);
   const view = await response.json();
   assert.equal(view.symbol,symbol);
+  await checkAmounts(page,view,symbol);
+}
+
+async function checkAmounts(page,view,symbol) {
   const panel = page.locator("#workarea .live-annual").first();
   await expect(panel.locator("header strong")).toHaveText(symbol,{timeout:15000});
   await expect(panel.locator(".matrix tbody tr")).toHaveCount(view.lines.length);
@@ -57,6 +61,23 @@ async function select(page, symbol, query = symbol) {
       await expect(panel.locator(".refs a")).toHaveAttribute("href",url.origin+"/data"+point.source);
     }
   }
+  const original=await panel.locator(".equation").innerText();
+  await panel.getByLabel("Display scale").selectOption("bn");
+  await expect(panel.locator(".equation")).toHaveText(original);
+  for (const line of view.lines) {
+    const radio=panel.getByRole("radio",{name:line.label,exact:true});
+    await radio.locator("..").click();
+    const points=line.points.filter(p=>p.exact!==null);
+    if (!points.length || !points[0].currency || new Set(points.map(p=>p.currency)).size!==1) continue;
+    await expect(panel.locator(".pair article h2")).toContainText(points[0].currency+" billion");
+    const bars=await panel.locator("svg rect").evaluateAll(nodes=>nodes.map(el=>Number(el.dataset.value)));
+    assert.deepEqual(bars,points.map(p=>Number(p.exact)/1e9));
+    const cells=await radio.locator("xpath=ancestor::tr").locator("td").allTextContents();
+    for(const [i,p] of line.points.entries()) {
+      if(p.exact !== null) assert.ok(cells[i].endsWith(" "+p.currency+" bn"));
+    }
+  }
+  await panel.getByLabel("Display scale").selectOption("m");
   for(const check of view.providerChecks){
     const row=panel.locator(".record details").filter({hasText:check.periodEnd}).first();
     await row.locator("summary").click();
@@ -179,5 +200,13 @@ async function checkSidebar() {
 try {
   if (process.argv[4] === "--starter") await checkStarter();
   else if (process.argv[4] === "--sidebar") await checkSidebar();
-  else await exercise();
+  else if (process.argv[4] === "--saved") {
+    const page=await login();
+    const load=page.waitForResponse(r=>new URL(r.url()).pathname==="/data/annual/live",{timeout:50000});
+    await page.goto(url.href);
+    const response=await load;
+    const symbol=new URL(response.url()).searchParams.get("symbol");
+    await expect(page.getByRole("tree").first().getByText("Annual Review",{exact:true})).toBeVisible();
+    await checkAmounts(page,await response.json(),symbol);
+  } else await exercise();
 } finally { await browser.close(); }

@@ -46,7 +46,7 @@ def write_connector(root, data):
     layout = [dict(i=key, x=0, y=0, w=40, h=32)]
     widget = dict(name="Annual evidence", type="table", category="Equity", endpoint=endpoint + ".json",
                   description="SAP financial evidence for QOpenBB", params=[], gridData=dict(w=40, h=32))
-    app = dict(name="SAP annual review", description="SAP.DE · FY2023–25 · FCF and yield withheld",
+    app = dict(name="Annual Review", description="Inspect annual cash flows and their verification steps",
                allowCustomization=True, tabs={"Review": dict(id="Review", name="Review", layout=layout)})
     for name, value in ((endpoint, envelope), ("widgets", {key: widget}), ("apps", [app])):
         path = root / f"{name}.json"

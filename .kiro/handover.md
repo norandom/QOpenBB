@@ -1,6 +1,6 @@
 # Handover for the private annual review, 2026-12-12
 
-Open **Annual cash flow review** in the isolated Full Workspace. The local fork pin is `58f0874`. Remote acquisition needs publication of the fork first. The owner installation is unchanged.
+Open **Annual Review** in the isolated Full Workspace. The release candidate uses Workspace `baa86b6`. The owner installation is unchanged.
 
 **Live FMP** searches by ticker or name and fetches annual statements through the private QOpenBB data API. [Read the calculation steps](../docs/live-cash-flow.md) and [operate the deployment](../docs/issuer-review.md). Analysts supply assumptions, independent sources and interpretation. Reviewed listing metadata qualifies an accounting basis. A provider reconciliation alone cannot qualify a house forecast.
 
@@ -10,7 +10,7 @@ The optional historical release digest is `bdba61a790f5cea2b869028173800ec6bf30b
 
 ## Previous SAP-only capture
 
-Start with the [SAP dashboard and source review](specs/equity-analysis-storybook/sap-review.md). Tasks 14.1 and 14.2 correct the equity-settled comparison and reconcile the change in interest presentation. Tasks 15.1 and 15.2 move the review into a React widget in the QOpenBB fork. Use **SAP annual review** in the isolated Full Workspace. The HTML reference is for regression testing only. The private JSON connector is in `artifacts/sap-native/final/`. The owner installation remains unchanged. Workspace source `6c635f4` is local. The later three-issuer fork includes this revision.
+Start with the [SAP dashboard and source review](specs/equity-analysis-storybook/sap-review.md). Tasks 14.1 and 14.2 correct the equity-settled comparison and reconcile the change in interest presentation. Tasks 15.1 and 15.2 move the review into a React widget in the QOpenBB fork. Use **Annual Review** in the isolated Full Workspace. The HTML reference is for regression testing only. The private JSON connector is in `artifacts/sap-native/final/`. The owner installation remains unchanged. Workspace source `6c635f4` is local. The later three-issuer fork includes this revision.
 
 Eight of 27 comparisons differ in this new capture. Positive financial acceptance still requires evidence for spending, owned-asset depreciation and award cash flows, plus resolution of the provider differences. Preserve the earlier bundles and keep all licensed files private.
 
