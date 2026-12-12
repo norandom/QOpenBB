@@ -1,5 +1,6 @@
 """Reviewed source semantics for monitor acquisition. Access requires separate proof."""
 
+import re
 from datetime import date, time, timedelta
 from importlib.resources import files
 from types import MappingProxyType
@@ -210,14 +211,18 @@ def stock_source(candidate: Listing) -> Source:
         candidate.exchange,
         candidate.issuer,
         candidate.currency,
-        candidate.share_class,
     )
+    prefix = (
+        f"fmp:{candidate.exchange}:{candidate.ticker}:{candidate.currency}:identified:"
+    )
+    qualified = re.fullmatch(re.escape(prefix) + r"[0-9a-f]{64}", candidate.key)
     if (
         candidate.provider != "fmp"
         or candidate.instrument_type != "stock"
         or any(isinstance(item, Missing) for item in attributes)
         or candidate.identifier != candidate.ticker
         or candidate.key == candidate.ticker
+        or (isinstance(candidate.share_class, Missing) and not qualified)
     ):
         raise ValueError("Expected a resolved FMP stock listing.")
     return _listing(candidate)

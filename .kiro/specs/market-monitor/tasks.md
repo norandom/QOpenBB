@@ -52,7 +52,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 
 
 - [ ] 2. Build acquisition and saved context independently
-- [ ] 2.1 (P) Resolve candidate identities
+- [x] 2.1 (P) Resolve candidate identities
   - Constrain queries to approved providers and limits and reject browser-supplied values or destinations.
   - Match listing profile, class, exchange, type and currency with explicit aliases and support registered series selection.
   - Ambiguous tickers require a selection and unauthorized identities return no values.

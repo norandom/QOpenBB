@@ -146,3 +146,29 @@ def test_h15_date_headings_do_not_imply_other_treasury_sessions():
         Missing,
     )
     assert isinstance(reg.CORE["T10YIE"].calendar, Missing)
+
+
+def test_unreported_class_requires_key_bound_to_listing():
+    key = "fmp:NASDAQ:EX:USD:identified:" + "a" * 64
+    stock = Listing(
+        kind="listing",
+        provider="fmp",
+        key=key,
+        ticker="EX",
+        identifier="EX",
+        issuer="Example",
+        exchange="NASDAQ",
+        currency="USD",
+        instrument_type="stock",
+        share_class=Missing(reason="Not reported"),
+        exposure=Missing(reason="stock"),
+    )
+    assert reg.stock_source(stock).candidate == stock
+    for change in (
+        {"key": key[:-1]},
+        {"exchange": "NYSE"},
+        {"currency": "CAD"},
+        {"ticker": "OTHER", "identifier": "OTHER"},
+    ):
+        with pytest.raises(ValueError):
+            reg.stock_source(stock.model_copy(update=change))
