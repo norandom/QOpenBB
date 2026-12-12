@@ -1,5 +1,11 @@
 # Starter dashboard verification
 
+## Sidebar transitions on December 12, 2026
+
+On Full fork `58f0874`, the dashboard route reads the current saved grid and remounts the responsive grid when the dashboard or inner tab changes. Previously the grid retained the previous tab's widget IDs. On a sidebar transition it could assign every new panel the one-cell fallback and save that layout.
+
+Run the [browser check](issuer-evidence/check_live_workspace.mjs) with the local Starter URL and `--sidebar` in place of `--starter` on a disposable account with the catalog Apps saved under their original names. It visits the Apps from the sidebar, measures the occupied width and every panel after the grid update, switches inner tabs and checks the original Starter dimensions after a reload. A separate transition through the legacy SAP dashboard and the annual review measured 1288 by 1110 pixels for each at a 1600 pixel viewport.
+
 ## Responsive layout on December 12, 2026
 
 On Full fork `653a8f3`, the Apple profile and peers occupied adjacent panels of 769 and 509 pixels at a 1600 pixel viewport. At 480 pixels both occupied 459 pixels in reading order. After saving at 480 pixels, a fresh desktop login restored both original widths and the same top position. The previous child grid attributes could overwrite desktop geometry on a viewport change.

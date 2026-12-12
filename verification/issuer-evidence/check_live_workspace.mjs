@@ -132,7 +132,52 @@ async function checkStarter() {
   console.log("Starter retained its desktop layout after a narrow save and fresh login.");
 }
 
+async function checkCanvas(page) {
+  const cells = page.locator("#workarea [data-widget-id]");
+  await cells.first().waitFor();
+  // Wait beyond the grid's trailing update. A one-cell fallback can persist
+  // even when the work area itself still measures the full viewport.
+  await page.waitForTimeout(1100);
+  const canvas = await page.locator("#workarea").boundingBox();
+  const bounds = await cells.evaluateAll(items => items.map(item => {
+    const {x, y, width, height} = item.getBoundingClientRect();
+    return {x, y, width, height};
+  }));
+  assert.ok(canvas.width > 1000 && bounds.length > 0);
+  const span = Math.max(...bounds.map(b => b.x+b.width)) - Math.min(...bounds.map(b => b.x));
+  assert.ok(span > canvas.width*0.9, "Dashboard no longer fills the work area");
+  assert.ok(bounds.every(b => b.width > 100 && b.height > 40), "Unexpected grid fallback");
+  return bounds.map(({width,height}) => [width,height]);
+}
+
+async function checkSidebar() {
+  const page = await login();
+  await page.goto(url.href);
+  await starterGeometry(page, false);
+  const initial = await checkCanvas(page);
+  const tree = page.getByRole("tree").first();
+  const apps = await (await page.request.get(url.origin+"/data/apps.json")).json();
+  for (const app of [...apps.filter(a=>a.name !== "QOpenBB starter"), {name:"QOpenBB starter"}]) {
+    const previous = new URL(page.url()).pathname;
+    await tree.getByText(app.name,{exact:true}).click();
+    await page.waitForURL(u=>u.pathname !== previous);
+    await checkCanvas(page);
+    console.log("Sidebar verified",app.name);
+  }
+  for (const label of ["Estimates and segments","Data"]) {
+    await page.locator("#workarea").getByText(label,{exact:true}).first().click({timeout:8000});
+    await page.waitForURL(u=>u.searchParams.get("tab") === label,{timeout:8000});
+    await checkCanvas(page);
+  }
+  assert.deepEqual(await checkCanvas(page),initial);
+  await page.reload();
+  await starterGeometry(page,false);
+  assert.deepEqual(await checkCanvas(page),initial);
+  console.log("Inner tabs and reload retained Starter geometry.");
+}
+
 try {
   if (process.argv[4] === "--starter") await checkStarter();
+  else if (process.argv[4] === "--sidebar") await checkSidebar();
   else await exercise();
 } finally { await browser.close(); }

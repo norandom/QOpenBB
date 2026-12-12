@@ -1,6 +1,6 @@
 # Handover for the private annual review, 2026-12-12
 
-Open **Annual cash flow review** in the isolated Full Workspace. The local fork pin is `653a8f3`. Remote acquisition needs publication of the fork first. The owner installation is unchanged.
+Open **Annual cash flow review** in the isolated Full Workspace. The local fork pin is `58f0874`. Remote acquisition needs publication of the fork first. The owner installation is unchanged.
 
 **Live FMP** searches by ticker or name and fetches annual statements through the private QOpenBB data API. [Read the calculation steps](../docs/live-cash-flow.md) and [operate the deployment](../docs/issuer-review.md). Analysts supply assumptions, independent sources and interpretation. Reviewed listing metadata qualifies an accounting basis. A provider reconciliation alone cannot qualify a house forecast.
 
