@@ -228,7 +228,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 5.1, 5.2_
   - _Requirements: 1.2, 1.3, 1.6, 5.1, 5.7, 8.2, 8.3_
 
-- [ ] 5.4 Lay out the five reading areas
+- [x] 5.4 Lay out the five reading areas
   - Apply the reference strip, 62/38 columns, lower alignment, gutters, row pitch and theme typography.
   - Keep headers, identity and selection visible while figures scroll and expose evidence below 720 pixels.
   - At reference size show nine supplied rows, five source dates and visible Verify controls without clipping.
@@ -449,3 +449,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 5.1 seeds a 90-day inclusive UTC window when creating the copy. A direct Apps import also needs to initialize this window. Tab IDs sort in native order. Setup preserves the source-qualified template ID.
 - 5.2 in Workspace revision `3bc87ff` checks request digests and resets client state when the session changes. Each independently retried group needs its own client. Use a secure browser context for Web Crypto.
 - 5.3 in Workspace revision `17e2230` measures the space below the 36 px native navigation strip. Only marked copies or actual monitor widgets enter validation. Preserve the ordinary grid for similar names.
+- 5.4 in Workspace revision `8f8213b` passed isolated React geometry checks with synthetic rows and a simulated shell. The packaged sidebar and live evidence checks remain open.
