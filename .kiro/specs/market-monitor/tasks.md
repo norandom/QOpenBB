@@ -420,7 +420,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 5.8, 7.5_
   - _Requirements: 5.3, 5.4, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.8, 8.6_
 
-- [ ] 8.7 MM7 Exercise access and recovery
+- [x] 8.7 MM7 Exercise access and recovery
   - Test missing credentials, anonymous requests, revoked access, origin bypass, throttling, late responses and provider loss.
   - Check scheduled refresh, pause and recovery and verify unaffected groups retain correct timestamps.
   - Restricted data disappears while identities remain and logs, exports and public artifacts contain no secrets.
@@ -464,3 +464,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 7.4 in Workspace revision `f771c27` passed independent review and 34 focused checks. The maintained inventory covered 1,140 files in an isolated snapshot. The stricter audit covered 405 files without exceptions. The staged listener rejected altered guide bytes.
 - 7.5 in Workspace revision `f771c27` passed independent review and 29 focused checks. Dagger 0.21.8 produced the three images in [the installation evidence](../../../docs/market-monitor.md#candidate-installation-check). Chromium verified both ordinary Apps with modeling stopped. Rollback preserved the edited private copy. The combined checker covered 411 files without exceptions.
 - 8.3 in Workspace revision `f771c27` passed independent review and 85 focused checks. The [MM3 receipt](../../../docs/reference/market-monitor-mm3.json) covers all six series on rebuilt services cf6a52d. All three qualified changes matched exactly and three unreviewed calendars withheld changes. A gap and late revision were exercised separately with a fixture.
+- 8.7 in Workspace revision `14611ce` passed independent review. The [MM7 receipt](../../../docs/reference/market-monitor-mm7.json) records five simulated recoveries, foreign-origin rejection and a revoked session. All three service logs passed credential screening after the Workspace logging repair.

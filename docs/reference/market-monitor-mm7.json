@@ -1,0 +1,68 @@
+{
+  "journey": "MM7",
+  "candidate": {
+    "runtime_revision": "db838cb540ef01875053d215c091cca7adac3acd",
+    "workspace": "14611ce1d4020bd41a74b0b32a0f106ae0df9a43",
+    "data_api": "5efa7b6d24aae219a9dd80d4f61e0c6290f3368d",
+    "images": {
+      "workspace": "sha256:aa2ecb2a8de7cbfde50b2c6ffb04820236c2fd9aebef83a667d9be7d611ffd54",
+      "data-api": "sha256:74b9ae14b27b9ce3c93b58123e41606ece73339b84d067534fd7b402c9f88dd8",
+      "modeling": "sha256:718caa81bbc407722fb0d51ae1bec2b3f032459033c4360e524473c551e906cb"
+    },
+    "guide_sha256": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
+    "annual_overlay": true
+  },
+  "request": {
+    "method": "POST",
+    "endpoint": "/modeling/v1/monitor/v1/evaluate",
+    "role": "macro",
+    "scope": "monitor",
+    "selection": "DFII10",
+    "transport": "simulated evaluations and exports",
+    "gateway": "signed discovery, foreign GET and three foreign POSTs",
+    "logs": [
+      "workspace",
+      "modeling",
+      "data-api"
+    ]
+  },
+  "result": {
+    "chromium": "156.0.8078.4",
+    "viewport": {
+      "width": 1440,
+      "height": 784
+    },
+    "period": {
+      "start": "2026-09-14",
+      "end": "2026-12-12",
+      "cutoff": "2026-12-12T21:21:30.907Z",
+      "zone": "UTC"
+    },
+    "access": {
+      "anonymous": 401,
+      "signed": 200,
+      "alternateOrigin": 403,
+      "dataBypass": 404
+    },
+    "simulated": {
+      "faults": [
+        "missing_credentials",
+        "authentication",
+        "throttling",
+        "timeout",
+        "entitlement"
+      ],
+      "recovered": 5,
+      "unaffectedTimestamp": true,
+      "lateDiscarded": true,
+      "floorMs": 90000,
+      "overlapPrevented": true,
+      "pauseAndResume": true,
+      "restrictedExport": "blocked",
+      "retainedIdentities": 6,
+      "revokedValues": 0
+    },
+    "providerEvidence": "open",
+    "revoked": 401
+  }
+}
