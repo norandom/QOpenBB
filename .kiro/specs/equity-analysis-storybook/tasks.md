@@ -399,3 +399,16 @@ These notes bind tasks 4 to 12. The [plan of 2026-11-30](tasks-2026-11-30.md) ke
 - Task 10.1 review and owner decision 104: the refusal of a provider's lump is by its reserved name. A row under any other `noncash_<named item>` name is a named item; an actual year that supplies it without an anchor is calculated, not validated, with FCF shown. The acquisition design therefore maps the provider's aggregate field and every provider-calculated field to the reserved name `noncash_other_named_items`, which is refused, or to no house line. This binds the acquisition design.
 - Task 10.1: `PredecessorResolver` stops with `parent_withheld` or `parent_unverified` when a plan names such an output for a non-nullable table. The chain test's helper, `tests/factors/fixtures/issuer_example_chain.py`, names only the outputs a saved run states. Task 11.2 decides between such a planner and nullable year tables, which is a mapping change; the review of task 10.1 under `artifacts/equity-analysis-storybook/run-2026-12/reports/` holds eleven notes on the chain's use of the resolver.
 - Predecessor tables are checked against the `listing_id` of the snapshot's provenance query, because a predecessor row carries the listing as its entity; house lines, anchors and market rows carry the issuer under `entity_id` (decisions 72 and 95).
+
+## 13. Acquire and resolve annual issuer evidence
+
+Owner direction on 2026-12-12 authorizes implementation, verification and live FMP use as needed. Keep automated tests offline. Preserve frozen contracts and v1. Each lane needs focused tests, independent review and fresh verification. The existing inventory and checker enforce 400 physical lines, 300 logical units per file and 50 per function for all new issuer modules.
+
+- [ ] 13.1 (P) Acquire raw annual statements and market evidence through installed routes (1.1 to 1.5, 6.4, design section 2).
+  - Own service/issuer_acquisition*.py and tests/factors/test_issuer_acquisition*.py. Return EvidenceBundle with installed field names, exact decimals and no fabricated dates. Exercise refusal and transport failures.
+- [ ] 13.2 (P) Map selected facts to annual house lines (4.1, 4.4, 6.4, design section 4).
+  - Own service/issuer_mapping*.py and tests/factors/test_issuer_mapping*.py. Consume selected fact and observation pairs. Check comparative balances, disjoint supplements, refused fields and combined totals.
+- [ ] 13.3 Load report files and join both lanes at the resolver (4.1, 6.4, design sections 3 and 4).
+  - Controller owns issuer_anchors.py, resolver, orchestrator, integration tests and shared runtime, impact and breadth maps. Check real child execution and replay.
+- [ ] 13.4 Characterize SAP SE and verify acceptance (4.1 to 4.4, 6.4, design sections 5 and 6).
+  - Join after 13.3. Record available issuer evidence and discrepancies. Withhold unsupported results. Run affected gates and check frozen versions.

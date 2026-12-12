@@ -1,10 +1,8 @@
 # Acquisition and provider-to-house-line mapping design revision
 
-**Status: Draft for owner review (2026-12-12).** Not yet independently reviewed or approved; no task plan or production code is authorized by this draft.
+**Implementation scope, 2026-12-12.** The owner requested implementation and verification of [task 13](tasks.md#13-acquire-and-resolve-annual-issuer-evidence) and authorized live FMP use as needed. Automated checks stay offline. SAP SE is the first characterization case. Its report disclosures determine whether the method can supply a validated result.
 
-**Conclusion and next action.** This revision designs build step 8 of [design-annual-fcf.md](design-annual-fcf.md#11-proposed-build-order) (requirement 6.4) under owner decisions 117 to 120: acquiring historical financial statements and listed market prices from QOpenBB's installed FMP data-API routes into frozen `equity_evidence@2` bundles, loading plain TOML anchor and report-disclosure supplement files into the same bundle, mapping raw provider fields to `issuer_annual_fcf@1` house lines at slice resolution, and validating the first real placeholder issuer (**SAP SE**, `SAP.DE`, IFRS, EUR million) against figures typed from SAP SE's own Integrated Reports. It moves **zero** frozen contract families (`equity_evidence@2`, `modeling_v2_inputs@2`, `modeling_v2_results@2`, `equity_revision@1`), leaves [`contracts/modeling/v2/`](../../../contracts/modeling/v2/manifest.json) and all 14 adopted v1 payload documents byte-identical, uses zero SEC or EDGAR sources, and makes zero live FMP requests until a separate task plan with a bounded send cap is approved.
-
-**Next action for the owner:** review this draft (or request an independent fresh-context design review first) and approve it before task generation.
+**Independent review decisions.** The frozen contracts stand. Use the fiscal label and dates of the requested year, keeping the prior closing balance on its actual date. Convert house lines to currency units exactly and keep anchors at printed scale. Preserve the local API field name and the installed model's declared wire alias. Exact decimal decoding starts at the local HTTP response. The historical close uses the installed split adjustment. A missing same-day close withholds the yield.
 
 ---
 
@@ -17,7 +15,7 @@ This design covers requirements 1.1 to 1.5, 4.1 and 6.4 of [requirements.md](req
 | **117** | Placeholder issuer: **SAP SE (`SAP.DE`)** | First real-issuer acceptance case uses SAP SE (IFRS, EUR million, XETRA `Europe/Berlin`, three completed fiscal years plus prior opening balance) validated against anchors from SAP SE's own Integrated Reports. All acquisition and mapping code stays issuer-neutral; swapping identifiers must reproduce identical numerical outputs. |
 | **118** | Provider granularity gap: **FMP 1:1 mapping + explicit report-disclosure supplements** | Map only unambiguous 1:1 FMP standardized fields into `house_lines`, drop/refuse all provider aggregates and calculated fields (decision 104), and allow explicit footnote-only / provider-unsplit disclosure lines from separate plain TOML supplement files (`statement="note"`, `capture="issuer_report"`). Strict disjointness prevents circular validation. |
 | **119** | Mapping execution point: **at slice resolution** | `EvidenceBundle` (`equity_evidence@2`) stores raw `ProviderFact` records and parsed `IssuerReportFact` records. A versioned mapping adapter translates raw `ProviderFact` records to house-line `ObservationV2` rows when resolving `house_lines` for `issuer_annual_fcf@1`. **Zero frozen contracts move.** |
-| **120** | Live FMP policy: **offline design first** | Zero live FMP requests during design or offline tests. Live characterization and capture for `SAP.DE` require a separately approved task plan with an explicit bounded send cap (proposed ceiling: 12 sends in Section 5.3). |
+| **120** | Live FMP policy: **offline design first** | The owner authorized live characterization after the offline draft. See section 5.3. |
 
 ### Frozen invariants preserved
 
@@ -97,10 +95,7 @@ Both file kinds are plain versioned TOML files under `verification/issuer-anchor
 
 ## 4. Provider-to-house-line mapping at slice resolution (decisions 118 and 119)
 
-New modules:
-- `services/data-api/qopenbb_data/modeling/service/issuer_mapping.py` (common mapping engine, anti-circularity guard, FMP combined-total cross-check, opening-balance pairing, dispatcher by `(provider, accounting_standard)`).
-- `services/data-api/qopenbb_data/modeling/service/issuer_mapping_ifrs.py` (IFRS 1:1 FMP field map, refused aggregates, unsplit/footnote allowlist).
-- `services/data-api/qopenbb_data/modeling/service/issuer_mapping_us_gaap.py` (US GAAP 1:1 FMP field map, refused aggregates, unsplit/footnote allowlist, US GAAP operating-lease non-add-back guard).
+The common mapper in `issuer_mapping.py` enforces disclosure eligibility. `issuer_mapping_fmp.py` implements the shared IFRS and US GAAP standardized field table, signed split checks and comparative opening balances. Operating lease expense cannot enter as a named noncash item.
 
 ### 4.1 Exact FMP standardized field classification
 
@@ -112,10 +107,10 @@ These house lines MUST come from `provider_api` (or `stated_absent` when the iss
 
 | House line | Kind (`context.basis`) | FMP statement | FMP field (`metric_id`) | Notes and sign rule (decision 42) |
 | --- | --- | --- | --- | --- |
-| `net_income` | `profit` | `income_statement` | `net_income_from_continuing_operations` (fallback `consolidated_net_income` only when `net_income_from_discontinued_operations` is absent or `0`) | Profit positive, loss negative. If discontinued operations is non-zero and continuing operations is absent, refuse rather than mix discontinued profit into `net_income` (decision 32). |
+| `net_income` | `profit` | `income_statement` | `net_income_from_continuing_operations` (fallback `consolidated_net_income` only when `net_income_from_discontinued_operations` is explicitly `0`) | Profit positive, loss negative. If discontinued operations is non-zero and continuing operations is absent, refuse rather than mix discontinued profit into `net_income` (decision 32). |
 | `noncash_stock_compensation` | `expense` | `cash_flow` | `stock_based_compensation` | Positive charge; mapped only when not split into cash-settled awards in provider data. |
 | `noncash_deferred_tax` | `expense` | `cash_flow` | `deferred_income_tax` | Expense positive, benefit negative. |
-| `owc_trade_receivables` | `balance` | `balance_sheet` | `accounts_receivables` (fallback `net_receivables` only when `other_receivables` is absent or `0`, recorded in transformation) | Positive balance; paired with prior-year balance for opening (Section 4.3). |
+| `owc_trade_receivables` | `balance` | `balance_sheet` | `accounts_receivables` (fallback `net_receivables` only when `other_receivables` is explicitly `0`, recorded in transformation) | Positive balance; paired with prior-year balance for opening (Section 4.3). |
 | `owc_inventories` | `balance` | `balance_sheet` | `inventory` | Positive balance (or `stated_absent` when issuer holds no inventory). |
 | `owc_prepaid` | `balance` | `balance_sheet` | `prepaid_expenses` | Positive balance (or `stated_absent` when absent from report). |
 | `owc_trade_payables` | `balance` | `balance_sheet` | `accounts_payable` | Positive balance. |
@@ -163,26 +158,18 @@ Build step 8 states: *"lines copied from the same report would make that validat
 
 1. **Strict Bucket A lock:** If a `statement = "note"` supplement row names any Bucket A (`provider_1to1`) house line, the mapper raises `SliceUnavailable` (fail closed). Bucket A lines can ONLY arrive via `provider_api` (or `stated_absent` when genuinely absent from the issuer's report).
 2. **Truthful capture labels preserved:** Bucket A rows enter `house_lines` with `capture = "provider_api"`, `category = "provider"` and `Transformation(transformation_id="provider_to_house_line", version="1", description="provider=fmp; endpoint=...; field=...; original_label=...")`. Bucket D supplement rows stay `capture = "issuer_report"`, `category = "raw"` with `Transformation(transformation_id="issuer_report_citation", version="1", description="report=...; page=...")` and `Transformation(transformation_id="report_disclosure_supplement", version="1", ...)`. A supplement row is never relabelled as `provider_api`.
-3. **Independent cross-statement tie on every line:** Even Bucket D footnote disclosures enter derived operating cash flow (`OCF*`) and FCF, so `report_checks.compare_operating_cash_flow` checks `OCF* + named items == reported_operating_cash_flow` within the rounding band, and Bucket C cross-checks D&A and capex supplement sums against FMP's combined totals.
-4. **Disclosure of validation split:** Every mapping result (and the acceptance record for SAP SE) explicitly reports how many house lines were independently validated from `provider_api` against `issuer_report` anchors versus supplied as `statement = "note"` footnote disclosures checked via the cross-statement OCF tie and FMP combined totals.
+3. The operating cash flow reconciliation covers operating adjustments. Capital spending and lease principal lie outside it. Check complete asset splits against combined provider amounts within one printed unit. A material disagreement stops resolution. Only explicit report-specific absence statements can complete a partial split.
+4. Mapping counts distinguish provider and disclosure rows. The annual child separately determines validation. A disclosure repeated as an anchor is never independent corroboration.
 
 ### 4.3 Same-report opening balances and decision 48 (restated years)
 
 - **Opening-balance pairing:** `issuer_annual_fcf@1` requires each operating working capital account (`owc_*`) to carry both an opening balance (`period_start - 1 day`) and a closing balance (`period_end`) under one report identity (`@annual.<period_end>`). Because FMP's `/balance` endpoint returns one snapshot per fiscal year end without tagging which annual report printed a comparative column, the mapper pairs FMP's `period_end` balance row (closing) with FMP's `period_start - 1 day` balance row (opening) under `metric_id = "<owc>@annual.<period_end>"` and attaches `Transformation(transformation_id="fmp_prior_year_opening_balance", version="1", description="paired FMP prior fiscal year-end balance as opening balance; validated against annual report comparative anchor")`.
 - **Falsifiable check against restatements:** The FY `Y` anchor file (`fy<Y>.toml`) records opening balances typed from the FY `Y` Annual Report's comparative column (`as_of = <period_start - 1 day>`). If a restatement or IFRS 5 reclassification causes FMP's prior-year balance row to diverge from the FY `Y` Annual Report's comparative column, `report_checks.py` catches the mismatch immediately and leaves FY `Y` `"calculated, not validated"` with the exact opening-balance residual visible.
-- **Decision 48 resolution:** A restated prior year taken from a later annual report's comparative columns validates against that later report only when a complete anchor file for that later report supplies both opening and closing balances of the restated year; otherwise it remains `"calculated, not validated"`, consistent with decisions 48 and 54.
+- A later comparative report remains ineligible for validation under the installed annual method. Its report end exceeds the historical slice.
 
-### 4.4 Hook into `evidence_resolver.py` and `resolved_orchestrator.py`
+### 4.4 Resolve the annual method
 
-To keep `evidence_resolver.py` below its 400-line / 300-unit caps and leave all existing tests untouched:
-
-- Add an optional `table_mappers: Mapping[str, TableMapper] = ()` parameter to `resolve_slice(...)` and `resolve_owned_slice(...)` in `evidence_resolver.py`, where `TableMapper` maps selected `Fact`s for one `SliceTable` into `tuple[ObservationV2, ...]`.
-- In `resolved_orchestrator.py`, register `issuer_mapping.map_annual_fcf_house_lines` for the `house_lines` table of `("issuer_annual_fcf", "1")`.
-- Dispatch rule inside `map_annual_fcf_house_lines`:
-  - If all `provider_api` facts in the slice have `provider == "fmp"`, run the `(provider="fmp", accounting_standard=listing.accounting_standard)` mapper (`issuer_mapping_ifrs.py` or `issuer_mapping_us_gaap.py`) to produce mapped `ObservationV2` rows plus validated Bucket D `statement="note"` rows.
-  - If a `provider_api` fact has an unsupported `provider` whose `metric_id` is NOT already `@`-qualified synthetic house-line format, fail closed (`SliceUnavailable`). Already-house-named non-FMP synthetic fixtures used by existing tests remain supported only when `provider != "fmp"`, so zero existing Slice 1 to 4 tests break while FMP data always passes through the strict mapper.
-
----
+The installed orchestrator binds the mapper to the annual method and version. The resolver applies it after issuer, cutoff and table selection. The annual adapter narrows the provider series to the requested fiscal window and reads only absence assumptions bound to that report. IFRS and US GAAP use a common standardized mapping table. Qualified synthetic rows retain their existing path. Unqualified fields from unsupported providers fail closed.
 
 ## 5. Real placeholder acceptance case: SAP SE (`SAP.DE`)
 
@@ -203,16 +190,9 @@ Two open items from [design-annual-fcf.md section 10](design-annual-fcf.md#10-ow
 1. **Decision 78 (cash interest inside operating activities under IAS 7.31):** If SAP SE presents interest paid or interest received inside operating cash flows in its IFRS cash flow statement, record the exact observed residual in the OCF comparison and bring a focused erratum to the owner before claiming validation (never add a plug line).
 2. **Decision 77 (rounding band on real EUR million figures):** Confirm whether SAP SE's annual line checks and OCF comparison pass at code `0` or within rounding at code `1` under `rounding_unit = "EUR million"`.
 
-### 5.3 Proposed live FMP send budget (decision 120; requires separate approval)
+### 5.3 Live capture policy
 
-No live FMP request runs during this design phase. When the task plan is generated and approved, the proposed hard cap is **12 live FMP sends total**:
-
-| Phase | Max sends | Routes and purpose |
-| --- | --- | --- |
-| Live characterization & capture (`SAP.DE`) | 6 | 1 `/profile`, 1 `/fundamental/income` (`annual`, `limit=5`), 1 `/fundamental/balance` (`annual`, `limit=5`), 1 `/fundamental/cash` (`annual`, `limit=5`), 1 `/price/historical`, 1 optional `/fundamental/historical_market_cap`. |
-| Diagnosed reruns / cutoff refresh | 6 | Reserved for diagnosed query/schema reruns or one fresh cutoff verification. |
-
-Raw licensed FMP responses stay git-ignored under `artifacts/` with non-secret SHA-256 receipts; automated CI tests run exclusively on synthetic fixtures and offline frozen bundles with zero network requests.
+The owner authorized FMP requests as needed on 2026-12-12, superseding the proposed 12-send limit. Capture only the required installed routes. Keep licensed responses and serialized bundles in ignored local artifacts. Replay offline from the retained bundle.
 
 ---
 
@@ -230,27 +210,16 @@ Any of the following failures stops implementation and returns the design to rev
 
 ---
 
-## 7. Planned module ownership and complexity budgets
+## 7. Module ownership and complexity
 
-All new modules match the pre-registered `equity-analysis-storybook` ownership pattern (`services/data-api/qopenbb_data/modeling/service/issuer_*.py`) in [`.kiro/complexity/qopenbb.json`](../../complexity/qopenbb.json) and must stay within the [complexity caps](../../steering/complexity.md) (400 physical lines / 300 logical units / 50 per function):
+The [inventory](../../complexity/qopenbb.json) and combined checker cover all new issuer modules under the 400 physical, 300 logical and 50 per function caps. The [runtime manifest](../../../pipeline/qopenbb_ci/runtime_inputs.py) packages them. The [impact map](../../modeling-impact.toml) binds changes to executable selectors.
 
-| File | Responsibility | Expected size | Runtime / map updates |
-| --- | --- | --- | --- |
-| `service/issuer_acquisition_http.py` (new) | Killable stdlib HTTP worker for allowlisted FMP routes (2 MiB cap, 30s timeout, no redirects, safe errors) | ~130 to 170 lines | Add to `RUNTIME_FILES` (`pipeline/qopenbb_ci/runtime_inputs.py`) and `.kiro/modeling-impact.toml` |
-| `service/issuer_acquisition.py` (new) | Acquire FMP profile, annual statements, closing prices and optional historical market cap; check sector eligibility (req 1.4); compute readiness; build `EvidenceBundle` (`equity_evidence@2`) | ~260 to 340 lines | Add to `RUNTIME_FILES` and `.kiro/modeling-impact.toml` |
-| `service/issuer_anchors.py` (new) | Load `fy<year>.toml` and optional `fy<year>.supplements.toml` via `anchor_file.parse_anchor_file` into `IssuerReportFact`s (`supplementary` vs `note`) | ~140 to 190 lines | Add to `RUNTIME_FILES` and `.kiro/modeling-impact.toml` |
-| `service/issuer_mapping.py` (new) | Common resolution-time mapper: dispatch by `(provider, accounting_standard)`, Bucket A anti-circularity lock, Bucket B refusal, Bucket C combined-total cross-check, opening-balance pairing | ~220 to 290 lines | Add to `RUNTIME_FILES` and `.kiro/modeling-impact.toml` |
-| `service/issuer_mapping_ifrs.py` (new) | IFRS FMP-to-house-line field table, Bucket B refused fields, Bucket D supplement allowlist | ~110 to 160 lines | Add to `RUNTIME_FILES` and `.kiro/modeling-impact.toml` |
-| `service/issuer_mapping_us_gaap.py` (new) | US GAAP FMP-to-house-line field table, Bucket B refused fields, Bucket D supplement allowlist, US GAAP operating-lease non-add-back rule | ~110 to 160 lines | Add to `RUNTIME_FILES` and `.kiro/modeling-impact.toml` |
-| `service/evidence_resolver.py` (modified) | Add optional `table_mappers` hook to `resolve_slice` / `resolve_owned_slice` (currently 319 lines / 140 units / max fn 20; keep well under 400/300/50) | ~335 to 360 lines | Already in `RUNTIME_FILES` and `.kiro/modeling-impact.toml` |
-| `service/resolved_orchestrator.py` (modified) | Update `installed_slice_tables()` (`house_lines` statements excluding `supplementary`, `anchors` `supplementary` only) and pass `issuer_mapping` mapper to `resolve_owned_slice` (currently 258 lines / 114 units / max fn 19) | ~270 to 290 lines | Already in `RUNTIME_FILES` and `.kiro/modeling-impact.toml` |
+| Service component | Responsibility |
+| --- | --- |
+| `issuer_acquisition.py` and `issuer_acquisition_http.py` | Allowlisted HTTP worker, sector checks, listing and market facts |
+| `issuer_acquisition_fields.py` and `issuer_acquisition_statements.py` | Installed field aliases, fiscal windows, null handling, dates and readiness |
+| `issuer_anchors.py` | Report files, comparison anchors and separate note disclosures |
+| `issuer_mapping.py` and `issuer_mapping_fmp.py` | Standardized fields, explicit absences and independent total checks |
+| `issuer_annual_slice.py`, `evidence_resolver.py` and `resolved_orchestrator.py` | Method-specific fiscal scope and table dispatch |
 
-Every commit modifying modeling source re-adopts the v1 source pin (`source_revision` only) while keeping all 14 adopted v1 payload documents byte-identical.
-
----
-
-## 8. Open items to resolve during characterization (not assumed here)
-
-1. **Exact FMP field signs and nulls on SAP SE:** Confirm on live SAP.DE responses whether `deferred_income_tax`, `stock_based_compensation`, `capital_expenditure`, `acquisitions` and `current_deferred_revenue` arrive with expected statement signs and whether SAP SE reports non-current contract liabilities materially outside `current_deferred_revenue`.
-2. **SAP SE Integrated Report anchor files:** Anchor figures and page citations for FY2023, FY2024 and FY2025 must come directly from SAP SE's published Integrated Reports (provided or confirmed by the owner), never back-filled from FMP.
-3. **Decision 78 (cash interest in operating activities):** Verify empirically on SAP SE's IFRS cash flow statement whether interest paid/received in operating activities causes an OCF comparison residual requiring a focused design erratum.
+The installed statement API emits a single fiscal year and filing date for equivalent current and legacy aliases. Conflicts fail before acquisition. The acquisition decoder rejects every duplicate property. The existing v1 source pin follows the producing commit and the fourteen adopted payload documents remain unchanged.

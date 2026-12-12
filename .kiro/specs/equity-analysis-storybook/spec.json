@@ -129,14 +129,14 @@
   },
   "acquisition_mapping_design": {
     "date": "2026-12-12",
-    "status": "draft; awaiting independent design review and owner approval before task generation",
-    "approved": false,
+    "status": "implementation and verification requested by owner, live FMP authorized as needed",
+    "approved": true,
     "record": "design-acquisition-mapping.md",
     "decisions": [
       "117: Placeholder issuer is SAP SE (SAP.DE), IFRS, EUR million, XETRA, validated against SAP SE's own Integrated Reports while keeping acquisition and mapping code issuer-neutral.",
       "118: Map only exact 1:1 FMP standardized fields (refusing aggregates per decision 104) and allow explicit plain TOML report-disclosure supplements (statement='note', capture='issuer_report') only for footnote-only/provider-unsplit lines with strict disjointness to prevent circular validation.",
       "119: Execute provider-to-house-line mapping at slice resolution, keeping raw ProviderFact and parsed IssuerReportFact in equity_evidence@2 with zero frozen contract bumps.",
-      "120: Draft design offline first with zero live FMP requests; require separate approval of the proposed 12-send live FMP allowance before any live capture."
+      "120: Offline draft completed first. The owner subsequently authorized FMP use as needed during implementation and verification."
     ]
   },
   "acceptance_issuer_superseded": {
