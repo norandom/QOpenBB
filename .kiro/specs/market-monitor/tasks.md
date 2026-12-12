@@ -144,7 +144,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 3.1, 3.2_
   - _Requirements: 7.1, 7.2, 7.3, 7.4_
 
-- [ ] 3.5 Evaluate optional matched instruments and events
+- [x] 3.5 Evaluate optional matched instruments and events
   - Check maturity basis, common dates, ordered expiry and exact settlement compatibility.
   - Calculate slopes, first actual less comparable strictly earlier consensus and deferred less near.
   - Fixtures with missing tenors, expired identities, revisions and mismatched legs withhold only invalid comparisons.
