@@ -384,7 +384,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Boundary: Quality and evidence_
   - _Requirements: 1.4, 5.7, 5.8, 8.1, 8.2, 8.3, 8.5, 8.6_
 
-- [ ] 8.3 MM3 Qualify economic series
+- [x] 8.3 MM3 Qualify economic series
   - Exercise DFII10, T10Y2Y, T10YIE, DTWEXBGS, STLFSI4 and NFCI against installed sources.
   - Independently recompute daily and Friday changes and inspect attribution and timing.
   - A gap, later revision or missing consensus cannot produce false precision or historical availability.
@@ -463,3 +463,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 7.2 in Workspace revision `f771c27` passed independent review and the combined checker across 404 files. The 90-day live browser probe measured 31 px rows and no clipped watchlist columns. Forward optional QOPENBB_MONITOR_REFRESH_FLOOR_MS to Workspace for scheduled refresh. Unknown budgets keep refresh manual.
 - 7.4 in Workspace revision `f771c27` passed independent review and 34 focused checks. The maintained inventory covered 1,140 files in an isolated snapshot. The stricter audit covered 405 files without exceptions. The staged listener rejected altered guide bytes.
 - 7.5 in Workspace revision `f771c27` passed independent review and 29 focused checks. Dagger 0.21.8 produced the three images in [the installation evidence](../../../docs/market-monitor.md#candidate-installation-check). Chromium verified both ordinary Apps with modeling stopped. Rollback preserved the edited private copy. The combined checker covered 411 files without exceptions.
+- 8.3 in Workspace revision `f771c27` passed independent review and 85 focused checks. The [MM3 receipt](../../../docs/reference/market-monitor-mm3.json) covers all six series on rebuilt services cf6a52d. All three qualified changes matched exactly and three unreviewed calendars withheld changes. A gap and late revision were exercised separately with a fixture.

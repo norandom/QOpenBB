@@ -1,0 +1,146 @@
+{
+  "journey": "MM3",
+  "candidate": {
+    "runtime_revision": "cf6a52d8a841f22ff5762fe591aa2885ab56a4dd",
+    "workspace": "f771c272c4435f79a4664629026dd50db4a40e53",
+    "data_api": "5efa7b6d24aae219a9dd80d4f61e0c6290f3368d",
+    "images": {
+      "workspace": "sha256:2b301b6918cbfdf00f7433ae2d09c4bce8fce034811839d20b9b21d6b691ac6e",
+      "data-api": "sha256:5ce04761ea122e9dd66ff5263b29b4663a9f6982f3fd4cc5dbd97528536c6d36",
+      "modeling": "sha256:baf81e32cc5f992c4d3f1b6e84624285fc6c894fb999577ac236795c5aaf00f5"
+    },
+    "guide_sha256": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
+    "annual_overlay": true
+  },
+  "request": {
+    "method": "POST",
+    "endpoint": "/modeling/v1/monitor/v1/evaluate",
+    "role": "macro",
+    "scope": "monitor",
+    "horizon": "previous",
+    "provider": "fred",
+    "selection": "single series",
+    "comparison": null
+  },
+  "result": {
+    "chromium": "156.0.8078.4",
+    "viewport": {
+      "width": 1440,
+      "height": 784
+    },
+    "windows": [
+      {
+        "start": "2026-12-04",
+        "end": "2026-12-10",
+        "cutoff": "2026-12-11T00:00:00Z",
+        "zone": "UTC"
+      },
+      {
+        "start": "2026-11-20",
+        "end": "2026-12-04",
+        "cutoff": "2026-12-11T00:00:00Z",
+        "zone": "UTC"
+      }
+    ],
+    "series": [
+      {
+        "symbol": "DFII10",
+        "sourceHash": "696885f717e3d72ad9765276b3a260016807c96553a6a6df4ceb2cba645da6df",
+        "revision": "57af5c9266268feb85d4b9236bb82c14a8dc9318d392ba7170959a9203fab651",
+        "guide": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
+        "last": "2026-12-10",
+        "ageDays": 0,
+        "freshness": "unknown",
+        "count": 5,
+        "gaps": [],
+        "timing": "retrospective",
+        "moves": {
+          "method": "rate_bp",
+          "previous": "2026-12-09",
+          "start": "2026-12-04",
+          "residual": "0",
+          "tolerance": "0"
+        }
+      },
+      {
+        "symbol": "T10Y2Y",
+        "sourceHash": "75a40f1873049f593b2b253c82328712bf92fc206ff839ed54cc5e76b639b0bd",
+        "revision": "b0b1c34e74473637726e70e852c9222d057bc607221a2cd39db855d55764862f",
+        "guide": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
+        "last": "2026-12-10",
+        "ageDays": 1,
+        "freshness": "unknown",
+        "count": 5,
+        "gaps": [],
+        "timing": "retrospective",
+        "moves": "unknown_schedule"
+      },
+      {
+        "symbol": "T10YIE",
+        "sourceHash": "392a31813d9b147546cd7f3232470a54e748c1d2659cfcf46918818482075be9",
+        "revision": "59452f6e60bff6ecfd934d570a5d875a0915df9d26cdd1056b7d5990decaa792",
+        "guide": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
+        "last": "2026-12-10",
+        "ageDays": 1,
+        "freshness": "unknown",
+        "count": 5,
+        "gaps": [],
+        "timing": "retrospective",
+        "moves": "unknown_schedule"
+      },
+      {
+        "symbol": "DTWEXBGS",
+        "sourceHash": "bc99e59aed9abc2f63d6866858c53b50c6b9410a91e4d8fc020c4b6907f41ef3",
+        "revision": "25dde542f3f01c5c541748aa35d30f80e39daf1c0ac9c1c203a2ab7c16742dcb",
+        "guide": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
+        "last": "2026-12-04",
+        "ageDays": 7,
+        "freshness": "unknown",
+        "count": 1,
+        "gaps": [],
+        "timing": "retrospective",
+        "moves": "unknown_schedule"
+      },
+      {
+        "symbol": "STLFSI4",
+        "sourceHash": "da8dee723111ebca933682b23ca7c74a9a2af40cd82149a4d80e4a75ef4031f8",
+        "revision": "57d85c61de91f58fd4c3b7591a4a4b51c83d6fb848d9e2ff62f3c9ab766184c0",
+        "guide": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
+        "last": "2026-12-04",
+        "ageDays": 6,
+        "freshness": "unknown",
+        "count": 3,
+        "gaps": [],
+        "timing": "retrospective",
+        "moves": {
+          "method": "points",
+          "previous": "2026-11-27",
+          "start": "2026-11-20",
+          "residual": "0",
+          "tolerance": "0"
+        }
+      },
+      {
+        "symbol": "NFCI",
+        "sourceHash": "5fbdb4f3f07f2c86b724733600d7f4b56d61b63aeee29ecea8183fb264933970",
+        "revision": "43d4d3a41c6deafc2d2e09b6e14fcd45bf6e59edb3210e2ef6ecae4b8f08e441",
+        "guide": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
+        "last": "2026-12-04",
+        "ageDays": 6,
+        "freshness": "unknown",
+        "count": 3,
+        "gaps": [],
+        "timing": "retrospective",
+        "moves": {
+          "method": "points",
+          "previous": "2026-11-27",
+          "start": "2026-11-20",
+          "residual": "0",
+          "tolerance": "0"
+        }
+      }
+    ],
+    "syntheticGapAndExclusionDisplay": true,
+    "extendedCoverage": "open"
+  }
+}

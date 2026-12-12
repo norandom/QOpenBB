@@ -30,6 +30,8 @@ Sign in, complete the profile prompt if shown, and open **My Dashboards**. Open 
 
 Run setup again from the same directory to pull updates. Workspace and the data API default to `latest`. You can set `WORKSPACE_IMAGE`, `DATA_API_IMAGE`, and `MODELING_IMAGE` to select specific images. [Installation, storage and troubleshooting](docs/install.md)
 
+The [Market Monitor candidate](docs/market-monitor.md) combines Macro, Equities and Commodities in one dashboard. See the [calculation guide](docs/market-monitor-methods.md) and [verified Macro coverage](docs/market-monitor.md#macro-verification) before using its results.
+
 ## Build your own dashboard
 
 The bundled dashboards are working examples. Start with a saved copy in Workspace, or share an App template that arranges the same data widgets around your team's research question. The data API publishes its widget catalog and OpenAPI schema on your Workspace origin.

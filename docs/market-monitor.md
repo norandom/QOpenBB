@@ -97,6 +97,12 @@ On 12 December 2026 the local Full candidate used QOpenBB runtime sources from `
 
 [The base-pair check](../verification/market-monitor/ordinary.mjs) opened Starter and FRED in Chromium 156.0.8078.4 at 1440 × 784 with modeling stopped. Both source tables rendered and the Starter panels retained their side-by-side layout. [The restored listener check](../verification/market-monitor/preflight.mjs) found eight models, no authenticated diagnostic failures and successful logout. The journeys below qualify monitor behavior separately.
 
+## Macro verification
+
+The [MM3 receipt](reference/market-monitor-mm3.json) identifies the rebuilt services at `cf6a52d` and the installed Workspace. With the earlier listener, five of the six Macro groups received capacity refusals. The revised listener admitted all six concurrently. Provider reads remain serialized per source.
+
+[Independent recalculation](../verification/market-monitor/macro-check.mjs) matched DFII10 changes in basis points for 4–10 December 2026 and STLFSI4 and NFCI changes in points for 20 November–4 December. The comparison used the 11 December 00:00 UTC cutoff. The series are retrospective and freshness is unknown. T10Y2Y, T10YIE and DTWEXBGS displayed levels only because their calendars lack review. A synthetic missing session split the chart and exposed the exclusion reason. Release consensus and a verified nominal curve remain open.
+
 ## Acceptance journeys
 
 | Journey | Required evidence before acceptance |
