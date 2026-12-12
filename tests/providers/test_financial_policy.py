@@ -1,6 +1,7 @@
 """Provider selection must be settled before native request execution."""
 
 import asyncio
+import json
 from copy import deepcopy
 
 import pytest
@@ -215,3 +216,30 @@ def test_outer_guard_and_mounted_safe_failures_share_selection_contract(code, re
         assert headers[b"retry-after"] == b"37"
     else:
         assert b"retry-after" not in headers
+
+
+@pytest.mark.parametrize("route", ["income", "balance", "cash"])
+def test_statement_aliases_emit_one_fiscal_label_without_rounding_amounts(route):
+    from starlette.responses import Response
+
+    path = "/api/v1/equity/fundamental/" + route
+    body = (b'{"provider":"fmp","results":[{"fiscal_year":2025,"filing_date":"2026-03-01",'
+            b'"amount":0.1234567890123456789,"fiscal_year":"2025","filing_date":"2026-03-01"}]}')
+    policy = FinancialProviderPolicy(Response(body, media_type="application/json"), document=document())
+    headers = {}
+    status, actual = invoke(policy, path, b"provider=fmp", response_headers=headers)
+    assert status == 200 and int(headers[b"content-length"]) == len(actual)
+    assert actual == body.replace(b',"fiscal_year":"2025","filing_date":"2026-03-01"', b'')
+
+
+@pytest.mark.parametrize("second", [b'"fiscal_year":"2024"', b'"amount":100', b'"filing_date":"2025-01-03"'])
+def test_statement_alias_conflicts_are_never_resolved_by_last_value(second):
+    from starlette.responses import Response
+
+    body = (b'{"provider":"fmp","results":[{"fiscal_year":2025,"filing_date":"2026-03-01",'
+            b'"amount":21,' + second + b'}]}')
+    policy = FinancialProviderPolicy(Response(body, media_type="application/json"), document=document())
+    status, actual = invoke(policy, "/api/v1/equity/fundamental/income", b"provider=fmp")
+    assert status == 502 and b"amount" not in actual
+    assert json.loads(actual)["provider"] == "fmp"
+    assert json.loads(actual)["code"] == "invalid_response"
