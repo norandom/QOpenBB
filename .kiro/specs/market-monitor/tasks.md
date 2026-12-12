@@ -291,7 +291,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 5.8_
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
 
-- [ ] 6.3 (P) Present physical and financial exposures
+- [x] 6.3 (P) Present physical and financial exposures
   - Separate physical benchmarks, listed funds, references and dated contracts by identity and original convention.
   - Show location, grade, institution, units, unresolved classification and fund exposure without mixing share and physical prices.
   - Absent chains explain coverage and offer eligible benchmark history or fund comparisons.
@@ -456,3 +456,4 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
 - 5.8 in Workspace revision `4e1835f` exposes verifiedGuide for the publication gate. Supply the active checked Display to useInspector. The Workspace guide copy must match the source and bundle byte for byte.
 - 6.1 in Workspace revision `0594305` passed independent review and 11 targeted tests. The combined checker covered 387 files without exceptions. Isolated browser checks found no clipped watchlist columns at 1440 or 1920 pixels. Verified releases and curves remain fixture-only.
 - 6.2 in Workspace revision `ba180c4` passed independent review and seven targeted tests. The combined checker covered 387 files without exceptions. The role harness showed five live source rows at 1440 × 784. Sector coverage remains fixture-only.
+- 6.3 in Workspace revision `4efb472` passed independent re-review after restricting alternatives to eligible fund pairs and requiring checked chain evidence. Seventeen tests passed and the combined checker covered 392 files without exceptions.
