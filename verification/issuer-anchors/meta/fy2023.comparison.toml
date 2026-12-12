@@ -1,0 +1,15 @@
+title = "Meta Fourth Quarter and Full Year 2023 Results"
+url = "https://s21.q4cdn.com/399680738/files/doc_financials/2023/q4/Meta-12-31-2023-Exhibit-99-1-FINAL.pdf#page=8"
+sha256 = "ab92ba0290dd5c1b7f0e0ed7db74a52c03e352f70a1e17d39a90e8a1975b6469"
+period_end = "2023-12-31"
+unit = "USD m"
+page = 8
+
+[amounts]
+net_income = 39098
+noncash_deferred_tax = 131
+noncash_stock_compensation = 14027
+reported_operating_cash_flow = 71113
+acquisitions = -629
+ppe_purchases = -27266
+da = 11178

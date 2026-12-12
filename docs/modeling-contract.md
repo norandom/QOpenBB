@@ -88,9 +88,9 @@ Add **Saved model output** to the dashboard for a read-only view. Enter the save
 
 ## Read the v2 issuer-analysis path
 
-The v2 API lists v2 methods and returns saved v2 runs to their owner. It accepts no evaluation request. Only the analysis service will build a v2 request, resolving the inputs from a frozen evidence bundle stored under the owner. A number a caller types in therefore never reaches an analysis labelled as a service result. The first storybook slice delivers this path with a test-only method.
+The read-only v2 API lists registered methods and returns saved v2 runs to their owner. The resolved orchestrator builds requests from frozen `equity_evidence@2` bundles and verified predecessor outputs. The registry includes `issuer_annual_fcf@1`, `issuer_equity_fcf_yield@1` and `issuer_fcf_valuation@1`. Their calculation steps and analyst evidence requirements are documented together. [Annual cash-flow method](annual-cash-flow.md) · [Calculation-core acceptance](../.kiro/specs/equity-analysis-storybook/acceptance-calculation-core.md)
 
-The listener does not yet mount the analysis service. No route saves a bundle or runs an analysis, so a deployed listener returns not found for every v2 run ID. The resolved path, from bundle to verified v2 run, runs only in tests until the analysis-runner task wires it into the listener. No issuer analysis, chapter or Workspace App is available yet. [Design](../.kiro/specs/equity-analysis-storybook/design.md#the-v2-path) · [Tasks](../.kiro/specs/equity-analysis-storybook/tasks.md)
+The v2 listener exposes discovery and reads. The analysis-runner route is pending. The private SAP review uses local replay to produce its verified snapshot and presents it through a Workspace connector. [Design](../.kiro/specs/equity-analysis-storybook/design.md#the-v2-path) · [SAP review](../.kiro/specs/equity-analysis-storybook/sap-review.md)
 
 ### Routes
 
@@ -99,15 +99,15 @@ The listener does not yet mount the analysis service. No route saves a bundle or
 | `GET /modeling/v2/models` | Signed discovery of the v2 methods. Installed v1 methods do not appear here, and v1 discovery names no v2 method. |
 | `GET /modeling/v2/runs/{run_id}` | The saved v2 run, to its owner only. A foreign, missing, malformed or v1 run ID returns the same not-found response. |
 
-Both routes use the same signed identity assertion as v1. Until the Workspace App adds bridge routing, `/modeling/v2` is reachable only on the internal listener. When an analysis runs the installed FCF yield, the result is an ordinary v1 run under `issuer_fcf_yield@1`. Its owner reads it at `GET /modeling/v1/runs/{run_id}` and through the saved-output widget.
+Both routes use the same signed identity assertion as v1. Until the Workspace App adds bridge routing, `/modeling/v2` is reachable only on the internal listener. An evaluation of the compatibility FCF yield creates a v1 run under `issuer_fcf_yield@1`. Its owner reads it at `GET /modeling/v1/runs/{run_id}` and through the saved-output widget.
 
 ### What a v2 run states
 
-A v2 run reads a snapshot resolved from one slice of a bundle: one issuer and listing, one target period and the cutoff of the decision. Its provenance is `service_resolved` with the bundle ID. Each statement row keeps its capture, `provider_api` or `reviewed_filing`, and cites its fact and filing. The row contract has two further capture labels, which no bundle slice produces: `issuer_report` for a figure typed from the issuer's own report, which claims neither a provider response nor a review record, and `analyst_projection` for a projected line, which is always an estimate.
+A v2 run reads one snapshot for an issuer and listing, a target period and a decision cutoff. A snapshot resolved from a bundle carries `service_resolved` provenance and the bundle ID. Rows preserve their capture and source identity. The annual method uses `provider_api` for mapped provider rows, `issuer_report` for documented statement lines and anchors, and `analyst_projection` for explicitly supplied forecasts. An issuer report anchor cites the report and page. A projected line carries its assumption identity and is an estimate.
 
 Every v2 output states its financial context: currency (null for a percent or count), power-of-ten scale, period end, period start for a flow, and whether the value is a stock, a flow or a rate. A later child reads a verified output as an input row, so the context must travel with the number. The output fingerprint covers the context. A saved EUR million figure relabelled as USD thousand, or an FY2025 flow presented as FY2024, fails verification instead of entering a chain with a new meaning. A withheld output may carry a null context when its method could not state one.
 
-A verified parent output enters a child as one `house_verified` row. It carries the parent's value and context and cites the parent output fingerprint, so evaluating the parent twice leaves the child's input fingerprint unchanged. A historical parent is dated at its period end. A forecast parent is dated at the cutoff date with the forecast year in its context. A v1 parent contributes only dimensionless outputs such as `fcf_yield`, and only when the service acquired its inputs on the bundle's acquisition. A verified v1 run computed on caller inputs through `POST /modeling/v1/evaluations` is refused as a parent with `parent_source`.
+A v2 predecessor enters a child as one `house_verified` row. It cites the parent output fingerprint and carries its value and context or its withheld reason. Replaying a parent on identical evidence preserves the child's input fingerprint. A historical parent is dated at its period end. A forecast parent is dated at the cutoff date with the forecast year in its context. The compatibility v1 run has its own saved-output path.
 
 `test-only-context-sum@1` appears in v2 discovery. It sums same-context currency amounts to prove the path end to end and is not a financial result. Do not present it as an issuer figure.
 

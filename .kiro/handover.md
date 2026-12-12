@@ -1,6 +1,12 @@
-# Handover for SAP annual evidence, 2026-12-12
+# Handover for the private annual review, 2026-12-12
 
-Start with the [SAP dashboard and source review](specs/equity-analysis-storybook/sap-review.md). Tasks 14.1 and 14.2 correct the equity-settled comparison and reconcile the change in interest presentation. Tasks 15.1 and 15.2 move the review into a React widget in the QOpenBB fork. Use **SAP annual review** in the isolated Full Workspace. The HTML reference is for regression testing only. The private JSON connector is in `artifacts/sap-native/final/`. The owner installation remains unchanged. Workspace source `6c635f4` is local. Publish that source before relying on remote acquisition of the new root pin.
+Open **Annual cash flow review** in the isolated Full Workspace. [Operate and verify the release](../docs/issuer-review.md) · [Calculation guide](../docs/annual-cash-flow.md) · [Task 16](specs/equity-analysis-storybook/tasks.md#16-deploy-a-consistent-issuer-review). The local fork pin is `a35bc8f`. Remote acquisition needs publication of the fork first. The owner installation is unchanged.
+
+The release digest is `94a2fe5dd27a05e435d4558079dd735fa843490693f3ce66787decc005d3469a`. The isolated runtime reads `artifacts/issuer-ui/catalog`. Private replay inputs are in `artifacts/issuer-live`. Monthly or daily refresh is not scheduled. Keep the financial acceptance gate closed for all nine annual results and SAP yield. Resolve missing splits and independent annual evidence before projecting future issuer cash flows.
+
+## Previous SAP-only capture
+
+Start with the [SAP dashboard and source review](specs/equity-analysis-storybook/sap-review.md). Tasks 14.1 and 14.2 correct the equity-settled comparison and reconcile the change in interest presentation. Tasks 15.1 and 15.2 move the review into a React widget in the QOpenBB fork. Use **SAP annual review** in the isolated Full Workspace. The HTML reference is for regression testing only. The private JSON connector is in `artifacts/sap-native/final/`. The owner installation remains unchanged. Workspace source `6c635f4` is local. The later three-issuer fork includes this revision.
 
 Eight of 27 comparisons differ in this new capture. Positive financial acceptance still requires evidence for spending, owned-asset depreciation and award cash flows, plus resolution of the provider differences. Preserve the earlier bundles and keep all licensed files private.
 

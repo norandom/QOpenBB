@@ -1,0 +1,14 @@
+title = "Microsoft 2024 Annual Report"
+url = "https://www.microsoft.com/investor/reports/ar24/#cash-flows-statements"
+sha256 = "2b49e38b25f3bea8634b603ad5db64ba0803f27e27f93cc406884e6990974065"
+period_end = "2024-06-30"
+unit = "USD m"
+
+[amounts]
+net_income = 88136
+noncash_deferred_tax = -4738
+noncash_stock_compensation = 10734
+reported_operating_cash_flow = 118548
+acquisitions = -69132
+ppe_purchases = -44477
+da = 22287

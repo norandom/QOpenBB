@@ -1,0 +1,15 @@
+title = "Meta Fourth Quarter and Full Year 2024 Results"
+url = "https://s21.q4cdn.com/399680738/files/doc_financials/2024/q4/Meta-12-31-2024-Exhibit-99-1-FINAL.pdf#page=7"
+sha256 = "6cce34aa0fb397601128854d3e71a0a43e0737eae552d2a65cc41da500205365"
+period_end = "2024-12-31"
+unit = "USD m"
+page = 7
+
+[amounts]
+net_income = 62360
+noncash_deferred_tax = -4738
+noncash_stock_compensation = 16690
+reported_operating_cash_flow = 91328
+acquisitions = -270
+ppe_purchases = -37256
+da = 15498

@@ -1,0 +1,10 @@
+# Apply after compose.yaml and the Full setup override. Use the matching QOpenBB fork.
+services:
+  data-api:
+    environment:
+      QOPENBB_REVIEW_DIR: /review
+    entrypoint: ["uvicorn", "review_api:create_app", "--factory", "--host", "0.0.0.0", "--port", "6900", "--no-access-log"]
+    volumes:
+      - ${QOPENBB_REVIEW_DIR:?Choose the private published directory}:/review:ro
+      - ./verification/issuer-evidence/review_api.py:/app/review_api.py:ro
+      - ./services/data-api/qopenbb_data/financial_policy.py:/app/qopenbb_data/financial_policy.py:ro

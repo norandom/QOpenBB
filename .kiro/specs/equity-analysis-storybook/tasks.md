@@ -434,3 +434,13 @@ The owner requested continued investigation and a Bloomberg-style layout. Keep t
 Controller owns the projection, React data and interactions, branding and inventory. The visual lane owns Chart.tsx and review.css. The verification lane owns the disposable runtime and browser evidence. Require independent review and 400 physical, 300 logical and 50 per function across the fork and controller.
 
 [Native dashboard, verification and release limits](sap-review.md#native-verification-on-december-12).
+
+## 16. Deploy a consistent issuer review
+
+- [x] 16.1 Update both skills, the dashboard standard and one maintained annual cash flow and valuation guide in docs. Bind the served method text and identifiers to the same review as the calculations.
+- [x] 16.2 Acquire separate Microsoft and Meta US GAAP observations through QOpenBB, verify their fiscal boundaries, run the annual method and identify unavailable source comparisons. Preserve SAP IFRS evidence separately.
+- [x] 16.3 Deploy a versioned review with issuer selection, shared Workspace presentation, source links, checks that reject inconsistencies, and a private refresh path. Exercise switching, saved state and the actual document against the deployed API.
+
+The method lane owns skill and method pages. The US GAAP lane owns us_review and issuer-specific sources and tests. The controller owns cross-source joins, presentation, deployment, tests and inventory. Review independently before acceptance. Enforce 400 physical and 300 logical units per file and 50 per function.
+
+[Private release, source versions, refresh and verification](../../../docs/issuer-review.md). The December 12 browser check matched 207 numeric cells, 138 bars and 69 equations and links. All ten withheld runs opened with their fingerprints. A fresh login preserved Microsoft, and a damaged response cleared the matrix before recovery.
