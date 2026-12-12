@@ -135,7 +135,7 @@ Use the [approved design](design.md), [requirements](requirements.md), [screen j
   - _Depends: 3.1, 3.2_
   - _Requirements: 3.4, 3.5, 3.6, 7.1, 7.7_
 
-- [ ] 3.4 (P) Recompute numeric labels and exact ratios
+- [x] 3.4 (P) Recompute numeric labels and exact ratios
   - Use independent arithmetic on original amounts and conversion factors.
   - Cross multiply ratios and independently round scaled labels half-up at declared precision.
   - Guide examples agree and a lost sign, wrong scale or changed denominator fails.
