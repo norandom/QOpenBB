@@ -36,6 +36,8 @@ def boundary_violations(root):
     for layer in LAYERS:
         paths.extend((root / layer).rglob("*.py"))
 
+    shared = {"monitor/__init__.py", "monitor/contracts.py", "monitor/evidence.py"}
+    paths.extend(root / name for name in shared if (root / name).is_file())
     violations = []
     for path in sorted(paths):
         relative = path.relative_to(root)
@@ -52,6 +54,13 @@ def boundary_violations(root):
                 f"{PACKAGE}.validation.outputs.ordered_outputs",
                 f"{PACKAGE}.validation.tolerance.within_tolerance",
             })
+        # Reference checks share input types and calendar dates, never provider or formula code.
+        if relative.as_posix() in shared or relative.match("verification/monitor*.py"):
+            allowed_prefixes.add(f"{PACKAGE}.monitor.evidence")
+        if relative.as_posix() in {"verification/monitor_dates.py", "verification/monitor_groups.py"}:
+            allowed_prefixes.add(f"{PACKAGE}.monitor.contracts.Window")
+        if relative.as_posix() == "verification/monitor_dates.py":
+            allowed_prefixes.add("importlib.resources.files")
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         for line, name in imported_names(tree, package):
             if name.partition(".")[0] in DOMAIN_DEPENDENCIES:
@@ -123,3 +132,12 @@ def test_references_accept_shared_contracts_and_numerical_dependencies(tmp_path)
         encoding="utf-8",
     )
     assert not boundary_violations(tmp_path)
+
+
+@pytest.mark.parametrize("module", ["verification/monitor_dates.py", "monitor/evidence.py",
+                                    "monitor/contracts.py", "monitor/__init__.py"])
+def test_monitor_reference_and_its_shared_types_reject_production_math(tmp_path, module):
+    path = tmp_path / module
+    path.parent.mkdir()
+    path.write_text("from ..monitor import changes\n", encoding="utf-8")
+    assert boundary_violations(tmp_path) == [f"{module}:1: {PACKAGE}.monitor.changes"]
