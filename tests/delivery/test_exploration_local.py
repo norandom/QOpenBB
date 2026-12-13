@@ -101,6 +101,7 @@ def test_reused_project_never_starts_or_hands_over_credentials(tmp_path, monkeyp
     envfile.write_text("FMP_API_KEY=a\nFRED_API_KEY=b\n")
     envfile.chmod(0o600)
     monkeypatch.setattr(local, "TMP", tmp_path)
+    monkeypatch.setattr(local.os, "environ", {"QOPENBB_DEV_AUTO_LOGIN": "1"})
     monkeypatch.setattr(local, "resources", lambda *args: ["preexisting-volume"] if args[-1] == "volume" else [])
     args = SimpleNamespace(dev=True, headless=True, env_file=envfile,
                            workspace_image=refs[0], data_image=refs[1], modeling_image=refs[2])
@@ -150,3 +151,116 @@ def test_handoff_secrets_only_enter_stdin(tmp_path, monkeypatch):
     for private in ["provider-value", "inherited-password", "generated-password", "analyst@example.com"]:
         assert private not in repr((argv, options))
     assert options["stdout"] == options["stderr"] == local.subprocess.DEVNULL
+
+
+def launch_args(tmp_path, dev):
+    from types import SimpleNamespace
+
+    providers = tmp_path / "providers"
+    providers.write_text("FMP_API_KEY=fixture-fmp\nFRED_API_KEY=fixture-fred\n")
+    providers.chmod(0o600)
+    refs = ["sha256:" + char * 64 for char in "abc"]
+    return SimpleNamespace(dev=dev, headless=True, env_file=providers,
+                           workspace_image=refs[0], data_image=refs[1], modeling_image=refs[2])
+
+
+@pytest.mark.parametrize("dev,flag", [(True, None), (True, "0"), (False, "1")])
+def test_disabled_and_ordinary_launch_only_advertise_normal_login(tmp_path, monkeypatch, capsys, dev, flag):
+    if flag is None:
+        monkeypatch.delenv("QOPENBB_DEV_AUTO_LOGIN", raising=False)
+    else:
+        monkeypatch.setenv("QOPENBB_DEV_AUTO_LOGIN", flag)
+    monkeypatch.setattr(local, "TMP", tmp_path)
+    monkeypatch.setattr(local, "resources", lambda *_: [])
+    monkeypatch.setattr(local, "docker", lambda *args: args[-1])
+    monkeypatch.setattr(local.secrets, "token_urlsafe", lambda _: "fixture-password")
+    monkeypatch.setattr(local.secrets, "token_hex", lambda _: "fixture-signing-secret")
+    monkeypatch.setattr(local, "prepare", lambda *_: None)
+    monkeypatch.setattr(local, "manage_data", lambda *_: None)
+    monkeypatch.setattr(local, "provision", lambda *_: None)
+    monkeypatch.setattr(local, "audit", lambda *_: {"workspace": "workspace", "data-api": "data-api"})
+    starts = []
+    origin_checks = []
+    monkeypatch.setattr(local, "up", lambda _, env: starts.append(env.copy()))
+    monkeypatch.setattr(local, "check_origin", lambda env: origin_checks.append(env["PUBLIC_URL"]))
+
+    root = local.start(launch_args(tmp_path, dev), lambda _: pytest.fail("unexpected automatic login"))
+
+    initial, provisioned = starts
+    origin = provisioned["PUBLIC_URL"]
+    assert origin_checks == [origin, origin]
+    assert initial["PUBLIC_URL"] == origin
+    assert "QOPENBB_DEV_AUTO_LOGIN" not in initial.keys() | provisioned.keys()
+    assert (root / "owner.json").is_file()
+    assert capsys.readouterr().out.splitlines() == [
+        f"Stop with dev-local.py stop {root}", f"Workspace {origin}/login",
+    ]
+
+
+def test_forwarded_auto_entry_rejected_before_provider_or_docker_access(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setenv("QOPENBB_DEV_AUTO_LOGIN", "1")
+    monkeypatch.setenv("HTTP_FORWARDED", "for=192.0.2.3")
+    monkeypatch.setattr(local, "TMP", tmp_path)
+    monkeypatch.setattr(local, "provider_settings", lambda _: pytest.fail("unexpected credential read"))
+    monkeypatch.setattr(local, "docker", lambda *_: pytest.fail("unexpected Docker access"))
+    args = SimpleNamespace(dev=True, env_file=tmp_path / "providers")
+
+    with pytest.raises(ValueError, match="Forwarded launches"):
+        local.start(args, lambda _: pytest.fail("unexpected automatic login"))
+
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("reused_container", [False, True])
+def test_stop_scopes_docker_commands_and_filesystem_removal(tmp_path, monkeypatch, reused_container):
+    root = tmp_path / "qopenbb-explore-1234_ab_"
+    root.mkdir(mode=0o700)
+    (root / "data").mkdir()
+    sibling = tmp_path / "ordinary"
+    sibling.mkdir()
+    marker = sibling / "preserve"
+    marker.write_text("ordinary installation")
+    refs = ["sha256:" + char * 64 for char in "abc"]
+    (root / "owner.json").write_text(local.json.dumps({"project": root.name, "port": 49152, "images": refs}))
+    volume = root.name + "_model-runs"
+    project_filter = ("--filter", f"label={local.PROJECT_LABEL}={root.name}")
+    monkeypatch.setattr(local, "TMP", tmp_path)
+    calls = []
+
+    def docker(env, *args):
+        calls.append(args)
+        if args == ("ps", "-aq", *project_filter):
+            return "container-id"
+        if args == ("inspect", "--format", "{{json .Config.Labels}}", "container-id"):
+            working_dir = sibling if reused_container else root
+            return local.json.dumps({local.PROJECT_LABEL + ".working_dir": str(working_dir)})
+        if args == ("volume", "ls", "-q", *project_filter):
+            return f"{volume}\n{root.name}_unrecognized"
+        if args == ("volume", "inspect", "--format", "{{json .Labels}}", volume):
+            return local.json.dumps({"com.docker.compose.volume": "model-runs"})
+        return ""
+
+    monkeypatch.setattr(local, "docker", docker)
+    inspection = [("ps", "-aq", *project_filter),
+                  ("inspect", "--format", "{{json .Config.Labels}}", "container-id")]
+    if reused_container:
+        with pytest.raises(ValueError, match="Refuse to stop a reused project"):
+            local.stop(root)
+        assert calls == inspection
+        assert (root / "owner.json").is_file()
+    else:
+        local.stop(root)
+        assert calls[:2] == inspection
+        assert calls[2][:8] == ("compose", "--project-directory", str(root), "-p", root.name,
+                                "--env-file", "/dev/null", "-f")
+        assert calls[2][-1] == "down"
+        assert calls[3:6] == [("volume", "ls", "-q", *project_filter),
+                              ("volume", "inspect", "--format", "{{json .Labels}}", volume),
+                              ("volume", "rm", volume)]
+        assert len(calls) == 7
+        assert calls[6][:10] == ("run", "--rm", "--pull", "never", "--network", "none", "--user", "0:0",
+                                 "--mount", f"type=bind,src={root}/data,dst=/owned")
+        assert not root.exists()
+    assert marker.read_text() == "ordinary installation"

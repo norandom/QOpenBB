@@ -320,7 +320,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Depends: 8.1_
   - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
 
-- [ ] 8.3 Verify developer access and ordinary authentication
+- [x] 8.3 Verify developer access and ordinary authentication
   - Exercise explicit launch, disabled and reused installations, rejected nonlocal requests, logout, expiry and ordinary signed deployment behavior.
   - Show no anonymous bypass or credentials in retained evidence. Verify shutdown touches only owned resources.
   - Tests and evidence only. Production caps do not apply.
@@ -434,3 +434,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 7.5 Workspace a057120 passed independent re-review. Signed catalog verified 66 placements across seven Apps without changing producer metadata. Both provider defaults and saved chart field mappings are checked. Node 80 and Vitest 193 passed, 20 files type checked, strict audit 496 clean. Signed SAP annual comparison aligned three periods with both sources. Four additional starter charts matched raw MSFT and AAPL values with zero writes after removing passive template timestamps. CDP flagged four startup search cancellations separately. Live AAPL gallery link loaded 20 prices automatically, zero parent calls or writes.
 - 8.1 Independent review passed. Provisional candidate manifests covered 1242 files with zero errors and violations. Expanded literal coverage by 59 changed paths with no waiver changes. The financial suite passed 436 checks including independent replay, catalog regeneration passed two and 138 CI, receipt, launch and mapping checks passed. Removed-receipt and changed-method probes failed as required. The vintage-aware packaged earnings check was collected only. Published-pin CI and packaged journeys remain open.
 - 8.2 Independent review approved the seven rollout phases for Dagger build 0bfcb97. All 66 bindings restored. Two 14-row DFII10 reads made 1 and 1 gateway acquisition calls with the legacy issuer, then 1 and 0 with matching age and revision on the candidate. Passed 50 targeted checks and the corrected scoped wrong-key bridge test. Combined audit covered 1,243 files.
+- 8.3 Candidate 0bfcb97 on Linux Docker and isolated Chromium 156.0.8078.4 passed explicit auto entry, logout, forced expiry and ordinary signed access. Disabled launch opened no browser. Anonymous owned and monitor reads returned 401 despite a setup session for signed seeding. Both temporary projects removed separately. No credentials in retained output, helper and browser arguments or environment, or service logs. Independent review approved 35 guard checks and signed trials.
