@@ -328,7 +328,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Depends: 8.2, 2.2_
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 7.1_
 
-- [ ] 8.4 Measure warm navigation and isolation
+- [x] 8.4 Measure warm navigation and isolation
   - Exercise Macro → Equities → Commodities → Macro on one serving process. Compare browser requests with redacted upstream counters. Repeat after explicit refresh, concurrent reads, logout, revocation and restart.
   - Verify zero extra calls on the eligible warm return, unchanged acquisition age origin and no access to a previous session's entries. Revoke access during widget handoff and sign out during acquisition. Confirm editor data and pending navigation clear and late replies cannot reopen the investigation.
   - Tests and evidence only. Production caps do not apply.
@@ -436,3 +436,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 8.2 Independent review approved the seven rollout phases for Dagger build 0bfcb97. All 66 bindings restored. Two 14-row DFII10 reads made 1 and 1 gateway acquisition calls with the legacy issuer, then 1 and 0 with matching age and revision on the candidate. Passed 50 targeted checks and the corrected scoped wrong-key bridge test. Combined audit covered 1,243 files.
 - 8.3 Candidate 0bfcb97 on Linux Docker and isolated Chromium 156.0.8078.4 passed explicit auto entry, logout, forced expiry and ordinary signed access. Disabled launch opened no browser. Anonymous owned and monitor reads returned 401 despite a setup session for signed seeding. Both temporary projects removed separately. No credentials in retained output, helper and browser arguments or environment, or service logs. Independent review approved 35 guard checks and signed trials.
 - 8.1 Follow-up. The full isolated run exposed historical compatibility fixtures bound to db838cb and a pre-scope byte check. Portable CI now generates its candidate from HEAD. Both approved scope modules must pass current and reconstructed original digests. Independent review, 12 compatibility exercises and two focused checks passed.
+- 8.4 Independent review approved the signed Dec 4–10 trip on 0bfcb97. All six Macro evaluations returned. Three unknown schedules required fresh evidence. DFII10, NFCI and STLFSI4 preserved acquisition times with zero additional reads. Parallel cold and warm FRED and SPY requests shared work within a session. Cold, return, manual, warm and restart measured 1/0/1/0/1. Logout during SPY acquisition yielded 401 for pending and repeat reads. Revoked widget handoff closed both frames. Fresh sessions acquired independently.

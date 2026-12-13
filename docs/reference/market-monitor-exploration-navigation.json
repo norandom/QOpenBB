@@ -1,0 +1,83 @@
+{
+  "trip": [
+    {
+      "role": "macro",
+      "browserRequests": 6,
+      "counts": {
+        "fmp": 0,
+        "fred": 6
+      },
+      "source": "upstream"
+    },
+    {
+      "role": "equities",
+      "browserRequests": 1,
+      "counts": {
+        "fmp": 12,
+        "fred": 0
+      },
+      "source": "upstream"
+    },
+    {
+      "role": "commodities",
+      "browserRequests": 3,
+      "counts": {
+        "fmp": 6,
+        "fred": 2
+      },
+      "source": "upstream"
+    },
+    {
+      "role": "macro",
+      "browserRequests": 6,
+      "counts": {
+        "fmp": 0,
+        "fred": 3
+      },
+      "source": "upstream"
+    }
+  ],
+  "covered": [
+    "fred:DFII10",
+    "fred:NFCI",
+    "fred:STLFSI4"
+  ],
+  "uncovered": [
+    "fred:DTWEXBGS",
+    "fred:T10Y2Y",
+    "fred:T10YIE"
+  ],
+  "acquired": {
+    "fred:DFII10": [
+      "2026-12-13T16:32:01.618848Z"
+    ],
+    "fred:STLFSI4": [
+      "2026-12-13T16:32:09.337102Z"
+    ],
+    "fred:NFCI": [
+      "2026-12-13T16:32:11.582691Z"
+    ]
+  },
+  "returnAttribution": {
+    "uncoveredCalls": {
+      "fmp": 0,
+      "fred": 3
+    },
+    "uncoveredAcquired": {
+      "fred:T10YIE": "2026-12-13T16:32:42.849334Z",
+      "fred:T10Y2Y": "2026-12-13T16:32:44.181298Z",
+      "fred:DTWEXBGS": "2026-12-13T16:32:45.652759Z"
+    },
+    "eligibleCalls": {
+      "fmp": 0,
+      "fred": 0
+    }
+  },
+  "eligibleOnly": {
+    "browserRequests": 1,
+    "counts": {
+      "fmp": 0,
+      "fred": 0
+    }
+  }
+}
