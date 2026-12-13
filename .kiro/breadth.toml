@@ -1994,3 +1994,11 @@ planned_checks = ["Measure provider reads on warm navigation, refresh, scope cha
 test_paths = ["tests/contracts/test_configuration.py", "tests/delivery/test_exploration_release.py", "tests/delivery/test_origin_routing.py", "tests/delivery/test_prototype_compose.py", "tests/factors/test_model_identity.py", "tests/monitor/test_gateway_cache.py", "tests/monitor/test_http.py", "tests/monitor/test_session_cache.py", "tests/monitor/test_session_flights.py", "vendor/workspace/backend-api/backend/tests_sqlite/test_modeling_bridge.py", "vendor/workspace/terminalpro/tests/unit/companyDocuments.test.tsx", "vendor/workspace/terminalpro/tests/unit/companyDocumentsControls.test.tsx", "vendor/workspace/terminalpro/tests/unit/events-documents-reader.test.ts", "vendor/workspace/terminalpro/tests/unit/exploreInputs.test.ts", "vendor/workspace/terminalpro/tests/unit/exploreNews.test.tsx", "vendor/workspace/terminalpro/tests/unit/monitor/client.test.ts", "vendor/workspace/terminalpro/tests/unit/monitor/live.test.tsx", "vendor/workspace/terminalpro/tests/unit/monitor/liveSession.test.ts", "verification/market-monitor/news-evidence.test.mjs", "verification/market-monitor/refresh.mjs", "verification/market-monitor/refresh.test.mjs", "verification/market-monitor/warm-navigation.test.mjs"]
 status = "partial"
 evidence = ["docs/reference/market-monitor-exploration-navigation.json records six initial FRED acquisitions and three on return. Only eligible series reused evidence.", "docs/reference/market-monitor-exploration-release.json records live MSFT company and SPY proxy reporting and controlled failures. Native macro and commodity feeds remain unverified."]
+
+[[capabilities]]
+id = "workspace-local-development-login"
+requirements = ["openbb-self-service/requirements.md:2.5"]
+planned_checks = ["Packaged image verification after publication"]
+test_paths = ["tests/delivery/test_prototype_compose.py", "vendor/workspace/lite/test_local_session.py", "vendor/workspace/terminalpro/tests/unit/localSession.test.tsx"]
+status = "partial"
+evidence = ["Fresh Chromium reached /app and retained it on reload with local entry enabled. Disabled entry showed /login on both visits. Disposable containers used the built frontend and mounted source changes. The session endpoint rejected forwarded, cross-origin and sibling-container requests."]

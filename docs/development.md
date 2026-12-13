@@ -2,6 +2,23 @@
 
 Run local development from `D:/Source/QOpenBB` with native Windows tools and Podman Compose. Dagger builds images only; no WSL shell is required. Keep disposable outputs, tool caches and browser caches under `D:/BuildArtifacts/QOpenBB`.
 
+## Skip sign-in on a private development machine
+
+Use a Workspace image built from the fork with local session support. Set these values in the Compose project's private `.env`. Match the URL to your chosen host port.
+
+```dotenv
+QOPENBB_DEV_SKIP_LOGIN=1
+WORKSPACE_BIND_IP=127.0.0.1
+WORKSPACE_HOST_PORT=23003
+PUBLIC_URL=http://127.0.0.1:23003
+```
+
+Recreate Workspace with your usual Compose files and the updated image. For the base project, run `docker compose up -d --no-deps --force-recreate workspace`. Open the configured URL in a regular browser. Restarting an existing container keeps its old environment.
+
+Anyone with local access can use the bootstrap administrator account. Use this only on a trusted single-user machine without a tunnel or reverse proxy. Workspace skips the profile questionnaire for this session and leaves the saved profile intact. A password change or second factor still requires manual sign-in.
+
+Returning to the sign-in page starts another session automatically. To sign out and stay signed out, set `QOPENBB_DEV_SKIP_LOGIN=0`, recreate Workspace and sign out. Disabling automatic entry leaves existing sessions valid until logout or expiry.
+
 ## Open a disposable Linux Workspace
 
 Use the local launcher with three matching images already loaded by the [Dagger workflow](../.kiro/steering/ci.md). Set the three image variables below to the full local image IDs, including the `sha256:` prefix. Run from the repository root with Node and Playwright Chromium installed. Use local Docker Engine on its Unix socket. Provide a private file owned by your account with mode `0600` containing `FMP_API_KEY` and `FRED_API_KEY`.

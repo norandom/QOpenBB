@@ -6,6 +6,8 @@ services:
     ports:
       - "${WORKSPACE_BIND_IP:-0.0.0.0}:${WORKSPACE_HOST_PORT:-23003}:3000"
     environment:
+      QOPENBB_DEV_SKIP_LOGIN: ${QOPENBB_DEV_SKIP_LOGIN:-0}
+      WORKSPACE_BIND_IP: ${WORKSPACE_BIND_IP:-0.0.0.0}
       PUBLIC_URL: ${PUBLIC_URL:-http://127.0.0.1:${WORKSPACE_HOST_PORT:-23003}}
       # Empty values preserve the image's persisted/generated bootstrap settings.
       OPENBB_ADMIN_EMAIL: ${OPENBB_ADMIN_EMAIL:-}
