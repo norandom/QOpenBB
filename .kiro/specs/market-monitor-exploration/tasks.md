@@ -32,7 +32,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Boundary: Quality inventory_
   - _Requirements: 7.2, 7.5_
 
-- [ ] 1.2 Prepare the isolated Full Workspace test harness
+- [x] 1.2 Prepare the isolated Full Workspace test harness
   - Provision disposable storage, signed test sessions, separate grants, an isolated browser and redacted upstream counters. Inventory the actual seven Apps and provider routes.
   - Prove normal login and anonymous denial, record image identities and distinguish upstream calls from browser requests without retaining credentials.
   - Verify Packaged verification against the 400/300/50 production limits.
@@ -395,3 +395,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 ## Implementation Notes
 
 - 1.1 Independent review passed. The pinned checkout measured 1168 files with zero errors or violations. Quality tests passed 241 with one skip and the Node checker passed 15. The isolated audit omitted unrelated local tool output.
+- 1.2 The [signed baseline](../../../docs/reference/market-monitor-exploration-baseline.json) passed independent review. An isolated Full candidate with the Annual Review overlay verified all seven Apps, two anonymous denials and a single MSFT resolution producing two FMP acquisition requests. Eight Node tests and one Python test passed.

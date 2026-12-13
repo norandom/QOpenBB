@@ -1,0 +1,72 @@
+{
+  "images": {
+    "workspace": "sha256:aa2ecb2a8de7cbfde50b2c6ffb04820236c2fd9aebef83a667d9be7d611ffd54",
+    "data-api": "sha256:74b9ae14b27b9ce3c93b58123e41606ece73339b84d067534fd7b402c9f88dd8",
+    "modeling": "sha256:718caa81bbc407722fb0d51ae1bec2b3f032459033c4360e524473c551e906cb"
+  },
+  "readGrants": [
+    "fmp",
+    "fred"
+  ],
+  "redistribution": false,
+  "overlay": "annual review plus single-worker data API request counter",
+  "result": {
+    "chromium": "156.0.8078.4",
+    "viewport": {
+      "width": 1440,
+      "height": 784
+    },
+    "anonymous": {
+      "owned": 401,
+      "monitor": 401
+    },
+    "apps": [
+      "Annual Review",
+      "Company Research",
+      "Events and Documents",
+      "FRED",
+      "Market Monitor",
+      "QOpenBB Historical Chart Gallery - January 2025",
+      "QOpenBB starter"
+    ],
+    "routes": [
+      {
+        "widget": "equity_price_historical_fmp_obb",
+        "provider": "fmp",
+        "endpoint": "/api/v1/equity/price/historical",
+        "app": "QOpenBB starter"
+      },
+      {
+        "widget": "economy_fred_series_fred_obb",
+        "provider": "fred",
+        "endpoint": "/api/v1/economy/fred_series",
+        "app": "FRED"
+      },
+      {
+        "widget": "news_company_fmp_obb",
+        "provider": "fmp",
+        "endpoint": "/api/v1/news/company",
+        "app": "QOpenBB starter"
+      }
+    ],
+    "scope": "inventory-and-observed-resolve",
+    "resolve": {
+      "ticker": "MSFT",
+      "browserResolveRequests": 1,
+      "acquisitions": {
+        "boundary": "monitor-analytics-to-data-api",
+        "observed": true,
+        "source": "upstream",
+        "counts": {
+          "fmp": 2,
+          "fred": 0
+        }
+      }
+    },
+    "login": 200,
+    "logout": 200
+  },
+  "date": "2026-12-13",
+  "workspace_revision": "14611ce1d4020bd41a74b0b32a0f106ae0df9a43",
+  "purpose": "Pre-implementation instrumentation check. No chart or cache acceptance."
+}
