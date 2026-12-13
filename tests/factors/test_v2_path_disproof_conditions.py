@@ -896,6 +896,24 @@ def test_the_installed_helpers_refuse_a_v2_result_they_cannot_accept(run_root, b
 
 def v1_bytes(path):
     data = (MODELING / path).read_bytes()
+    # Monitor reuse added a transient scope after v2. Pin the complete approved
+    # files before reconstructing their pre-monitor form for the original digest.
+    if path == "service/identity.py":
+        assert sha256(data) == "160c6a4b7864bcf4470aeadaea09a523fba5ed76639613eb5898e94ebe1e2849"
+        data = data.replace(b"the authenticated principal", b"the exact authenticated subject", 1)
+        start = data.index(b'        if "monitor_scope" not in claims:')
+        end = data.index(b"\n\n", start)
+        return data[:start] + b'        return Principal(subject=claims["sub"])' + data[end:]
+    if path == "service/ports.py":
+        assert sha256(data) == "66525dd8e9dac126b56a3298294848ebc0f05b1f08af64c406121c28989e5280"
+        start = data.index(b"from typing import")
+        end = data.index(b"from ..contracts", start)
+        data = data[:start] + b"from typing import Protocol\n\n" + data[end:]
+        data = data.replace(b"Authenticated subject and optional transient scope for monitor reuse.",
+                            b"Exact authenticated subject supplied by the service identity boundary.", 1)
+        start = data.index(b"    monitor_scope:")
+        end = data.index(b"\n\n", start)
+        return data[:start] + data[end + 1:]
     if path != "service/http.py":
         return data
     # The monitor was mounted after v2. Pin its complete listener and reconstruct

@@ -15,6 +15,13 @@ case "${1:-}" in
         tests/unit/fredEvidence.test.ts tests/unit/routes/tab.test.tsx tests/unit/components/GridLayout.test.tsx \
         tests/unit/chart-compatibility/chartKeyboard.render.test.ts
     )
+    compat_dir=$(mktemp -d)
+    trap 'rm -rf "$compat_dir"' EXIT
+    export QOPENBB_MODEL_COMPAT_BUNDLE="$compat_dir/bundle"
+    export QOPENBB_MODEL_COMPAT_CONSUMER="$PWD/contracts/consumers/financial-modeling/saved-output.v1.json"
+    PYTHONPATH="$PWD/services/data-api${PYTHONPATH:+:$PYTHONPATH}" \
+      pipeline/.venv/bin/python -m qopenbb_ci.modeling_bundle write --revision "$(git rev-parse HEAD)" \
+      --output "$QOPENBB_MODEL_COMPAT_BUNDLE" --consumer "$QOPENBB_MODEL_COMPAT_CONSUMER"
     PYTHONPATH="$PWD/services/data-api${PYTHONPATH:+:$PYTHONPATH}" \
     pipeline/.venv/bin/python -m pytest -c pipeline/pyproject.toml \
       tests/delivery/test_exploration.py tests/delivery/test_exploration_local.py tests/delivery/test_exploration_ci.py tests/delivery/test_exploration_candidate.py \

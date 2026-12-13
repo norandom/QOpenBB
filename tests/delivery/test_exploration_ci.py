@@ -24,12 +24,20 @@ def test_portable_check_includes_exploration_regressions(tmp_path):
     for path in (Path("tests"), Path("verification"), WORKSPACE / "tests"):
         (tmp_path / path).symlink_to(ROOT / path, target_is_directory=True)
 
+    subprocess.run(["git", "init", "-q", tmp_path], check=True)
+    subprocess.run(["git", "-c", "user.name=CI", "-c", "user.email=ci@example.invalid",
+                    "commit", "-qm", "candidate", "--allow-empty"], cwd=tmp_path, check=True)
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=tmp_path, text=True).strip()
     calls = tmp_path / "commands.jsonl"
     for program in ("bin/node", "pipeline/.venv/bin/python", WORKSPACE / "node_modules/.bin/vitest"):
         binary = tmp_path / program
         binary.parent.mkdir(parents=True, exist_ok=True)
         binary.write_text(
-            f"#!{sys.executable}\nimport json, sys\n"
+            f"#!{sys.executable}\nimport json, os, sys\n"
+            f"if 'pytest' in sys.argv:\n"
+            f"    with open({str(tmp_path / 'compat.json')!r}, 'w') as stream:\n"
+            "        json.dump([os.environ['QOPENBB_MODEL_COMPAT_BUNDLE'], "
+            "os.environ['QOPENBB_MODEL_COMPAT_CONSUMER']], stream)\n"
             f"with open({str(calls)!r}, 'a') as log: print(json.dumps(sys.argv), file=log)\n"
         )
         binary.chmod(0o700)
@@ -41,6 +49,12 @@ def test_portable_check_includes_exploration_regressions(tmp_path):
     assert {str(p.relative_to(ROOT)) for p in evidence.glob("*.test.mjs")} <= set(node)
     assert "verification/market-monitor/catalog.test.mjs" in node
     python, = [args for args in commands if "pytest" in args]
+    bundle, = [args for args in commands if "qopenbb_ci.modeling_bundle" in args]
+    assert bundle[bundle.index("--revision") + 1] == revision
+    selected = json.loads((tmp_path / "compat.json").read_text())
+    assert selected == [bundle[bundle.index(flag) + 1] for flag in ("--output", "--consumer")]
+    assert not Path(selected[0]).parent.exists()
+    assert commands.index(bundle) < commands.index(python)
     assert python[python.index("-m", python.index("pytest")) + 1] == "not live"
     assert {
         "tests/monitor", "tests/contracts/test_monitor.py", "tests/contracts/test_monitor_catalog.py",
