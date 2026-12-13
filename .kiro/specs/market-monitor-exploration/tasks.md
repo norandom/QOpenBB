@@ -368,7 +368,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Depends: 8.2, 7.4_
   - _Requirements: 3.1, 4.4, 4.6, 4.7, 7.5_
 
-- [ ] 8.9 Exercise specialist dashboard journeys in the browser
+- [x] 8.9 Exercise specialist dashboard journeys in the browser
   - Trace Annual Review, Company Research and Events and Documents from a changed selection through the existing editor and an applicable research destination.
   - For each App record the new plotted subset, original evidence and reversible navigation. Verify no parent writes and reopen a permitted copy in a fresh session.
   - Tests and evidence only. Production caps do not apply.
@@ -443,3 +443,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 8.6 Independent review approved the signed five-entry journey. Filtered chart marks and linked source identity matched on all three monitor tabs. Incompatible heatmaps explained the missing second series. Macro history and FRED each saved a personal copy and reopened after fresh login. FRED required new coverage confirmation. No implicit writes across either reload.
 - 8.7 Independent review approved the FMP MSFT listing and labeled SPY proxy for 9 November–9 December 2026 with an 11 December UTC cutoff. Ten articles each had unverified publication zones and zero were promoted to verified. A separate controlled trial kept the same numerical calculation digest through empty, denied, delayed and stale replies. The injected network failures appeared in diagnostics. Native Macro and Commodities reporting remains open.
 - 8.10 Independent review approved the settled signed run with no cancellations. Five panels fit all tabs at 1440 × 784 and 1920 × 1080. Ten cycles retained full Monitor width and at least 97.7% annual width. Rapid switching canceled pending requests without collapse. At 390 px the keyboard controls and focus and scroll restoration passed. Controlled render failure preserved source inspection. The controlled save denial produced the expected 403 diagnostic.
+- 8.9 Independent review approved exact chart, source and research return IDs for SAP.DE FY2023 tax, META/GOOGL 2024 gross margins and MSFT July 2025 earnings. Annual private copy reopened in a fresh session. No parent writes. The final peer trial waited for startup lookups before entering Company Research and completed without cancellations.
