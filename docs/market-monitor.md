@@ -4,6 +4,22 @@
 
 [Acceptance requirements](../.kiro/specs/market-monitor/requirements.md) · [Technical design](../.kiro/specs/market-monitor/design.md) · [Implementation progress](../.kiro/specs/market-monitor/tasks.md) · [Calculations and evidence](market-monitor-methods.md) · [Chart selection](dashboard-design.md#choose-a-visualization-by-question)
 
+## Investigate a move
+
+1. Select an instrument and check its provider, units, observation date and cutoff. Open **Coverage** for acquisition times. A newly retrieved series can contain old observations.
+2. In history, choose **1M**, **3M**, **6M**, **YTD**, **1Y**, **3Y**, **5Y** or enter dates. Presets count back from the selected end date. **Reset to shared window** discards the local range. **Apply to all tabs** changes the shared dates. Check the coverage message before comparing observations.
+3. Choose **Explore** from history or a watchlist row. Filter **Period** in **Source observations**, then use **Set Up** to select measures. Check the included and excluded counts. Select a mark or a source row to inspect the exact amount, units, scale, date and source revision. Trace the operands in [the calculation guide](market-monitor-methods.md). An unverified schedule can support observed levels while leaving a change unavailable.
+4. Use **Research widgets** to inspect compatible evidence. For comparisons, check the matched dates and each side’s unmatched count. Missing observations stay missing. A matched-date scatter plot describes association only. If units, dates or rights prevent a view, inspect the reason and the underlying rows.
+5. Choose **Return** to resume the original selection. **Save as personal copy** saves permitted controls and source choices. Reopening reacquires data and may require review of changed coverage. Verify the edition again before citing a result. Export requires separate rights and a matching current source.
+
+### Read related news
+
+Check the listing above the FMP headlines. For a macro or commodity topic, select, change or remove a related listing. A labeled proxy supplies company news only. Check publication timing, the effective news window and any uncertain timezone before linking an article to a move. Earlier cutoffs can exclude recent or undated reports. An empty panel establishes no conclusion about market activity. Headlines never enter the calculations.
+
+### Interpret a warm return
+
+An eligible return can still send a browser request while the Python process reuses the same acquisition. Compare **acquisition time** and **source revision**, then check the upstream provider count. Changing the cutoff, leaving a verified interval, incomplete coverage, a different login or a process restart can require another acquisition. A refresh subject to the minimum interval may retain a previously verified observation with its original timestamp.
+
 ## Configure an isolated Full installation
 
 Use matching Workspace, data API and modeling images. Full setup checks discovery and the calculation guide before adding Market Monitor. If the check fails, correct the image versions and run setup again. Setup preserves personal edits and respects a deleted copy. The base pair can serve ordinary Apps without the private modeling listener.

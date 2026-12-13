@@ -70,13 +70,26 @@ Repeat the walk after changing the issuer. Every dependent chart, table, documen
 Open **My Dashboards → Events and Documents** and follow the release through four decisions.
 
 1. **Select the release.** Confirm the issuer and report date. The historical Microsoft example opens on July 30, 2025. The transcript’s fiscal quarter is a separate selection.
-2. **Measure the difference.** Compare reported EPS and revenue with the FMP estimates. Read the model’s signed difference beside its source inputs. A missing estimate leaves the difference unavailable.
+2. **Measure the difference.** Check the publication timestamp and the vintage of the FMP estimate. Only a verified estimate recorded before the release can enter a comparison. Check the unit, currency and scale before using the difference.
 3. **Investigate the difference.** Inspect the filing and call transcript for a supported explanation. Check the issuer, fiscal period and document date. A nearby headline alone does not establish the cause.
 4. **State the finding.** Report which measure exceeded or fell short of the estimate, by how much, and what the evidence leaves open. The exact figures, units and source rows stay available in this view.
 
-In the Microsoft example, reported EPS of 3.65 exceeded the FMP estimate of 3.37 by 0.28 per share. The revenue comparison uses its own axis and carries the original source amounts through the same calculation. [Exact inputs, chart sample and independent checks](../artifacts/reviewed/events-and-documents/earnings-review.md)
+The December 13, 2026 development check of Microsoft’s July 30, 2025 release returned actual EPS of 3.65. FMP supplied no qualifying estimate vintage or publication timestamp. The chart and conclusion withheld the comparison. The [earlier calculation example](../artifacts/reviewed/events-and-documents/earnings-review.md) records the arithmetic under the earlier review rules. It cannot establish the timing of the estimate.
 
-To exercise this sequence on a packaged deployment, run `verification/modeling-journey/packaged.py` with `--earnings-review` and the three image identities. The browser checks source values and chart marks, the model run, document selection, save and reopen, and what the analyst sees during a model outage. [Packaged verification](../verification/modeling-journey/README.md)
+## Reuse the exploration editor
+
+Start with the existing Workspace chart editor and its linked table. Preserve source identifiers, original decimal amounts, listing, date, revision, financial basis, scale and currency through each action. Use [Market Monitor’s investigation sequence](market-monitor.md#investigate-a-move) for return, personal copies and research access.
+
+| Starting view | Check before interpreting the plot |
+| --- | --- |
+| Annual Review | Compare issuer and provider series over the same fiscal dates. Inspect the signed residual and original report page. |
+| Company Research | Check each listing and metric period. Remove a peer and inspect a remaining source row. |
+| Starter | Select a numeric field in the source grid. A requested annual period does not prove annual flow coverage. Keep the raw amounts and disclose missing coverage. |
+| FRED | Inspect the series, originating institution, transformations and observation dates. |
+| Events and Documents | Keep actuals and eligible estimates tied to one release. Inspect publication and vintage separately. |
+| Historical gallery | Filter a supported frozen price or return series. **Start live investigation** opens a separate installed price view for the same symbol. Check its dates and adjustment settings. Other gallery families can lack compatible source identities. |
+
+Reject a missing field, unsupported family or stale source mapping visibly. Verify the installed template and the saved view, including provider defaults. A daily split-adjusted price chart must keep the close field, daily interval and adjustment setting together. In an isolated signed session, change the plotted subset and follow a mark to its exact row. Check that returning restores focus and leaves the parent dashboard unchanged through autosave.
 
 ## Lay out the chart and its evidence
 

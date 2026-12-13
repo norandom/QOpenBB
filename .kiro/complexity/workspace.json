@@ -104,13 +104,70 @@
         "terminalpro/src/lib/exploration/recipe.ts",
         "terminalpro/src/lib/exploration/selection.ts"
       ],
-      "files": []
+      "files": [
+        "backend-api/backend/api/monitor_session.py",
+        "terminalpro/src/api/api.ts",
+        "terminalpro/src/components/General/Table/Chart/Explore.tsx",
+        "terminalpro/src/components/General/Table/Chart/ExploreChartHost.tsx",
+        "terminalpro/src/components/General/Table/Chart/ExploreControls.tsx",
+        "terminalpro/src/components/General/Table/Chart/ExploreCopy.tsx",
+        "terminalpro/src/components/General/Table/Chart/ExploreEntry.tsx",
+        "terminalpro/src/components/General/Table/Chart/ExploreExport.tsx",
+        "terminalpro/src/components/General/Table/Chart/ExploreInspector.tsx",
+        "terminalpro/src/components/General/Table/Chart/ExploreLinks.ts",
+        "terminalpro/src/components/General/Table/Chart/ExplorePanels.tsx",
+        "terminalpro/src/components/General/Table/Chart/ExplorePersonal.tsx",
+        "terminalpro/src/components/General/Table/Chart/ExploreResearch.tsx",
+        "terminalpro/src/components/General/Table/Chart/ExploreResearchWidget.tsx",
+        "terminalpro/src/components/General/Table/Chart/ExploreSources.tsx",
+        "terminalpro/src/components/General/Table/Chart/ExploreTable.tsx",
+        "terminalpro/src/components/General/Table/Chart/SpecialistEntry.tsx",
+        "terminalpro/src/components/General/Table/Chart/echarts/linkedKeyboardCursor.ts",
+        "terminalpro/src/components/General/Table/Chart/echarts/navigatorCommand.ts",
+        "terminalpro/src/components/General/Table/Chart/explore.css",
+        "terminalpro/src/components/General/Table/Chart/exploreComparison.ts",
+        "terminalpro/src/components/General/Table/Chart/exploreComparisonMarks.ts",
+        "terminalpro/src/components/General/Table/Chart/exploreComparisonOptions.ts",
+        "terminalpro/src/components/General/Table/Chart/exploreKeyboardPlan.ts",
+        "terminalpro/src/components/General/Table/Chart/exploreMarks.ts",
+        "terminalpro/src/components/General/Table/Chart/exploreProjection.ts",
+        "terminalpro/src/components/General/Table/Chart/useExploreAccess.ts",
+        "terminalpro/src/components/General/Table/TableExploration.tsx",
+        "terminalpro/src/components/General/Table/fredExploration.ts",
+        "terminalpro/src/components/General/Table/nativeEdition.ts",
+        "terminalpro/src/components/General/Table/nativeTableRows.ts",
+        "terminalpro/src/components/Widgets/CompanyResearch/PeerObservationDetail.tsx",
+        "terminalpro/src/components/Widgets/CompanyResearch/peerOrigin.ts",
+        "terminalpro/src/components/Widgets/EventsDocuments/earningsPresentation.ts",
+        "terminalpro/src/components/Widgets/EventsDocuments/releaseIdentity.ts",
+        "terminalpro/src/components/dashboardGridLayout.ts",
+        "terminalpro/src/lib/exploration/alignment.ts",
+        "terminalpro/src/lib/exploration/exportRows.ts",
+        "terminalpro/src/lib/exploration/personal.ts",
+        "terminalpro/src/lib/exploration/personalFolders.ts",
+        "terminalpro/src/lib/exploration/recipe.ts",
+        "terminalpro/src/lib/exploration/recipeFields.ts",
+        "terminalpro/src/lib/exploration/research.ts",
+        "terminalpro/src/lib/exploration/selection.ts",
+        "terminalpro/src/lib/exploration/specialist.ts",
+        "terminalpro/src/lib/exploration/usePersonalReplay.ts"
+      ]
     },
     {
       "spec": "market-monitor",
       "include": ["terminalpro/src/lib/monitor/**", "terminalpro/src/components/Widgets/Monitor/**"],
       "patterns": ["terminalpro/src/lib/monitor/*.ts", "terminalpro/src/components/Widgets/Monitor/*.ts", "terminalpro/src/components/Widgets/Monitor/*.tsx", "terminalpro/src/components/Widgets/Monitor/*.css"],
       "files": [
+        "terminalpro/src/components/Widgets/Monitor/ChartRange.tsx",
+        "terminalpro/src/components/Widgets/Monitor/MacroCurve.tsx",
+        "terminalpro/src/components/Widgets/Monitor/RangeControls.tsx",
+        "terminalpro/src/components/Widgets/Monitor/Reporting.tsx",
+        "terminalpro/src/components/Widgets/Monitor/ReportingAccess.tsx",
+        "terminalpro/src/components/Widgets/Monitor/ReportingProxy.tsx",
+        "terminalpro/src/components/Widgets/Monitor/TermChart.tsx",
+        "terminalpro/src/components/Widgets/Monitor/plotExport.ts",
+        "terminalpro/src/components/Widgets/Monitor/termChart.css",
+        "terminalpro/src/lib/monitor/explorationInputs.ts",
         "terminalpro/src/components/Widgets/Monitor/Chain.tsx",
         "terminalpro/src/components/Widgets/Monitor/Commodities.tsx",
         "terminalpro/src/components/Widgets/Monitor/Controls.tsx",
@@ -173,6 +230,7 @@
         "terminalpro/src/components/Widgets/EventsDocuments/review.css"
       ],
       "files": [
+        "terminalpro/src/components/Widgets/EventsDocuments/EarningsDetails.tsx",
         "terminalpro/src/components/DataConnectors/common/helpers.ts",
         "terminalpro/src/components/DataConnectors/common/refreshWidgets.ts",
         "terminalpro/src/components/Widgets/EventsDocuments/Conclusion.tsx",
@@ -252,7 +310,7 @@
       "include": ["terminalpro/src/**", "terminalpro/scripts/generate-widget-schema.ts"],
       "files": ["terminalpro/src/lib/contexts/TabContext.tsx", "terminalpro/src/routes/tab.tsx", "terminalpro/src/components/GridLayout.tsx", "terminalpro/src/components/Widgets/Helpers/linkedPeriods.ts", "terminalpro/src/lib/companyResearch/companyGroupUpdate.ts", "terminalpro/src/components/General/Table/AgGridTable.tsx", "terminalpro/src/components/General/Table/chartSourceTable.css", "terminalpro/src/components/General/Table/NavBar/useCompanySelection.ts", "terminalpro/src/components/General/ExportTemplatePopup.tsx", "terminalpro/src/components/Widgets/index.ts", "terminalpro/src/lib/companyResearch/config.ts", "terminalpro/src/lib/companyResearch/companyGroupUpdate.ts", "terminalpro/src/lib/companyResearch/selectionReconciliation.ts", "terminalpro/src/lib/companyResearch/financialEnvelope.ts", "terminalpro/src/lib/companyResearch/eligibility.ts", "terminalpro/src/components/General/Table/useTableData.ts", "terminalpro/src/components/General/Table/tableQueryOptions.ts", "terminalpro/src/lib/companyResearch/useEvidenceLifecycle.ts", "terminalpro/src/lib/utils/exportTemplate.ts", "terminalpro/src/lib/utils/researchTemplateState.ts", "terminalpro/src/components/Widgets/CompanyResearch/PeerEditor.tsx", "terminalpro/src/components/Widgets/CompanyResearch/ObservationInspector.tsx", "terminalpro/src/components/Widgets/CompanyResearch/observationPresentation.ts", "terminalpro/src/components/Widgets/CompanyResearch/usePeerObservations.ts", "terminalpro/src/components/Widgets/CompanyResearch/PeerObservations.tsx", "terminalpro/src/components/Widgets/CompanyResearch/PeerResearch.tsx", "terminalpro/scripts/generate-widget-schema.ts", "terminalpro/src/components/DataConnectors/WidgetsBuilder/widget-schema.json", "terminalpro/src/lib/types/app/chart.ts", "terminalpro/src/lib/types/app/params.ts", "terminalpro/src/lib/types/app/schemaErrors.ts", "terminalpro/src/lib/types/app/table.ts", "terminalpro/src/lib/types/app/templates.ts", "terminalpro/src/lib/types/app/widgetTypes.ts", "terminalpro/src/lib/types/app/widgets.ts", "terminalpro/src/lib/utils/backendValidation/catalog.ts", "terminalpro/src/lib/utils/backendValidation/discovery.ts", "terminalpro/src/lib/utils/backendValidation/endpoints.ts", "terminalpro/src/lib/utils/backendValidation/nativeWidget.ts", "terminalpro/src/lib/utils/backendValidation/transport.ts", "terminalpro/src/lib/utils/backendValidation/vendorCache.ts", "terminalpro/src/lib/utils/backendValidation/worker.ts", "terminalpro/src/lib/utils/validateBackend.ts", "terminalpro/src/utils/zodForms.ts", "terminalpro/src/components/ui/SingleDatePicker.tsx"]
     },
-    {"spec": "equity-analysis-storybook", "include": ["terminalpro/src/components/Widgets/EquityAnalysis/**"], "patterns": ["terminalpro/src/components/Widgets/EquityAnalysis/**"], "files": ["terminalpro/src/components/Widgets/EquityAnalysis/AnnualReview.tsx", "terminalpro/src/components/Widgets/EquityAnalysis/ListingSearch.tsx", "terminalpro/src/components/Widgets/EquityAnalysis/LiveReview.tsx", "terminalpro/src/components/Widgets/EquityAnalysis/live.ts",  "terminalpro/src/components/Widgets/EquityAnalysis/Chart.tsx", "terminalpro/src/components/Widgets/EquityAnalysis/Review.tsx", "terminalpro/src/components/Widgets/EquityAnalysis/Values.tsx", "terminalpro/src/components/Widgets/EquityAnalysis/Verification.tsx", "terminalpro/src/components/Widgets/EquityAnalysis/review.css", "terminalpro/src/components/Widgets/EquityAnalysis/workspace.css", "terminalpro/src/components/Widgets/EquityAnalysis/snapshot.ts"]}
+    {"spec": "equity-analysis-storybook", "include": ["terminalpro/src/components/Widgets/EquityAnalysis/**"], "patterns": ["terminalpro/src/components/Widgets/EquityAnalysis/**"], "files": ["terminalpro/src/components/Widgets/EquityAnalysis/SpecialistReplay.tsx", "terminalpro/src/components/Widgets/EquityAnalysis/annualEvidence.ts", "terminalpro/src/components/Widgets/EquityAnalysis/AnnualReview.tsx", "terminalpro/src/components/Widgets/EquityAnalysis/ListingSearch.tsx", "terminalpro/src/components/Widgets/EquityAnalysis/LiveReview.tsx", "terminalpro/src/components/Widgets/EquityAnalysis/live.ts",  "terminalpro/src/components/Widgets/EquityAnalysis/Chart.tsx", "terminalpro/src/components/Widgets/EquityAnalysis/Review.tsx", "terminalpro/src/components/Widgets/EquityAnalysis/Values.tsx", "terminalpro/src/components/Widgets/EquityAnalysis/Verification.tsx", "terminalpro/src/components/Widgets/EquityAnalysis/review.css", "terminalpro/src/components/Widgets/EquityAnalysis/workspace.css", "terminalpro/src/components/Widgets/EquityAnalysis/snapshot.ts"]}
   ],
   "exclusions": [
     {

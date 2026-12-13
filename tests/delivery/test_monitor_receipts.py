@@ -51,10 +51,23 @@ def test_packaged_monitor_evidence(records, breadth):
     validate(records, breadth)
 
 
+def test_historical_candidate_keeps_its_identity_after_fork_updates(tmp_path, monkeypatch, records):
+    for path in ("docs/market-monitor-methods.md", "docs/reference/market-monitor-exploration-baseline.json",
+                 "contracts/modeling/v1/manifest.json"):
+        target = tmp_path / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((ROOT / path).read_bytes())
+    next_lock = {key: {"revision": "0" * 40} for key in ("workspace", "data_api")}
+    (tmp_path / "sources.lock.json").write_text(json.dumps(next_lock))
+    monkeypatch.setitem(check_candidate.__globals__, "ROOT", tmp_path)
+    check_candidate(records[1]["candidate"])
+
+
 @pytest.mark.parametrize(
     "index,path,replacement",
     [
         (1, "candidate.images.modeling", "sha256:" + "0" * 64),
+        (1, "candidate.guide_sha256", "0" * 64),
         (1, "result.sidebarCycles", []),
         (2, "result.readOnly.dashboardWrites", 1),
         (2, "result.desktop.width", 0),
@@ -88,6 +101,16 @@ def test_require_every_journey(records, breadth):
     del records[3]
     with pytest.raises(AssertionError):
         validate(records, breadth)
+
+
+@pytest.mark.parametrize("filename,reviewed", [
+    ("market-monitor-exploration-baseline.json", "172a5a8c7a325934709034708b1129bbaf19b24a5b9e90c663b02bcc100cbbcb"),
+    ("market-monitor-exploration-editor.json", "d94e52d09baa5a7dfe104f93bf85270d24da672f3b30169ad99ab48e4c5ffbff"),
+])
+def test_reviewed_exploration_receipt(filename, reviewed):
+    evidence = ROOT / "docs/reference" / filename
+    assert evidence.is_file(), f"Missing reviewed exploration receipt: {filename}"
+    assert sha256(evidence.read_bytes()).hexdigest() == reviewed
 
 
 @pytest.mark.parametrize(
@@ -127,11 +150,12 @@ def check_breadth(breadth):
 
 
 def check_candidate(candidate):
-    lock = json.loads((ROOT / "sources.lock.json").read_bytes())
+    baseline = json.loads((ROOT / "docs/reference/market-monitor-exploration-baseline.json").read_bytes())
     runtime = json.loads((ROOT / "contracts/modeling/v1/manifest.json").read_bytes())
     assert candidate["runtime_revision"] == runtime["source_revision"]
-    for fork in ("workspace", "data_api"):
-        assert candidate[fork] == lock[fork]["revision"]
+    assert candidate["workspace"] == baseline["workspace_revision"]
+    assert candidate["images"] == baseline["images"]
+    assert candidate["data_api"] == "5efa7b6d24aae219a9dd80d4f61e0c6290f3368d"
     assert (
         candidate["guide_sha256"]
         == sha256((ROOT / "docs/market-monitor-methods.md").read_bytes()).hexdigest()

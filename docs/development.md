@@ -2,6 +2,20 @@
 
 Run local development from `D:/Source/QOpenBB` with native Windows tools and Podman Compose. Dagger builds images only; no WSL shell is required. Keep disposable outputs, tool caches and browser caches under `D:/BuildArtifacts/QOpenBB`.
 
+## Open a disposable Linux Workspace
+
+Use the local launcher with three matching images already loaded by the [Dagger workflow](../.kiro/steering/ci.md). Set the three image variables below to the full local image IDs, including the `sha256:` prefix. Run from the repository root with Node and Playwright Chromium installed. Use local Docker Engine on its Unix socket. Provide a private file owned by your account with mode `0600` containing `FMP_API_KEY` and `FRED_API_KEY`.
+
+```bash
+QOPENBB_DEV_AUTO_LOGIN=1 python3 verification/market-monitor/dev-local.py start --dev \
+  --env-file "$PWD/.env" --workspace-image "$WORKSPACE_IMAGE" \
+  --data-image "$DATA_API_IMAGE" --modeling-image "$MODELING_IMAGE"
+```
+
+The launcher prints a loopback URL and a stop command. Both the shell flag and `--dev` are required for automatic entry. The isolated browser signs in with a temporary account. Other browsers still require login. Existing installations and forwarded launches cannot use this shortcut. Leave the flag out of deployment configuration.
+
+Use `--headless` for automated verification. The helper checks signed access and logout. Closing the browser leaves the project running. Run `python3 verification/market-monitor/dev-local.py stop` with the exact project directory printed at startup to remove this disposable project. For provider reuse and refresh controls, see [Market Monitor configuration](market-monitor.md#configure-an-isolated-full-installation).
+
 ## Native Windows entry point
 
 Use [`pipeline/dev.ps1`](../pipeline/dev.ps1) from the repository root. Its default tool metadata is `D:/BuildArtifacts/QOpenBB/native-foundation/resolved-tools.json`; the referenced local executables and protected locked dependencies must already be provisioned. `doctor` validates that setup and daemon access; it is not a fresh-machine installer. Accepted pins include Node 24.22.1, Python 3.13.15, Playwright 1.64.0 and Dagger CLI/SDK 0.21.8.

@@ -13,11 +13,15 @@ const widget = (page: Page) => page.locator("#workarea .widget-events_documents_
 const fields = { eps_actual: "Actual EPS", eps_consensus: "Estimated EPS",
   revenue_actual: "Actual revenue", revenue_consensus: "Estimated revenue" };
 
-function responsePair(page: Page) {
-  const calendar = page.waitForResponse((r) => new URL(r.url()).pathname === "/data/api/v1/equity/calendar/earnings" &&
+function observeRelease(page: Page) {
+  const submitted: import("../node_modules/@playwright/test/index.js").Request[] = [];
+  page.on("request", request => {
+    if (request.method() === "POST" && new URL(request.url()).pathname === "/modeling/v1/evaluations")
+      submitted.push(request);
+  });
+  const calendar = page.waitForResponse(r => new URL(r.url()).pathname === "/data/api/v1/equity/calendar/earnings" &&
     new URL(r.url()).searchParams.get("symbol") === "MSFT");
-  const evaluation = page.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/modeling/v1/evaluations");
-  return Promise.all([calendar, evaluation]);
+  return { calendar, submitted };
 }
 
 async function corroborate(page: Page) {
@@ -60,26 +64,35 @@ test("takes a reported earnings release through the signed independent check and
     const allowed = ["provider", "symbol", "start_date", "end_date", "year", "quarter", "limit", "page"];
     dataRequests.push({path: url.pathname, parameters: Object.fromEntries([...url.searchParams].filter(([key]) => allowed.includes(key)))});
   });
-  const responses = responsePair(page);
+  const { calendar, submitted } = observeRelease(page);
   if (phase === "evaluate") {
     await page.getByRole("button").filter({has: page.getByText("Events and Documents", {exact:true})}).click();
   } else {
     const {dashboard} = JSON.parse(readFileSync(checkpoint, "utf8"));
     await page.goto(dashboard);
   }
-  const [source, model] = await responses;
+  const source = await calendar;
   expect(source.status()).toBe(200);
   // Preserve the exact wire tokens, including amounts above the safe integer limit.
   const payload = JSON.parse(await source.text(), (_key, value, context) =>
     typeof value === "number" ? context.source : value);
   const release = payload.results.find((r: any) => r.symbol === "MSFT" && r.report_date === "2025-07-30");
   expect(release).toBeTruthy();
+  const retrieved = payload.extra?.results_metadata?.__qopenbb_financial__?.retrieved_at;
+  const dated = [release.estimate_vintage, release.published_at, retrieved].every(time =>
+    typeof time === "string" && /T.*(Z|[+-]\d{2}:\d{2})$/.test(time));
+  const eligible = dated && Date.parse(release.estimate_vintage) < Date.parse(release.published_at) &&
+    Date.parse(release.published_at) <= Date.parse(retrieved);
   const review = widget(page);
   const row = review.getByRole("article", {name: /2025-07-30/});
   const finding = review.getByRole("region", {name:"Conclusion", exact:true});
   await expect(review.getByRole("heading", {name:"Earnings Review", exact:true})).toBeVisible();
   for (const [field, name] of Object.entries(fields)) {
     const amount = row.getByRole("button", {name: new RegExp("^" + name + " .*inspect source$")});
+    if (!eligible && field.endsWith("_consensus")) {
+      await expect(amount).toHaveCount(0);
+      continue;
+    }
     await expect(amount).toHaveText(release[field]);
     await amount.click();
     const detail = row.getByRole("region", {name:new RegExp("^" + name + " source")});
@@ -87,6 +100,28 @@ test("takes a reported earnings release through the signed independent check and
     await expect(detail).toContainText(release[field]);
     await detail.press("Escape");
   }
+  if (!eligible) {
+    await expect(row).toContainText("Estimate withheld");
+    await expect(finding).toContainText("A verified pre-publication estimate vintage is required");
+    await expect(finding).not.toContainText("Model run");
+    await expect(row.getByRole("button", {name:"Explore", exact:true})).toHaveCount(2);
+    if (phase === "evaluate") {
+      await corroborate(page);
+      const dashboard = new URL(page.url()).pathname;
+      const saved = await renameAndSave(page, dashboard.split("/").at(-1)!, "Reviewed Microsoft earnings");
+      expect(saved.data.widgets.find((w:any) => w.widgetId === "events_documents_story").storage.eventsDocuments.symbol).toBe("MSFT");
+      writeFileSync(checkpoint, JSON.stringify({dashboard, finding:"withheld"}), {mode:0o600});
+    }
+    expect(submitted).toHaveLength(0);
+    verifyDiagnostics(diagnostics);
+    await info.attach("earnings-review", {body:JSON.stringify({phase, reportDate:release.report_date,
+      sourceSymbol:release.symbol, finding:"withheld", reason:"unqualified-timing", evaluations:0}),
+      contentType:"application/json"});
+    return;
+  }
+  await expect.poll(() => submitted.length).toBe(1);
+  const model = await submitted[0].response();
+  if (!model) throw Error("No response to the submitted earnings evaluation");
   if (phase === "unavailable") {
     expect(model.ok()).toBe(false);
     await expect(finding).toContainText("Finding withheld");
