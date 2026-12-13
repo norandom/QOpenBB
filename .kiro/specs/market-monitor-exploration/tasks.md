@@ -154,7 +154,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Requirements: 3.2, 3.4, 4.5, 4.6, 4.7, 4.8, 7.5_
 
 
-- [ ] 5. Reuse observations within an authenticated session
+- [x] 5. Reuse observations within an authenticated session
 - [x] 5.1 Accept optional signed monitor scope in Python
   - Extend the verifier and principal for a validated monitor-only scope. Support legacy subject assertions without cache eligibility and retain private no-store responses.
   - Reject malformed or forged scope and demonstrate unchanged access checks for existing non-monitor operations.
@@ -194,7 +194,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Depends: 5.2, 5.4_
   - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5_
 
-- [ ] 5.6 Integrate manual and scheduled refresh end to end
+- [x] 5.6 Integrate manual and scheduled refresh end to end
   - Carry validated refresh intent from Workspace through the signed bridge to evaluation. Enforce provider budgets and display labeled prior data only while authorized.
   - Reject duplicate or invalid intent. Verify a warm return adds zero provider calls while manual and due scheduled refreshes acquire new evidence. Freeze caller inputs for date and news controls.
   - Verify Refresh integration against the 400/300/50 production limits.
@@ -416,3 +416,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 5.3 Independent review approved the memory store. All 36 cache and impact checks passed with Ruff and 439 production files checked. The store also bounds metadata at 4,096 entries across sessions.
 - 5.4 Independent review approved shared acquisition and generation checks across all instrument ranges. Both completion orders, waiter cancellation and capacity passed within 40 cache and impact checks. Ruff and 440 production files passed.
 - 5.5 Independent review reproduced a stale narrow window after a wider correction. The fix retires contradictory active and stored observations. Review then passed. Verified 376 monitor and impact checks, 79 configuration and Compose tests, Ruff and 443 production files. In the isolated development stack, unchanged and covered narrower windows added zero gateway reads for DFII10, SPY and MSFT. Cold and changed-cutoff windows each needed 1, 3 and 5 reads respectively. Twelve windows matched baseline row counts and revision behavior. Concurrent DFII10 and SPY calls shared acquisition.
+- 5.6 Workspace `7b7f766` and modeling passed independent review after correcting proxy header preservation, access during transient failures and trusted refresh spacing. On isolated Chromium the five reads produced 1, 0, 1, 0 and 1 FRED calls. Duplicate or blank intent returned 422. A seven-second floor withheld early reads while retaining verified FRED access. All twelve development windows matched. Verified 392 monitor and impact checks, 18 routing and configuration checks, 98 SQLite tests, 38 Vitest tests, 15 Node tests and 451 production files. Four existing live.test.tsx type diagnostics remain. Candidate journeys are pending.

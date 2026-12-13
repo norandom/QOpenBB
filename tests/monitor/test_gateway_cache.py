@@ -344,3 +344,152 @@ def test_partial_wider_read_retires_confirmed_correction_without_covering_gap(fe
     assert any(f.code == "missing_data" for f in partial.failures)
     current = asyncio.run(gateway.evaluate(narrow, USER))
     assert len(feed["calls"]) == 3 and current.revision != prior.revision
+
+
+def test_refresh_timeout_confirms_only_resolved_current_access(feed, monkeypatch):
+    gateway = Gateway(transport.Reader())
+    req = request("macro", "DFII10", scope="monitor")
+    initial = asyncio.run(gateway.evaluate(req, USER))
+    assert initial.observations
+
+    async def timeout(*_args):
+        raise transport.ReadError("timeout")
+
+    monkeypatch.setattr(transport, "_fetch", timeout)
+    failed = asyncio.run(gateway.evaluate(req, USER, refresh=True))
+    def access(snap):
+        return [c for c in snap.capabilities if c.dimension == "access"]
+
+    assert access(failed) == access(initial)
+    assert not failed.observations
+    assert {(f.scope, f.code) for f in failed.failures} == {
+        ("history", "timeout"), ("curve", "unsupported_feed"), ("calendar", "unsupported_feed")
+    }
+    unknown = req.model_copy(update={"members": ("fred:unknown",), "active": (), "selected": None})
+    assert access(asyncio.run(gateway.evaluate(unknown, USER, refresh=True)))[0].status == "unavailable"
+    monkeypatch.setenv("QOPENBB_MONITOR_ENTITLEMENTS", "{}")
+    revoked = asyncio.run(gateway.evaluate(req, USER, refresh=True))
+    assert access(revoked)[0].status == "unavailable"
+    assert any(f.code == "entitlement" for f in revoked.failures)
+
+
+def test_refresh_floor_across_tabs_logins_and_overlapping_windows(feed, monkeypatch):
+    from time import monotonic
+
+    monkeypatch.setenv("QOPENBB_MONITOR_REFRESH_FLOOR_MS", "60000")
+    gateway = Gateway(transport.Reader())
+    req = request("macro", "DFII10", scope="history")
+    other = USER.model_copy(update={"monitor_scope": "b" * 64})
+    first = asyncio.run(gateway.evaluate(req, USER, refresh=True))
+    assert first.observations and len(feed["calls"]) == 1
+    shorter = req.window.model_copy(update={"start": req.window.end})
+    changed = req.model_copy(update={"generation": 2, "window": shorter})
+    early = asyncio.run(gateway.evaluate(changed, other, refresh=True))
+    assert not early.observations and len(feed["calls"]) == 1
+    assert any(f.code == "throttling" and f.retry_at for f in early.failures)
+    disjoint = request("macro", "T10YIE", scope="history")
+    assert asyncio.run(gateway.evaluate(disjoint, other, refresh=True)).observations
+    assert len(feed["calls"]) == 2
+
+    from qopenbb_data.modeling.monitor import refresh_budget
+
+    clock = monotonic() + 61
+    monkeypatch.setattr(refresh_budget, "monotonic", lambda: clock)
+    assert asyncio.run(gateway.evaluate(req, other, refresh=True)).observations
+    assert len(feed["calls"]) == 3
+
+
+def test_configured_floor_allows_identical_concurrent_refresh_but_rejects_late_retry(feed, monkeypatch):
+    monkeypatch.setenv("QOPENBB_MONITOR_REFRESH_FLOOR_MS", "60000")
+    gateway = Gateway(transport.Reader())
+    req = request("macro", "DFII10", scope="history")
+    original = transport._fetch
+    started, release = asyncio.Event(), asyncio.Event()
+
+    async def hold(*args):
+        started.set()
+        await release.wait()
+        return await original(*args)
+
+    monkeypatch.setattr(transport, "_fetch", hold)
+
+    async def exercise():
+        first = asyncio.create_task(gateway.evaluate(req, USER, refresh=True))
+        await started.wait()
+        second = asyncio.create_task(gateway.evaluate(req.model_copy(update={"generation": 2}), USER, refresh=True))
+        await asyncio.sleep(0)
+        release.set()
+        one, two = await asyncio.gather(first, second)
+        assert one.observations == two.observations and one.observations
+        late = await gateway.evaluate(req, USER, refresh=True)
+        assert any(f.code == "throttling" for f in late.failures)
+        warm = await gateway.evaluate(req, USER)
+        assert warm.receipts == one.receipts and warm.observations == one.observations
+
+    asyncio.run(exercise())
+    assert len(feed["calls"]) == 1
+
+
+def test_refresh_budget_capacity_retains_unexpired_deadlines(monkeypatch):
+    from qopenbb_data.modeling.monitor import refresh_budget
+
+    monkeypatch.setenv("QOPENBB_MONITOR_REFRESH_FLOOR_MS", "1000")
+    monkeypatch.setattr(refresh_budget, "_MAX_KEYS", 2)
+    clock = 0
+    monkeypatch.setattr(refresh_budget, "monotonic", lambda: clock)
+    budget = refresh_budget.RefreshBudget()
+    budget.reserve("a", "fred:A")
+    budget.reserve("b", "fred:A")
+    for identity in [("c", "fred:B"), ("a", "fred:A")]:
+        with pytest.raises(refresh_budget.RefreshCooldown):
+            budget.reserve(*identity)
+    clock = 1
+    budget.reserve("c", "fred:B")
+    budget.reserve("a", "fred:A")
+
+
+@pytest.mark.parametrize("stage,allowed", [(0, False), (1, False), (2, True)])
+def test_listing_timeout_requires_current_search_and_profile_match(feed, monkeypatch, stage, allowed):
+    gateway = Gateway(transport.Reader())
+    req = request("equities", "SPY", scope="history", window=test_economics.WINDOW)
+    initial = asyncio.run(gateway.evaluate(req, USER))
+    assert initial.observations
+    original = transport._fetch
+
+    async def timeout(url, params):
+        if url.endswith(FMP.routes[stage]):
+            raise transport.ReadError("timeout")
+        return await original(url, params)
+
+    monkeypatch.setattr(transport, "_fetch", timeout)
+    refreshed = asyncio.run(gateway.evaluate(req, USER, refresh=True))
+    assert not refreshed.observations and any(f.code == "timeout" for f in refreshed.failures)
+    cap = next(c for c in refreshed.capabilities if c.dimension == "access")
+    assert (cap.status == "available") is allowed
+    if allowed:
+        assert cap == next(c for c in initial.capabilities if c.dimension == "access")
+
+
+def test_cooldown_rechecks_local_fred_role_and_access_without_upstream(feed, monkeypatch):
+    monkeypatch.setenv("QOPENBB_MONITOR_REFRESH_FLOOR_MS", "60000")
+    gateway = Gateway(transport.Reader())
+    req = request("macro", "DFII10")
+    trusted = asyncio.run(gateway.evaluate(req, USER, refresh=True))
+
+    def access(snapshot):
+        return next(c for c in snapshot.capabilities if c.dimension == "access")
+
+    early = asyncio.run(gateway.evaluate(req.model_copy(update={"generation": 2}), USER, refresh=True))
+    assert not early.observations and access(early) == access(trusted)
+    assert any(f.code == "throttling" and f.retry_at for f in early.failures)
+    wrong_role = asyncio.run(gateway.evaluate(req.model_copy(update={"role": "equities"}), USER, refresh=True))
+    assert access(wrong_role).status == "unavailable"
+    monkeypatch.setenv("QOPENBB_MONITOR_ENTITLEMENTS", '{"alice":["fmp"]}')
+    revoked = asyncio.run(gateway.evaluate(req, USER, refresh=True))
+    assert access(revoked).status == "unavailable" and access(revoked).reason == "entitlement"
+    assert len(feed["calls"]) == 1
+
+    stock = request("equities", "SPY", window=test_economics.WINDOW)
+    assert asyncio.run(gateway.evaluate(stock, USER, refresh=True)).observations
+    no_confirmation = asyncio.run(gateway.evaluate(stock, USER, refresh=True))
+    assert access(no_confirmation).status == "unavailable" and len(feed["calls"]) == 4

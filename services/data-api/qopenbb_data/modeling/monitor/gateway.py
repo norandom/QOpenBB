@@ -182,13 +182,18 @@ class Evaluation(Publication):
         )
 
     def member(self, key, read):
+        source = read.source
         if read.failure:
             self.failures.append(read.failure)
-            self.unavailable(key, "access", read.failure.code)
-            return
-        source = read.source
+            transient = read.failure.code in {"timeout", "throttling", "upstream", "missing_data"}
+            if not (source and transient and read.failure.retryable):
+                self.unavailable(key, "access", read.failure.code)
+                return
         revision = _digest(source.model_dump(mode="json"))
         self.available(key, "access", revision)
+        if read.failure:
+            # The signed subject retains access to this resolved source; this acquisition returned no values.
+            return
         if source.candidate.provider in self.redistribution:
             self.available(key, "redistribution", revision)
         else:

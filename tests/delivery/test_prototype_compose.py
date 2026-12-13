@@ -188,5 +188,5 @@ def test_monitor_grants_stay_private_and_refresh_budget_reaches_workspace(parse,
     for name, service in json.loads(result.stdout)["services"].items():
         environment = service["environment"]
         assert {k: v for k, v in environment.items() if k.startswith("QOPENBB_MONITOR_")} == (
-            access if name == "modeling" else {floor: "900000"} if name == "workspace" else {}
+            access | {floor: "900000"} if name == "modeling" else {floor: "900000"} if name == "workspace" else {}
         )

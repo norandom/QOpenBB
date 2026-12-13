@@ -6,9 +6,10 @@ from dataclasses import replace
 from datetime import timedelta
 from hashlib import sha256
 
-from .acquisition import STOCK, _acquire, _denied, registered
+from .acquisition import STOCK, _acquire, _denied, registered, registered_for_role
 from .evidence import Missing
 from .reconciliation import Evidence
+from .refresh_budget import RefreshBudget, RefreshCooldown
 from .registry import FEEDS, calendar_for, listing_terms
 from .session_cache import CacheKey, SessionCache
 from .session_flights import FlightCapacity, SessionFlights, SupersededRead
@@ -148,6 +149,7 @@ class Acquisition:
     def __init__(self, reader):
         self.reader = reader
         self._policy = None
+        self._budget = RefreshBudget()
         self._flights = SessionFlights(SessionCache())
 
     def policy_generation(self):
@@ -171,8 +173,8 @@ class Acquisition:
         async def load():
             return await _acquire(key, request, _grants(principal), self.reader)
 
-        if cache_key is None:
-            return await load()
+        def reserve_refresh():
+            self._budget.reserve(principal.subject, key)
 
         def observed(read):
             return (
@@ -187,6 +189,10 @@ class Acquisition:
             return observed(read) and _complete(read, request.window)
 
         try:
+            if cache_key is None:
+                if refresh:
+                    reserve_refresh()
+                return await load()
             if not reuse:
                 return await self._flights.independent(cache_key, load, observed)
             return await self._flights.acquire(
@@ -195,9 +201,16 @@ class Acquisition:
                 complete=complete,
                 observed=observed,
                 refresh=refresh,
+                reserve_refresh=reserve_refresh,
                 covers=lambda read, prior, wanted: complete(read),
             )
         except SupersededRead:
             return _denied(key, "superseded")
+        except RefreshCooldown as error:
+            failure = _denied(key, "throttling", error.retry_at)
+            # FRED identity is local; FMP requires a fresh upstream search and profile match.
+            if provider == "fred" and provider in _grants(principal):
+                return replace(failure, source=registered_for_role(key, request))
+            return failure
         except FlightCapacity:
             return _denied(key, "throttling")

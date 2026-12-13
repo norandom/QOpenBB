@@ -41,20 +41,25 @@ def _denied(key, code, retry_at=None):
     )
 
 
-async def _lookup(key, request, reader):
+def registered_for_role(key, request):
     source = registered(key)
+    if not source:
+        return None
+    query = api.Query(
+        schema_version=request.schema_version,
+        guide_sha256=request.guide_sha256,
+        text=source.candidate.identifier,
+        limit=50,
+        role=request.role,
+    )
+    return source if source.candidate in sources._registered(query) else None
+
+
+async def _lookup(key, request, reader):
+    if source := registered_for_role(key, request):
+        return source
     match = STOCK.fullmatch(key)
-    if source:
-        query = api.Query(
-            schema_version=request.schema_version,
-            guide_sha256=request.guide_sha256,
-            text=source.candidate.identifier,
-            limit=50,
-            role=request.role,
-        )
-        if source.candidate in sources._registered(query):
-            return source
-    elif match and request.role == "equities":
+    if match and request.role == "equities":
         query = api.Query(
             schema_version=request.schema_version,
             guide_sha256=request.guide_sha256,
@@ -81,6 +86,8 @@ async def _acquire(key, request, grants, reader):
             item = source.candidate
             load = prices.closes if isinstance(item, Listing) else economics.native
             result = await load(item, request.window, reader)
+            if isinstance(result, prices.History) and result.failure and not result.provider_exchange:
+                return Read(failure=result.failure)
             return Read(
                 source,
                 result.observations,

@@ -232,6 +232,6 @@ def test_monitor_configuration_matches_the_private_overlay(reuse):
                                        "QFM_IDENTITY_CURRENT_KID": "current",
                                        "QFM_IDENTITY_CURRENT_SECRET": "synthetic-signing-key" * 2}
     services = validate_configuration(values, selected={"workspace", "data-api", "modeling"})["services"]
-    for service, allowed in [("workspace", floor), ("modeling", private), ("data-api", {})]:
+    for service, allowed in [("workspace", floor), ("modeling", private | floor), ("data-api", {})]:
         inputs = services[service]["environment"]
         assert {key: inputs[key] for key in inputs if key.startswith("QOPENBB_MONITOR_")} == allowed

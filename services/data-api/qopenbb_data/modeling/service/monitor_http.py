@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
 from threading import BoundedSemaphore
-from typing import TypeAlias
+from typing import Protocol, TypeAlias
 
 from anyio import create_task_group, current_time, move_on_after
 from anyio.lowlevel import checkpoint
@@ -32,10 +32,16 @@ _SPECIALIST = {
 _ReadBody: TypeAlias = Callable[[Request, float], Awaitable[bytearray]]
 
 
+class Evaluate(Protocol):
+    async def __call__(
+        self, request: api.Request, principal: Principal, *, refresh: bool = False
+    ) -> api.Snapshot: ...
+
+
 @dataclass(frozen=True)
 class MonitorHandlers:
     resolve: Callable[[api.Query, Principal], Awaitable[api.Candidates]] | None = None
-    evaluate: Callable[[api.Request, Principal], Awaitable[api.Snapshot]] | None = None
+    evaluate: Evaluate | None = None
     export: (
         Callable[[api.Export, Principal], Awaitable[api.ExportRows | api.ExportFailure]]
         | None
@@ -105,8 +111,8 @@ def _encode(value: api.Record) -> Response:
     return Response(body, media_type="application/json")
 
 
-async def _dispatch(payload, principal: Principal, handler: Callable) -> Response:
-    result = await handler(payload, principal)
+async def _dispatch(payload, principal: Principal, handler: Callable, refresh: bool) -> Response:
+    result = await handler(payload, principal, refresh=True) if refresh else await handler(payload, principal)
     if isinstance(payload, api.Query):
         valid = (
             type(result) is api.Candidates and len(result.candidates) <= payload.limit
@@ -126,7 +132,7 @@ async def _dispatch(payload, principal: Principal, handler: Callable) -> Respons
 
 
 async def _execute(
-    request, operation, handlers, capabilities, principal, body, deadline
+    request, operation, handlers, capabilities, principal, body, deadline, refresh
 ):
     if capabilities is None:
         return failure(503, "discovery_unavailable")
@@ -150,7 +156,7 @@ async def _execute(
     response = failure(503, "cancelled")
     async with create_task_group() as group:
         group.start_soon(watch_disconnect)
-        response = await _dispatch(payload, principal, handler)
+        response = await _dispatch(payload, principal, handler, refresh)
         group.cancel_scope.cancel()
     return response
 
@@ -175,7 +181,10 @@ def install_monitor(
             principal = authenticate(request)
         except IdentityError:
             return failure(401, "unauthorized")
-        if request.scope["query_string"]:
+        intents = request.headers.getlist("x-qopenbb-refresh")
+        if request.scope["query_string"] or (
+            intents and (operation != "evaluate" or intents not in (["manual"], ["scheduled"]))
+        ):
             return failure(422, "invalid_request")
         if not admission.acquire(blocking=False):
             return failure(503, "capacity")
@@ -190,6 +199,7 @@ def install_monitor(
                     principal,
                     body,
                     scope.deadline,
+                    bool(intents),
                 )
                 if current_time() < scope.deadline:
                     return result

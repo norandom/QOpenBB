@@ -1,9 +1,10 @@
 """Origin runtime contract; all inputs are public, disposable fixture values."""
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
-import subprocess
+
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -11,7 +12,7 @@ LITE = ROOT / 'vendor/workspace/lite'
 
 
 def test_public_origin_settings():
-    result = subprocess.run([sys.executable, str(LITE / 'origin_config.py'), 'https://qbb.hanse-hedge.fund/'], capture_output=True, text=True)
+    result = subprocess.run([sys.executable, str(LITE / 'origin_config.py'), 'https://qbb.hanse-hedge.fund/'], capture_output=True, text=True, check=False)
     assert result.returncode == 0, result.stderr
     values = json.loads(result.stdout)
     assert values['SELFURL'] == 'https://qbb.hanse-hedge.fund/api'
@@ -22,23 +23,32 @@ def test_public_origin_settings():
 
 def test_reject_unsafe_origin():
     for value in ['https://user:secret@example.com', 'https://example.com/path', 'https://example.com?x=1', 'https://example.com\n', 'ftp://example.com', 'https://example.com:bad', 'https://example.com:65536', 'https://example.com:-1']:
-        result = subprocess.run([sys.executable, str(LITE / 'origin_config.py'), value], capture_output=True)
+        result = subprocess.run([sys.executable, str(LITE / 'origin_config.py'), value], capture_output=True, check=False)
         assert result.returncode != 0
 
 
 
 @pytest.mark.parametrize('agent_available', [False, True])
 def test_nginx_real_routes(tmp_path, agent_available):
-    import uuid
     import http.server
     import socket
     import threading
     import time
     import urllib.error
     import urllib.request
+    import uuid
     from string import Template
 
     class Upstream(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            assert self.path == "/modeling/v1/monitor/v1/evaluate"
+            self.send_response(200)
+            self.end_headers()
+            fields = {name: self.headers.get_all(name) for name in (
+                "X-QOpenBB-Refresh", "X-User-Id", "Cookie", "X-QOpenBB-Session", "Authorization"
+            )}
+            self.wfile.write(json.dumps(fields).encode())
+
         def do_GET(self):
             if self.path == '/modeling/v1/models':
                 headers = {key: self.headers.get(key) for key in (
@@ -126,6 +136,24 @@ def test_nginx_real_routes(tmp_path, agent_available):
                 'Authorization': headers['Authorization'], 'X-User-Id': None,
                 'Cookie': None, 'X-Forwarded-Proto': 'https',
             }
+        # Duplicate refresh lines must reach the validator separately on the shipped nginx.
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
+        try:
+            conn.putrequest("POST", "/modeling/v1/monitor/v1/evaluate")
+            for key, value in headers.items():
+                conn.putheader(key, value)
+            conn.putheader("X-QOpenBB-Session", "ignored")
+            conn.putheader("X-QOpenBB-Refresh", "manual")
+            conn.putheader("X-QOpenBB-Refresh", "scheduled")
+            conn.putheader("Content-Length", "0")
+            conn.endheaders()
+            assert json.load(conn.getresponse()) == {
+                "X-QOpenBB-Refresh": ["manual", "scheduled"],
+                "Authorization": [headers["Authorization"]],
+                "Cookie": None, "X-User-Id": None, "X-QOpenBB-Session": None,
+            }
+        finally:
+            conn.close()
         assert request('/data/modeling/v1/models')[0] == 404
         assert json.loads(request('/api/pro/user')[1])['path'] == '/pro/user'
         status, body = request('/data/missing')
@@ -183,6 +211,11 @@ def test_modeling_location_uses_session_bridge():
     assert 'proxy_pass http://openbb_backend;' in bridge
     assert 'proxy_pass_request_headers off;' in bridge
     assert 'proxy_set_header Authorization $http_authorization;' in bridge
+    monitor = bridge.split("location ^~ /modeling/v1/monitor/v1/ {")[1]
+    assert "proxy_pass_request_headers on;" in monitor
+    assert "$http_x_qopenbb_refresh" not in routes
+    assert 'proxy_set_header Cookie "";' in monitor
+    assert 'proxy_set_header X-Forwarded-For "";' in monitor
     assert 'proxy_set_header Origin $http_origin;' in bridge
     assert 'location ^~ /data/modeling/ { return 404; }' in routes
     assert 'set $data_origin http://data-api:6900;' in routes

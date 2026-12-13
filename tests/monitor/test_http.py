@@ -14,6 +14,8 @@ from qopenbb_data.modeling.service.http import create_model_app
 from qopenbb_data.modeling.service.identity import IdentityError, IdentityVerifier
 from qopenbb_data.modeling.service.ports import Principal
 
+pytest_plugins = ("tests.monitor.test_gateway_cache",)
+
 BUNDLE = json.loads(
     (
         Path(__file__).resolve().parents[2] / "contracts/consumers/monitor-v1.json"
@@ -327,3 +329,79 @@ def test_changed_bundle_disables_acquisition(tmp_path, monkeypatch):
         status, error = asyncio.run(call(app, operation, payload))
         assert status == 503 and error["code"] == "discovery_unavailable"
     handler.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "operation,payload,values",
+    [
+        ("capabilities", None, [b"manual"]),
+        ("resolve", QUERY, [b"scheduled"]),
+        ("export", EXPORT, [b"manual"]),
+        ("evaluate", REQUEST, [b""]),
+        ("evaluate", REQUEST, [b"Manual"]),
+        ("evaluate", REQUEST, [b"manual, scheduled"]),
+        ("evaluate", REQUEST, [b"manual", b"manual"]),
+    ],
+)
+def test_refresh_intent_rejected_before_dispatch(operation, payload, values):
+    handler = AsyncMock()
+    headers = [(b"x-qopenbb-refresh", value) for value in values]
+    status, error = asyncio.run(call(build(handler), operation, payload, extra_headers=headers))
+    assert status == 422 and error["code"] == "invalid_request"
+    handler.assert_not_called()
+
+
+def test_listener_refresh_acquires_new_evidence_and_warm_returns_reuse_it(feed, monkeypatch):
+    from qopenbb_data.modeling.monitor import refresh_budget
+    from qopenbb_data.modeling.monitor.gateway import Gateway
+    from qopenbb_data.modeling.monitor.transport import Reader
+
+    from tests.monitor.test_economics import WINDOW as COMPLETE
+    from tests.monitor.test_gateway import request
+
+    key = b"monitor-refresh-test-signing-key-material"
+    now = int(time())
+    claims = {
+        "iss": "qopenbb-workspace", "aud": "qfm", "sub": "alice", "iat": now,
+        "exp": now + 30, "monitor_scope": "a" * 64,
+    }
+    token = jwt.encode(claims, key, headers={"kid": "test", "typ": "qfm-identity"})
+    app = build(Gateway(Reader()).evaluate, verifier=IdentityVerifier((("test", key),)))
+    clock = 0
+    monkeypatch.setattr(refresh_budget, "monotonic", lambda: clock)
+    monkeypatch.setenv("QOPENBB_MONITOR_REFRESH_FLOOR_MS", "60000")
+    visits = [
+        ("macro", "DFII10", None), ("equities", "SPY", None),
+        ("commodities", "DHHNGSP", None), ("macro", "DFII10", None),
+        ("macro", "DFII10", b"manual"), ("macro", "DFII10", None), ("macro", "DFII10", b"scheduled"),
+    ]
+    counts = []
+    previous = None
+    for generation, (role, symbol, intent) in enumerate(visits, start=1):
+        headers = [(b"authorization", f"Bearer {token}".encode())]
+        if intent:
+            headers.append((b"x-qopenbb-refresh", intent))
+            clock += 60
+            feed["value"] += 1
+            feed["stamp"] = f"2026-12-11T0{generation}:00:00Z"
+        req = request(role, symbol, scope="history", window=COMPLETE, generation=generation)
+        status, snap = asyncio.run(
+            call(app, "evaluate", req.model_dump(mode="json"), auth=False, extra_headers=headers)
+        )
+        assert status == 200 and snap["observations"]
+        counts.append(len(feed["calls"]))
+        if role == "macro":
+            if previous:
+                assert (previous["receipts"] == snap["receipts"]) == (intent is None)
+                assert (previous["revision"] == snap["revision"]) == (intent is None)
+            previous = snap
+    assert counts == [1, 4, 5, 5, 6, 6, 7]
+
+    blocked = req.model_copy(update={"generation": generation + 1})
+    status, snap = asyncio.run(call(
+        app, "evaluate", blocked.model_dump(mode="json"), auth=False,
+        extra_headers=[(b"authorization", f"Bearer {token}".encode()), (b"x-qopenbb-refresh", b"manual")],
+    ))
+    assert status == 200 and not snap["observations"]
+    assert any(f["code"] == "throttling" and f["retry_at"] for f in snap["failures"])
+    assert len(feed["calls"]) == 7

@@ -117,6 +117,7 @@ class SessionFlights:
         complete: Callable[["Read"], bool],
         observed: Callable[["Read"], bool] | None = None,
         refresh: bool = False,
+        reserve_refresh: Callable[[], None] | None = None,
         covers: Callable[["Read", CacheKey, CacheKey], bool] | None = None,
         known_revision: str | None = None,
         expires_at: float | None = None,
@@ -133,6 +134,8 @@ class SessionFlights:
             if len(self._flights) + self._independent >= self._limit:
                 raise FlightCapacity
             if refresh:
+                if reserve_refresh is not None:
+                    reserve_refresh()
                 self.invalidate(key.partition)
                 generation = self._generations[key.partition] = _Generation()
                 identity = key, known_revision, generation

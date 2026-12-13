@@ -179,19 +179,14 @@ def _observations(
     return tuple(result)
 
 
-async def _history(item: Listing, window: Window, reader: Reader):
-    calendar = calendar_for(item.exchange, window.start, window.end)
-    if isinstance(calendar, Missing):
-        raise ReadError("unsupported_calendar")
-    start = max(calendar.start, window.start - timedelta(days=14))
-    source, exchange = await _confirm(item, reader)
+async def _history(source: Source, exchange: str, start: date, end: date, reader: Reader):
     response = await reader.request(
         _HISTORY,
         {
             "provider": "fmp",
-            "symbol": item.ticker,
+            "symbol": source.candidate.ticker,
             "start_date": start.isoformat(),
-            "end_date": window.end.isoformat(),
+            "end_date": end.isoformat(),
             "interval": "1d",
             "adjustment": "splits_only",
         },
@@ -199,16 +194,22 @@ async def _history(item: Listing, window: Window, reader: Reader):
     _check(response, source)
     if not response.rows:
         raise ReadError("missing_data")
-    observations = _observations(source, exchange, response, start, window.end)
+    observations = _observations(source, exchange, response, start, end)
     return History(observations, response.receipt, provider_exchange=exchange)
 
 
 async def closes(item: Listing, window: Window, reader: Reader) -> History:
     """Acquire one server-selected listing after the gateway authorizes both access scopes."""
     retry_at = None
+    exchange = None
     try:
         async with asyncio.timeout(55):
-            return await _history(item, window, reader)
+            calendar = calendar_for(item.exchange, window.start, window.end)
+            if isinstance(calendar, Missing):
+                raise ReadError("unsupported_calendar")
+            start = max(calendar.start, window.start - timedelta(days=14))
+            source, exchange = await _confirm(item, reader)
+            return await _history(source, exchange, start, window.end, reader)
     except ReadError as error:
         code = error.code
         retry_at = error.retry_at
@@ -217,6 +218,7 @@ async def closes(item: Listing, window: Window, reader: Reader) -> History:
     except (ValueError, KeyError, TypeError, ArithmeticError):
         code = "invalid_response"
     return History(
+        provider_exchange=exchange,
         failure=Failure(
             instruments=(item.key,),
             scope="history",
