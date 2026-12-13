@@ -1,0 +1,720 @@
+{
+  "schema": 1,
+  "revision": "0bfcb97bd09d5eb75b5efede8aa8e27d217486d7",
+  "images": {
+    "workspace": "sha256:f5be91caba64932ba04c49b33b5bd5e92ae65f5b66a7f0ef0ec010f9191c8517",
+    "data-api": "sha256:bd627ef7fc4dd69b2cdd93a1dbed76ab150cddd4b7c69cbb4effe6c406f7f583",
+    "modeling": "sha256:97406de9ce721eeecf3202a035fc37705a54f0224f3bcd0ab65dbe985110db93"
+  },
+  "pins": {
+    "workspace": "a0571207215df1cc578ac5a5d87710350d4916c4",
+    "data_api": "5efa7b6d24aae219a9dd80d4f61e0c6290f3368d"
+  },
+  "guide_sha256": "6f97f8128606b7e8d2eb82da5992c9766a1e6eefe9039ae63c8423dac539c108",
+  "method_version": "v1",
+  "cutoff": "2026-12-11T00:00:00Z",
+  "navigation": {
+    "trip": [
+      {
+        "role": "macro",
+        "browserRequests": 6,
+        "counts": {
+          "fmp": 0,
+          "fred": 6
+        },
+        "source": "upstream"
+      },
+      {
+        "role": "equities",
+        "browserRequests": 1,
+        "counts": {
+          "fmp": 12,
+          "fred": 0
+        },
+        "source": "upstream"
+      },
+      {
+        "role": "commodities",
+        "browserRequests": 3,
+        "counts": {
+          "fmp": 6,
+          "fred": 2
+        },
+        "source": "upstream"
+      },
+      {
+        "role": "macro",
+        "browserRequests": 6,
+        "counts": {
+          "fmp": 0,
+          "fred": 3
+        },
+        "source": "upstream"
+      }
+    ],
+    "covered": [
+      "fred:DFII10",
+      "fred:NFCI",
+      "fred:STLFSI4"
+    ],
+    "uncovered": [
+      "fred:DTWEXBGS",
+      "fred:T10Y2Y",
+      "fred:T10YIE"
+    ],
+    "acquired": {
+      "fred:DFII10": [
+        "2026-12-13T16:32:01.618848Z"
+      ],
+      "fred:STLFSI4": [
+        "2026-12-13T16:32:09.337102Z"
+      ],
+      "fred:NFCI": [
+        "2026-12-13T16:32:11.582691Z"
+      ]
+    },
+    "returnAttribution": {
+      "uncoveredCalls": {
+        "fmp": 0,
+        "fred": 3
+      },
+      "uncoveredAcquired": {
+        "fred:T10YIE": "2026-12-13T16:32:42.849334Z",
+        "fred:T10Y2Y": "2026-12-13T16:32:44.181298Z",
+        "fred:DTWEXBGS": "2026-12-13T16:32:45.652759Z"
+      },
+      "eligibleCalls": {
+        "fmp": 0,
+        "fred": 0
+      }
+    },
+    "eligibleOnly": {
+      "browserRequests": 1,
+      "counts": {
+        "fmp": 0,
+        "fred": 0
+      }
+    }
+  },
+  "liveRedistribution": "denied",
+  "controlledExport": {
+    "damaged": 0,
+    "allowed": 1
+  },
+  "publication": "candidate-only",
+  "receipt86": {
+    "viewport": {
+      "width": 1440,
+      "height": 784
+    },
+    "paths": [
+      {
+        "entry": "history",
+        "chromium": "156.0.8078.4",
+        "id": "native:c6277005696418058eaab62de7fdd48d55bef32b24970b086572e6dbee2a2da4",
+        "period": "2026-12-04",
+        "plottedRange": "2026-12-04 – 2026-12-10",
+        "plottedAfter": "2026-12-04",
+        "role": "macro",
+        "instrument": "fred:DFII10",
+        "incompatibleComparison": "single-series heatmap",
+        "restoredOrigin": true,
+        "implicitWrites": 0,
+        "explicitWrites": 1
+      },
+      {
+        "entry": "watchlist",
+        "chromium": "156.0.8078.4",
+        "id": "native:c6277005696418058eaab62de7fdd48d55bef32b24970b086572e6dbee2a2da4",
+        "period": "2026-12-04",
+        "plottedRange": "2026-12-04 – 2026-12-10",
+        "plottedAfter": "2026-12-04",
+        "role": "macro",
+        "instrument": "fred:DFII10",
+        "incompatibleComparison": "single-series heatmap",
+        "restoredOrigin": true,
+        "implicitWrites": 0,
+        "explicitWrites": 0
+      },
+      {
+        "entry": "FRED",
+        "chromium": "156.0.8078.4",
+        "id": "fred:RSAFS:1992-01-01:0",
+        "period": "1992-01-01",
+        "plottedRange": "1992-01-01 – 2026-10-01",
+        "plottedAfter": "1992-01-01",
+        "implicitWrites": 0,
+        "explicitWrites": 1
+      },
+      {
+        "entry": "equities",
+        "chromium": "156.0.8078.4",
+        "id": "close:21a965ea0ad429f4bb0598981b08d36bedf3e3be85c708055788c273c4edfc53",
+        "period": "2026-12-04",
+        "plottedRange": "2026-12-04 – 2026-12-10",
+        "plottedAfter": "2026-12-04",
+        "role": "equities",
+        "instrument": "fmp:NASDAQ:MSFT:USD:identified:c9f9e78fd4cb196d435b86a1a7bdffbfbce674de88a4007591dd917981ac1419",
+        "incompatibleComparison": "single-series heatmap",
+        "restoredOrigin": true,
+        "implicitWrites": 0,
+        "explicitWrites": 0
+      },
+      {
+        "entry": "commodities",
+        "chromium": "156.0.8078.4",
+        "id": "native:1e245d0404f8cea928992dc64ca0fc4aba005a0e5d6c5d48817736c5c64cab35",
+        "period": "2026-12-04",
+        "plottedRange": "2026-12-04 – 2026-12-08",
+        "plottedAfter": "2026-12-04",
+        "role": "commodities",
+        "instrument": "fred:DCOILWTICO",
+        "incompatibleComparison": "single-series heatmap",
+        "restoredOrigin": true,
+        "implicitWrites": 0,
+        "explicitWrites": 0
+      }
+    ],
+    "reopen": {
+      "freshLogin": true,
+      "changedCoverageReviewed": true,
+      "autosaveAndUnload": true,
+      "implicitWrites": 0
+    },
+    "monitorReopen": {
+      "freshLogin": true,
+      "changedCoverageReviewed": false,
+      "autosaveAndUnload": false,
+      "implicitWrites": 0
+    }
+  },
+  "trial85": {
+    "macro": {
+      "start": "2026-12-08",
+      "end": "2026-12-09",
+      "first": "2026-12-08",
+      "last": "2026-12-09",
+      "eligible": 2,
+      "excluded": 9,
+      "revision": "805f4446261eca53d23f277e3bd2686da853c870a1d0064ec8ac9f4c2ab54e84",
+      "calculation": "native level"
+    },
+    "equities": {
+      "start": "2026-12-08",
+      "end": "2026-12-09",
+      "first": "2026-12-08",
+      "last": "2026-12-09",
+      "eligible": 4,
+      "excluded": 0,
+      "revision": "27ff1a26bab080e9af2ab2c4a2ec4a9c7d7a3fc43bfac42defbcc93b688fe43a",
+      "calculation": "indexed"
+    },
+    "commodities": {
+      "start": "2026-12-02",
+      "end": "2026-12-03",
+      "first": "2026-12-02",
+      "last": "2026-12-03",
+      "eligible": 2,
+      "excluded": 9,
+      "revision": "4406f3f39b0f3a3bd7d7879b2cacb1f9d93820f063aef556a55b9dfd132ee068",
+      "calculation": "native level"
+    }
+  },
+  "damage85": {
+    "controlledDamage": "invalid response",
+    "restoredRows": 2,
+    "revision": "805f4446261eca53d23f277e3bd2686da853c870a1d0064ec8ac9f4c2ab54e84"
+  },
+  "trial87": {
+    "liveCompany": {
+      "provider": "fmp",
+      "symbol": "MSFT",
+      "start": "2026-11-09",
+      "end": "2026-12-09",
+      "cutoff": "2026-12-11T00:00:00Z",
+      "zone": "UTC",
+      "page": 0,
+      "limit": 10,
+      "verified": 0,
+      "zoneUnverified": 10,
+      "excluded": 0,
+      "retrievedAt": "2026-12-13T17:06:01.559082Z",
+      "responseSha256": "992ca712c999e0d656f91bdd95a32ae51bda31143fbe893552aeaba2fa2565a1",
+      "rangeRevision": "86591106900e768bc027d1b875e9cefdd8463b5dc64eb31e6df4ef4506d66168"
+    },
+    "liveProxy": {
+      "provider": "fmp",
+      "symbol": "SPY",
+      "start": "2026-11-09",
+      "end": "2026-12-09",
+      "cutoff": "2026-12-11T00:00:00Z",
+      "zone": "UTC",
+      "page": 0,
+      "limit": 10,
+      "verified": 0,
+      "zoneUnverified": 10,
+      "excluded": 0,
+      "retrievedAt": "2026-12-13T17:05:15.013982Z",
+      "responseSha256": "bc9b48eaca7eee2b1b77f83faa496b2968e8ce684a2432f79efa7d70becd1a07",
+      "rangeRevision": "91177e694583518a93e0aa15fdfedb64df91fa29db4378bd1e5a3485e4a7d894",
+      "calculationSha256": "e2a034e592094f1836444c755cd270b927481cd18db2a2e4e7d829276c879dda"
+    },
+    "nativeTopicCoverage": {
+      "macro": "open",
+      "commodities": "open"
+    }
+  },
+  "controlled87": {
+    "liveCompany": {
+      "provider": "fmp",
+      "symbol": "MSFT",
+      "start": "2026-11-09",
+      "end": "2026-12-09",
+      "cutoff": "2026-12-11T00:00:00Z",
+      "zone": "UTC",
+      "page": 0,
+      "limit": 10,
+      "verified": 0,
+      "zoneUnverified": 10,
+      "excluded": 0,
+      "retrievedAt": "2026-12-13T17:07:50.449110Z",
+      "responseSha256": "992ca712c999e0d656f91bdd95a32ae51bda31143fbe893552aeaba2fa2565a1",
+      "rangeRevision": "86591106900e768bc027d1b875e9cefdd8463b5dc64eb31e6df4ef4506d66168"
+    },
+    "liveProxy": {
+      "provider": "fmp",
+      "symbol": "SPY",
+      "start": "2026-11-09",
+      "end": "2026-12-09",
+      "cutoff": "2026-12-11T00:00:00Z",
+      "zone": "UTC",
+      "page": 0,
+      "limit": 10,
+      "verified": 0,
+      "zoneUnverified": 10,
+      "excluded": 0,
+      "retrievedAt": "2026-12-13T17:07:03.554425Z",
+      "responseSha256": "bc9b48eaca7eee2b1b77f83faa496b2968e8ce684a2432f79efa7d70becd1a07",
+      "rangeRevision": "91177e694583518a93e0aa15fdfedb64df91fa29db4378bd1e5a3485e4a7d894",
+      "calculationSha256": "e2a034e592094f1836444c755cd270b927481cd18db2a2e4e7d829276c879dda"
+    },
+    "controlled": {
+      "empty": {
+        "status": 204,
+        "delayed": false,
+        "unchangedCalculations": true,
+        "calculationSha256": "e2a034e592094f1836444c755cd270b927481cd18db2a2e4e7d829276c879dda"
+      },
+      "denied": {
+        "status": 403,
+        "delayed": false,
+        "unchangedCalculations": true,
+        "calculationSha256": "e2a034e592094f1836444c755cd270b927481cd18db2a2e4e7d829276c879dda"
+      },
+      "delayed": {
+        "status": 503,
+        "delayed": true,
+        "unchangedCalculations": true,
+        "calculationSha256": "e2a034e592094f1836444c755cd270b927481cd18db2a2e4e7d829276c879dda"
+      },
+      "stale": {
+        "status": 403,
+        "discardedAfterProxyRemoval": true,
+        "unchangedCalculations": true,
+        "calculationSha256": "e2a034e592094f1836444c755cd270b927481cd18db2a2e4e7d829276c879dda"
+      }
+    },
+    "nativeTopicCoverage": {
+      "macro": "open",
+      "commodities": "open"
+    }
+  },
+  "trial88-starter": {
+    "app": "starter",
+    "field": "revenue",
+    "period": "2024-09-28",
+    "coverage": "27 included · 54 excluded",
+    "exactSource": true,
+    "keyboardChartDatum": true,
+    "restored": true,
+    "implicitWrites": 0
+  },
+  "trial88-fred": {
+    "app": "fred",
+    "field": "PCE",
+    "period": "1959-01-01",
+    "coverage": "2 included · 1626 excluded",
+    "exactSource": true,
+    "keyboardChartDatum": true,
+    "restored": true,
+    "implicitWrites": 0
+  },
+  "trial88-gallery": {
+    "app": "gallery",
+    "field": "AAPL",
+    "period": "2025-01-02",
+    "coverage": "1 included · 19 excluded",
+    "exactSource": true,
+    "keyboardChartDatum": true,
+    "restored": true,
+    "implicitWrites": 0,
+    "edition": "fmp-historical-2025-01-v1",
+    "liveReads": 0
+  },
+  "trial89-annual": {
+    "originalCount": 6,
+    "selected": {
+      "count": 2,
+      "periods": [
+        "2023-12-31"
+      ],
+      "fields": [
+        "deferred_income_tax",
+        "noncash_deferred_tax"
+      ],
+      "symbols": [
+        "SAP.DE"
+      ]
+    },
+    "renderedMarks": 2,
+    "researchReturned": true,
+    "explicitWrites": 1,
+    "parentWrites": 0
+  },
+  "trial89-peer": {
+    "originalCount": 2,
+    "selected": {
+      "count": 1,
+      "periods": [
+        "2024-12-31"
+      ],
+      "fields": [
+        "gross_profit_margin"
+      ],
+      "symbols": [
+        "GOOGL"
+      ]
+    },
+    "renderedMarks": 1,
+    "researchReturned": true,
+    "parentWrites": 0
+  },
+  "trial89-events": {
+    "opening": {
+      "count": 1,
+      "periods": [
+        "2025-07-30"
+      ],
+      "fields": [
+        "eps_actual"
+      ],
+      "symbols": [
+        "MSFT"
+      ]
+    },
+    "selected": {
+      "count": 1,
+      "periods": [
+        "2025-07-30"
+      ],
+      "fields": [
+        "revenue_actual"
+      ],
+      "symbols": [
+        "MSFT"
+      ]
+    },
+    "renderedMarks": 1,
+    "researchReturned": true,
+    "parentWrites": 0
+  },
+  "trial89-reopen": {
+    "freshSession": true,
+    "selected": {
+      "count": 2,
+      "periods": [
+        "2023-12-31"
+      ],
+      "fields": [
+        "deferred_income_tax",
+        "noncash_deferred_tax"
+      ],
+      "symbols": [
+        "SAP.DE"
+      ]
+    },
+    "parentWrites": 0
+  },
+  "trial810": {
+    "viewport": [
+      390,
+      900
+    ],
+    "layout": {
+      "width": 390,
+      "panels": [
+        "monitor",
+        "history",
+        "source",
+        "context",
+        "verify"
+      ]
+    },
+    "attribution": "signed observation",
+    "keyboardOverflow": true,
+    "restoredFocusAndScroll": true,
+    "deniedSave": "controlled HTTP 403",
+    "sourceTableFallback": "controlled plot mount failure"
+  },
+  "trialnav": {
+    "results": [
+      {
+        "role": "equities",
+        "width": 1440.25,
+        "height": 784,
+        "available": 1440.25,
+        "panels": [
+          "monitor",
+          "history",
+          "source",
+          "context",
+          "verify"
+        ],
+        "contained": true
+      },
+      {
+        "role": "commodities",
+        "width": 1440.25,
+        "height": 784,
+        "available": 1440.25,
+        "panels": [
+          "monitor",
+          "history",
+          "source",
+          "context",
+          "verify"
+        ],
+        "contained": true
+      },
+      {
+        "role": "macro",
+        "width": 1440.25,
+        "height": 784,
+        "available": 1440.25,
+        "panels": [
+          "monitor",
+          "history",
+          "source",
+          "context",
+          "verify"
+        ],
+        "contained": true
+      },
+      {
+        "role": "equities",
+        "width": 1920.0625,
+        "height": 1080,
+        "available": 1920.0625,
+        "panels": [
+          "monitor",
+          "history",
+          "source",
+          "context",
+          "verify"
+        ],
+        "contained": true
+      },
+      {
+        "role": "commodities",
+        "width": 1920.0625,
+        "height": 1080,
+        "available": 1920.0625,
+        "panels": [
+          "monitor",
+          "history",
+          "source",
+          "context",
+          "verify"
+        ],
+        "contained": true
+      },
+      {
+        "role": "macro",
+        "width": 1920.0625,
+        "height": 1080,
+        "available": 1920.0625,
+        "panels": [
+          "monitor",
+          "history",
+          "source",
+          "context",
+          "verify"
+        ],
+        "contained": true
+      }
+    ],
+    "themeChangedAndRestored": true,
+    "sidebarCycles": [
+      {
+        "annualWidthFraction": 0.9770515282705641,
+        "monitor": {
+          "width": 1920.0625,
+          "height": 1080,
+          "available": 1920.0625,
+          "panels": [
+            "monitor",
+            "history",
+            "source",
+            "context",
+            "verify"
+          ],
+          "contained": true
+        }
+      },
+      {
+        "annualWidthFraction": 0.9770515282705641,
+        "monitor": {
+          "width": 1920.0625,
+          "height": 1080,
+          "available": 1920.0625,
+          "panels": [
+            "monitor",
+            "history",
+            "source",
+            "context",
+            "verify"
+          ],
+          "contained": true
+        }
+      },
+      {
+        "annualWidthFraction": 0.9770515282705641,
+        "monitor": {
+          "width": 1920.0625,
+          "height": 1080,
+          "available": 1920.0625,
+          "panels": [
+            "monitor",
+            "history",
+            "source",
+            "context",
+            "verify"
+          ],
+          "contained": true
+        }
+      },
+      {
+        "annualWidthFraction": 0.9770515282705641,
+        "monitor": {
+          "width": 1920.0625,
+          "height": 1080,
+          "available": 1920.0625,
+          "panels": [
+            "monitor",
+            "history",
+            "source",
+            "context",
+            "verify"
+          ],
+          "contained": true
+        }
+      },
+      {
+        "annualWidthFraction": 0.9770515282705641,
+        "monitor": {
+          "width": 1920.0625,
+          "height": 1080,
+          "available": 1920.0625,
+          "panels": [
+            "monitor",
+            "history",
+            "source",
+            "context",
+            "verify"
+          ],
+          "contained": true
+        }
+      },
+      {
+        "annualWidthFraction": 0.9770515282705641,
+        "monitor": {
+          "width": 1920.0625,
+          "height": 1080,
+          "available": 1920.0625,
+          "panels": [
+            "monitor",
+            "history",
+            "source",
+            "context",
+            "verify"
+          ],
+          "contained": true
+        }
+      },
+      {
+        "annualWidthFraction": 0.9770515282705641,
+        "monitor": {
+          "width": 1920.0625,
+          "height": 1080,
+          "available": 1920.0625,
+          "panels": [
+            "monitor",
+            "history",
+            "source",
+            "context",
+            "verify"
+          ],
+          "contained": true
+        }
+      },
+      {
+        "annualWidthFraction": 0.9770515282705641,
+        "monitor": {
+          "width": 1920.0625,
+          "height": 1080,
+          "available": 1920.0625,
+          "panels": [
+            "monitor",
+            "history",
+            "source",
+            "context",
+            "verify"
+          ],
+          "contained": true
+        }
+      },
+      {
+        "annualWidthFraction": 0.9770515282705641,
+        "monitor": {
+          "width": 1920.0625,
+          "height": 1080,
+          "available": 1920.0625,
+          "panels": [
+            "monitor",
+            "history",
+            "source",
+            "context",
+            "verify"
+          ],
+          "contained": true
+        }
+      },
+      {
+        "annualWidthFraction": 0.9770515282705641,
+        "monitor": {
+          "width": 1920.0625,
+          "height": 1080,
+          "available": 1920.0625,
+          "panels": [
+            "monitor",
+            "history",
+            "source",
+            "context",
+            "verify"
+          ],
+          "contained": true
+        }
+      }
+    ]
+  }
+}

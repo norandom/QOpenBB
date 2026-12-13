@@ -20,6 +20,20 @@ Check the listing above the FMP headlines. For a macro or commodity topic, selec
 
 An eligible return can still send a browser request while the Python process reuses the same acquisition. Compare **acquisition time** and **source revision**, then check the upstream provider count. Changing the cutoff, leaving a verified interval, incomplete coverage, a different login or a process restart can require another acquisition. A refresh subject to the minimum interval may retain a previously verified observation with its original timestamp.
 
+## Packaged exploration checks
+
+Use the [candidate image identities and rollback record](reference/market-monitor-exploration-candidate.json) to identify the tested Full installation. The [signed results](reference/market-monitor-exploration-release.json) bind the [calculation guide](market-monitor-methods.md) by SHA-256 and record a cutoff of 11 December 2026 at 00:00 UTC. These checks apply to that candidate. A published image has its own registry digest.
+
+![QOpenBB Equities history with MSFT and XLK indexed to 100](../artifacts/reviewed/market-monitor-exploration/equities811.png)
+
+*Full candidate `0bfcb97`, FMP split-adjusted USD per share, 4–10 December 2026.* The chart indexes each series to 100 at its first eligible observation. To reproduce a point, divide the selected close by that series’ starting close and multiply by 100. The signed capture matched all ten source rows to response revision `63c25eb0319237cbb67829e04fde7f8b60146f59f942e3ab2de1443aa56406b3`. The displayed 98.13 is an index level.
+
+The separate range checks traced four SPY and XLK observations on 8–9 December, two DFII10 levels on the same dates and two WTI levels on 2–3 December. Each native series excluded nine lookback rows. The [return trip](reference/market-monitor-exploration-navigation.json) required six initial FRED acquisitions and three on return. Three instruments lacked verified schedules.
+
+The seven journeys cover Market Monitor, Starter, FRED, the historical gallery, Annual Review, Company Research and Events and Documents. Each journey changed the plotted selection, checked its source and returned to the original view. The gallery made no live request.
+
+FMP returned ten MSFT company headlines and ten SPY proxy headlines. None had a verified timezone. Native macro and commodity news remain unverified. Live export was denied under the tested grants. A controlled grant permitted one row. See the [verification log](../.kiro/specs/market-monitor-exploration/tasks.md#implementation-notes) for the failure and recovery checks.
+
 ## Configure an isolated Full installation
 
 Use matching Workspace, data API and modeling images. Full setup checks discovery and the calculation guide before adding Market Monitor. If the check fails, correct the image versions and run setup again. Setup preserves personal edits and respects a deleted copy. The base pair can serve ordinary Apps without the private modeling listener.

@@ -637,11 +637,13 @@ paths = [
   "docs/reference/market-monitor-exploration-*.json",
   "tests/delivery/test_monitor_receipts.py",
   "tests/delivery/test_exploration_ci.py",
+  "tests/delivery/test_exploration_release.py",
   "sources.lock.json",
   "tests/monitor/**",
 ]
 selectors = [
   "tests/delivery/test_monitor_receipts.py::test_reviewed_exploration_receipt",
+  "tests/delivery/test_exploration_release.py::test_installed_release",
   "tests/monitor/test_replay.py::test_replay_round_trip",
   "tests/factors/test_model_identity.py::test_signed_monitor_scope_survives_validation_without_entering_wire_contract",
   "tests/factors/test_model_identity.py::test_rejects_malformed_signed_scope",

@@ -61,6 +61,7 @@ def test_portable_check_includes_exploration_regressions(tmp_path):
         "tests/quality/test_exploration_inventory.py", "tests/delivery/test_exploration.py",
         "tests/delivery/test_exploration_local.py", "tests/delivery/test_monitor_receipts.py",
         "tests/delivery/test_exploration_ci.py",
+        "tests/delivery/test_exploration_candidate.py", "tests/delivery/test_exploration_release.py",
     } <= set(python)
 
     vitest, = [args for args in commands if Path(args[0]).name == "vitest"]

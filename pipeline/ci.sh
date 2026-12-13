@@ -24,7 +24,7 @@ case "${1:-}" in
       --output "$QOPENBB_MODEL_COMPAT_BUNDLE" --consumer "$QOPENBB_MODEL_COMPAT_CONSUMER"
     PYTHONPATH="$PWD/services/data-api${PYTHONPATH:+:$PYTHONPATH}" \
     pipeline/.venv/bin/python -m pytest -c pipeline/pyproject.toml \
-      tests/delivery/test_exploration.py tests/delivery/test_exploration_local.py tests/delivery/test_exploration_ci.py tests/delivery/test_exploration_candidate.py \
+      tests/delivery/test_exploration.py tests/delivery/test_exploration_local.py tests/delivery/test_exploration_ci.py tests/delivery/test_exploration_candidate.py tests/delivery/test_exploration_release.py \
       tests/quality/test_exploration_inventory.py tests/monitor tests/contracts/test_monitor.py tests/contracts/test_monitor_catalog.py \
       tests/delivery/task25_dockerfile_test.py tests/delivery/test_monitor_candidate.py tests/delivery/test_monitor_receipts.py tests/delivery/test_monitor_pin.py tests/delivery/test_monitor_runtime.py tests/delivery/test_monitor_setup.py \
       tests/contracts/test_configuration.py::test_monitor_configuration_matches_the_private_overlay \

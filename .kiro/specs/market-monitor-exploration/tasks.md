@@ -303,7 +303,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Requirements: 3.4, 4.2, 4.6, 4.8, 7.5_
 
 
-- [ ] 8. Package and verify the complete interaction
+- [x] 8. Package and verify the complete interaction
 - [x] 8.1 Run the portable contract and inventory checks
   - Register affected financial checks, browser evidence checks and application regressions in portable CI. Reconcile both fork manifests and breadth ownership. Update analyst and development guides with controls, limits and settings.
   - Require zero unmapped changes and demonstrate failure for a missing receipt or stale method digest. Run combined limits on shared modules and independent financial replay.
@@ -384,7 +384,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Depends: 8.2, 7.5_
   - _Requirements: 3.1, 3.2, 3.4, 4.5, 7.2, 7.5_
 
-- [ ] 8.11 Reconcile the candidate evidence and release limits
+- [x] 8.11 Reconcile the candidate evidence and release limits
   - Validate redacted records against candidate identities, cutoff, methods, sources and all seven App journeys. Reconcile maintained checklists and actual test paths. Repeat the final combined size audit.
   - Block unresolved inconsistencies, missing core results and unsupported live claims. Record remaining gaps and distinguish candidate acceptance from publication.
   - Verify Final evidence integration against the 400/300/50 production limits.
@@ -445,3 +445,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 8.10 Independent review approved the settled signed run with no cancellations. Five panels fit all tabs at 1440 × 784 and 1920 × 1080. Ten cycles retained full Monitor width and at least 97.7% annual width. Rapid switching canceled pending requests without collapse. At 390 px the keyboard controls and focus and scroll restoration passed. Controlled render failure preserved source inspection. The controlled save denial produced the expected 403 diagnostic.
 - 8.9 Independent review approved exact chart, source and research return IDs for SAP.DE FY2023 tax, META/GOOGL 2024 gross margins and MSFT July 2025 earnings. Annual private copy reopened in a fresh session. No parent writes. The final peer trial waited for startup lookups before entering Company Research and completed without cancellations.
 - 8.1 Follow-up. Three worker tests expired during process startup. Deadline checks now require proof of callback entry. Transfer checks synchronize on the first write. Independent review passed ten cases. All 21 failing nodes from the broader run passed on replay in 142.44 seconds. Production deadlines are unchanged.
+- 8.11 Independent review approved the candidate-only release record. All 554 focused Python and 103 offline Node tests passed. Strict and combined inventories covered 389 and 1,250 files with no violations. The reviewed MSFT versus XLK capture matches ten FMP rows. The [release evidence](../../../docs/reference/market-monitor-exploration-release.json) records all seven journeys. Native macro and commodity headline coverage and live redistribution remain unverified. Publication is separate.
