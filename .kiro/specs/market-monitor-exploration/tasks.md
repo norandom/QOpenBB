@@ -179,7 +179,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Depends: 5.1_
   - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5_
 
-- [ ] 5.4 Coalesce reads and invalidate all ranges of a refreshed instrument
+- [x] 5.4 Coalesce reads and invalidate all ranges of a refreshed instrument
   - Share identical authorized acquisitions and separate waiter cancellation. Advance one generation per session, instrument and provider across all dates, fields and transformations.
   - Race a month refresh against a year acquisition in both completion orders. Check disjoint dates, another field, a changed transformation and duplicate concurrent refreshes. Show one equivalent upstream acquisition, no stale insertion and no superseded result displayed.
   - Verify Gateway cache against the 400/300/50 production limits.
@@ -414,3 +414,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 5.1 The signed reader passed independent review and 143 identity, HTTP and source-impact checks, Ruff and the 435-file size gate. A valid legacy subject remains uncached. Malformed or forged scope fails authentication and responses retain private, no-store. Principal serialization and fingerprints exclude session scope.
 - 5.2 Workspace `89dea78` passed independent review and all 97 isolated SQLite tests, Ruff and the 438-file size gate. Replacement logins receive different signed monitor scopes. The bridge withholds evaluation and export results after revocation or a failed account lookup. These checks used persisted test sessions and a simulated private upstream.
 - 5.3 Independent review approved the memory store. All 36 cache and impact checks passed with Ruff and 439 production files checked. The store also bounds metadata at 4,096 entries across sessions.
+- 5.4 Independent review approved shared acquisition and generation checks across all instrument ranges. Both completion orders, waiter cancellation and capacity passed within 40 cache and impact checks. Ruff and 440 production files passed.
