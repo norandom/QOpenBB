@@ -278,7 +278,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Depends: 4.3, 6.7_
   - _Requirements: 3.3, 4.3, 4.6, 4.7, 4.8_
 
-- [ ] 7.3 (P) Connect Events and Documents release pairs
+- [x] 7.3 (P) Connect Events and Documents release pairs
   - Bind existing earnings plots and table actions to release identity, publication timing and eligible estimate vintage. Own only earnings presentation and focused tests.
   - Activate a release, verify both inputs and follow the document link back. Withhold an ineligible estimate.
   - Verify Events adapter against the 400/300/50 production limits.
@@ -429,3 +429,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 6.7 Workspace `338551f` extracts unchanged peer observation detail for the bounded comparison adapter. Independent review, ten tests, compiler checks and the combined audit passed.
 - 7.1 Workspace `a9d4346` passed independent review, six tests, typed checks and a 493-file audit. Isolated Chromium opened the archived SAP deferred tax series, selected FY2023, confirmed the parent at index zero and the signed EUR 1,952 million difference and opened all six contributing rows in the editor. Filtering is an editor action.
 - 7.2 Workspace `ff0ba50` passed independent re-review, 34 tests, scoped compiler and Biome checks and the combined audit. The isolated live META and GOOGL journey opened both 2024-12-31 gross margin observations, excluded META, inspected GOOGL and restored focus and choices. The numeric adapter preserves parsed values and original strings when supplied. Explicit identity conflicts and unavailable saved choices block the action.
+- 7.3 Workspace b954f60 reuses the themed earnings plot. Release marks and review conclusions require the same pre-publication vintage for comparisons. Independent extraction and adapter reviews passed. Combined 21 tests and nine-file TypeScript check passed, 495 files audited. The signed MSFT release showed only the 3.65 actual for July 30 2025, no inferred currency, scale, publication or estimate and restored focus. Eligible pairs and release document links were controlled checks.

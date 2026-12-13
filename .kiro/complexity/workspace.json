@@ -177,6 +177,7 @@
         "terminalpro/src/components/Widgets/EventsDocuments/Controls.tsx",
         "terminalpro/src/components/Widgets/EventsDocuments/Documents.tsx",
         "terminalpro/src/components/Widgets/EventsDocuments/Earnings.tsx",
+        "terminalpro/src/components/Widgets/EventsDocuments/EarningsFigure.tsx",
         "terminalpro/src/components/Widgets/EventsDocuments/Story.tsx",
         "terminalpro/src/components/Widgets/EventsDocuments/review.css",
         "terminalpro/src/lib/eventsDocuments/access.ts",
