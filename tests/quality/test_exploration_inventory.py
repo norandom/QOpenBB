@@ -16,6 +16,7 @@ EXPLORATION = {
         "terminalpro/src/components/General/Table/Chart/ExploreTable.tsx",
         "terminalpro/src/components/General/Table/Chart/explore.css",
         "terminalpro/src/components/General/Table/Chart/exploreProjection.ts",
+        "terminalpro/src/components/Widgets/CompanyResearch/PeerObservationDetail.tsx",
         "terminalpro/src/components/Widgets/EventsDocuments/earningsPresentation.ts",
         "terminalpro/src/components/Widgets/CompanyResearch/peerOrigin.ts",
         "terminalpro/src/components/Widgets/EventsDocuments/releaseIdentity.ts",
