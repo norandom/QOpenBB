@@ -171,7 +171,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Depends: 5.1_
   - _Requirements: 1.4, 5.3, 5.5_
 
-- [ ] 5.3 Bound the lifetime and memory of eligible reads
+- [x] 5.3 Bound the lifetime and memory of eligible reads
   - Implement the approved per-session count, total memory ceiling, expiry and least-recent eviction in the long-lived analytics process. Preserve provenance and skip oversized, denied or partial entries.
   - Verify limits with controlled time and payload sizes. Demonstrate misses after expiry, grant changes and restart with no persistent writes.
   - Verify Gateway cache against the 400/300/50 production limits.
@@ -413,3 +413,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 4.3 Workspace `431b989` passed independent re-review after restoring edits and failed-replay exit, and suppressing unchanged geometry writes. [Live browser evidence](../../../docs/reference/market-monitor-exploration-editor.json) covers the original Macro history, watchlist, FRED, dated evidence, explicit save, fresh login, changed coverage, minute autosave and unload. All paths produced zero implicit dashboard writes. Verified 116 Workspace tests, 12 Node checks, 42 ownership checks, Biome and complexity across 435 files. Two existing TypeScript diagnostics matched baseline. This development frontend ran on the disposable baseline services. The final candidate remains open.
 - 5.1 The signed reader passed independent review and 143 identity, HTTP and source-impact checks, Ruff and the 435-file size gate. A valid legacy subject remains uncached. Malformed or forged scope fails authentication and responses retain private, no-store. Principal serialization and fingerprints exclude session scope.
 - 5.2 Workspace `89dea78` passed independent review and all 97 isolated SQLite tests, Ruff and the 438-file size gate. Replacement logins receive different signed monitor scopes. The bridge withholds evaluation and export results after revocation or a failed account lookup. These checks used persisted test sessions and a simulated private upstream.
+- 5.3 Independent review approved the memory store. All 36 cache and impact checks passed with Ruff and 439 production files checked. The store also bounds metadata at 4,096 entries across sessions.
