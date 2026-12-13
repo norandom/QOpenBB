@@ -352,7 +352,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Depends: 8.2, 4.3_
   - _Requirements: 4.1, 4.2, 4.3, 4.5, 4.7, 4.8, 7.2, 7.5_
 
-- [ ] 8.7 Verify reporting coverage and cutoffs
+- [x] 8.7 Verify reporting coverage and cutoffs
   - Reconcile live company headlines, labeled proxy results and effective publication bounds with the provider. Exercise empty, delayed and denied replies independently.
   - Record native topic coverage separately and leave unqualified feeds open. Confirm headlines never alter calculations.
   - Tests and evidence only. Production caps do not apply.
@@ -441,3 +441,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 8.5 Independent review approved 0bfcb97 signed source and editor comparisons. Dec 8–9 DFII10 and SPY/XLK yielded two native and four indexed rows. Dec 2–3 WTI yielded two native rows. A controlled malformed reply cleared the table and two signed rows recovered. Live redistribution was denied. Controlled damaged and allowed exports produced zero and one downloads. Separate legacy macro journey stopped at the DFII10 response wait.
 - 8.8 Independent review approved signed chart keyboard activation and pointer inspection across Starter revenue (27 of 81), FRED PCE (2 of 1,628) and January 2025 AAPL (1 of 20). Each matched exact opening source identities and restored the original selection with zero implicit writes. Gallery made zero live data reads.
 - 8.6 Independent review approved the signed five-entry journey. Filtered chart marks and linked source identity matched on all three monitor tabs. Incompatible heatmaps explained the missing second series. Macro history and FRED each saved a personal copy and reopened after fresh login. FRED required new coverage confirmation. No implicit writes across either reload.
+- 8.7 Independent review approved the FMP MSFT listing and labeled SPY proxy for 9 November–9 December 2026 with an 11 December UTC cutoff. Ten articles each had unverified publication zones and zero were promoted to verified. A separate controlled trial kept the same numerical calculation digest through empty, denied, delayed and stale replies. The injected network failures appeared in diagnostics. Native Macro and Commodities reporting remains open.
