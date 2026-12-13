@@ -43,7 +43,6 @@ Owner parity refinement, 2026-10-16: criteria 4.8-4.9 supersede any interpretati
 2. When the owner stops and restarts the environment, the environment shall retain saved Workspace state and configuration.
 3. If a required component fails to start, the environment shall expose its failed status and diagnostic logs.
 4. When the owner enables the later Excel service, the environment shall preserve the working Workspace, data API, and Anthropic integration.
-5. On a private loopback deployment with `QOPENBB_DEV_SKIP_LOGIN=1`, a fresh browser shall open Workspace using the bootstrap account's normal signed session. Reopening the login route shall repeat automatic entry. Default, shared and forwarded requests shall retain normal sign-in. Account challenges shall require interactive login.
 
 ### Requirement 3: Windows/WSL development and private Linux deployment
 **Objective:** As the owner, I want to develop locally and deploy the same baseline privately.
