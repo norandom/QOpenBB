@@ -32,3 +32,11 @@ test("login and page exceptions cannot leak requests or session details", async 
     return callback({ request: { get: fail } }, "version", { token: "secret" });
   }), { failed: "dashboards" });
 });
+
+test("desktop recovery requires five displayed panels inside the measured content", async () => {
+  const { checkDesktop } = await import("./navigation.mjs");
+  const sample = { available: 1440, width: 1440, height: 784, panels: ["monitor", "history", "source", "context", "verify"], contained: true };
+  checkDesktop(sample);
+  for (const patch of [{width: 860}, {panels:sample.panels.slice(1)}, {contained:false}])
+    assert.throws(() => checkDesktop({ ...sample, ...patch }));
+});

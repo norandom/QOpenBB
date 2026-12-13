@@ -205,3 +205,90 @@ if (import.meta.main) {
     process.exitCode = 1;
   } else console.log(JSON.stringify(result));
 }
+
+export function checkDesktop(metrics) {
+  assert.ok(metrics.available > 0 && metrics.width >= metrics.available * .9 &&
+    metrics.width <= metrics.available + 1, "monitor width");
+  assert.deepEqual([...metrics.panels].sort(), ["context", "history", "monitor", "source", "verify"]);
+  assert.ok(metrics.contained, "panel outside monitor content");
+}
+
+async function desktopMetrics(page) {
+  const metrics = await grid(page).evaluate(node => {
+    const box = node.getBoundingClientRect();
+    const panels = [...node.querySelectorAll(".monitor-surface > [data-area]")];
+    return { width: box.width, height: box.height,
+      available: node.closest("#workarea").getBoundingClientRect().width,
+      panels: panels.map(p => p.dataset.area),
+      contained: panels.every(p => {
+        const b = p.getBoundingClientRect();
+        return p.checkVisibility() && b.width > 0 && b.height > 0 && b.top >= box.top - 1 &&
+          b.bottom <= box.bottom + 1 && b.left >= box.left - 1 && b.right <= box.right + 1;
+      }) };
+  });
+  checkDesktop(metrics);
+  return metrics;
+}
+
+// Packaged exploration has its own acceptance criteria. The compact navigation
+// trial above additionally checks the historical density and action counts.
+export default async function trial(page, get, { PUBLIC_URL }) {
+  page.setDefaultTimeout(15000);
+  page.setDefaultNavigationTimeout(45000);
+  const items = Object.values((await get("/api/pro/dash/sync/owned")).owned);
+  const seed = name => {
+    const row = items.find(item => item.content?.data?.name === name);
+    assert.ok(row?.creator && !row.is_shared, "owned seed missing: " + name);
+    return row.content;
+  };
+  const monitor = seed("Market Monitor"), annual = seed("Annual Review");
+  const macro = tabs(monitor)[0];
+  const monitorPath = "/app/" + monitor.index;
+  await page.goto(PUBLIC_URL + monitorPath + "?tab=" + encodeURIComponent(macro.innerTab));
+  await activate(page, "macro", false);
+  if (await page.getByText("Changelog", { exact: true }).filter({ visible: true }).count())
+    await page.keyboard.press("Escape");
+  const results = [];
+  for (const size of sizes) {
+    await dimensions(page, size, true);
+    for (const [from, to] of [["macro", "equities"], ["equities", "commodities"], ["commodities", "macro"]]) {
+      const reporting = to === "equities" && page.waitForResponse(response =>
+        new URL(response.url()).pathname.endsWith("/news/company"), { timeout: 90000 });
+      await switchTab(page, from, to, true);
+      if (reporting) {
+        const response = await reporting;
+        assert.equal(response.status(), 200);
+        assert.equal(await response.finished(), null);
+      }
+      await activate(page, to, false);
+      await page.waitForLoadState("networkidle", { timeout: 90000 });
+      results.push({ role: to, ...await desktopMetrics(page) });
+    }
+  }
+  const color = await grid(page).evaluate(node => getComputedStyle(node).color);
+  await page.keyboard.press("Control+m");
+  await expect(grid(page)).not.toHaveCSS("color", color);
+  await desktopMetrics(page);
+  await page.keyboard.press("Control+m");
+  await expect(grid(page)).toHaveCSS("color", color);
+  const sidebarCycles = [];
+  for (let i = 0; i < 10; i++) {
+    await sidebar(page, "Annual Review");
+    await page.waitForURL(url => url.pathname === "/app/" + annual.index);
+    await expect(grid(page)).toHaveCount(0);
+    const annualWidget = page.locator("#workarea .widget-issuer_annual_review, #workarea .widget-sap_annual_review").first();
+    await expect(annualWidget).toBeVisible();
+    await expect(annualWidget.locator(".sap-review .pair").first()).toBeVisible({ timeout: 60000 });
+    await page.waitForLoadState("networkidle", { timeout: 90000 });
+    const share = await annualWidget.evaluate(n => n.getBoundingClientRect().width /
+      n.closest("#workarea").getBoundingClientRect().width);
+    assert.ok(share >= .9, "annual dashboard width");
+    await sidebar(page, "Market Monitor");
+    await page.waitForURL(url => url.pathname === monitorPath);
+    await activate(page, "macro", false);
+    await page.waitForLoadState("networkidle", { timeout: 90000 });
+    await expect(annualWidget).toHaveCount(0);
+    sidebarCycles.push({ annualWidthFraction: share, monitor: await desktopMetrics(page) });
+  }
+  return { results, themeChangedAndRestored: true, sidebarCycles };
+}

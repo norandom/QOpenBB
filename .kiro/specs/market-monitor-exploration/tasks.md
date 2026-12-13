@@ -376,7 +376,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Depends: 8.2, 7.5_
   - _Requirements: 3.3, 4.1, 4.2, 4.5, 4.6, 4.8, 7.5_
 
-- [ ] 8.10 Verify accessible layout and recovery
+- [x] 8.10 Verify accessible layout and recovery
   - Measure 1440 × 784 and 1920 × 1080 content, narrow stacking, theme changes and ten sidebar cycles. Include keyboard overflow, failed renderer and denied save.
   - Confirm five default monitor panels at reference sizes, readable attribution, full width, source-table fallback and restored focus and scroll.
   - Tests and evidence only. Production caps do not apply.
@@ -442,3 +442,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 8.8 Independent review approved signed chart keyboard activation and pointer inspection across Starter revenue (27 of 81), FRED PCE (2 of 1,628) and January 2025 AAPL (1 of 20). Each matched exact opening source identities and restored the original selection with zero implicit writes. Gallery made zero live data reads.
 - 8.6 Independent review approved the signed five-entry journey. Filtered chart marks and linked source identity matched on all three monitor tabs. Incompatible heatmaps explained the missing second series. Macro history and FRED each saved a personal copy and reopened after fresh login. FRED required new coverage confirmation. No implicit writes across either reload.
 - 8.7 Independent review approved the FMP MSFT listing and labeled SPY proxy for 9 November–9 December 2026 with an 11 December UTC cutoff. Ten articles each had unverified publication zones and zero were promoted to verified. A separate controlled trial kept the same numerical calculation digest through empty, denied, delayed and stale replies. The injected network failures appeared in diagnostics. Native Macro and Commodities reporting remains open.
+- 8.10 Independent review approved the settled signed run with no cancellations. Five panels fit all tabs at 1440 × 784 and 1920 × 1080. Ten cycles retained full Monitor width and at least 97.7% annual width. Rapid switching canceled pending requests without collapse. At 390 px the keyboard controls and focus and scroll restoration passed. Controlled render failure preserved source inspection. The controlled save denial produced the expected 403 diagnostic.
