@@ -137,7 +137,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Depends: 3.8_
   - _Requirements: 3.1, 4.1, 4.6, 4.7_
 
-- [ ] 4.2 (P) Connect Market Monitor history and row actions
+- [x] 4.2 (P) Connect Market Monitor history and row actions
   - Open the same editor from selected history marks and watchlist rows. Keep original checked values, comparison and cutoff. Own only monitor history and watchlist actions and tests.
   - Verify row and mark entry open identical observations. Damage a revision and require withholding.
   - Verify Monitor history adapter against the 400/300/50 production limits.
@@ -409,3 +409,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 3.8 Workspace `adea4e7` passed independent re-review after corrections for concurrent saves and focus return. The signed disposable Workspace accepted one dashboard record with only recipe settings, preserving all other records. Workspace reconstructs owned folder links from parentId on read. Fresh signed Chromium sessions restored filters and chart type and required review of changed coverage using synthetic observations. Passed 43 exploration tests, 39 inventory checks, targeted TypeScript, Biome and complexity across 423 files. Installed App journeys remain open.
 - 4.1 and 4.2 prerequisite. Paused both lanes to integrate the scoped FRED acquisition and projection helper plus the selected-row action slot in Workspace `10df73e`. Independent re-review and 13 tests passed after rejecting same-symbol responses with different effective queries. Strict-null TypeScript passed for all seven files. Default TypeScript retained 13 existing Monitor diagnostics. The inventory covered 428 files and 40 ownership tests passed.
 - 4.1 Workspace `de7a6bf` passed independent re-review after adding date bounds and applicable currency. Native AG Grid tests verify filtering, changing fields and returning to the original cell. The paired gate passed 66 tests, Biome, strict-null TypeScript and complexity across 429 files.
+- 4.2 Workspace `586ad88` passed independent re-review. Both monitor entry paths carry the same checked observations. The shared source action verifies row and edition and displays the opening amount in place. The regression proves that a provider correction cannot silently replace the inspected value. The paired 66-test gate covers access withdrawal and detached saved-query replay.
