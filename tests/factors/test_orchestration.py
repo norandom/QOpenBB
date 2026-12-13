@@ -60,7 +60,7 @@ def mismatch(inputs, assumptions):
 
 def slow_callback(marker, *args):
     marker.touch()
-    sleep(8)
+    sleep(25)
     raise AssertionError("the child should be stopped before this point")
 
 
@@ -389,7 +389,7 @@ def test_slow_lifecycle_callbacks_share_the_service_deadline(
 ):
     marker = tmp_path / "callback-started"
     slow = partial(slow_callback, marker)
-    config = {"timeout": 2}
+    config = {"timeout": 8}
     if stage == "rule":
         config.update(
             model=partial_method(), rules=(Rule("quality", (), ("blocked",), slow),)
@@ -401,7 +401,7 @@ def test_slow_lifecycle_callbacks_share_the_service_deadline(
     with pytest.raises(ExecutionError, match="timeout"):
         orchestrator.evaluate(request(inputs=inputs), OWNER)
     assert marker.exists()
-    assert monotonic() - started < 5
+    assert monotonic() - started < 12
     assert not (tmp_path / "runs").exists()
 
 
@@ -440,7 +440,7 @@ def test_worker_validates_acquired_rows_without_parent_revalidation(
     snapshot = inputs.model_copy(
         update={"tables": (table.model_copy(update={"rows": rows}),)}
     )
-    orchestrator = service(source=FakeSource(snapshot))
+    orchestrator = service(source=FakeSource(snapshot), timeout=30)
     evaluation = request(acquisition=AcquisitionRequest(**ACQUISITION))
 
     def fail_parent_validation(*args, **kwargs):

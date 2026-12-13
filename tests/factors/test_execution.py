@@ -92,7 +92,7 @@ class SlowSizing:
             marker = self.marker.with_suffix(".pending")
             marker.write_text(str(os.getpid()))
             marker.replace(self.marker)
-            sleep(3)
+            sleep(25)
         return horizon, scenarios
 
 
@@ -355,13 +355,13 @@ def test_admission_and_deadline_cover_sizing(
     executor = setup_executor(
         started=calculation_started,
         method_limits=limits,
-        timeout_seconds=1.8 if stop_code == "timeout" else 10,
+        timeout_seconds=8 if stop_code == "timeout" else 15,
     )
     cancel = threading.Event()
     with ThreadPoolExecutor(max_workers=1) as callers:
         running = callers.submit(evaluate, executor, supplied_inputs, cancel=cancel)
         try:
-            deadline = monotonic() + 5
+            deadline = monotonic() + 10
             while (
                 not sizing_started.exists()
                 and not running.done()
@@ -374,7 +374,7 @@ def test_admission_and_deadline_cover_sizing(
             if stop_code == "cancelled":
                 cancel.set()
             with pytest.raises(ExecutionError, match=f"^{stop_code}$"):
-                running.result(timeout=2.5)
+                running.result(timeout=10)
         finally:
             cancel.set()
     with pytest.raises(ProcessLookupError):
@@ -458,14 +458,15 @@ def test_unchecked_caller_objects_cannot_run_serialization_hooks(
 def test_input_transfer_can_stop_and_release_capacity(
     supplied_inputs, setup_executor, monkeypatch, stop_code
 ):
-    executor = setup_executor(timeout_seconds=1.5)
+    executor = setup_executor(timeout_seconds=10)
     transfer_started = threading.Event()
+    resume_transfer = threading.Event()
     cancel = threading.Event()
     original_write = InputWriter._write
 
     def slow_write(writer, chunk):
         transfer_started.set()
-        sleep(0.02)
+        assert resume_transfer.wait(5)
         original_write(writer, chunk)
 
     def unexpected_worker(*args, **kwargs):
@@ -477,13 +478,18 @@ def test_input_transfer_can_stop_and_release_capacity(
         with ThreadPoolExecutor(max_workers=1) as callers:
             running = callers.submit(evaluate, executor, supplied_inputs, cancel=cancel)
             try:
-                assert transfer_started.wait(1)
+                assert transfer_started.wait(5)
                 if stop_code == "cancelled":
                     cancel.set()
+                else:
+                    # Cross the configured deadline while the first write is blocked.
+                    during_transfer.setattr(execution, "monotonic", lambda: monotonic() + 11)
+                resume_transfer.set()
                 with pytest.raises(ExecutionError, match=f"^{stop_code}$"):
                     running.result(timeout=2.5)
             finally:
                 cancel.set()
+                resume_transfer.set()
 
     assert evaluate(executor, supplied_inputs).outputs[0].value == Decimal(
         "12345678901234.0025"

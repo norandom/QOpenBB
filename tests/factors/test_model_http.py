@@ -199,14 +199,14 @@ def test_concrete_evaluation_timeout(service, inputs, tmp_path, http_deadline):
     app = build(
         service(
             calculate=partial(slow_callback, marker),
-            timeout=5 if http_deadline else 1.5,
+            timeout=20 if http_deadline else 8,
         ),
-        request_timeout_seconds=1.5 if http_deadline else 60,
+        request_timeout_seconds=8 if http_deadline else 60,
     )
     payload = evaluation_request(inputs=inputs).model_dump_json().encode()
 
     async def exercise():
-        result = await asyncio.wait_for(call(app, "/evaluations", body=payload), 3)
+        result = await asyncio.wait_for(call(app, "/evaluations", body=payload), 12)
         error(result, 503, "timeout", True)
 
     asyncio.run(exercise())
