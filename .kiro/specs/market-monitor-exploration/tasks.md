@@ -360,7 +360,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Depends: 8.2, 6.5_
   - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 7.4_
 
-- [ ] 8.8 Exercise native table journeys in the browser
+- [x] 8.8 Exercise native table journeys in the browser
   - Filter starter income rows, switch FRED fields and change a historical gallery family using keyboard and pointer.
   - For each App verify a changed plotted subset, exact source rows and return to the initial selection. Keep the historical edition visible.
   - Tests and evidence only. Production caps do not apply.
@@ -439,3 +439,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 8.4 Independent review approved the signed Dec 4–10 trip on 0bfcb97. All six Macro evaluations returned. Three unknown schedules required fresh evidence. DFII10, NFCI and STLFSI4 preserved acquisition times with zero additional reads. Parallel cold and warm FRED and SPY requests shared work within a session. Cold, return, manual, warm and restart measured 1/0/1/0/1. Logout during SPY acquisition yielded 401 for pending and repeat reads. Revoked widget handoff closed both frames. Fresh sessions acquired independently.
 - 8.1 Follow-up. The internal HTTP test client timed out after three seconds during real subprocess evaluations. POST requests now allow the 60-second service deadline and five seconds for transport. The service and GET limits are unchanged. Independent review reproduced the timeout and passed all 30 affected tests.
 - 8.5 Independent review approved 0bfcb97 signed source and editor comparisons. Dec 8–9 DFII10 and SPY/XLK yielded two native and four indexed rows. Dec 2–3 WTI yielded two native rows. A controlled malformed reply cleared the table and two signed rows recovered. Live redistribution was denied. Controlled damaged and allowed exports produced zero and one downloads. Separate legacy macro journey stopped at the DFII10 response wait.
+- 8.8 Independent review approved signed chart keyboard activation and pointer inspection across Starter revenue (27 of 81), FRED PCE (2 of 1,628) and January 2025 AAPL (1 of 20). Each matched exact opening source identities and restored the original selection with zero implicit writes. Gallery made zero live data reads.
