@@ -65,7 +65,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 
 
 - [ ] 3. Build the reusable investigation
-- [ ] 3.1 Bind marks to current observations
+- [x] 3.1 Bind marks to current observations
   - Project stable source identities, exact amounts, scales, units and method references. Retain every contributing row through groups and field changes.
   - Select a copied mark after sorting and recover its exact rows. Reject stale events, lost bindings and invalid arithmetic.
   - Verify Selection and linked actions against the 400/300/50 production limits.
@@ -399,3 +399,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 1.3 Workspace `de5b553` passed independent review, five fixture tests, strict TypeScript and Biome. All seven consumers adopt the frozen opening selection, mark bindings and return fields (App, tab, widget, active row, viewport, scroll and focus key). Runtime adoption remains subject to each journey.
 - 2.1 Linux Docker Engine launch and stop passed on an isolated project. Anonymous monitor discovery returned 401. All 29 guard tests and the strict size audit passed independent review. Automatic browser entry follows in 2.2.
 - 2.2 Independent review passed after a first-frame visibility regression. Six tests passed. A live disposable launch verified automatic sign-in, logout, denial after controlled expiry and zero remaining Pro sessions. Headless checks found no disposable credential in helper or browser arguments and environment, launcher output or service logs.
+- 3.1 Workspace `8a672dc` passed independent re-review after a regression caught inspector loss across consecutive edits. All 14 exploration tests, focused strict TypeScript, Biome and 373-file complexity checks passed.
