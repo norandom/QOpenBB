@@ -30,3 +30,33 @@ test("only one private investigation may be added and every previous record must
   widget.storage.investigation.sourceLink = "https://example.invalid/";
   assert.throws(() => savedCopy(before, { ...before, copy }, "base"));
 });
+
+test("monitor rows must belong to the instrument selected on the opening tab", () => {
+  const row = { id: "sample", period: "2026-02-01", amount: "12", revision: "r1" };
+  const observations = [{ key: row.id, observed: row.period, amount: row.amount,
+    candidate: { key: "fred:DHHNGSP" } }];
+  const snapshots = [{ revision: row.revision, observations }];
+  checkedObservation(snapshots, { ...row, instrument: "fred:DHHNGSP" });
+  assert.throws(() => checkedObservation(snapshots, { ...row, instrument: "fred:DFII10" }));
+});
+
+test("a saved Monitor recipe retains its instrument and tab role", () => {
+  const opening = { role: "macro", instrument: "fred:DFII10" };
+  const investigation = { version: 1, origin: { dashboard: "base" }, chart: { family: "groupedColumn" },
+    source: { widget: "qopenbb_market_monitor", ...opening } };
+  const widgets = [{ widgetId: "qopenbb_personal_investigation", storage: { investigation } }];
+  const after = { copy: { creator: true, is_shared: false, content: { index: "copy", data: { widgets } } } };
+  assert.equal(savedCopy({}, after, "base", opening), "copy");
+  investigation.source.role = "commodities";
+  assert.throws(() => savedCopy({}, after, "base", opening));
+});
+
+test("failed investigation receipts preserve only allowlisted session diagnostics", async () => {
+  const { failureDetails } = await import("./investigation.mjs");
+  const error = new Error(JSON.stringify({ phase: "diagnostics", secret: "private",
+    diagnostics: [{ kind: "network", status: 429, url: "private" }, { kind: "private" }] }));
+  assert.deepEqual(failureDetails(error), {
+    errorClass: "Error", sessionPhase: "diagnostics", diagnostics: [{ kind: "network", status: 429 }],
+  });
+  assert.deepEqual(failureDetails(new Error("private")), { errorClass: "Error" });
+});

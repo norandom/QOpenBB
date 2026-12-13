@@ -344,7 +344,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Depends: 8.2, 6.4, 6.6_
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 3.3, 4.3, 7.2_
 
-- [ ] 8.6 Exercise Market Monitor exploration on the candidate
+- [x] 8.6 Exercise Market Monitor exploration on the candidate
   - Open the existing editor from a live selection on each tab, change the plotted subset and chart family, inspect exact source rows and attempt an incompatible comparison.
   - Verify the explanation and reversible return to the original selection with zero parent writes. Save a permitted personal copy and reopen it in a fresh signed session.
   - Tests and evidence only. Production caps do not apply.
@@ -440,3 +440,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 8.1 Follow-up. The internal HTTP test client timed out after three seconds during real subprocess evaluations. POST requests now allow the 60-second service deadline and five seconds for transport. The service and GET limits are unchanged. Independent review reproduced the timeout and passed all 30 affected tests.
 - 8.5 Independent review approved 0bfcb97 signed source and editor comparisons. Dec 8–9 DFII10 and SPY/XLK yielded two native and four indexed rows. Dec 2–3 WTI yielded two native rows. A controlled malformed reply cleared the table and two signed rows recovered. Live redistribution was denied. Controlled damaged and allowed exports produced zero and one downloads. Separate legacy macro journey stopped at the DFII10 response wait.
 - 8.8 Independent review approved signed chart keyboard activation and pointer inspection across Starter revenue (27 of 81), FRED PCE (2 of 1,628) and January 2025 AAPL (1 of 20). Each matched exact opening source identities and restored the original selection with zero implicit writes. Gallery made zero live data reads.
+- 8.6 Independent review approved the signed five-entry journey. Filtered chart marks and linked source identity matched on all three monitor tabs. Incompatible heatmaps explained the missing second series. Macro history and FRED each saved a personal copy and reopened after fresh login. FRED required new coverage confirmation. No implicit writes across either reload.
