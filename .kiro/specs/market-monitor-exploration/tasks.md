@@ -163,7 +163,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Depends: 1.3_
   - _Requirements: 5.3, 5.5_
 
-- [ ] 5.2 Issue the verified session scope from Workspace
+- [x] 5.2 Issue the verified session scope from Workspace
   - Derive an opaque keyed digest only after session verification. Issue it only for monitor calls and recheck the authenticated login following long requests.
   - Show separate scopes across replacement logins, no raw credentials in diagnostics and no protected response after mid-request revocation.
   - Verify Signed Workspace bridge against the 400/300/50 production limits.
@@ -412,3 +412,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 4.2 Workspace `586ad88` passed independent re-review. Both monitor entry paths carry the same checked observations. The shared source action verifies row and edition and displays the opening amount in place. The regression proves that a provider correction cannot silently replace the inspected value. The paired 66-test gate covers access withdrawal and detached saved-query replay.
 - 4.3 Workspace `431b989` passed independent re-review after restoring edits and failed-replay exit, and suppressing unchanged geometry writes. [Live browser evidence](../../../docs/reference/market-monitor-exploration-editor.json) covers the original Macro history, watchlist, FRED, dated evidence, explicit save, fresh login, changed coverage, minute autosave and unload. All paths produced zero implicit dashboard writes. Verified 116 Workspace tests, 12 Node checks, 42 ownership checks, Biome and complexity across 435 files. Two existing TypeScript diagnostics matched baseline. This development frontend ran on the disposable baseline services. The final candidate remains open.
 - 5.1 The signed reader passed independent review and 143 identity, HTTP and source-impact checks, Ruff and the 435-file size gate. A valid legacy subject remains uncached. Malformed or forged scope fails authentication and responses retain private, no-store. Principal serialization and fingerprints exclude session scope.
+- 5.2 Workspace `89dea78` passed independent review and all 97 isolated SQLite tests, Ruff and the 438-file size gate. Replacement logins receive different signed monitor scopes. The bridge withholds evaluation and export results after revocation or a failed account lookup. These checks used persisted test sessions and a simulated private upstream.
