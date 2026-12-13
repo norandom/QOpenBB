@@ -64,7 +64,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Requirements: 1.1, 1.3, 1.4, 7.1_
 
 
-- [ ] 3. Build the reusable investigation
+- [x] 3. Build the reusable investigation
 - [x] 3.1 Bind marks to current observations
   - Project stable source identities, exact amounts, scales, units and method references. Retain every contributing row through groups and field changes.
   - Select a copied mark after sorting and recover its exact rows. Reject stale events, lost bindings and invalid arithmetic.
@@ -119,7 +119,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Depends: 3.3, 3.5_
   - _Requirements: 4.1, 4.2, 4.5, 4.8, 5.5_
 
-- [ ] 3.8 Persist only a personal investigation
+- [x] 3.8 Persist only a personal investigation
   - Save a versioned, allowlisted recipe through personal creation. Resolve current rights and editions on reopen. Exclude provider payloads, tokens and arbitrary URLs.
   - Reopen a copy in a fresh session. Show changed coverage before accepting updates. Failed saves retain edits and unknown versions preserve the original. Freeze the shared editor entry and return callbacks for both initial adapters.
   - Verify Existing editor and storage against the 400/300/50 production limits.
@@ -406,3 +406,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 3.5 Workspace `c6c5d6d` passed independent review. Chromium verified matching row IDs and amounts for pointer, table, Enter and Space with synthetic observations after descending sort, switching to grouped columns and zooming. Passed 28 focused tests, 25 inventory checks, targeted TypeScript, Biome and complexity across 396 files.
 - 3.6 Workspace `c4e3287` passed independent re-review after fixing a collision in numeric formatting. Headless Chromium verified exact source decimals in painted labels, tooltips and keyboard descriptions, add and remove, two separate scales, two paired dates, one unmatched date per side, both source IDs, refusal of incompatible units and six heatmap values with two blanks. Synthetic observations only. Controller reran 141 tests and 28 inventory checks. Independent checks included 356 renderer tests. Targeted TypeScript, Biome and complexity across 408 files passed.
 - 3.7 Workspace `28c9184` passed independent review. Chromium exercised the native editable Research chart and Dated evidence dialogs, two Back actions, filter and focus restoration, permission denial and a late grant after revocation with synthetic inputs. Passed all 37 exploration tests and all five Research Story view tests after supplying the installed synthetic fixture, 32 inventory checks, targeted TypeScript, Biome and complexity across 413 files. Live grants remain for the adapter checks.
+- 3.8 Workspace `adea4e7` passed independent re-review after corrections for concurrent saves and focus return. The signed disposable Workspace accepted one dashboard record with only recipe settings, preserving all other records. Workspace reconstructs owned folder links from parentId on read. Fresh signed Chromium sessions restored filters and chart type and required review of changed coverage using synthetic observations. Passed 43 exploration tests, 39 inventory checks, targeted TypeScript, Biome and complexity across 423 files. Installed App journeys remain open.
