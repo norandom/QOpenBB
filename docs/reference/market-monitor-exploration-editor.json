@@ -1,0 +1,46 @@
+{
+  "scope": "Development Workspace frontend mounted on the disposable baseline. Candidate images and the other Apps remain open.",
+  "baseline": "market-monitor-exploration-baseline.json",
+  "workspaceBase": "586ad88260e44ba3e665a260fed028713171481c",
+  "workspaceSourceDiffSha256": "62f163d67e5ede062d83fc1b56dea077e048c70568c3a528a1708c76680b70c8",
+  "indexSha256": "030827b46fbc718cc059a924c7de8a9b4ae134552af4ff6c689505637092c7a6",
+  "command": "node verification/market-monitor/investigation.mjs \"$PUBLIC_URL\" --save-personal",
+  "checks": {
+    "viewport": {
+      "width": 1440,
+      "height": 784
+    },
+    "paths": [
+      {
+        "entry": "history",
+        "chromium": "156.0.8078.4",
+        "id": "native:e04e1bcdc761bade5ffcdc595aad8003808b98d8e9a6809aa5606c5fc4e58567",
+        "period": "2026-09-15",
+        "implicitWrites": 0,
+        "explicitWrites": 0
+      },
+      {
+        "entry": "watchlist",
+        "chromium": "156.0.8078.4",
+        "id": "native:e04e1bcdc761bade5ffcdc595aad8003808b98d8e9a6809aa5606c5fc4e58567",
+        "period": "2026-09-15",
+        "implicitWrites": 0,
+        "explicitWrites": 0
+      },
+      {
+        "entry": "FRED",
+        "chromium": "156.0.8078.4",
+        "id": "fred:RSAFS:1992-01-01:0",
+        "period": "1992-01-01",
+        "implicitWrites": 0,
+        "explicitWrites": 1
+      }
+    ],
+    "reopen": {
+      "freshLogin": true,
+      "changedCoverageReviewed": true,
+      "autosaveAndUnload": true,
+      "implicitWrites": 0
+    }
+  }
+}

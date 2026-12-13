@@ -128,7 +128,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Requirements: 4.5, 4.8_
 
 
-- [ ] 4. Prove the shared workflow in Market Monitor and FRED
+- [x] 4. Prove the shared workflow in Market Monitor and FRED
 - [x] 4.1 (P) Connect native FRED table exploration
   - Bind the existing table entry to the selected FRED value column, original institution, frequency, transformation and dated rows. Limit changes to the native table adapter and its tests.
   - Filter a series and change fields. Verify plotted rows and institution against the fixture with no change to the original table.
@@ -145,7 +145,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Depends: 3.8_
   - _Requirements: 3.1, 3.3, 4.1, 4.6_
 
-- [ ] 4.3 Integrate both entry paths in the running Workspace
+- [x] 4.3 Integrate both entry paths in the running Workspace
   - Wire the catalog and scoped styles in the pinned development setup. Open both paths, filter, switch family, inspect sources, follow a widget and restore the original view.
   - Record exact source IDs, zero implicit dashboard writes and a permitted personal copy reopened after login. Freeze this interface before other Apps adopt it.
   - Verify Editor and App integration against the 400/300/50 production limits.
@@ -410,3 +410,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 4.1 and 4.2 prerequisite. Paused both lanes to integrate the scoped FRED acquisition and projection helper plus the selected-row action slot in Workspace `10df73e`. Independent re-review and 13 tests passed after rejecting same-symbol responses with different effective queries. Strict-null TypeScript passed for all seven files. Default TypeScript retained 13 existing Monitor diagnostics. The inventory covered 428 files and 40 ownership tests passed.
 - 4.1 Workspace `de7a6bf` passed independent re-review after adding date bounds and applicable currency. Native AG Grid tests verify filtering, changing fields and returning to the original cell. The paired gate passed 66 tests, Biome, strict-null TypeScript and complexity across 429 files.
 - 4.2 Workspace `586ad88` passed independent re-review. Both monitor entry paths carry the same checked observations. The shared source action verifies row and edition and displays the opening amount in place. The regression proves that a provider correction cannot silently replace the inspected value. The paired 66-test gate covers access withdrawal and detached saved-query replay.
+- 4.3 Workspace `431b989` passed independent re-review after restoring edits and failed-replay exit, and suppressing unchanged geometry writes. [Live browser evidence](../../../docs/reference/market-monitor-exploration-editor.json) covers the original Macro history, watchlist, FRED, dated evidence, explicit save, fresh login, changed coverage, minute autosave and unload. All paths produced zero implicit dashboard writes. Verified 116 Workspace tests, 12 Node checks, 42 ownership checks, Biome and complexity across 435 files. Two existing TypeScript diagnostics matched baseline. This development frontend ran on the disposable baseline services. The final candidate remains open.

@@ -16,6 +16,8 @@ EXPLORATION = {
         "terminalpro/src/components/General/Table/Chart/ExploreTable.tsx",
         "terminalpro/src/components/General/Table/Chart/explore.css",
         "terminalpro/src/components/General/Table/Chart/exploreProjection.ts",
+        "terminalpro/src/components/dashboardGridLayout.ts",
+        "terminalpro/src/lib/exploration/usePersonalReplay.ts",
         "terminalpro/src/components/General/Table/fredExploration.ts",
         "terminalpro/src/api/api.ts",
         "terminalpro/src/lib/exploration/personalFolders.ts",
