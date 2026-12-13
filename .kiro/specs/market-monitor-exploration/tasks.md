@@ -244,7 +244,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Depends: 6.2, 6.3_
   - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
 
-- [ ] 6.6 Connect term structures and compact chart actions
+- [x] 6.6 Connect term structures and compact chart actions
   - Use the common host for supported macro and commodity plots. Offer equivalent row actions for compact marks. Keep actual tenor and expiry identities.
   - Check sparse curves and absent chains without fabricated points. Trace a selected comparison to both contributors or disclose the unavailable action.
   - Verify Monitor chart integration against the 400/300/50 production limits.
@@ -423,3 +423,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 6.3 Workspace `f49cebd` passed independent re-review after separating shared breadth from the local chart publication. All 181 focused tests, scoped type checks, Biome and 458 production files passed. Signed development checks matched 2 December 8–9 DFII10 rows, source operands and the independently computed change with no new gateway reads. The 1M SPY action matched 20 rows with zero calls. For unverified-calendar windows DFII10 and WTI required another FRED read and showed the calculation limit.
 - 6.4 Workspace `aca15cb` passed independent review, 223 tests and the 463-file audit. A controlled browser export narrowed three rows to one from both inspector and editor. Corrupting an unselected row blocked download. A pending filter edit produced zero files and an expected network abort recorded by diagnostics. Live FRED without redistribution produced zero files. The existing optional widget ID diagnostic matches the previous revision.
 - 6.5 Workspace `566d5d7` passed independent re-review after separating absent registration from refused access, 27 focused checks, scoped TypeScript, Biome and a 466-file audit. Development Chromium matched FMP story links, ordering, publishers, layout and focus. SPY showed nine eligible unverified timestamps, then ten on December 4–9. Analyst-selected proxies returned nine for SPY on Macro and eight for XOM on Commodities. This does not qualify native topic feeds or publication zones.
+- 6.6 Workspace `785ed7e` passed independent re-review after fixing keyboard focus on checked pairs. All 33 focused tests, scoped TypeScript, Biome and 471-file limits passed. Controlled Chromium selected both dated tenor inputs, withheld a missing point, resolved two expiry clicks to the spread sources and focused the near contract at Source table. Both canvases fit at 390 px. Unsupported research handoffs are disclosed.
