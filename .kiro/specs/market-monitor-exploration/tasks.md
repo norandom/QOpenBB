@@ -228,7 +228,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Depends: 6.1, 5.5_
   - _Requirements: 2.2, 2.3, 2.4, 3.3, 5.2_
 
-- [ ] 6.4 Export exactly the selected observations
+- [x] 6.4 Export exactly the selected observations
   - Freeze the selected revision, row order and exclusions. Verify the complete permission-checked export before mapping it to the contributing rows.
   - Check all supported scales and exact row order. Require zero downloads on changed revision, missing bindings, revoked rights or changed filters during export.
   - Verify Scoped export integration against the 400/300/50 production limits.
@@ -421,3 +421,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 6.2 Workspace `0cc826d` passed independent re-review after preferring verified articles across duplicate timestamp groups and handling a missing endpoint. All 44 reader and widget tests, Biome, scoped TypeScript and 454 production files passed. Live MSFT and GLD samples each returned ten items with no publication offset. The hook keeps uncertain civil times separate from the verified cutoff results.
 - 5.6 Layout correction in Workspace `d6527df` passed independent review. The previous six-series refresh expanded the toolbar from 36 to 124 pixels. The replacement preserved toolbar height and chart position at 390, 1024, 1440 and 1536 pixels in isolated Chromium. Coverage retains each timestamp. All seven component tests passed, with four unchanged type diagnostics in the existing fixture.
 - 6.3 Workspace `f49cebd` passed independent re-review after separating shared breadth from the local chart publication. All 181 focused tests, scoped type checks, Biome and 458 production files passed. Signed development checks matched 2 December 8–9 DFII10 rows, source operands and the independently computed change with no new gateway reads. The 1M SPY action matched 20 rows with zero calls. For unverified-calendar windows DFII10 and WTI required another FRED read and showed the calculation limit.
+- 6.4 Workspace `aca15cb` passed independent review, 223 tests and the 463-file audit. A controlled browser export narrowed three rows to one from both inspector and editor. Corrupting an unselected row blocked download. A pending filter edit produced zero files and an expected network abort recorded by diagnostics. Live FRED without redistribution produced zero files. The existing optional widget ID diagnostic matches the previous revision.
