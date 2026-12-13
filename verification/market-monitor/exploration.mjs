@@ -1,3 +1,4 @@
+import { checkInstalled } from "./catalog.mjs";
 import contract from "../../contracts/consumers/monitor-v1.json" with { type: "json" };
 import { acquireCounters, fileObserver, watchBrowser } from "./exploration-counters.mjs";
 import { isolatedPage, targetOrigin } from "./preflight.mjs";
@@ -110,6 +111,7 @@ async function readInventory(page, headers) {
   const [owned, apps, widgets, capabilities] = responses.map(response => response.body);
   requireCheck(pinned(capabilities) && capabilities.schemas_sha256 === schemas_sha256 &&
     ["evaluate", "export", "resolve"].every(operation => capabilities.operations.includes(operation)));
+  checkInstalled(owned.owned, widgets);
   return inventory(owned.owned, apps, widgets);
 }
 

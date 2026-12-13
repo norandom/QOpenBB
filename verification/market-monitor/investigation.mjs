@@ -1,3 +1,4 @@
+import { checkEntry } from "./catalog.mjs";
 import assert from "node:assert/strict";
 import { expect } from "@playwright/test";
 import { activate } from "./monitor-page.mjs";
@@ -117,7 +118,7 @@ async function open(page, origin, before, entry) {
   else await activate(page, "macro", false);
   await dismissChangelog(page);
   const panel = entry === "history" ? '[data-area="history"]' : ".monitor-row";
-  const trigger = button(fred ? page : page.locator(panel), "Explore");
+  const trigger = await checkEntry(fred ? page : page.locator(panel));
   await expect(trigger).toBeEnabled({ timeout: 30000 });
   return { trigger, dashboard: item.content.index };
 }

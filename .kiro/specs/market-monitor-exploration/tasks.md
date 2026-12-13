@@ -261,7 +261,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Requirements: 3.3, 4.6, 4.8_
 
 
-- [ ] 7. Adopt the proven workflow across the remaining Apps
+- [x] 7. Adopt the proven workflow across the remaining Apps
 - [x] 7.1 (P) Connect Annual Review fiscal comparisons
   - Replace supported display-only plots with the shared chart path. Own only the annual chart and its dedicated test. Carry report and provider identities, sign, scale, currency and forecast status.
   - Select fiscal years and verify both source amounts and the signed residual. Prevent an assumption from appearing as an actual.
@@ -294,7 +294,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Depends: 4.1, 7.1, 7.2_
   - _Requirements: 3.1, 4.6, 4.7, 4.8, 7.5_
 
-- [ ] 7.5 Integrate the seven Apps with the installed catalog
+- [x] 7.5 Integrate the seven Apps with the installed catalog
   - Reconcile installed widget IDs, parameters, defaults, fields, families and reversible handoffs against the seven App templates. Fail unsupported mappings visibly.
   - Verify catalog tests reject mismatched source fields, missing entry actions and unsupported silent fallbacks. Existing personal copies open unchanged.
   - Verify Workspace catalog integration against the 400/300/50 production limits.
@@ -431,3 +431,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 7.2 Workspace `ff0ba50` passed independent re-review, 34 tests, scoped compiler and Biome checks and the combined audit. The isolated live META and GOOGL journey opened both 2024-12-31 gross margin observations, excluded META, inspected GOOGL and restored focus and choices. The numeric adapter preserves parsed values and original strings when supplied. Explicit identity conflicts and unavailable saved choices block the action.
 - 7.3 Workspace b954f60 reuses the themed earnings plot. Release marks and review conclusions require the same pre-publication vintage for comparisons. Independent extraction and adapter reviews passed. Combined 21 tests and nine-file TypeScript check passed, 495 files audited. The signed MSFT release showed only the 3.65 actual for July 30 2025, no inferred currency, scale, publication or estimate and restored focus. Eligible pairs and release document links were controlled checks.
 - 7.4 Workspace 3ac082a passed independent re-review after omitting unknown frequency from the authorization snapshot. 21 tests, nine files type checked, 52 inventory tests and 495-file audit passed. Signed AAPL gallery Jan 2 2025 USD 243.85 matched with zero live reads and writes. Explicit separate Company Research tab loaded 20 AAPL prices when scrolled into view. Starter AAPL Sep 28 2024 USD 391035000000 matched and focus returned with no writes. Flow coverage unknown is labeled and unaligned. CDP recorded four canceled initial equity searches in starter, so full clean packaged diagnostics remain open.
+- 7.5 Workspace a057120 passed independent re-review. Signed catalog verified 66 placements across seven Apps without changing producer metadata. Both provider defaults and saved chart field mappings are checked. Node 80 and Vitest 193 passed, 20 files type checked, strict audit 496 clean. Signed SAP annual comparison aligned three periods with both sources. Four additional starter charts matched raw MSFT and AAPL values with zero writes after removing passive template timestamps. CDP flagged four startup search cancellations separately. Live AAPL gallery link loaded 20 prices automatically, zero parent calls or writes.
