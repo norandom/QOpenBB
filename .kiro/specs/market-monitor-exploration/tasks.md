@@ -262,7 +262,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 
 
 - [ ] 7. Adopt the proven workflow across the remaining Apps
-- [ ] 7.1 (P) Connect Annual Review fiscal comparisons
+- [x] 7.1 (P) Connect Annual Review fiscal comparisons
   - Replace supported display-only plots with the shared chart path. Own only the annual chart and its dedicated test. Carry report and provider identities, sign, scale, currency and forecast status.
   - Select fiscal years and verify both source amounts and the signed residual. Prevent an assumption from appearing as an actual.
   - Verify Annual Review adapter against the 400/300/50 production limits.
@@ -427,3 +427,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 6.7 Workspace `84f45e3` passed independent review and 37 combined tests, 50 inventory checks, 28 scoped TypeScript and Biome checks and the 491-file audit. Isolated package 94a2fe5d supplies three fiscal period ends per issuer. The native adapters distinguish the historical catalog from statement provenance. Active replay loads the editor on demand. A test-only grid animation caused late events after teardown and was disabled in the FRED harness.
 - 6.7 Workspace `147afb8` links the annual chart to the fiscal source selector in both directions. Independent review, six tests, compiler checks and the combined audit passed.
 - 6.7 Workspace `338551f` extracts unchanged peer observation detail for the bounded comparison adapter. Independent review, ten tests, compiler checks and the combined audit passed.
+- 7.1 Workspace `a9d4346` passed independent review, six tests, typed checks and a 493-file audit. Isolated Chromium opened the archived SAP deferred tax series, selected FY2023, confirmed the parent at index zero and the signed EUR 1,952 million difference and opened all six contributing rows in the editor. Filtering is an editor action.
