@@ -203,7 +203,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Requirements: 5.2, 5.4, 5.5, 7.3_
 
 
-- [ ] 6. Connect chart windows, evidence and reporting
+- [x] 6. Connect chart windows, evidence and reporting
 - [x] 6.1 (P) Resolve dated chart presets
   - Offer 1M, 3M, 6M, YTD, 1Y, 3Y, 5Y and custom bounds anchored to the selected end date. Own only the range controls and their tests.
   - Check leap days, month ends and reset. Show actual first and last eligible dates and preserve cutoff. Exclude fiscal categories and contract expiries from calendar shortcuts.
@@ -252,7 +252,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Depends: 4.2, 6.3_
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 4.6_
 
-- [ ] 6.7 Prepare shared caller inputs for the remaining Apps
+- [x] 6.7 Prepare shared caller inputs for the remaining Apps
   - Bind annual live and historical callers, peer research and release parents to the agreed evidence fields. Freeze shared table inputs and independent adapter fixtures before both pairs.
   - Verify each caller supplies stable source identities, correct basis and return targets. Reject missing identities in the controller tests.
   - Verify Controller integration against the 400/300/50 production limits.
@@ -424,3 +424,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 6.4 Workspace `aca15cb` passed independent review, 223 tests and the 463-file audit. A controlled browser export narrowed three rows to one from both inspector and editor. Corrupting an unselected row blocked download. A pending filter edit produced zero files and an expected network abort recorded by diagnostics. Live FRED without redistribution produced zero files. The existing optional widget ID diagnostic matches the previous revision.
 - 6.5 Workspace `566d5d7` passed independent re-review after separating absent registration from refused access, 27 focused checks, scoped TypeScript, Biome and a 466-file audit. Development Chromium matched FMP story links, ordering, publishers, layout and focus. SPY showed nine eligible unverified timestamps, then ten on December 4–9. Analyst-selected proxies returned nine for SPY on Macro and eight for XOM on Commodities. This does not qualify native topic feeds or publication zones.
 - 6.6 Workspace `785ed7e` passed independent re-review after fixing keyboard focus on checked pairs. All 33 focused tests, scoped TypeScript, Biome and 471-file limits passed. Controlled Chromium selected both dated tenor inputs, withheld a missing point, resolved two expiry clicks to the spread sources and focused the near contract at Source table. Both canvases fit at 390 px. Unsupported research handoffs are disclosed.
+- 6.7 Workspace `84f45e3` passed independent review and 37 combined tests, 50 inventory checks, 28 scoped TypeScript and Biome checks and the 491-file audit. Isolated package 94a2fe5d supplies three fiscal period ends per issuer. The native adapters distinguish the historical catalog from statement provenance. Active replay loads the editor on demand. A test-only grid animation caused late events after teardown and was disabled in the FRED harness.
