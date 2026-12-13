@@ -14,7 +14,8 @@ MODELING_CURRENT_KEYS = ('QFM_IDENTITY_CURRENT_KID', 'QFM_IDENTITY_CURRENT_SECRE
 MODELING_PREVIOUS_KEYS = ('QFM_IDENTITY_PREVIOUS_KID', 'QFM_IDENTITY_PREVIOUS_SECRET')
 MONITOR_INPUTS = {
     "workspace": ("QOPENBB_MONITOR_REFRESH_FLOOR_MS",),
-    "modeling": ("QOPENBB_MONITOR_PROVIDERS", "QOPENBB_MONITOR_ENTITLEMENTS", "QOPENBB_MONITOR_REDISTRIBUTION"),
+    "modeling": ("QOPENBB_MONITOR_PROVIDERS", "QOPENBB_MONITOR_REUSE_PROVIDERS",
+                 "QOPENBB_MONITOR_ENTITLEMENTS", "QOPENBB_MONITOR_REDISTRIBUTION"),
 }
 MODELING_DEFAULTS = {
     'QOPENBB_MODEL_RUN_DIR': '/data/modeling',
@@ -186,7 +187,7 @@ def configured_service(name: str, values: dict[str, str], origin: str, productio
             environment[key] = required(values, key)
     if name == 'modeling' and any(key in values for key in MODELING_PREVIOUS_KEYS):
         environment.update({key: required(values, key) for key in MODELING_PREVIOUS_KEYS})
-    environment.update({key: values[key] for key in MONITOR_INPUTS.get(name, ()) if values.get(key)})
+    environment.update({key: values[key] for key in MONITOR_INPUTS.get(name, ()) if key in values})
     spec['environment'] = environment
     return spec
 

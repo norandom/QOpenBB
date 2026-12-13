@@ -6,20 +6,17 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 from weakref import WeakValueDictionary
 
-from .session_cache import CacheKey, Partition, SessionCache
+from .observation_revisions import ReadTicket, RevisionTracker, SupersededRead
+from .session_cache import MAX_PER_SESSION, CacheKey, Partition, SessionCache
 
 if TYPE_CHECKING:
-    from .gateway import Read
+    from .acquisition import Read
 
 MAX_FLIGHTS = 256
 
 
 class FlightCapacity(Exception):
     """The Gateway already has its maximum number of active acquisitions."""
-
-
-class SupersededRead(Exception):
-    """A refresh retired this evidence before the response was ready."""
 
 
 @dataclass(eq=False, slots=True, weakref_slot=True)
@@ -33,14 +30,15 @@ class _Generation:
 
 @dataclass(frozen=True, slots=True, repr=False)
 class FlightResult:
-    _value: "Read"
+    _ticket: ReadTicket
     _generation: _Generation
 
     @property
     def read(self) -> "Read":
         """Resolve again immediately before returning a multi-instrument response."""
         self._generation.check()
-        return self._value
+        self._ticket.check()
+        return self._ticket.value
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,12 +54,26 @@ class SessionFlights:
         if not 0 < max_flights <= MAX_FLIGHTS:
             raise ValueError("Monitor flight limit exceeds the supported bounds")
         self._cache = cache
+        self._revisions = RevisionTracker(cache, MAX_PER_SESSION)
         self._limit = max_flights
+        self._independent = 0
         self._flights: dict[tuple[CacheKey, str | None, _Generation], _Flight] = {}
         # Only active tasks and response handles need fencing. The cache holds evidence.
         self._generations: WeakValueDictionary[Partition, _Generation] = (
             WeakValueDictionary()
         )
+
+    def invalidate(self, partition: Partition) -> None:
+        generation = self._generations.pop(partition, None)
+        if generation:
+            generation.current = False
+        self._cache.invalidate(partition)
+
+    def invalidate_all(self) -> None:
+        for generation in list(self._generations.values()):
+            generation.current = False
+        self._generations.clear()
+        self._cache.clear()
 
     def _finished(self, identity, task):
         del self._flights[identity]
@@ -69,13 +81,33 @@ class SessionFlights:
             # A provider error can arrive after every waiter has disconnected.
             task.exception()
 
-    async def _load(self, generation, key, load, complete, expires_at):
+    async def _load(
+        self, generation, key, load, complete, expires_at, *, store=True, observed=None
+    ):
+        ticket = self._revisions.ticket(key)
         try:
             value = await load()
         finally:
             generation.check()
-        self._cache.put(key, value, complete=complete(value), expires_at=expires_at)
-        return FlightResult(value, generation)
+        verified = complete(value)
+        generation.check()
+        self._revisions.finish(
+            ticket, value, verified or (observed and observed(value))
+        )
+        if store and verified:
+            self._cache.put(key, value, complete=True, expires_at=expires_at)
+        return FlightResult(ticket, generation)
+
+    async def independent(self, key, load, observed):
+        """Export reacquires its own evidence and can establish a corrected source row."""
+        generation = self._generations.setdefault(key.partition, _Generation())
+        if len(self._flights) + self._independent >= self._limit:
+            raise FlightCapacity
+        self._independent += 1
+        try:
+            return await self._load(generation, key, load, observed, None, store=False)
+        finally:
+            self._independent -= 1
 
     async def acquire(
         self,
@@ -83,6 +115,7 @@ class SessionFlights:
         load: Callable[[], Awaitable["Read"]],
         *,
         complete: Callable[["Read"], bool],
+        observed: Callable[["Read"], bool] | None = None,
         refresh: bool = False,
         covers: Callable[["Read", CacheKey, CacheKey], bool] | None = None,
         known_revision: str | None = None,
@@ -96,16 +129,17 @@ class SessionFlights:
             if not refresh:
                 hit = self._cache.get(key, covers=covers, known_revision=known_revision)
                 if hit is not None:
-                    return FlightResult(hit, generation)
-            if len(self._flights) >= self._limit:
+                    return FlightResult(self._revisions.ticket(key, hit), generation)
+            if len(self._flights) + self._independent >= self._limit:
                 raise FlightCapacity
             if refresh:
-                generation.current = False
+                self.invalidate(key.partition)
                 generation = self._generations[key.partition] = _Generation()
-                self._cache.invalidate(key.partition)
                 identity = key, known_revision, generation
             task = asyncio.create_task(
-                self._load(generation, key, load, complete, expires_at)
+                self._load(
+                    generation, key, load, complete, expires_at, observed=observed
+                )
             )
             flight = self._flights[identity] = _Flight(task, refresh)
             task.add_done_callback(lambda t: self._finished(identity, t))

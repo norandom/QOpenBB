@@ -174,11 +174,13 @@ def test_opt_in_requires_modeling_image_and_current_key_pair(parse, missing):
     assert missing in result.stderr
 
 
-def test_monitor_grants_stay_private_and_refresh_budget_reaches_workspace(parse):
+@pytest.mark.parametrize("reuse", ["fred", ""])
+def test_monitor_grants_stay_private_and_refresh_budget_reaches_workspace(parse, reuse):
     access = {
         "QOPENBB_MONITOR_PROVIDERS": "fred,fmp",
         "QOPENBB_MONITOR_ENTITLEMENTS": '{"test":["fred","fmp"]}',
         "QOPENBB_MONITOR_REDISTRIBUTION": '{"test":["fred"]}',
+        "QOPENBB_MONITOR_REUSE_PROVIDERS": reuse,
     }
     floor = "QOPENBB_MONITOR_REFRESH_FLOOR_MS"
     result = parse(MODELING_INPUTS | access | {floor: "900000"}, modeling=True)

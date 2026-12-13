@@ -186,7 +186,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Boundary: Gateway cache_
   - _Requirements: 5.2, 5.3, 5.4, 5.5_
 
-- [ ] 5.5 Integrate cache eligibility with verified acquisition
+- [x] 5.5 Integrate cache eligibility with verified acquisition
   - Check grants and complete request identity before acquisition or reuse. Validate containing ranges and prior anchors. Recalculate projections from eligible evidence and bypass reuse for exports.
   - Show hits retain original timestamps and revisions. Alter cutoff, basis, source version or session and require fresh evidence. Reject redistribution after revocation.
   - Verify Gateway integration against the 400/300/50 production limits.
@@ -415,3 +415,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 5.2 Workspace `89dea78` passed independent review and all 97 isolated SQLite tests, Ruff and the 438-file size gate. Replacement logins receive different signed monitor scopes. The bridge withholds evaluation and export results after revocation or a failed account lookup. These checks used persisted test sessions and a simulated private upstream.
 - 5.3 Independent review approved the memory store. All 36 cache and impact checks passed with Ruff and 439 production files checked. The store also bounds metadata at 4,096 entries across sessions.
 - 5.4 Independent review approved shared acquisition and generation checks across all instrument ranges. Both completion orders, waiter cancellation and capacity passed within 40 cache and impact checks. Ruff and 440 production files passed.
+- 5.5 Independent review reproduced a stale narrow window after a wider correction. The fix retires contradictory active and stored observations. Review then passed. Verified 376 monitor and impact checks, 79 configuration and Compose tests, Ruff and 443 production files. In the isolated development stack, unchanged and covered narrower windows added zero gateway reads for DFII10, SPY and MSFT. Cold and changed-cutoff windows each needed 1, 3 and 5 reads respectively. Twelve windows matched baseline row counts and revision behavior. Concurrent DFII10 and SPY calls shared acquisition.

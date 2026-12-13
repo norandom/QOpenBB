@@ -18,6 +18,8 @@ QOPENBB_MONITOR_REDISTRIBUTION='{}'
 
 The modeling service intersects the deployment list with the signed-in user’s grants. An absent grant denies access. Export also requires explicit redistribution rights for each source in the separate UUID map. The example grants no export rights.
 
+Check provider terms before enabling a feed. The modeling process can reuse complete observations for the same signed login for up to 60 seconds. Omit `QOPENBB_MONITOR_REUSE_PROVIDERS` to allow reuse for granted providers, set it to `fred` to allow only FRED, or set it to an empty string to disable reuse. This setting grants no access. Each login has room for 64 acquisitions within a process-wide 64 MiB payload limit. Use a single modeling process or route each session consistently to the same worker. Export checks rights and fetches fresh evidence independently.
+
 Refresh is manual by default. Set `QOPENBB_MONITOR_REFRESH_FLOOR_MS` on Workspace only when the feed budget permits scheduled updates. The value is a minimum interval in milliseconds. Review observation dates and source timestamps in Verify before treating a refreshed series as current.
 
 ## Visual target

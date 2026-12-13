@@ -223,10 +223,11 @@ def test_modeling_inventory_targets_workspace_and_keeps_listener_private():
         validate_configuration(values | {'QFM_IDENTITY_PREVIOUS_KID': 'old'}, selected=selected)
 
 
-def test_monitor_configuration_matches_the_private_overlay():
+@pytest.mark.parametrize("reuse", ["fred", ""])
+def test_monitor_configuration_matches_the_private_overlay(reuse):
     floor = {"QOPENBB_MONITOR_REFRESH_FLOOR_MS": "60000"}
     private = {"QOPENBB_MONITOR_PROVIDERS": "fred", "QOPENBB_MONITOR_ENTITLEMENTS": '{"test":["fred"]}',
-               "QOPENBB_MONITOR_REDISTRIBUTION": "{}"}
+               "QOPENBB_MONITOR_REDISTRIBUTION": "{}", "QOPENBB_MONITOR_REUSE_PROVIDERS": reuse}
     values = env() | floor | private | {"MODELING_IMAGE": "localhost:5000/qopenbb/modeling:dev",
                                        "QFM_IDENTITY_CURRENT_KID": "current",
                                        "QFM_IDENTITY_CURRENT_SECRET": "synthetic-signing-key" * 2}

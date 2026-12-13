@@ -1,27 +1,23 @@
-"""Authorize acquisition and assemble a single immutable evaluation from fresh reads."""
+"""Authorize source reads and assemble an immutable evaluation from their evidence."""
 
 import asyncio
 import json
-import os
-import re
 from collections import defaultdict
-from dataclasses import dataclass
 from hashlib import sha256
 from uuid import uuid4
 
 from ..service.ports import Principal
 from . import contracts as api
-from . import economics, export, prices, schedule, sources
-from .evidence import Listing, Observation, Receipt
+from . import export, schedule, sources
+from .acquisition import Read, _denied
+from .acquisition_reuse import Acquisition, _grants, _redistribution, project
+from .evidence import Listing
 from .ranking import ranking
 from .reconciliation import Evidence, Publication, comparison, history
-from .registry import CORE, FEEDS, Source, calendar_for, stock_source
+from .registry import calendar_for
+from .session_flights import FlightResult, SupersededRead
 from .transport import Reader, ReadError
 
-_REGISTER = {s.candidate.key: s for s in CORE.values()}
-_STOCK = re.compile(
-    r"fmp:[A-Z0-9_]+:([A-Z0-9][A-Z0-9.-]{0,39}):[A-Z]{3}:(?:identified:)?[0-9a-f]{64}"
-)
 _OPTIONAL = {
     "macro": ("curve", "calendar"),
     "equities": ("sector",),
@@ -37,109 +33,10 @@ def _digest(obj):
     ).hexdigest()
 
 
-def _unique_subjects(pairs):
-    subjects = dict(pairs)
-    if len(subjects) != len(pairs):
-        raise ValueError("Ambiguous monitor entitlement")
-    return subjects
-
-
-def _grants(principal, variable="QOPENBB_MONITOR_ENTITLEMENTS"):
-    deployed = set(os.environ.get("QOPENBB_MONITOR_PROVIDERS", "").split(","))
-    try:
-        by_subject = json.loads(
-            os.environ.get(variable, "{}"),
-            object_pairs_hook=_unique_subjects,
-        )
-        allowed = by_subject.get(principal.subject)
-        if isinstance(allowed, list) and all(isinstance(s, str) for s in allowed):
-            return deployed.intersection(allowed, FEEDS)
-    except (ValueError, AttributeError, RecursionError):
-        pass
-    return set()
-
-
-@dataclass(frozen=True)
-class Read:
-    source: Source | None = None
-    rows: tuple[Observation, ...] = ()
-    receipts: tuple[Receipt, ...] = ()
-    failure: api.Failure | None = None
-
-
-def _denied(key, code, retry_at=None):
-    return Read(
-        failure=api.Failure(
-            instruments=(key,),
-            scope="history",
-            code=code,
-            retryable=code in {"timeout", "throttling", "upstream", "missing_data"},
-            retry_at=retry_at,
-        )
-    )
-
-
-async def _lookup(key, request, reader):
-    source = _REGISTER.get(key)
-    match = _STOCK.fullmatch(key)
-    if source:
-        query = api.Query(
-            schema_version=request.schema_version,
-            guide_sha256=request.guide_sha256,
-            text=source.candidate.identifier,
-            limit=50,
-            role=request.role,
-        )
-        if source.candidate in sources._registered(query):
-            return source
-    elif match and request.role == "equities":
-        query = api.Query(
-            schema_version=request.schema_version,
-            guide_sha256=request.guide_sha256,
-            text=match[1],
-            # History separately reconfirms that there is exactly one match across 50 hits.
-            limit=1,
-            role=request.role,
-        )
-        choices = await sources.resolve(query, reader, deployment=True, principal=True)
-        for candidate in choices.candidates:
-            if candidate.key == key:
-                return stock_source(candidate)
-    return None
-
-
-async def _acquire(key, request, grants, reader):
-    if key.partition(":")[0] not in grants:
-        return _denied(key, "entitlement")
-    try:
-        async with asyncio.timeout(50):
-            source = await _lookup(key, request, reader)
-            if not source:
-                return _denied(key, "unresolved_identity")
-            item = source.candidate
-            load = prices.closes if isinstance(item, Listing) else economics.native
-            result = await load(item, request.window, reader)
-            return Read(
-                source,
-                result.observations,
-                (result.receipt,) if result.receipt else (),
-                result.failure,
-            )
-    except ReadError as error:
-        return _denied(key, error.code, error.retry_at)
-    except TimeoutError:
-        return _denied(key, "timeout")
-    except (ValueError, KeyError, TypeError, ArithmeticError):
-        return _denied(key, "invalid_response")
-
-
-def _redistribution(principal):
-    return _grants(principal) & _grants(principal, "QOPENBB_MONITOR_REDISTRIBUTION")
-
-
 class Gateway:
     def __init__(self, reader: Reader):
         self.reader = reader
+        self.acquisition = Acquisition(reader)
 
     async def export(
         self, payload: api.Export, principal: Principal
@@ -150,7 +47,9 @@ class Gateway:
         providers = {key.partition(":")[0] for key in keys}
         if not providers <= _redistribution(principal):
             return export.failure(payload, "entitlement")
-        snapshot = await self.evaluate(payload.request, principal)
+        snapshot = await self._evaluate(
+            payload.request, principal, reuse=False, refresh=False
+        )
         if not providers <= _redistribution(principal):
             return export.failure(payload, "entitlement")
         return export.project(payload, snapshot, keys)
@@ -181,21 +80,65 @@ class Gateway:
         )
 
     async def evaluate(
-        self, request: api.Request, principal: Principal
+        self, request: api.Request, principal: Principal, *, refresh: bool = False
     ) -> api.Snapshot:
+        return await self._evaluate(request, principal, reuse=True, refresh=refresh)
+
+    async def _evaluate(self, request, principal, *, reuse, refresh):
+        generation = self.acquisition.policy_generation()
         grants = _grants(principal)
         async with asyncio.TaskGroup() as group:
             jobs = {
-                key: group.create_task(_acquire(key, request, grants, self.reader))
+                key: group.create_task(
+                    self.acquisition.read(
+                        key,
+                        request,
+                        principal,
+                        grants,
+                        generation,
+                        refresh,
+                        reuse,
+                    )
+                )
                 for key in request.members
             }
-        reads = {key: task.result() for key, task in jobs.items()}
-        result = Evaluation(request, reads, _redistribution(principal))
+        outcomes = {key: job.result() for key, job in jobs.items()}
+        redistribution = _redistribution(principal)
+        reads = self._current(outcomes, request.window, principal, generation)
+        result = Evaluation(request, reads, redistribution)
         for key, read in reads.items():
             result.member(key, read)
             await asyncio.sleep(0)
         result.groups()
+        snapshot = result.snapshot()
+        # A refresh or revocation can retire one instrument while others are evaluated.
+        current = self._current(outcomes, request.window, principal, generation)
+        rights = _redistribution(principal)
+        if current == reads and rights == redistribution:
+            return snapshot
+        result = Evaluation(request, current, rights)
+        for key, read in current.items():
+            result.member(key, read)
+        result.groups()
         return result.snapshot()
+
+    def _current(self, outcomes, window, principal, dispatched) -> dict[str, Read]:
+        grants = _grants(principal)
+        current = self.acquisition.policy_generation()
+        reads = {}
+        for key, outcome in outcomes.items():
+            if key.partition(":")[0] not in grants:
+                reads[key] = _denied(key, "entitlement")
+            elif isinstance(outcome, FlightResult):
+                try:
+                    if current is not dispatched:
+                        raise SupersededRead
+                    reads[key] = project(outcome.read, window)
+                except SupersededRead:
+                    reads[key] = _denied(key, "superseded")
+            else:
+                reads[key] = outcome
+        return reads
 
 
 class Evaluation(Publication):

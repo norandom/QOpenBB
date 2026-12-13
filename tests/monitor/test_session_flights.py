@@ -130,3 +130,28 @@ def test_failed_refresh_leaves_no_reusable_entry_or_idle_partition(read):
         assert not flights._generations
 
     asyncio.run(exercise())
+
+
+def test_hit_obtained_after_correction_dispatch_retires_on_completion(read):
+    async def exercise():
+        flights = SessionFlights(SessionCache())
+        narrow = key()
+        wide = replace(narrow, start=date(2026, 12, 1))
+        first = Loader(read)
+        first.finish.set()
+        await start(flights, narrow, first)
+        rows = (
+            read.rows[0].model_copy(update={"content_sha256": "c" * 64, "amount": "7"}),
+            *read.rows[1:],
+        )
+        corrected = Loader(replace(read, rows=rows))
+        pending = start(flights, wide, corrected)
+        await corrected.started.wait()
+        held = await start(flights, narrow, first)
+        assert held.read.rows[0].amount != "7"
+        corrected.finish.set()
+        assert (await pending).read.rows[0].amount == "7"
+        with pytest.raises(SupersededRead):
+            _ = held.read
+
+    asyncio.run(exercise())

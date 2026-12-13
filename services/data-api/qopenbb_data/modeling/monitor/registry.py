@@ -106,8 +106,7 @@ FRED = Feed(
 FEEDS = MappingProxyType({feed.provider: feed for feed in (FMP, FRED)})
 
 
-class Source(Record):
-    candidate: Candidate
+class SourceTerms(Record):
     institution: Text
     rights: Text
     permitted_uses: tuple[Literal["attributed_display"], ...] = ()
@@ -124,6 +123,10 @@ class Source(Record):
     seasonal_adjustment: Text | Missing
     calendar: Key | Missing
     release: Text | Missing = NO_RELEASE
+
+
+class Source(SourceTerms):
+    candidate: Candidate
 
     @property
     def feed(self) -> Feed:
@@ -188,21 +191,23 @@ def session_close(calendar: Calendar, day: date) -> time | Missing:
     return _RULES.early_close if day in _RULES.early_dates else _RULES.regular_close
 
 
-def _listing(candidate: Listing) -> Source:
-    return Source(
-        candidate=candidate,
+def listing_terms(exchange, currency) -> SourceTerms:
+    return SourceTerms(
         institution="Financial Modeling Prep",
         rights="provider-licensed",
         field="close",
         unit="currency/share",
-        currency=candidate.currency,
+        currency=currency,
         basis="splits_only",
         cadence=DAILY,
         seasonal_adjustment=Missing(reason="Listing close."),
-        calendar=candidate.exchange
-        if candidate.exchange in _RULES.venues
-        else NO_CALENDAR,
+        calendar=exchange if exchange in _RULES.venues else NO_CALENDAR,
     )
+
+
+def _listing(candidate: Listing) -> Source:
+    terms = listing_terms(candidate.exchange, candidate.currency)
+    return Source(candidate=candidate, **terms.model_dump())
 
 
 def stock_source(candidate: Listing) -> Source:

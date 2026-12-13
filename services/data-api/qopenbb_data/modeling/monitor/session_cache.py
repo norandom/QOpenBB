@@ -11,15 +11,12 @@ from datetime import date
 from hashlib import sha256
 from threading import RLock
 from time import monotonic
-from typing import TYPE_CHECKING
 
 from ..service.ports import Principal
+from .acquisition import Read
 from .contracts import Window
 from .evidence import Observation, Receipt, Record
 from .registry import Source
-
-if TYPE_CHECKING:
-    from .gateway import Read
 
 MAX_BYTES = 64 * 1024 * 1024
 MAX_PER_SESSION = 64
@@ -109,9 +106,6 @@ class _Entry:
     expires_at: float
 
     def read(self) -> Read:
-        # Gateway owns Read and imports this store at service bootstrap.
-        from .gateway import Read
-
         evidence = _Evidence.model_validate_json(self.payload)
         return Read(evidence.source, evidence.rows, evidence.receipts)
 
@@ -141,10 +135,21 @@ class SessionCache:
     def _remove(self, key: CacheKey) -> None:
         self._bytes -= len(self._entries.pop(key).payload)
 
+    def clear(self) -> None:
+        with self._lock:
+            self._entries.clear()
+            self._bytes = 0
+
     def invalidate(self, partition: Partition) -> None:
         with self._lock:
             for key in tuple(self._entries):
                 if key.partition == partition:
+                    self._remove(key)
+
+    def retire_conflicts(self, partition, revision):
+        with self._lock:
+            for key, entry in tuple(self._entries.items()):
+                if key.partition == partition and revision.conflicts(entry.read()):
                     self._remove(key)
 
     def _make_room(self, key: CacheKey, size: int, now: float) -> None:
