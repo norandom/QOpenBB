@@ -286,7 +286,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Depends: 7.1, 7.2_
   - _Requirements: 3.1, 3.3, 4.6, 4.8_
 
-- [ ] 7.4 (P) Connect starter and historical table sources
+- [x] 7.4 (P) Connect starter and historical table sources
   - Extend only native table bindings and tests for starter statements and frozen gallery rows. Keep original company, periods and edition labels.
   - Change measures for one listing and filter gallery rows. Prove the historical view makes no live request and an explicit live investigation starts separately.
   - Verify Native table adapter against the 400/300/50 production limits.
@@ -430,3 +430,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 7.1 Workspace `a9d4346` passed independent review, six tests, typed checks and a 493-file audit. Isolated Chromium opened the archived SAP deferred tax series, selected FY2023, confirmed the parent at index zero and the signed EUR 1,952 million difference and opened all six contributing rows in the editor. Filtering is an editor action.
 - 7.2 Workspace `ff0ba50` passed independent re-review, 34 tests, scoped compiler and Biome checks and the combined audit. The isolated live META and GOOGL journey opened both 2024-12-31 gross margin observations, excluded META, inspected GOOGL and restored focus and choices. The numeric adapter preserves parsed values and original strings when supplied. Explicit identity conflicts and unavailable saved choices block the action.
 - 7.3 Workspace b954f60 reuses the themed earnings plot. Release marks and review conclusions require the same pre-publication vintage for comparisons. Independent extraction and adapter reviews passed. Combined 21 tests and nine-file TypeScript check passed, 495 files audited. The signed MSFT release showed only the 3.65 actual for July 30 2025, no inferred currency, scale, publication or estimate and restored focus. Eligible pairs and release document links were controlled checks.
+- 7.4 Workspace 3ac082a passed independent re-review after omitting unknown frequency from the authorization snapshot. 21 tests, nine files type checked, 52 inventory tests and 495-file audit passed. Signed AAPL gallery Jan 2 2025 USD 243.85 matched with zero live reads and writes. Explicit separate Company Research tab loaded 20 AAPL prices when scrolled into view. Starter AAPL Sep 28 2024 USD 391035000000 matched and focus returned with no writes. Flow coverage unknown is labeled and unaligned. CDP recorded four canceled initial equity searches in starter, so full clean packaged diagnostics remain open.
