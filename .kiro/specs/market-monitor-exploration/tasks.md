@@ -1,5 +1,7 @@
 # Implementation plan for interactive exploration
 
+The [Workspace development mode spec](../workspace-dev-mode/requirements.md) supersedes the browser sign-in procedure below. Its original checks remain historical evidence.
+
 Follow the [approved design](design.md), [35 requirements](requirements.md) and [financial dashboard standard](../../steering/financial-dashboards.md). Each child targets one to three hours of engineering. Provider availability and external build queues are separate. Check a child only after independent review and fresh verification. Keep unverified coverage open.
 
 ## Execution rules

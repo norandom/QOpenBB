@@ -1,5 +1,7 @@
 # Market Monitor exploration requirements
 
+The [Workspace development mode spec](../workspace-dev-mode/requirements.md) supersedes the browser sign-in procedure below. Its original checks remain historical evidence.
+
 ## Introduction
 
 An analyst can start with one observation, inspect its source, compare exposures and return to the same monitor. The [existing monitor contract](../market-monitor/requirements.md) continues to govern financial meaning, access, saved state and layout. The [component inventory](brief.md) records the available starting points.

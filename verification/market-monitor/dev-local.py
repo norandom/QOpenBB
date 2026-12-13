@@ -36,12 +36,11 @@ def require(ok, message):
 
 
 def auto_entry(dev, env):
-    enabled = dev and env.get("QOPENBB_DEV_AUTO_LOGIN") == "1"
-    if enabled:
+    if dev:
         forwarded = ("HTTP_", "REMOTE_", "X_FORWARDED_", "FORWARDED")
         require(not any(k.startswith(forwarded) and k != "HTTP_PROXY" for k in env)
                 and not {"REQUEST_METHOD", "SSH_CONNECTION", "SSH_CLIENT", "SSH_TTY"}.intersection(env), "Forwarded launches cannot request automatic entry")
-    return enabled
+    return dev
 
 
 def provider_settings(path):
@@ -75,6 +74,8 @@ def docker(env, *args):
 
 def compose(root, env, *args):
     files = [arg for path in FILES for arg in ("-f", str(root / path))]
+    if (root / "development.json").is_file():
+        files.extend(["-f", str(root / "development.json")])
     return docker(env, "compose", "--project-directory", str(root), "-p", root.name,
                   "--env-file", "/dev/null", *files, *args)
 
@@ -103,6 +104,39 @@ def local_env(root, port, refs):
     }
 
 
+def development_mounts(root):
+    return {
+        "/usr/share/nginx/html": (root / "ui", True),
+        "/entrypoint.sh": (root / "entrypoint.sh", False),
+        "/etc/nginx/templates/default.conf.template": (root / "nginx.conf.template", False),
+        "/usr/local/share/openbb/qopenbb-routes.conf.template": (root / "qopenbb-routes.conf.template", False),
+        "/opt/code/main.py": (root / "main.py", False),
+        "/opt/code/routers/development.py": (root / "development.py", False),
+    }
+
+
+def prepare_development(root):
+    # The candidate supplies dependencies. Use this checkout for the UI and changed runtime files.
+    fork = REPO / "vendor/workspace"
+    frontend = fork / "terminalpro"
+    vite = frontend / "node_modules/.bin/vite"
+    require(vite.is_file(), "Install the Workspace frontend dependencies first")
+    build_env = {"PATH": os.environ["PATH"], "HOME": str(root), "VITE_RELEASE_VERSION": "0.0.0-dev",
+                 "VITE_TRADINGVIEW_ENABLED": "false", "NODE_OPTIONS": "--max-old-space-size=12288"}
+    subprocess.run([str(vite), "build", "--mode", "runtime", "--outDir", str(root / "ui")],
+                   cwd=frontend, env=build_env, timeout=300, check=True, stdout=subprocess.DEVNULL)
+    for name in ("entrypoint.sh", "nginx.conf.template", "qopenbb-routes.conf.template"):
+        shutil.copyfile(fork / "lite" / name, root / name)
+    (root / "entrypoint.sh").chmod(0o755)
+    backend = fork / "backend-api/backend"
+    shutil.copyfile(backend / "main.py", root / "main.py")
+    shutil.copyfile(backend / "routers/development.py", root / "development.py")
+    volumes = [f"{src}:{dest}:" + ("rw" if writable else "ro")
+               for dest, (src, writable) in development_mounts(root).items()]
+    override = {"services": {"workspace": {"volumes": volumes}}}
+    (root / "development.json").write_text(json.dumps(override))
+
+
 def mount_specs(root):
     data = {"/review": (root / "review", False)}
     overlay = REPO / FILES[-1]
@@ -112,7 +146,8 @@ def mount_specs(root):
             require(mode == "ro" and ".." not in Path(src).parts, "Unexpected review bind")
             data[dst] = (root / src, False)
     return {"data-api": data, "workspace": {"/data": (root / "data/workspace", True),
-            "/opt/qopenbb-setup": (root / "deploy/setup", False)},
+            "/opt/qopenbb-setup": (root / "deploy/setup", False),
+            **(development_mounts(root) if (root / "development.json").exists() else {})},
             "modeling": {"/data/modeling": (root / "data/modeling", True)}}
 
 
@@ -185,12 +220,12 @@ def audit(root, env):
 
 def check_origin(env):
     port = int(env["WORKSPACE_HOST_PORT"])
-    require(0 < port < 65536 and port != 23003 and env["PUBLIC_URL"] == f"http://127.0.0.1:{port}",
+    require(0 < port < 65536 and env["PUBLIC_URL"] == f"http://127.0.0.1:{port}",
             "Expected exact disposable origin")
     for _ in range(60):
         connection = http.client.HTTPConnection("127.0.0.1", port, timeout=2)
         try:
-            connection.request("GET", "/login")
+            connection.request("GET", "/")
             response = connection.getresponse()
             require(not response.getheader("Location") and not 300 <= response.status < 400,
                     "Local login redirect refused")
@@ -219,7 +254,7 @@ def up(root, env):
     compose(root, env, "up", "-d", "--no-build", "--pull", "never", "--wait", "--wait-timeout", "180")
 
 
-def start(args, browser):
+def start(args):
     enabled = auto_entry(args.dev, os.environ)
     providers = provider_settings(args.env_file)
     refs = (args.workspace_image, args.data_image, args.modeling_image)
@@ -234,6 +269,9 @@ def start(args, browser):
         for ref in refs:
             require(docker(env, "image", "inspect", "--format", "{{.Id}}", ref) == ref, "Image not available locally")
         prepare(root)
+        if enabled:
+            env["QOPENBB_DEV_MODE"] = "1"
+            prepare_development(root)
         manage_data(root, env)
         (root / "owner.json").write_text(json.dumps({"project": root.name, "port": port, "images": refs}))
     except BaseException:
@@ -250,10 +288,8 @@ def start(args, browser):
     require(final["workspace"] == ids["workspace"] and final["data-api"] == ids["data-api"],
             "Unexpected replacement during provisioning")
     check_origin(env)
-    print(f"Workspace {env['PUBLIC_URL']}/login", flush=True)
-    if enabled:
-        browser({"origin": env["PUBLIC_URL"], "email": env["OPENBB_ADMIN_EMAIL"],
-                 "password": env["OPENBB_ADMIN_PASSWORD"], "headless": args.headless})
+    path = "/" if enabled else "/login"
+    print(f"Workspace {env['PUBLIC_URL']}{path}", flush=True)
     return root
 
 
@@ -278,23 +314,11 @@ def stop(root):
     shutil.rmtree(root)
 
 
-def browser_login(record):
-    helper = Path(__file__).with_name("dev-login.mjs")
-    node = shutil.which("node")
-    require(node and helper.is_file(), "Local browser helper unavailable")
-    allowed = ("HOME", "PATH", "DISPLAY", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR", "XAUTHORITY", "LANG")
-    env = {key: os.environ[key] for key in allowed if key in os.environ}
-    result = subprocess.run([node, str(helper)], check=False, input=json.dumps(record).encode(), env=env,
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    require(result.returncode == 0, "Local browser session failed")
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
     launch = commands.add_parser("start")
     launch.add_argument("--dev", action="store_true")
-    launch.add_argument("--headless", action="store_true")
     launch.add_argument("--env-file", type=Path, required=True)
     for name in ("workspace", "data", "modeling"):
         launch.add_argument(f"--{name}-image", required=True)
@@ -302,7 +326,7 @@ def main():
     args = parser.parse_args()
     try:
         if args.action == "start":
-            start(args, browser_login)
+            start(args)
         else:
             stop(args.root)
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:

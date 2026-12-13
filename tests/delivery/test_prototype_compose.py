@@ -31,7 +31,7 @@ def parse(tmp_path):
                               "OPENBB_ADMIN_PASSWORD", "QFM_IDENTITY_CURRENT_KID",
                               "QFM_IDENTITY_CURRENT_SECRET", "QFM_IDENTITY_PREVIOUS_KID",
                               "QFM_IDENTITY_PREVIOUS_SECRET", "MODELING_IMAGE",
-                              "WORKSPACE_BIND_IP", "WORKSPACE_HOST_PORT", "COMPOSE_FILE",
+                              "QOPENBB_DEV_MODE", "WORKSPACE_BIND_IP", "WORKSPACE_HOST_PORT", "COMPOSE_FILE",
                               "COMPOSE_PROFILES", "COMPOSE_ENV_FILES"}}
         env.update(INPUTS)
         for key, value in (overrides or {}).items():
@@ -82,6 +82,7 @@ def test_credentials_stay_with_service_and_bootstrap_remains_optional(parse):
     assert selected["workspace"]["environment"] == {
         "PUBLIC_URL": "http://127.0.0.1:23003", "EXCEL_ENABLED": "false",
         "QOPENBB_MONITOR_REFRESH_FLOOR_MS": None,
+        "QOPENBB_DEV_MODE": "0", "WORKSPACE_BIND_IP": "0.0.0.0",
         "OPENBB_ADMIN_EMAIL": "", "OPENBB_ADMIN_PASSWORD": "",
         "QFM_IDENTITY_CURRENT_KID": "", "QFM_IDENTITY_CURRENT_SECRET": ""}
     assert selected["data-api"]["environment"] == {
@@ -190,3 +191,13 @@ def test_monitor_grants_stay_private_and_refresh_budget_reaches_workspace(parse,
         assert {k: v for k, v in environment.items() if k.startswith("QOPENBB_MONITOR_")} == (
             access | {floor: "900000"} if name == "modeling" else {floor: "900000"} if name == "workspace" else {}
         )
+
+
+def test_development_mode_only_reaches_workspace(parse):
+    selected = services(parse, {"QOPENBB_DEV_MODE": "1", "WORKSPACE_BIND_IP": "127.0.0.1",
+                                "WORKSPACE_HOST_PORT": "49321"})
+    workspace = selected["workspace"]
+    assert workspace["environment"]["QOPENBB_DEV_MODE"] == "1"
+    assert workspace["environment"]["WORKSPACE_BIND_IP"] == workspace["ports"][0]["host_ip"] == "127.0.0.1"
+    assert workspace["environment"]["PUBLIC_URL"] == "http://127.0.0.1:49321"
+    assert "QOPENBB_DEV_MODE" not in selected["data-api"]["environment"]

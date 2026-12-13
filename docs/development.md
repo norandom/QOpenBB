@@ -2,19 +2,25 @@
 
 Run local development from `D:/Source/QOpenBB` with native Windows tools and Podman Compose. Dagger builds images only; no WSL shell is required. Keep disposable outputs, tool caches and browser caches under `D:/BuildArtifacts/QOpenBB`.
 
+## Open Workspace without login in development
+
+Use `QOPENBB_DEV_MODE=1` in the Compose project's private `.env` with a Workspace image containing the development-mode change. Set `WORKSPACE_BIND_IP=127.0.0.1` and use a local HTTP `PUBLIC_URL` matching the published port. Recreate Workspace after changing modes. The image defaults to live login when the flag is missing, invalid or zero, or when the bind or origin is nonlocal.
+
+Use only a private, single-user development database. Anyone on the local machine can act as its owner. Keep tunnels and reverse proxies disconnected. Development loads the owner's dashboards without a login form. Opening the login route returns to the application. To require sign-in, remove the flag and recreate Workspace. Keep it unset on deployments.
+
 ## Open a disposable Linux Workspace
 
-Use the local launcher with three matching images already loaded by the [Dagger workflow](../.kiro/steering/ci.md). Set the three image variables below to the full local image IDs, including the `sha256:` prefix. Run from the repository root with Node and Playwright Chromium installed. Use local Docker Engine on its Unix socket. Provide a private file owned by your account with mode `0600` containing `FMP_API_KEY` and `FRED_API_KEY`.
+Use the local launcher with three matching images already loaded by the [Dagger workflow](../.kiro/steering/ci.md). Set the three image variables below to the full local image IDs, including the `sha256:` prefix. Run from the repository root with Node and the Workspace frontend dependencies installed in `vendor/workspace/terminalpro`. Use local Docker Engine on its Unix socket. Provide a private file owned by your account with mode `0600` containing `FMP_API_KEY` and `FRED_API_KEY`.
 
 ```bash
-QOPENBB_DEV_AUTO_LOGIN=1 python3 verification/market-monitor/dev-local.py start --dev \
+python3 verification/market-monitor/dev-local.py start --dev \
   --env-file "$PWD/.env" --workspace-image "$WORKSPACE_IMAGE" \
   --data-image "$DATA_API_IMAGE" --modeling-image "$MODELING_IMAGE"
 ```
 
-The launcher prints a loopback URL and a stop command. Both the shell flag and `--dev` are required for automatic entry. The isolated browser signs in with a temporary account. Other browsers still require login. Existing installations and forwarded launches cannot use this shortcut. Leave the flag out of deployment configuration.
+The launcher sets `QOPENBB_DEV_MODE=1` for `--dev`, builds the frontend from the local fork, mounts the application changes and prints a loopback URL. Open it in your regular browser. Omit `--dev` to test the supplied image with normal login. The launcher reads only provider keys from its private input file.
 
-Use `--headless` for automated verification. The helper checks signed access and logout. Closing the browser leaves the project running. Run `python3 verification/market-monitor/dev-local.py stop` with the exact project directory printed at startup to remove this disposable project. For provider reuse and refresh controls, see [Market Monitor configuration](market-monitor.md#configure-an-isolated-full-installation).
+Run `python3 verification/market-monitor/dev-local.py stop` with the exact project directory printed at startup to remove this disposable project. For provider reuse and refresh controls, see [Market Monitor configuration](market-monitor.md#configure-an-isolated-full-installation).
 
 ## Native Windows entry point
 

@@ -7,6 +7,11 @@
   "mode": "changed",
   "owners": [
     {
+      "spec": "workspace-dev-mode",
+      "include": ["backend-api/backend/routers/development.py", "terminalpro/src/routes/DevelopmentRoot.tsx"],
+      "files": ["backend-api/backend/routers/development.py", "terminalpro/src/routes/DevelopmentRoot.tsx"]
+    },
+    {
       "spec": "market-monitor-exploration",
       "include": [
         "backend-api/backend/api/monitor_session.py",

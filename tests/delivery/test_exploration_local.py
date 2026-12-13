@@ -1,4 +1,4 @@
-"""Guard the disposable launch boundary before releasing test account credentials."""
+"""Guard loopback development mode and authenticated release startup."""
 
 import importlib.util
 from pathlib import Path
@@ -12,7 +12,7 @@ SPEC.loader.exec_module(local)
 
 
 @pytest.mark.parametrize("dev,flag,enabled", [(True, "1", True), (False, "1", False),
-                                              (True, "0", False), (True, "", False)])
+                                              (True, "0", True), (True, "", True)])
 def test_explicit_launch(dev, flag, enabled):
     assert local.auto_entry(dev, {"QOPENBB_DEV_AUTO_LOGIN": flag}) is enabled
 
@@ -106,7 +106,7 @@ def test_reused_project_never_starts_or_hands_over_credentials(tmp_path, monkeyp
     args = SimpleNamespace(dev=True, headless=True, env_file=envfile,
                            workspace_image=refs[0], data_image=refs[1], modeling_image=refs[2])
     with pytest.raises(ValueError, match="already exists"):
-        local.start(args, lambda *_: pytest.fail("unexpected browser"))
+        local.start(args)
     assert list(tmp_path.iterdir()) == [envfile]
 
 
@@ -128,31 +128,6 @@ def test_cleanup_rejects_substituted_data_parent(tmp_path):
         local.manage_data(tmp_path, {}, cleanup=True)
 
 
-def test_handoff_secrets_only_enter_stdin(tmp_path, monkeypatch):
-    from types import SimpleNamespace
-
-    monkeypatch.setattr(local, "__file__", str(tmp_path / "dev-local.py"))
-    (tmp_path / "dev-login.mjs").touch()
-    monkeypatch.setattr(local.shutil, "which", lambda _: "/usr/bin/node")
-    monkeypatch.setenv("FMP_API_KEY", "provider-value")
-    monkeypatch.setenv("OPENBB_ADMIN_PASSWORD", "inherited-password")
-    calls = []
-
-    def capture(argv, **kwargs):
-        calls.append((argv, kwargs))
-        return SimpleNamespace(returncode=0)
-
-    monkeypatch.setattr(local.subprocess, "run", capture)
-    record = {"origin": "http://127.0.0.1:49152", "email": "analyst@example.com",
-              "password": "generated-password", "headless": True}
-    local.browser_login(record)
-    (argv, options), = calls
-    assert local.json.loads(options.pop("input")) == record
-    for private in ["provider-value", "inherited-password", "generated-password", "analyst@example.com"]:
-        assert private not in repr((argv, options))
-    assert options["stdout"] == options["stderr"] == local.subprocess.DEVNULL
-
-
 def launch_args(tmp_path, dev):
     from types import SimpleNamespace
 
@@ -165,7 +140,7 @@ def launch_args(tmp_path, dev):
 
 
 @pytest.mark.parametrize("dev,flag", [(True, None), (True, "0"), (False, "1")])
-def test_disabled_and_ordinary_launch_only_advertise_normal_login(tmp_path, monkeypatch, capsys, dev, flag):
+def test_development_entry_and_ordinary_login(tmp_path, monkeypatch, capsys, dev, flag):
     if flag is None:
         monkeypatch.delenv("QOPENBB_DEV_AUTO_LOGIN", raising=False)
     else:
@@ -184,7 +159,11 @@ def test_disabled_and_ordinary_launch_only_advertise_normal_login(tmp_path, monk
     monkeypatch.setattr(local, "up", lambda _, env: starts.append(env.copy()))
     monkeypatch.setattr(local, "check_origin", lambda env: origin_checks.append(env["PUBLIC_URL"]))
 
-    root = local.start(launch_args(tmp_path, dev), lambda _: pytest.fail("unexpected automatic login"))
+    mounted = []
+    monkeypatch.setattr(local, "prepare_development", mounted.append)
+    root = local.start(launch_args(tmp_path, dev))
+    assert mounted == ([root] if dev else [])
+    assert all(env.get("QOPENBB_DEV_MODE") == ("1" if dev else None) for env in starts)
 
     initial, provisioned = starts
     origin = provisioned["PUBLIC_URL"]
@@ -193,7 +172,7 @@ def test_disabled_and_ordinary_launch_only_advertise_normal_login(tmp_path, monk
     assert "QOPENBB_DEV_AUTO_LOGIN" not in initial.keys() | provisioned.keys()
     assert (root / "owner.json").is_file()
     assert capsys.readouterr().out.splitlines() == [
-        f"Stop with dev-local.py stop {root}", f"Workspace {origin}/login",
+        f"Stop with dev-local.py stop {root}", f"Workspace {origin}/" + ("" if dev else "login"),
     ]
 
 
@@ -208,7 +187,7 @@ def test_forwarded_auto_entry_rejected_before_provider_or_docker_access(tmp_path
     args = SimpleNamespace(dev=True, env_file=tmp_path / "providers")
 
     with pytest.raises(ValueError, match="Forwarded launches"):
-        local.start(args, lambda _: pytest.fail("unexpected automatic login"))
+        local.start(args)
 
     assert list(tmp_path.iterdir()) == []
 
@@ -264,3 +243,33 @@ def test_stop_scopes_docker_commands_and_filesystem_removal(tmp_path, monkeypatc
                                  "--mount", f"type=bind,src={root}/data,dst=/owned")
         assert not root.exists()
     assert marker.read_text() == "ordinary installation"
+
+
+def test_dev_entry_is_application_native_and_port_independent():
+    assert local.auto_entry(True, {})
+    assert not local.auto_entry(False, {"QOPENBB_DEV_MODE": "1"})
+    assert not hasattr(local, "browser_login")
+
+
+@pytest.mark.parametrize("mode,bind,host,expected", [
+    ("1", "127.0.0.1", "127.0.0.1:23003", True),
+    ("1", "127.0.0.1", "localhost:48735", True),
+    ("1", "0.0.0.0", "127.0.0.1:48735", False),
+    ("1", "127.0.0.1", "localhost.example.org", False),
+    ("0", "127.0.0.1", "localhost", False),
+    ("true", "127.0.0.1", "localhost", False),
+    (None, "127.0.0.1", "localhost", False),
+])
+def test_workspace_entrypoint_mode(tmp_path, mode, bind, host, expected):
+    import subprocess
+
+    entrypoint = (ROOT / "vendor/workspace/lite/entrypoint.sh").read_text()
+    gate = entrypoint[entrypoint.index("unset QOPENBB_LOCAL_WORKSPACE"):entrypoint.index("envsubst ")]
+    gate = gate.replace("/usr/share/nginx/html/config.js", "config.js")
+    env = {"PUBLIC_URL": "http://" + host, "WORKSPACE_BIND_IP": bind, "QOPENBB_LOCAL_WORKSPACE": "1"}
+    if mode is not None:
+        env["QOPENBB_DEV_MODE"] = mode
+    result = subprocess.run(["bash", "-eu", "-c", gate + 'echo "${QOPENBB_LOCAL_WORKSPACE:-0}"'],
+                            env=env, cwd=tmp_path, check=True, capture_output=True, text=True)
+    assert result.stdout.strip() == str(int(expected))
+    assert (tmp_path / "config.js").exists() is expected

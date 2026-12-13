@@ -1,5 +1,7 @@
 # Explore selected data across QOpenBB dashboards
 
+The [Workspace development mode spec](../workspace-dev-mode/requirements.md) supersedes the browser sign-in procedure below. Its original checks remain historical evidence.
+
 ## Overview
 
 An analyst can select a period of rising real yields, open **Explore**, add a gold fund, inspect matching dates in a scatter plot and trace any point to both source observations. Closing returns to the selected yield observation. Saving creates a personal investigation. Neither action changes the original dashboard.
