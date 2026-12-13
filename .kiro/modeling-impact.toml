@@ -622,6 +622,9 @@ selectors = [
 ids = ["capability:market-monitor"]
 criteria = ["3.4", "4.5", "5.1", "5.2", "5.3", "5.4"]
 paths = [
+  "services/data-api/qopenbb_data/modeling/service/identity.py",
+  "services/data-api/qopenbb_data/modeling/service/ports.py",
+  "tests/factors/test_model_identity.py",
   "services/data-api/qopenbb_data/modeling/monitor/**",
   "services/data-api/qopenbb_data/modeling/service/monitor_http.py",
   "services/data-api/qopenbb_data/modeling/service/bootstrap.py",
@@ -632,6 +635,9 @@ paths = [
   "tests/monitor/**",
 ]
 selectors = [
+  "tests/factors/test_model_identity.py::test_signed_monitor_scope_survives_validation_without_entering_wire_contract",
+  "tests/factors/test_model_identity.py::test_rejects_malformed_signed_scope",
+  "tests/monitor/test_http.py::test_monitor_scope_comes_only_from_signed_claims",
   "tests/monitor/test_http.py::test_operations_bind_authenticated_principal_and_typed_payload",
   "tests/monitor/test_monitor_dates.py::test_revision_cutoff_and_retrospective_label",
   "tests/monitor/test_monitor_math.py::test_relative_requires_matched_dates_basis_and_currency_choice",

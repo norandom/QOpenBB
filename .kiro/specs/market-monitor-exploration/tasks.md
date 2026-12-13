@@ -155,7 +155,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 
 
 - [ ] 5. Reuse observations within an authenticated session
-- [ ] 5.1 Accept optional signed monitor scope in Python
+- [x] 5.1 Accept optional signed monitor scope in Python
   - Extend the verifier and principal for a validated monitor-only scope. Support legacy subject assertions without cache eligibility and retain private no-store responses.
   - Reject malformed or forged scope and demonstrate unchanged access checks for existing non-monitor operations.
   - Verify Signed scope reader against the 400/300/50 production limits.
@@ -411,3 +411,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 4.1 Workspace `de7a6bf` passed independent re-review after adding date bounds and applicable currency. Native AG Grid tests verify filtering, changing fields and returning to the original cell. The paired gate passed 66 tests, Biome, strict-null TypeScript and complexity across 429 files.
 - 4.2 Workspace `586ad88` passed independent re-review. Both monitor entry paths carry the same checked observations. The shared source action verifies row and edition and displays the opening amount in place. The regression proves that a provider correction cannot silently replace the inspected value. The paired 66-test gate covers access withdrawal and detached saved-query replay.
 - 4.3 Workspace `431b989` passed independent re-review after restoring edits and failed-replay exit, and suppressing unchanged geometry writes. [Live browser evidence](../../../docs/reference/market-monitor-exploration-editor.json) covers the original Macro history, watchlist, FRED, dated evidence, explicit save, fresh login, changed coverage, minute autosave and unload. All paths produced zero implicit dashboard writes. Verified 116 Workspace tests, 12 Node checks, 42 ownership checks, Biome and complexity across 435 files. Two existing TypeScript diagnostics matched baseline. This development frontend ran on the disposable baseline services. The final candidate remains open.
+- 5.1 The signed reader passed independent review and 143 identity, HTTP and source-impact checks, Ruff and the 435-file size gate. A valid legacy subject remains uncached. Malformed or forged scope fails authentication and responses retain private, no-store. Principal serialization and fingerprints exclude session scope.

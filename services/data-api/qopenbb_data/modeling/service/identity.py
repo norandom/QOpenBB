@@ -44,7 +44,7 @@ class IdentityVerifier:
         return cls((current, previous))
 
     def authenticate(self, authorization: str | None) -> Principal:
-        """Return the exact authenticated subject or raise a sanitized error."""
+        """Return the authenticated principal or raise a sanitized error."""
         bearer = _BEARER.fullmatch(authorization or "")
         if self._keys and bearer:
             try:
@@ -71,7 +71,11 @@ class IdentityVerifier:
         issued, expires = claims["iat"], claims["exp"]
         if type(issued) is not int or type(expires) is not int or not 0 < expires - issued <= _MAX_LIFETIME_SECONDS:
             raise IdentityError("Invalid identity assertion")
-        return Principal(subject=claims["sub"])
+        if "monitor_scope" not in claims:
+            return Principal(subject=claims["sub"])
+        if claims["monitor_scope"] is None:
+            raise IdentityError("Invalid identity assertion")
+        return Principal(subject=claims["sub"], monitor_scope=claims["monitor_scope"])
 
 
 def _read_key(slot: str) -> tuple[str, bytes] | None:

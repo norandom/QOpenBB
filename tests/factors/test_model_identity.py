@@ -29,7 +29,7 @@ def verifier(identity_env):
     return IdentityVerifier.from_env()
 
 
-def assertion(*, claims=None, headers=None, algorithm="HS256", secret=CURRENT):
+def assertion(*, claims=None, headers=None, algorithm="HS256", secret=CURRENT, null_scope=False):
     now = int(time())
     payload = {
         "iss": "qopenbb-workspace", "aud": "qfm", "sub": "user-18",
@@ -40,6 +40,8 @@ def assertion(*, claims=None, headers=None, algorithm="HS256", secret=CURRENT):
             payload.pop(name)
         else:
             payload[name] = value
+    if null_scope:
+        payload["monitor_scope"] = None
     header = {"kid": "active", "typ": "qfm-identity"} | (headers or {})
     if header["kid"] is None:
         del header["kid"]
@@ -51,6 +53,44 @@ def test_authenticates_pinned_key(verifier, kid, secret):
     token = assertion(headers={"kid": kid}, secret=secret)
     assert verifier.authenticate(f"bEaReR {token}") == Principal(subject="user-18")
     assert secret not in repr(verifier)
+
+
+def test_legacy_assertion_has_no_monitor_scope(verifier):
+    principal = verifier.authenticate(f"Bearer {assertion()}")
+    assert principal.monitor_scope is None
+    assert principal.model_dump() == {"subject": "user-18"}
+
+
+def test_signed_monitor_scope_survives_validation_without_entering_wire_contract(verifier):
+    scope = "ab0123456789cdef" * 4
+    token = assertion(claims={"monitor_scope": scope})
+    principal = Principal.model_validate(verifier.authenticate(f"Bearer {token}"))
+    assert principal.monitor_scope == scope
+    assert principal.subject == "user-18"
+    assert scope not in repr(principal)
+    assert principal.model_dump() == {"subject": "user-18"}
+    assert principal.model_dump_json() == '{"subject":"user-18"}'
+    assert set(Principal.model_json_schema()["properties"]) == {"subject"}
+    assert principal.fingerprint() == Principal(subject="user-18").fingerprint()
+
+
+@pytest.mark.parametrize("scope", ["", "F" * 64, "a" * 63, "a" * 65, "g" * 64, "a" * 64 + "\n", 1, [], {}])
+def test_rejects_malformed_signed_scope(verifier, scope):
+    token = assertion(claims={"monitor_scope": scope})
+    with pytest.raises(IdentityError, match="^Invalid identity assertion$") as failure:
+        verifier.authenticate(f"Bearer {token}")
+    assert failure.value.__context__ is None
+
+
+def test_rejects_explicit_null_signed_scope(verifier):
+    with pytest.raises(IdentityError, match="^Invalid identity assertion$"):
+        verifier.authenticate(f"Bearer {assertion(null_scope=True)}")
+
+
+def test_rejects_scope_signed_with_wrong_key(verifier):
+    token = assertion(claims={"monitor_scope": "a" * 64}, secret=PREVIOUS)
+    with pytest.raises(IdentityError, match="^Invalid identity assertion$"):
+        verifier.authenticate(f"Bearer {token}")
 
 
 @pytest.mark.parametrize("separator", ["\n", "\t", "\N{NO-BREAK SPACE}"])

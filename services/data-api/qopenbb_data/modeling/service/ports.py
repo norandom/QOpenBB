@@ -1,16 +1,22 @@
 """Service contracts for authenticated model-run persistence."""
 
 from threading import Event
-from typing import Protocol
+from typing import Annotated, Protocol
+
+from pydantic import Field, StringConstraints
+from pydantic.json_schema import SkipJsonSchema
 
 from ..contracts import EvaluationCutoff, InputSnapshot, ModelRun
 from ..contracts.common import Contract, Description, Identifier
 
 
 class Principal(Contract):
-    """Exact authenticated subject supplied by the service identity boundary."""
+    """Authenticated subject and optional transient scope for monitor reuse."""
 
     subject: Identifier
+    monitor_scope: SkipJsonSchema[
+        Annotated[str, StringConstraints(strict=True, pattern=r"^[0-9a-f]{64}$")] | None
+    ] = Field(default=None, exclude=True, repr=False)
 
 
 class RunStore(Protocol):

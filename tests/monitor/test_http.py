@@ -3,13 +3,15 @@
 import asyncio
 import json
 from pathlib import Path
+from time import time
 from unittest.mock import AsyncMock
 
+import jwt
 import pytest
 from fastapi import FastAPI
 from qopenbb_data.modeling.monitor import contracts as api
 from qopenbb_data.modeling.service.http import create_model_app
-from qopenbb_data.modeling.service.identity import IdentityError
+from qopenbb_data.modeling.service.identity import IdentityError, IdentityVerifier
 from qopenbb_data.modeling.service.ports import Principal
 
 BUNDLE = json.loads(
@@ -55,19 +57,21 @@ class Verifier:
         return OWNER
 
 
-def build(handler=None, **options):
+def build(handler=None, *, verifier=None, **options):
     if handler:
         from qopenbb_data.modeling.service.monitor_http import MonitorHandlers
 
         options["monitor"] = MonitorHandlers(handler, handler, handler)
     app = FastAPI()
-    app.mount("/modeling/v1", create_model_app(None, None, Verifier(), **options))
+    app.mount("/modeling/v1", create_model_app(None, None, verifier or Verifier(), **options))
     return app
 
 
-async def call(app, operation, payload=None, *, auth=True, disconnect=None, on_body=None):
+async def call(
+    app, operation, payload=None, *, auth=True, disconnect=None, on_body=None, extra_headers=(),
+):
     events = []
-    headers = [(b"content-type", b"application/json")]
+    headers = [(b"content-type", b"application/json"), *extra_headers]
     if auth:
         headers.append((b"authorization", b"Bearer signed"))
     scope = {
@@ -107,6 +111,44 @@ def test_assertion_required_before_body(operation):
     status, error = asyncio.run(call(build(), operation, b"private", auth=False))
     assert status == 401 and error["code"] == "unauthorized"
     assert "private" not in str(error)
+
+
+def test_monitor_scope_comes_only_from_signed_claims():
+    key = b"monitor-assertion-test-key-material"
+    verifier = IdentityVerifier((("test", key),))
+    handler = AsyncMock(return_value=api.Candidates(**PIN, candidates=()))
+    scope = "1a" * 32
+    now = int(time())
+    claims = {"iss": "qopenbb-workspace", "aud": "qfm", "sub": "owner", "iat": now, "exp": now + 30}
+
+    async def exercise():
+        app = build(handler, verifier=verifier)
+
+        async def submit(operation, payload, claims_override=None):
+            headers = [(b"monitor-scope", scope.encode())]
+            if claims_override is not None:
+                token = jwt.encode(claims | claims_override, key, headers={"kid": "test", "typ": "qfm-identity"})
+                headers.append((b"authorization", f"Bearer {token}".encode()))
+            return await call(app, operation, payload, auth=False, extra_headers=headers)
+
+        unsigned = await submit("resolve", QUERY)
+        malformed = await submit("resolve", QUERY, {"monitor_scope": scope.upper()})
+        assert unsigned[0] == malformed[0] == 401
+        handler.assert_not_called()
+
+        legacy = await submit("resolve", QUERY, {})
+        assert handler.call_args.args[1].monitor_scope is None
+        scoped = await submit("resolve", QUERY, {"monitor_scope": scope})
+        assert handler.call_args.args[1].monitor_scope == scope
+        assert legacy[0] == scoped[0] == 200
+        for response in (unsigned, malformed, legacy, scoped):
+            assert scope not in json.dumps(response[1])
+
+        assert (await submit("evaluations", {}))[0] == 401
+        assert (await submit("evaluations", {}, {}))[0] == 422
+        assert (await submit("evaluations", {}, {"monitor_scope": scope}))[0] == 422
+
+    asyncio.run(exercise())
 
 
 def test_discovery_and_unavailable_operations():
