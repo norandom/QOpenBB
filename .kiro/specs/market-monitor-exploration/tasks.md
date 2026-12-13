@@ -212,7 +212,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Depends: 4.3, 5.6_
   - _Requirements: 2.1, 2.2, 2.3, 2.4_
 
-- [ ] 6.2 (P) Bind the existing FMP news reader to a topic
+- [x] 6.2 (P) Bind the existing FMP news reader to a topic
   - Use one eligible listing per request, bounded dates, ten stories per page and an explicit proxy relationship. Limit changes to listing query and reader code and tests.
   - Verify paging, deduplication, cutoff, time zone and cancellation. Exclude ambiguous historical timestamps and prevent a default listing from filling absent coverage.
   - Verify Company document reader against the 400/300/50 production limits.
@@ -418,3 +418,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 5.5 Independent review reproduced a stale narrow window after a wider correction. The fix retires contradictory active and stored observations. Review then passed. Verified 376 monitor and impact checks, 79 configuration and Compose tests, Ruff and 443 production files. In the isolated development stack, unchanged and covered narrower windows added zero gateway reads for DFII10, SPY and MSFT. Cold and changed-cutoff windows each needed 1, 3 and 5 reads respectively. Twelve windows matched baseline row counts and revision behavior. Concurrent DFII10 and SPY calls shared acquisition.
 - 5.6 Workspace `7b7f766` and modeling passed independent review after correcting proxy header preservation, access during transient failures and trusted refresh spacing. On isolated Chromium the five reads produced 1, 0, 1, 0 and 1 FRED calls. Duplicate or blank intent returned 422. A seven-second floor withheld early reads while retaining verified FRED access. All twelve development windows matched. Verified 392 monitor and impact checks, 18 routing and configuration checks, 98 SQLite tests, 38 Vitest tests, 15 Node tests and 451 production files. Four existing live.test.tsx type diagnostics remain. Candidate journeys are pending.
 - 6.1 Workspace `bb11396` passed independent review, 17 preset and coverage tests, Biome and scoped TypeScript checks. The combined inventory checked 454 production files. Chart-local acquisition and calculation wiring follow in 6.3.
+- 6.2 Workspace `0cc826d` passed independent re-review after preferring verified articles across duplicate timestamp groups and handling a missing endpoint. All 44 reader and widget tests, Biome, scoped TypeScript and 454 production files passed. Live MSFT and GLD samples each returned ten items with no publication offset. The hook keeps uncertain civil times separate from the verified cutoff results.
