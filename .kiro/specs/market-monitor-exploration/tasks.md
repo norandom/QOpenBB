@@ -95,7 +95,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Boundary: Existing editor and storage_
   - _Requirements: 3.1, 3.2, 3.4, 4.6_
 
-- [ ] 3.5 Enable equivalent keyboard and pointer selection
+- [x] 3.5 Enable equivalent keyboard and pointer selection
   - Bind activation to the current highlighted datum through the shared lifecycle. Preserve editable fields, menu shortcuts and table alternatives.
   - Show identical observation IDs for keyboard, pointer and table selection after sorting and family changes.
   - Verify Selection and linked actions against the 400/300/50 production limits.
@@ -403,3 +403,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 3.2 Workspace `be93692` passed independent review. An isolated Chromium run with synthetic prices exercised the real grid and canvas, changed family and field, checked shortcut isolation, restored focus and reopened the original. All 15 exploration tests and 15 inventory checks passed. Changed-file TypeScript and Biome passed with 376 files checked for complexity. The selection guard in `6e7cbf2` also passed independent review in both TypeScript modes. Unrelated fork diagnostics remain.
 - 3.3 Workspace `aea6f83` passed independent re-review after correcting a false row exclusion for unsupported aggregation. Chromium verified a pointer selection, row ID, reverse sort, one and zero matching rows, plotted values and reset on synthetic inputs. Linked line, grouped bar and grouped column retain source identities. Other families require explicit projections. Passed 17 exploration tests, 41 receipt and inventory checks, targeted TypeScript, Biome and complexity across 383 files.
 - 3.4 Workspace `51cb60b` passed independent review. Chromium verified attribution, zoom, pan, reset, point inspection and focus in the native canvas with synthetic data. Checked light and dark themes and widths of 390, 1024 and 1440 pixels. At 390 pixels the plot occupies the full width above the gallery. Passed 66 exploration, host and lifecycle tests, 23 inventory checks, targeted TypeScript, Biome and complexity across 391 files.
+- 3.5 Workspace `c6c5d6d` passed independent review. Chromium verified matching row IDs and amounts for pointer, table, Enter and Space with synthetic observations after descending sort, switching to grouped columns and zooming. Passed 28 focused tests, 25 inventory checks, targeted TypeScript, Biome and complexity across 396 files.
