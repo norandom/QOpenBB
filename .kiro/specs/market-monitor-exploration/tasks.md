@@ -204,7 +204,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 
 
 - [ ] 6. Connect chart windows, evidence and reporting
-- [ ] 6.1 (P) Resolve dated chart presets
+- [x] 6.1 (P) Resolve dated chart presets
   - Offer 1M, 3M, 6M, YTD, 1Y, 3Y, 5Y and custom bounds anchored to the selected end date. Own only the range controls and their tests.
   - Check leap days, month ends and reset. Show actual first and last eligible dates and preserve cutoff. Exclude fiscal categories and contract expiries from calendar shortcuts.
   - Verify Range controls against the 400/300/50 production limits.
@@ -417,3 +417,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 5.4 Independent review approved shared acquisition and generation checks across all instrument ranges. Both completion orders, waiter cancellation and capacity passed within 40 cache and impact checks. Ruff and 440 production files passed.
 - 5.5 Independent review reproduced a stale narrow window after a wider correction. The fix retires contradictory active and stored observations. Review then passed. Verified 376 monitor and impact checks, 79 configuration and Compose tests, Ruff and 443 production files. In the isolated development stack, unchanged and covered narrower windows added zero gateway reads for DFII10, SPY and MSFT. Cold and changed-cutoff windows each needed 1, 3 and 5 reads respectively. Twelve windows matched baseline row counts and revision behavior. Concurrent DFII10 and SPY calls shared acquisition.
 - 5.6 Workspace `7b7f766` and modeling passed independent review after correcting proxy header preservation, access during transient failures and trusted refresh spacing. On isolated Chromium the five reads produced 1, 0, 1, 0 and 1 FRED calls. Duplicate or blank intent returned 422. A seven-second floor withheld early reads while retaining verified FRED access. All twelve development windows matched. Verified 392 monitor and impact checks, 18 routing and configuration checks, 98 SQLite tests, 38 Vitest tests, 15 Node tests and 451 production files. Four existing live.test.tsx type diagnostics remain. Candidate journeys are pending.
+- 6.1 Workspace `bb11396` passed independent review, 17 preset and coverage tests, Biome and scoped TypeScript checks. The combined inventory checked 454 production files. Chart-local acquisition and calculation wiring follow in 6.3.
