@@ -25,8 +25,10 @@ def exchange(url, token=None, headers=None, *, payload=None):
         headers["Authorization"] = "Bearer " + token
     if payload is not None:
         headers["Content-Type"] = "application/json"
+    # Allow the 60-second evaluation deadline plus time to transport the response.
+    timeout = 65 if payload is not None else 3
     try:
-        response = urlopen(Request(url, headers=headers, data=payload), timeout=3)
+        response = urlopen(Request(url, headers=headers, data=payload), timeout=timeout)
     except HTTPError as error:
         response = error
     with response:
