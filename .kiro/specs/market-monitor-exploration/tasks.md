@@ -24,7 +24,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 | 7.3 | `Widgets/EventsDocuments/Earnings.tsx` | `exploreEvents.test.tsx` |
 | 7.4 | `General/Table/AgGridTable.tsx` after 4.1 | `exploreTables.test.tsx` |
 
-- [ ] 1. Establish the development and evidence baseline
+- [x] 1. Establish the development and evidence baseline
 - [x] 1.1 Verify the toolchain and maintained scope
   - Restore the locked Python, Node, Bun, browser and Dagger environments and both source pins. Extend the existing checker inventories for exploration.
   - Show a clean baseline and failures for a missing fork manifest, an unlisted change and an over-limit fixture.
@@ -39,7 +39,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Boundary: Packaged verification_
   - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
 
-- [ ] 1.3 Freeze the shared exploration fixtures
+- [x] 1.3 Freeze the shared exploration fixtures
   - Capture synthetic dated, fiscal, paired, historical and denied inputs with expected selections, gaps, revisions and scope changes. Agree on the handoff and return fields with each consumer.
   - Reject a duplicate identity and a wrong edition. Preserve distinct input rows with equal dates and provide read-only examples for later checks.
   - Tests and evidence only. Production caps do not apply.
@@ -396,3 +396,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 
 - 1.1 Independent review passed. The pinned checkout measured 1168 files with zero errors or violations. Quality tests passed 241 with one skip and the Node checker passed 15. The isolated audit omitted unrelated local tool output.
 - 1.2 The [signed baseline](../../../docs/reference/market-monitor-exploration-baseline.json) passed independent review. An isolated Full candidate with the Annual Review overlay verified all seven Apps, two anonymous denials and a single MSFT resolution producing two FMP acquisition requests. Eight Node tests and one Python test passed.
+- 1.3 Workspace `de5b553` passed independent review, five fixture tests, strict TypeScript and Biome. All seven consumers adopt the frozen opening selection, mark bindings and return fields (App, tab, widget, active row, viewport, scroll and focus key). Runtime adoption remains subject to each journey.
