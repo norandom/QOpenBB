@@ -48,7 +48,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 
 
 - [ ] 2. Make an isolated local launch convenient
-- [ ] 2.1 Restrict automatic entry to owned local projects
+- [x] 2.1 Restrict automatic entry to owned local projects
   - Read the explicit development flag only in the disposable launcher. Check project, containers, mounts, published ports and exact local origin before starting the helper.
   - Deny ambiguous ownership, reused state, redirects, public bindings and forwarded launch attempts. Confirm ordinary startup ignores the flag.
   - Verify Local developer entry against the 400/300/50 production limits.
@@ -397,3 +397,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 1.1 Independent review passed. The pinned checkout measured 1168 files with zero errors or violations. Quality tests passed 241 with one skip and the Node checker passed 15. The isolated audit omitted unrelated local tool output.
 - 1.2 The [signed baseline](../../../docs/reference/market-monitor-exploration-baseline.json) passed independent review. An isolated Full candidate with the Annual Review overlay verified all seven Apps, two anonymous denials and a single MSFT resolution producing two FMP acquisition requests. Eight Node tests and one Python test passed.
 - 1.3 Workspace `de5b553` passed independent review, five fixture tests, strict TypeScript and Biome. All seven consumers adopt the frozen opening selection, mark bindings and return fields (App, tab, widget, active row, viewport, scroll and focus key). Runtime adoption remains subject to each journey.
+- 2.1 Linux Docker Engine launch and stop passed on an isolated project. Anonymous monitor discovery returned 401. All 29 guard tests and the strict size audit passed independent review. Automatic browser entry follows in 2.2.
