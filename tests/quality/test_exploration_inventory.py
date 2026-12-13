@@ -15,6 +15,7 @@ EXPLORATION = {
         "terminalpro/src/components/General/Table/Chart/Explore.tsx",
         "terminalpro/src/components/General/Table/Chart/ExploreTable.tsx",
         "terminalpro/src/components/General/Table/Chart/explore.css",
+        "terminalpro/src/components/General/Table/Chart/exploreProjection.ts",
         "terminalpro/src/lib/exploration/alignment.ts",
         "terminalpro/src/lib/exploration/exportRows.ts",
         "terminalpro/src/lib/exploration/recipe.ts",

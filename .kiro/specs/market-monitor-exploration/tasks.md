@@ -73,7 +73,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Depends: 1.3_
   - _Requirements: 3.3, 4.1, 4.4, 4.7_
 
-- [ ] 3.2 Host the existing editor in a temporary table
+- [x] 3.2 Host the existing editor in a temporary table
   - Mount the existing table, grid context, chart editor, gallery and dock in a full-content overlay. Keep the parent inert and redirect all automatic writes locally.
   - Change family, edit fields and use save shortcuts without modifying the parent, querying a default provider or enabling unauthorized download.
   - Verify Existing editor and storage against the 400/300/50 production limits.
@@ -400,3 +400,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 2.1 Linux Docker Engine launch and stop passed on an isolated project. Anonymous monitor discovery returned 401. All 29 guard tests and the strict size audit passed independent review. Automatic browser entry follows in 2.2.
 - 2.2 Independent review passed after a first-frame visibility regression. Six tests passed. A live disposable launch verified automatic sign-in, logout, denial after controlled expiry and zero remaining Pro sessions. Headless checks found no disposable credential in helper or browser arguments and environment, launcher output or service logs.
 - 3.1 Workspace `8a672dc` passed independent re-review after a regression caught inspector loss across consecutive edits. All 14 exploration tests, focused strict TypeScript, Biome and 373-file complexity checks passed.
+- 3.2 Workspace `be93692` passed independent review. An isolated Chromium run with synthetic prices exercised the real grid and canvas, changed family and field, checked shortcut isolation, restored focus and reopened the original. All 15 exploration tests and 15 inventory checks passed. Changed-file TypeScript and Biome passed with 376 files checked for complexity. The selection guard in `6e7cbf2` also passed independent review in both TypeScript modes. Unrelated fork diagnostics remain.
