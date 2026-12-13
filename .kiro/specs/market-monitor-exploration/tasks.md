@@ -1,0 +1,393 @@
+# Implementation plan for interactive exploration
+
+Follow the [approved design](design.md), [35 requirements](requirements.md) and [financial dashboard standard](../../steering/financial-dashboards.md). Each child targets one to three hours of engineering. Provider availability and external build queues are separate. Check a child only after independent review and fresh verification. Keep unverified coverage open.
+
+## Execution rules
+
+- Work in order. The only concurrent work is an adjacent pair marked (P) after its listed prerequisites pass. Join both results before advancing. Give each worker its exclusive [design files](design.md#file-structure-plan), frozen inputs, isolated tests, caps and check command. Use at most two implementers and one independent reviewer with the controller. Stop on an interface change.
+- The controller owns shared contracts, fixtures, catalog, inventories, pins, commits and integration evidence. Serialize heavy checks and browser work under the [testing policy](../../steering/testing.md). Use [role assignments](../../steering/delegation.md) with available session models and report substitutions.
+- For each maintained production change use the [portable checker](../../../docs/complexity.md#run-the-portable-gate) with current fork manifests. Limits are 400 physical lines per file, 300 logical units per applicable file and 50 per function. Extract cohesive responsibilities before changing an oversized module. Include styles and shipped configuration in the physical check.
+- Each validation task is limited to tests and evidence unless a production responsibility is named. Reopen the owning task for a defect. The [breadth inventory](../../breadth.toml) distinguishes live, simulated, blocked and pending results. Never use a fixture to qualify a live feed.
+
+## Exclusive parallel assignments
+
+Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane owns just its listed files and one separate test under `vendor/workspace/terminalpro/tests/unit/`. The controller completes shared caller, contract and fixture work before each pair, in 3.8, 5.6 and 6.7 respectively. If another file needs changes, pause the pair and have the controller integrate and review the prerequisite before resuming.
+
+| Task | Writable components | Test |
+| --- | --- | --- |
+| 4.1 | `General/Table/AgGridTable.tsx` | `exploreFred.test.tsx` |
+| 4.2 | `Widgets/Monitor/History.tsx`, `Widgets/Monitor/Tables.tsx` | `exploreMonitor.test.tsx` |
+| 6.1 | `Widgets/Monitor/RangeControls.tsx` | `exploreRanges.test.tsx` |
+| 6.2 | `Widgets/CompanyDocuments/documentQuery.ts`, `Widgets/CompanyDocuments/useCompanyDocuments.ts` | `exploreNews.test.tsx` |
+| 7.1 | `Widgets/EquityAnalysis/Chart.tsx` | `exploreAnnual.test.tsx` |
+| 7.2 | `Widgets/CompanyResearch/PeerObservations.tsx` | `explorePeers.test.tsx` |
+| 7.3 | `Widgets/EventsDocuments/Earnings.tsx` | `exploreEvents.test.tsx` |
+| 7.4 | `General/Table/AgGridTable.tsx` after 4.1 | `exploreTables.test.tsx` |
+
+- [ ] 1. Establish the development and evidence baseline
+- [ ] 1.1 Verify the toolchain and maintained scope
+  - Restore the locked Python, Node, Bun, browser and Dagger environments and both source pins. Extend the existing checker inventories for exploration.
+  - Show a clean baseline and failures for a missing fork manifest, an unlisted change and an over-limit fixture.
+  - Verify Quality inventory against the 400/300/50 production limits.
+  - _Boundary: Quality inventory_
+  - _Requirements: 7.2, 7.5_
+
+- [ ] 1.2 Prepare the isolated Full Workspace test harness
+  - Provision disposable storage, signed test sessions, separate grants, an isolated browser and redacted upstream counters. Inventory the actual seven Apps and provider routes.
+  - Prove normal login and anonymous denial, record image identities and distinguish upstream calls from browser requests without retaining credentials.
+  - Verify Packaged verification against the 400/300/50 production limits.
+  - _Boundary: Packaged verification_
+  - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
+
+- [ ] 1.3 Freeze the shared exploration fixtures
+  - Capture synthetic dated, fiscal, paired, historical and denied inputs with expected selections, gaps, revisions and scope changes. Agree on the handoff and return fields with each consumer.
+  - Reject a duplicate identity and a wrong edition. Preserve distinct input rows with equal dates and provide read-only examples for later checks.
+  - Tests and evidence only. Production caps do not apply.
+  - _Boundary: Selection and linked actions_
+  - _Requirements: 3.3, 4.1, 4.3, 4.6, 5.3, 6.2_
+
+
+- [ ] 2. Make an isolated local launch convenient
+- [ ] 2.1 Restrict automatic entry to owned local projects
+  - Read the explicit development flag only in the disposable launcher. Check project, containers, mounts, published ports and exact local origin before starting the helper.
+  - Deny ambiguous ownership, reused state, redirects, public bindings and forwarded launch attempts. Confirm ordinary startup ignores the flag.
+  - Verify Local developer entry against the 400/300/50 production limits.
+  - _Boundary: Local developer entry_
+  - _Depends: 1.2_
+  - _Requirements: 1.1, 1.2, 1.3_
+
+- [ ] 2.2 Sign in once through the normal test account
+  - Pass the launch input once through an inherited pipe. Open an isolated browser with recording disabled during login. Retain the owned project until explicit shutdown.
+  - Verify logout stays logged out, expiry requires normal login and only a new enabled launch repeats automatic entry. Scan arguments, environment and evidence for secrets.
+  - Verify Local developer entry against the 400/300/50 production limits.
+  - _Boundary: Local developer entry_
+  - _Requirements: 1.1, 1.3, 1.4, 7.1_
+
+
+- [ ] 3. Build the reusable investigation
+- [ ] 3.1 Bind marks to current observations
+  - Project stable source identities, exact amounts, scales, units and method references. Retain every contributing row through groups and field changes.
+  - Select a copied mark after sorting and recover its exact rows. Reject stale events, lost bindings and invalid arithmetic.
+  - Verify Selection and linked actions against the 400/300/50 production limits.
+  - _Boundary: Selection and linked actions_
+  - _Depends: 1.3_
+  - _Requirements: 3.3, 4.1, 4.4, 4.7_
+
+- [ ] 3.2 Host the existing editor in a temporary table
+  - Mount the existing table, grid context, chart editor, gallery and dock in a full-content overlay. Keep the parent inert and redirect all automatic writes locally.
+  - Change family, edit fields and use save shortcuts without modifying the parent, querying a default provider or enabling unauthorized download.
+  - Verify Existing editor and storage against the 400/300/50 production limits.
+  - _Boundary: Existing editor and storage_
+  - _Requirements: 4.1, 4.2, 4.5, 4.6_
+
+- [ ] 3.3 Connect selection and filtering to the editor
+  - Synchronize table filters, chart selections, excluded counts and inspector. Preserve exact input identities through aggregation and reject unsupported reductions.
+  - Remove one row, inspect the changed plot and reset to the original subset. Announce exclusion of an inspected row.
+  - Verify Selection and editor integration against the 400/300/50 production limits.
+  - _Boundary: Selection and editor integration_
+  - _Depends: 3.1, 3.2_
+  - _Requirements: 3.3, 4.2, 4.4, 4.7_
+
+- [ ] 3.4 Add the common chart controls and scoped theme
+  - Reuse the gallery, focus controls, navigation, source table and existing theme. Show series attribution, basis, units and dates outside the plot. Preserve narrow overflow access.
+  - Verify zoom and pan retain the analytical subset. Reset restores the viewport. Both themes retain readable source labels and focus rings.
+  - Verify Existing editor and storage against the 400/300/50 production limits.
+  - _Boundary: Existing editor and storage_
+  - _Requirements: 3.1, 3.2, 3.4, 4.6_
+
+- [ ] 3.5 Enable equivalent keyboard and pointer selection
+  - Bind activation to the current highlighted datum through the shared lifecycle. Preserve editable fields, menu shortcuts and table alternatives.
+  - Show identical observation IDs for keyboard, pointer and table selection after sorting and family changes.
+  - Verify Selection and linked actions against the 400/300/50 production limits.
+  - _Boundary: Selection and linked actions_
+  - _Depends: 3.3_
+  - _Requirements: 3.2, 3.3, 4.7_
+
+- [ ] 3.6 Align secondary series and compatible plots
+  - Add and remove series. Offer eligible overlays, matched-date scatter plots and compatible heatmaps using the existing gallery.
+  - Inspect both source rows for a pair. Demonstrate unmatched counts, blank gaps, differing units and refusal of unverified rebasing or aggregation.
+  - Verify Selection and linked actions against the 400/300/50 production limits.
+  - _Boundary: Selection and linked actions_
+  - _Depends: 3.3_
+  - _Requirements: 4.2, 4.3, 4.4, 4.7_
+
+- [ ] 3.7 Follow a selection to a research widget and back
+  - Preview inherited fields and changes in basis or coverage. Route only to compatible widgets with current permission. Retain the tab, filters, focus key, scroll and selection at each step. On logout or revocation clear protected editor state, cancel pending navigation and invalidate outstanding replies.
+  - Navigate two levels, return twice and close. Confirm no parent write and no unrelated data under the previous identity. Confirm a late reply cannot reopen a revoked investigation.
+  - Verify Selection and editor integration against the 400/300/50 production limits.
+  - _Boundary: Selection and editor integration_
+  - _Depends: 3.3, 3.5_
+  - _Requirements: 4.1, 4.2, 4.5, 4.8, 5.5_
+
+- [ ] 3.8 Persist only a personal investigation
+  - Save a versioned, allowlisted recipe through personal creation. Resolve current rights and editions on reopen. Exclude provider payloads, tokens and arbitrary URLs.
+  - Reopen a copy in a fresh session. Show changed coverage before accepting updates. Failed saves retain edits and unknown versions preserve the original. Freeze the shared editor entry and return callbacks for both initial adapters.
+  - Verify Existing editor and storage against the 400/300/50 production limits.
+  - _Boundary: Existing editor and storage_
+  - _Depends: 3.6, 3.7_
+  - _Requirements: 4.5, 4.8_
+
+
+- [ ] 4. Prove the shared workflow in Market Monitor and FRED
+- [ ] 4.1 (P) Connect native FRED table exploration
+  - Bind the existing table entry to the selected FRED value column, original institution, frequency, transformation and dated rows. Limit changes to the native table adapter and its tests.
+  - Filter a series and change fields. Verify plotted rows and institution against the fixture with no change to the original table.
+  - Verify Native table adapter against the 400/300/50 production limits.
+  - _Boundary: Native table adapter_
+  - _Depends: 3.8_
+  - _Requirements: 3.1, 4.1, 4.6, 4.7_
+
+- [ ] 4.2 (P) Connect Market Monitor history and row actions
+  - Open the same editor from selected history marks and watchlist rows. Keep original checked values, comparison and cutoff. Own only monitor history and watchlist actions and tests.
+  - Verify row and mark entry open identical observations. Damage a revision and require withholding.
+  - Verify Monitor history adapter against the 400/300/50 production limits.
+  - _Boundary: Monitor history adapter_
+  - _Depends: 3.8_
+  - _Requirements: 3.1, 3.3, 4.1, 4.6_
+
+- [ ] 4.3 Integrate both entry paths in the running Workspace
+  - Wire the catalog and scoped styles in the pinned development setup. Open both paths, filter, switch family, inspect sources, follow a widget and restore the original view.
+  - Record exact source IDs, zero implicit dashboard writes and a permitted personal copy reopened after login. Freeze this interface before other Apps adopt it.
+  - Verify Editor and App integration against the 400/300/50 production limits.
+  - _Boundary: Editor and App integration_
+  - _Depends: 1.2, 4.1, 4.2_
+  - _Requirements: 3.2, 3.4, 4.5, 4.6, 4.7, 4.8, 7.5_
+
+
+- [ ] 5. Reuse observations within an authenticated session
+- [ ] 5.1 Accept optional signed monitor scope in Python
+  - Extend the verifier and principal for a validated monitor-only scope. Support legacy subject assertions without cache eligibility and retain private no-store responses.
+  - Reject malformed or forged scope and demonstrate unchanged access checks for existing non-monitor operations.
+  - Verify Signed scope reader against the 400/300/50 production limits.
+  - _Boundary: Signed scope reader_
+  - _Depends: 1.3_
+  - _Requirements: 5.3, 5.5_
+
+- [ ] 5.2 Issue the verified session scope from Workspace
+  - Derive an opaque keyed digest only after session verification. Issue it only for monitor calls and recheck the authenticated login following long requests.
+  - Show separate scopes across replacement logins, no raw credentials in diagnostics and no protected response after mid-request revocation.
+  - Verify Signed Workspace bridge against the 400/300/50 production limits.
+  - _Boundary: Signed Workspace bridge_
+  - _Depends: 5.1_
+  - _Requirements: 1.4, 5.3, 5.5_
+
+- [ ] 5.3 Bound the lifetime and memory of eligible reads
+  - Implement the approved per-session count, total memory ceiling, expiry and least-recent eviction in the long-lived analytics process. Preserve provenance and skip oversized, denied or partial entries.
+  - Verify limits with controlled time and payload sizes. Demonstrate misses after expiry, grant changes and restart with no persistent writes.
+  - Verify Gateway cache against the 400/300/50 production limits.
+  - _Boundary: Gateway cache_
+  - _Depends: 5.1_
+  - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5_
+
+- [ ] 5.4 Coalesce reads and invalidate all ranges of a refreshed instrument
+  - Share identical authorized acquisitions and separate waiter cancellation. Advance one generation per session, instrument and provider across all dates, fields and transformations.
+  - Race a month refresh against a year acquisition in both completion orders. Check disjoint dates, another field, a changed transformation and duplicate concurrent refreshes. Show one equivalent upstream acquisition, no stale insertion and no superseded result displayed.
+  - Verify Gateway cache against the 400/300/50 production limits.
+  - _Boundary: Gateway cache_
+  - _Requirements: 5.2, 5.3, 5.4, 5.5_
+
+- [ ] 5.5 Integrate cache eligibility with verified acquisition
+  - Check grants and complete request identity before acquisition or reuse. Validate containing ranges and prior anchors. Recalculate projections from eligible evidence and bypass reuse for exports.
+  - Show hits retain original timestamps and revisions. Alter cutoff, basis, source version or session and require fresh evidence. Reject redistribution after revocation.
+  - Verify Gateway integration against the 400/300/50 production limits.
+  - _Boundary: Gateway integration_
+  - _Depends: 5.2, 5.4_
+  - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5_
+
+- [ ] 5.6 Integrate manual and scheduled refresh end to end
+  - Carry validated refresh intent from Workspace through the signed bridge to evaluation. Enforce provider budgets and display labeled prior data only while authorized.
+  - Reject duplicate or invalid intent. Verify a warm return adds zero provider calls while manual and due scheduled refreshes acquire new evidence. Freeze caller inputs for date and news controls.
+  - Verify Refresh integration against the 400/300/50 production limits.
+  - _Boundary: Refresh integration_
+  - _Depends: 4.3, 5.5_
+  - _Requirements: 5.2, 5.4, 5.5, 7.3_
+
+
+- [ ] 6. Connect chart windows, evidence and reporting
+- [ ] 6.1 (P) Resolve dated chart presets
+  - Offer 1M, 3M, 6M, YTD, 1Y, 3Y, 5Y and custom bounds anchored to the selected end date. Own only the range controls and their tests.
+  - Check leap days, month ends and reset. Show actual first and last eligible dates and preserve cutoff. Exclude fiscal categories and contract expiries from calendar shortcuts.
+  - Verify Range controls against the 400/300/50 production limits.
+  - _Boundary: Range controls_
+  - _Depends: 4.3, 5.6_
+  - _Requirements: 2.1, 2.2, 2.3, 2.4_
+
+- [ ] 6.2 (P) Bind the existing FMP news reader to a topic
+  - Use one eligible listing per request, bounded dates, ten stories per page and an explicit proxy relationship. Limit changes to listing query and reader code and tests.
+  - Verify paging, deduplication, cutoff, time zone and cancellation. Exclude ambiguous historical timestamps and prevent a default listing from filling absent coverage.
+  - Verify Company document reader against the 400/300/50 production limits.
+  - _Boundary: Company document reader_
+  - _Depends: 1.3, 5.6_
+  - _Requirements: 6.2, 6.3, 6.4, 6.5_
+
+- [ ] 6.3 Integrate horizon changes with the selected calculation
+  - Reuse loaded evidence for covered intervals and request additional history plus comparison anchors when needed. Revalidate calculations and prevent late replies from replacing the newer range.
+  - Match chart, table, inspector and formula to the same window. Demonstrate visible limits for short history and that only explicit application changes all three tabs.
+  - Verify Range and analytics integration against the 400/300/50 production limits.
+  - _Boundary: Range and analytics integration_
+  - _Depends: 6.1, 5.5_
+  - _Requirements: 2.2, 2.3, 2.4, 3.3, 5.2_
+
+- [ ] 6.4 Export exactly the selected observations
+  - Freeze the selected revision, row order and exclusions. Verify the complete permission-checked export before mapping it to the contributing rows.
+  - Check all supported scales and exact row order. Require zero downloads on changed revision, missing bindings, revoked rights or changed filters during export.
+  - Verify Scoped export integration against the 400/300/50 production limits.
+  - _Boundary: Scoped export integration_
+  - _Depends: 6.3, 5.5_
+  - _Requirements: 2.3, 3.3, 4.4, 5.5_
+
+- [ ] 6.5 Integrate related news into each monitor tab
+  - Add compact and expanded views with publisher, time and zone, headline, relevance and safe original links. Let the analyst choose or remove a proxy. Show the effective news interval.
+  - Confirm newest-first results, keyboard access, late-response rejection and distinct missing, empty, denied and retry states. News failures leave verified charts usable.
+  - Verify Contextual reporting integration against the 400/300/50 production limits.
+  - _Boundary: Contextual reporting integration_
+  - _Depends: 6.2, 6.3_
+  - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
+
+- [ ] 6.6 Connect term structures and compact chart actions
+  - Use the common host for supported macro and commodity plots. Offer equivalent row actions for compact marks. Keep actual tenor and expiry identities.
+  - Check sparse curves and absent chains without fabricated points. Trace a selected comparison to both contributors or disclose the unavailable action.
+  - Verify Monitor chart integration against the 400/300/50 production limits.
+  - _Boundary: Monitor chart integration_
+  - _Depends: 4.2, 6.3_
+  - _Requirements: 3.1, 3.2, 3.3, 3.4, 4.6_
+
+- [ ] 6.7 Prepare shared caller inputs for the remaining Apps
+  - Bind annual live and historical callers, peer research and release parents to the agreed evidence fields. Freeze shared table inputs and independent adapter fixtures before both pairs.
+  - Verify each caller supplies stable source identities, correct basis and return targets. Reject missing identities in the controller tests.
+  - Verify Controller integration against the 400/300/50 production limits.
+  - _Boundary: Controller integration_
+  - _Depends: 4.3, 6.6_
+  - _Requirements: 3.3, 4.6, 4.8_
+
+
+- [ ] 7. Adopt the proven workflow across the remaining Apps
+- [ ] 7.1 (P) Connect Annual Review fiscal comparisons
+  - Replace supported display-only plots with the shared chart path. Own only the annual chart and its dedicated test. Carry report and provider identities, sign, scale, currency and forecast status.
+  - Select fiscal years and verify both source amounts and the signed residual. Prevent an assumption from appearing as an actual.
+  - Verify Annual Review adapter against the 400/300/50 production limits.
+  - _Boundary: Annual Review adapter_
+  - _Depends: 4.3, 6.7_
+  - _Requirements: 3.1, 3.3, 4.4, 4.6, 4.7_
+
+- [ ] 7.2 (P) Connect Company Research peer selections
+  - Open a selected peer set in the editor. Own only peer observation components and focused tests. Preserve the listing, metric, eligibility and date.
+  - Change the peer set, inspect the contributing observation and return to the original company. Explain incompatible periods.
+  - Verify Company Research adapter against the 400/300/50 production limits.
+  - _Boundary: Company Research adapter_
+  - _Depends: 4.3, 6.7_
+  - _Requirements: 3.3, 4.3, 4.6, 4.7, 4.8_
+
+- [ ] 7.3 (P) Connect Events and Documents release pairs
+  - Bind existing earnings plots and table actions to release identity, publication timing and eligible estimate vintage. Own only earnings presentation and focused tests.
+  - Activate a release, verify both inputs and follow the document link back. Withhold an ineligible estimate.
+  - Verify Events adapter against the 400/300/50 production limits.
+  - _Boundary: Events adapter_
+  - _Depends: 7.1, 7.2_
+  - _Requirements: 3.1, 3.3, 4.6, 4.8_
+
+- [ ] 7.4 (P) Connect starter and historical table sources
+  - Extend only native table bindings and tests for starter statements and frozen gallery rows. Keep original company, periods and edition labels.
+  - Change measures for one listing and filter gallery rows. Prove the historical view makes no live request and an explicit live investigation starts separately.
+  - Verify Native table adapter against the 400/300/50 production limits.
+  - _Boundary: Native table adapter_
+  - _Depends: 4.1, 7.1, 7.2_
+  - _Requirements: 3.1, 4.6, 4.7, 4.8, 7.5_
+
+- [ ] 7.5 Integrate the seven Apps with the installed catalog
+  - Reconcile installed widget IDs, parameters, defaults, fields, families and reversible handoffs against the seven App templates. Fail unsupported mappings visibly.
+  - Verify catalog tests reject mismatched source fields, missing entry actions and unsupported silent fallbacks. Existing personal copies open unchanged.
+  - Verify Workspace catalog integration against the 400/300/50 production limits.
+  - _Boundary: Workspace catalog integration_
+  - _Depends: 7.3, 7.4, 6.5_
+  - _Requirements: 3.4, 4.2, 4.6, 4.8, 7.5_
+
+
+- [ ] 8. Package and verify the complete interaction
+- [ ] 8.1 Run the portable contract and inventory checks
+  - Register affected financial checks, browser evidence checks and application regressions in portable CI. Reconcile both fork manifests and breadth ownership. Update analyst and development guides with controls, limits and settings.
+  - Require zero unmapped changes and demonstrate failure for a missing receipt or stale method digest. Run combined limits on shared modules and independent financial replay.
+  - Verify Quality integration against the 400/300/50 production limits.
+  - _Boundary: Quality integration_
+  - _Depends: 2.2, 5.6, 6.4, 7.5_
+  - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
+
+- [ ] 8.2 Build and install an isolated candidate
+  - Publish reviewed producing revisions first, update pins and build the matched images with Dagger. Install via disposable Compose with the Python scope reader before the issuer.
+  - Record all image identities and catalog bindings. Exercise rollback in reverse order and verify legacy sessions stay uncached. Restore the exact candidate before acceptance.
+  - Verify Delivery integration against the 400/300/50 production limits.
+  - _Boundary: Delivery integration_
+  - _Depends: 8.1_
+  - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
+
+- [ ] 8.3 Verify developer access and ordinary authentication
+  - Exercise explicit launch, disabled and reused installations, rejected nonlocal requests, logout, expiry and ordinary signed deployment behavior.
+  - Show no anonymous bypass or credentials in retained evidence. Verify shutdown touches only owned resources.
+  - Tests and evidence only. Production caps do not apply.
+  - _Boundary: Packaged access verification_
+  - _Depends: 8.2, 2.2_
+  - _Requirements: 1.1, 1.2, 1.3, 1.4, 7.1_
+
+- [ ] 8.4 Measure warm navigation and isolation
+  - Exercise Macro → Equities → Commodities → Macro on one serving process. Compare browser requests with redacted upstream counters. Repeat after explicit refresh, concurrent reads, logout, revocation and restart.
+  - Verify zero extra calls on the eligible warm return, unchanged acquisition age origin and no access to a previous session's entries. Revoke access during widget handoff and sign out during acquisition. Confirm editor data and pending navigation clear and late replies cannot reopen the investigation.
+  - Tests and evidence only. Production caps do not apply.
+  - _Boundary: Packaged cache verification_
+  - _Depends: 8.2, 5.6_
+  - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 7.3_
+
+- [ ] 8.5 Trace a live investigation on each monitor tab
+  - Capture a live observation per tab. Independently reproduce a changed window, comparison, linked source rows and calculation. Exercise a damaged response and recovery separately.
+  - Compare displayed signs, amounts, dates and exclusions against the source. Keep authorized export evidence separate from controlled denial and fixture checks.
+  - Tests and evidence only. Production caps do not apply.
+  - _Boundary: Packaged monitor verification_
+  - _Depends: 8.2, 6.4, 6.6_
+  - _Requirements: 2.1, 2.2, 2.3, 2.4, 3.3, 4.3, 7.2_
+
+- [ ] 8.6 Exercise Market Monitor exploration on the candidate
+  - Open the existing editor from a live selection on each tab, change the plotted subset and chart family, inspect exact source rows and attempt an incompatible comparison.
+  - Verify the explanation and reversible return to the original selection with zero parent writes. Save a permitted personal copy and reopen it in a fresh signed session.
+  - Tests and evidence only. Production caps do not apply.
+  - _Boundary: Packaged editor verification_
+  - _Depends: 8.2, 4.3_
+  - _Requirements: 4.1, 4.2, 4.3, 4.5, 4.7, 4.8, 7.2, 7.5_
+
+- [ ] 8.7 Verify reporting coverage and cutoffs
+  - Reconcile live company headlines, labeled proxy results and effective publication bounds with the provider. Exercise empty, delayed and denied replies independently.
+  - Record native topic coverage separately and leave unqualified feeds open. Confirm headlines never alter calculations.
+  - Tests and evidence only. Production caps do not apply.
+  - _Boundary: Packaged news verification_
+  - _Depends: 8.2, 6.5_
+  - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 7.4_
+
+- [ ] 8.8 Exercise native table journeys in the browser
+  - Filter starter income rows, switch FRED fields and change a historical gallery family using keyboard and pointer.
+  - For each App verify a changed plotted subset, exact source rows and return to the initial selection. Keep the historical edition visible.
+  - Tests and evidence only. Production caps do not apply.
+  - _Boundary: Packaged table verification_
+  - _Depends: 8.2, 7.4_
+  - _Requirements: 3.1, 4.4, 4.6, 4.7, 7.5_
+
+- [ ] 8.9 Exercise specialist dashboard journeys in the browser
+  - Trace Annual Review, Company Research and Events and Documents from a changed selection through the existing editor and an applicable research destination.
+  - For each App record the new plotted subset, original evidence and reversible navigation. Verify no parent writes and reopen a permitted copy in a fresh session.
+  - Tests and evidence only. Production caps do not apply.
+  - _Boundary: Packaged research verification_
+  - _Depends: 8.2, 7.5_
+  - _Requirements: 3.3, 4.1, 4.2, 4.5, 4.6, 4.8, 7.5_
+
+- [ ] 8.10 Verify accessible layout and recovery
+  - Measure 1440 × 784 and 1920 × 1080 content, narrow stacking, theme changes and ten sidebar cycles. Include keyboard overflow, failed renderer and denied save.
+  - Confirm five default monitor panels at reference sizes, readable attribution, full width, source-table fallback and restored focus and scroll.
+  - Tests and evidence only. Production caps do not apply.
+  - _Boundary: Packaged layout verification_
+  - _Depends: 8.2, 7.5_
+  - _Requirements: 3.1, 3.2, 3.4, 4.5, 7.2, 7.5_
+
+- [ ] 8.11 Reconcile the candidate evidence and release limits
+  - Validate redacted records against candidate identities, cutoff, methods, sources and all seven App journeys. Reconcile maintained checklists and actual test paths. Repeat the final combined size audit.
+  - Block unresolved inconsistencies, missing core results and unsupported live claims. Record remaining gaps and distinguish candidate acceptance from publication.
+  - Verify Final evidence integration against the 400/300/50 production limits.
+  - _Boundary: Final evidence integration_
+  - _Depends: 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9, 8.10_
+  - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
