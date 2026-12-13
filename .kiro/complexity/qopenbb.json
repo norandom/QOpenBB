@@ -7,8 +7,8 @@
   "owners": [
     {
       "spec": "market-monitor-exploration",
-      "include": ["verification/market-monitor/dev-local.py"],
-      "patterns": ["verification/market-monitor/dev-local.py"],
+      "include": ["verification/market-monitor/dev-local.py", "verification/market-monitor/exploration_candidate.py"],
+      "patterns": ["verification/market-monitor/dev-local.py", "verification/market-monitor/exploration_candidate.py"],
       "files": []
     },
     {

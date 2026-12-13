@@ -1,0 +1,461 @@
+{
+  "schema": 1,
+  "revision": "0bfcb97bd09d5eb75b5efede8aa8e27d217486d7",
+  "pins": {
+    "workspace": "a0571207215df1cc578ac5a5d87710350d4916c4",
+    "data_api": "5efa7b6d24aae219a9dd80d4f61e0c6290f3368d"
+  },
+  "images": {
+    "workspace": "sha256:f5be91caba64932ba04c49b33b5bd5e92ae65f5b66a7f0ef0ec010f9191c8517",
+    "data-api": "sha256:bd627ef7fc4dd69b2cdd93a1dbed76ab150cddd4b7c69cbb4effe6c406f7f583",
+    "modeling": "sha256:97406de9ce721eeecf3202a035fc37705a54f0224f3bcd0ab65dbe985110db93"
+  },
+  "previousImages": {
+    "workspace": "sha256:aa2ecb2a8de7cbfde50b2c6ffb04820236c2fd9aebef83a667d9be7d611ffd54",
+    "data-api": "sha256:74b9ae14b27b9ce3c93b58123e41606ece73339b84d067534fd7b402c9f88dd8",
+    "modeling": "sha256:718caa81bbc407722fb0d51ae1bec2b3f032459033c4360e524473c551e906cb"
+  },
+  "phases": [
+    {
+      "phase": "previous",
+      "images": {
+        "workspace": "sha256:aa2ecb2a8de7cbfde50b2c6ffb04820236c2fd9aebef83a667d9be7d611ffd54",
+        "data-api": "sha256:74b9ae14b27b9ce3c93b58123e41606ece73339b84d067534fd7b402c9f88dd8",
+        "modeling": "sha256:718caa81bbc407722fb0d51ae1bec2b3f032459033c4360e524473c551e906cb"
+      }
+    },
+    {
+      "phase": "reader-first",
+      "images": {
+        "workspace": "sha256:aa2ecb2a8de7cbfde50b2c6ffb04820236c2fd9aebef83a667d9be7d611ffd54",
+        "data-api": "sha256:bd627ef7fc4dd69b2cdd93a1dbed76ab150cddd4b7c69cbb4effe6c406f7f583",
+        "modeling": "sha256:97406de9ce721eeecf3202a035fc37705a54f0224f3bcd0ab65dbe985110db93"
+      }
+    },
+    {
+      "phase": "candidate",
+      "images": {
+        "workspace": "sha256:f5be91caba64932ba04c49b33b5bd5e92ae65f5b66a7f0ef0ec010f9191c8517",
+        "data-api": "sha256:bd627ef7fc4dd69b2cdd93a1dbed76ab150cddd4b7c69cbb4effe6c406f7f583",
+        "modeling": "sha256:97406de9ce721eeecf3202a035fc37705a54f0224f3bcd0ab65dbe985110db93"
+      }
+    },
+    {
+      "phase": "rollback-issuer",
+      "images": {
+        "workspace": "sha256:aa2ecb2a8de7cbfde50b2c6ffb04820236c2fd9aebef83a667d9be7d611ffd54",
+        "data-api": "sha256:bd627ef7fc4dd69b2cdd93a1dbed76ab150cddd4b7c69cbb4effe6c406f7f583",
+        "modeling": "sha256:97406de9ce721eeecf3202a035fc37705a54f0224f3bcd0ab65dbe985110db93"
+      }
+    },
+    {
+      "phase": "rollback-reader",
+      "images": {
+        "workspace": "sha256:aa2ecb2a8de7cbfde50b2c6ffb04820236c2fd9aebef83a667d9be7d611ffd54",
+        "data-api": "sha256:74b9ae14b27b9ce3c93b58123e41606ece73339b84d067534fd7b402c9f88dd8",
+        "modeling": "sha256:718caa81bbc407722fb0d51ae1bec2b3f032459033c4360e524473c551e906cb"
+      }
+    },
+    {
+      "phase": "restore-reader",
+      "images": {
+        "workspace": "sha256:aa2ecb2a8de7cbfde50b2c6ffb04820236c2fd9aebef83a667d9be7d611ffd54",
+        "data-api": "sha256:bd627ef7fc4dd69b2cdd93a1dbed76ab150cddd4b7c69cbb4effe6c406f7f583",
+        "modeling": "sha256:97406de9ce721eeecf3202a035fc37705a54f0224f3bcd0ab65dbe985110db93"
+      }
+    },
+    {
+      "phase": "restore-candidate",
+      "images": {
+        "workspace": "sha256:f5be91caba64932ba04c49b33b5bd5e92ae65f5b66a7f0ef0ec010f9191c8517",
+        "data-api": "sha256:bd627ef7fc4dd69b2cdd93a1dbed76ab150cddd4b7c69cbb4effe6c406f7f583",
+        "modeling": "sha256:97406de9ce721eeecf3202a035fc37705a54f0224f3bcd0ab65dbe985110db93"
+      }
+    }
+  ],
+  "catalog": [
+    {
+      "app": "QOpenBB starter",
+      "bindings": [
+        {
+          "tab": "Data",
+          "widget": "equity_fundamental_income_fmp_obb",
+          "family": "groupedColumn"
+        },
+        {
+          "tab": "Data",
+          "widget": "equity_fundamental_cash_fmp_obb",
+          "family": "groupedColumn"
+        },
+        {
+          "tab": "Data",
+          "widget": "equity_fundamental_balance_fmp_obb",
+          "family": "groupedBar"
+        },
+        {
+          "tab": "Macro and lookup",
+          "widget": "economy_fred_series_fred_obb",
+          "family": "line"
+        },
+        {
+          "tab": "Valuation and market",
+          "widget": "equity_price_historical_fmp_obb",
+          "family": "line"
+        },
+        {
+          "tab": "Valuation and market",
+          "widget": "equity_historical_market_cap_fmp_obb",
+          "family": "line"
+        }
+      ]
+    },
+    {
+      "app": "FRED",
+      "bindings": [
+        {
+          "tab": "ReleaseTables",
+          "widget": "economy_fred_series_fred_obb",
+          "family": "line"
+        },
+        {
+          "tab": "Search",
+          "widget": "economy_fred_series_fred_obb",
+          "family": "line"
+        }
+      ]
+    },
+    {
+      "app": "Company Research",
+      "bindings": [
+        {
+          "tab": "Research",
+          "widget": "equity_fundamental_income_fmp_obb",
+          "family": "groupedColumn"
+        },
+        {
+          "tab": "Research",
+          "widget": "equity_fundamental_balance_fmp_obb",
+          "family": "groupedBar"
+        },
+        {
+          "tab": "Research",
+          "widget": "equity_fundamental_cash_fmp_obb",
+          "family": "groupedColumn"
+        },
+        {
+          "tab": "Research",
+          "widget": "equity_price_historical_fmp_obb",
+          "family": "line"
+        },
+        {
+          "tab": "Research",
+          "widget": "company_research",
+          "family": null
+        }
+      ]
+    },
+    {
+      "app": "Events and Documents",
+      "bindings": [
+        {
+          "tab": "Research",
+          "widget": "events_documents_story",
+          "family": null
+        }
+      ]
+    },
+    {
+      "app": "Market Monitor",
+      "bindings": [
+        {
+          "tab": "01-macro",
+          "widget": "qopenbb_market_monitor",
+          "family": null
+        },
+        {
+          "tab": "02-equities",
+          "widget": "qopenbb_market_monitor",
+          "family": null
+        },
+        {
+          "tab": "03-commodities",
+          "widget": "qopenbb_market_monitor",
+          "family": null
+        }
+      ]
+    },
+    {
+      "app": "QOpenBB Historical Chart Gallery - January 2025",
+      "bindings": [
+        {
+          "tab": "Overview",
+          "widget": "qopenbb_gallery_line",
+          "family": "line"
+        },
+        {
+          "tab": "Overview",
+          "widget": "qopenbb_gallery_groupedColumn",
+          "family": "groupedColumn"
+        },
+        {
+          "tab": "Overview",
+          "widget": "qopenbb_gallery_stackedColumn",
+          "family": "stackedColumn"
+        },
+        {
+          "tab": "Overview",
+          "widget": "qopenbb_gallery_normalizedArea",
+          "family": "normalizedArea"
+        },
+        {
+          "tab": "Overview",
+          "widget": "qopenbb_gallery_donut",
+          "family": "donut"
+        },
+        {
+          "tab": "Overview",
+          "widget": "qopenbb_gallery_radarLine",
+          "family": "radarLine"
+        },
+        {
+          "tab": "Overview",
+          "widget": "qopenbb_gallery_bubble",
+          "family": "bubble"
+        },
+        {
+          "tab": "Overview",
+          "widget": "qopenbb_gallery_boxPlot",
+          "family": "boxPlot"
+        },
+        {
+          "tab": "Overview",
+          "widget": "qopenbb_gallery_heatmap",
+          "family": "heatmap"
+        },
+        {
+          "tab": "Overview",
+          "widget": "qopenbb_gallery_treemap",
+          "family": "treemap"
+        },
+        {
+          "tab": "Overview",
+          "widget": "qopenbb_gallery_waterfall",
+          "family": "waterfall"
+        },
+        {
+          "tab": "Overview",
+          "widget": "qopenbb_gallery_sankey",
+          "family": "sankey"
+        },
+        {
+          "tab": "Columns and Bars",
+          "widget": "qopenbb_gallery_groupedColumn",
+          "family": "groupedColumn"
+        },
+        {
+          "tab": "Columns and Bars",
+          "widget": "qopenbb_gallery_stackedColumn",
+          "family": "stackedColumn"
+        },
+        {
+          "tab": "Columns and Bars",
+          "widget": "qopenbb_gallery_normalizedColumn",
+          "family": "normalizedColumn"
+        },
+        {
+          "tab": "Columns and Bars",
+          "widget": "qopenbb_gallery_groupedBar",
+          "family": "groupedBar"
+        },
+        {
+          "tab": "Columns and Bars",
+          "widget": "qopenbb_gallery_stackedBar",
+          "family": "stackedBar"
+        },
+        {
+          "tab": "Columns and Bars",
+          "widget": "qopenbb_gallery_normalizedBar",
+          "family": "normalizedBar"
+        },
+        {
+          "tab": "Lines and Areas",
+          "widget": "qopenbb_gallery_line",
+          "family": "line"
+        },
+        {
+          "tab": "Lines and Areas",
+          "widget": "qopenbb_gallery_stackedLine",
+          "family": "stackedLine"
+        },
+        {
+          "tab": "Lines and Areas",
+          "widget": "qopenbb_gallery_normalizedLine",
+          "family": "normalizedLine"
+        },
+        {
+          "tab": "Lines and Areas",
+          "widget": "qopenbb_gallery_area",
+          "family": "area"
+        },
+        {
+          "tab": "Lines and Areas",
+          "widget": "qopenbb_gallery_stackedArea",
+          "family": "stackedArea"
+        },
+        {
+          "tab": "Lines and Areas",
+          "widget": "qopenbb_gallery_normalizedArea",
+          "family": "normalizedArea"
+        },
+        {
+          "tab": "Polar and Composition",
+          "widget": "qopenbb_gallery_pie",
+          "family": "pie"
+        },
+        {
+          "tab": "Polar and Composition",
+          "widget": "qopenbb_gallery_donut",
+          "family": "donut"
+        },
+        {
+          "tab": "Polar and Composition",
+          "widget": "qopenbb_gallery_radarLine",
+          "family": "radarLine"
+        },
+        {
+          "tab": "Polar and Composition",
+          "widget": "qopenbb_gallery_radarArea",
+          "family": "radarArea"
+        },
+        {
+          "tab": "Polar and Composition",
+          "widget": "qopenbb_gallery_nightingale",
+          "family": "nightingale"
+        },
+        {
+          "tab": "Polar and Composition",
+          "widget": "qopenbb_gallery_radialColumn",
+          "family": "radialColumn"
+        },
+        {
+          "tab": "Polar and Composition",
+          "widget": "qopenbb_gallery_radialBar",
+          "family": "radialBar"
+        },
+        {
+          "tab": "Relationships and Distributions",
+          "widget": "qopenbb_gallery_scatter",
+          "family": "scatter"
+        },
+        {
+          "tab": "Relationships and Distributions",
+          "widget": "qopenbb_gallery_bubble",
+          "family": "bubble"
+        },
+        {
+          "tab": "Relationships and Distributions",
+          "widget": "qopenbb_gallery_boxPlot",
+          "family": "boxPlot"
+        },
+        {
+          "tab": "Relationships and Distributions",
+          "widget": "qopenbb_gallery_histogram",
+          "family": "histogram"
+        },
+        {
+          "tab": "Relationships and Distributions",
+          "widget": "qopenbb_gallery_rangeBar",
+          "family": "rangeBar"
+        },
+        {
+          "tab": "Relationships and Distributions",
+          "widget": "qopenbb_gallery_rangeArea",
+          "family": "rangeArea"
+        },
+        {
+          "tab": "Relationships and Distributions",
+          "widget": "qopenbb_gallery_heatmap",
+          "family": "heatmap"
+        },
+        {
+          "tab": "Hierarchy and Income",
+          "widget": "qopenbb_gallery_treemap",
+          "family": "treemap"
+        },
+        {
+          "tab": "Hierarchy and Income",
+          "widget": "qopenbb_gallery_sunburst",
+          "family": "sunburst"
+        },
+        {
+          "tab": "Hierarchy and Income",
+          "widget": "qopenbb_gallery_sankey",
+          "family": "sankey"
+        },
+        {
+          "tab": "Hierarchy and Income",
+          "widget": "qopenbb_gallery_waterfall",
+          "family": "waterfall"
+        },
+        {
+          "tab": "Hierarchy and Income",
+          "widget": "qopenbb_gallery_funnel",
+          "family": "funnel"
+        },
+        {
+          "tab": "Hierarchy and Income",
+          "widget": "qopenbb_gallery_coneFunnel",
+          "family": "coneFunnel"
+        },
+        {
+          "tab": "Hierarchy and Income",
+          "widget": "qopenbb_gallery_pyramid",
+          "family": "pyramid"
+        },
+        {
+          "tab": "Combinations",
+          "widget": "qopenbb_gallery_columnLineCombo",
+          "family": "columnLineCombo"
+        },
+        {
+          "tab": "Combinations",
+          "widget": "qopenbb_gallery_areaColumnCombo",
+          "family": "areaColumnCombo"
+        },
+        {
+          "tab": "Combinations",
+          "widget": "qopenbb_gallery_customCombo",
+          "family": "customCombo"
+        }
+      ]
+    },
+    {
+      "app": "Annual Review",
+      "bindings": [
+        {
+          "tab": "Review",
+          "widget": "issuer_annual_review",
+          "family": null
+        }
+      ]
+    }
+  ],
+  "acquisitions": {
+    "source": "upstream",
+    "provider": "fred",
+    "legacy": {
+      "phase": "reader-first",
+      "reads": [
+        1,
+        1
+      ]
+    },
+    "candidate": {
+      "phase": "restore-candidate",
+      "reads": [
+        1,
+        0
+      ]
+    }
+  }
+}

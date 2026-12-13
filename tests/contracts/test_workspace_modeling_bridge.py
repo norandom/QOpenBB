@@ -129,11 +129,16 @@ async def _monitor_access(client, support, owner, token, patch):
     )
     assert invalid.status_code == 422 and invalid.json()["code"] == "invalid_request"
 
+    issue = support.modeling.issue_assertion
+
+    def wrong_key(subject, *, monitor_session):
+        assert subject == owner and monitor_session
+        with patch.context() as signer:
+            signer.setenv("QFM_IDENTITY_CURRENT_SECRET", support.PREVIOUS_KEY)
+            return issue(subject, monitor_session=monitor_session)
+
     with patch.context() as mismatch:
-        mismatch.setenv("QFM_IDENTITY_CURRENT_SECRET", support.PREVIOUS_KEY)
-        invalid_token = support.modeling.issue_assertion(owner)
-    with patch.context() as mismatch:
-        mismatch.setattr(support.modeling, "issue_assertion", lambda _: invalid_token)
+        mismatch.setattr(support.modeling, "issue_assertion", wrong_key)
         denied = await client.get(prefix + "/capabilities", headers=headers)
     assert denied.status_code == 401 and denied.json()["code"] == "unauthorized"
 
