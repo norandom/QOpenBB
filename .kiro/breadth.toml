@@ -1970,3 +1970,27 @@ planned_checks = ["MM6 independent arithmetic and source-to-display consistency"
 test_paths = ["tests/delivery/test_monitor_receipts.py", "verification/market-monitor/evidence.test.mjs", "verification/market-monitor/evidence.mjs", "verification/market-monitor/access.test.mjs", "verification/market-monitor/access.mjs", "verification/market-monitor/access-log.mjs", "tests/delivery/test_origin_routing.py", "vendor/workspace/backend-api/backend/tests_sqlite/test_request_privacy.py", "vendor/workspace/terminalpro/tests/unit/monitor/live.test.tsx", "vendor/workspace/terminalpro/tests/unit/monitor/liveSession.test.ts", "tests/contracts/test_monitor.py", "tests/monitor/test_replay.py", "tests/monitor/test_observations.py", "tests/quality/test_monitor_inventory.py", "tests/monitor/test_monitor_math.py", "tests/monitor/test_monitor_dates.py", "tests/monitor/test_monitor_groups.py", "tests/monitor/test_http.py", "tests/monitor/test_gateway.py", "tests/monitor/test_export.py"]
 status = "partial"
 evidence = ["docs/reference/market-monitor-mm6.json records five live DFII10 observations, five simulated corruptions and three synthetic downloads. Live redistribution was unavailable.", "docs/reference/market-monitor-mm7.json records the signed and revoked sessions, origin denials and five simulated recovery paths. The isolated service logs passed credential screening.", "See docs/market-monitor.md#candidate-installation-check for the isolated Full and base images, browser results and saved-copy rollback.", "Workspace f771c27 passed 148 monitor tests and 31 bridge tests. Browser checks in a simulated shell used signed live responses for all three tabs. Adding MSFT and reopening Equities retained its selection.", "Through 031115a, independent checks covered dates, amounts and groups. Signed service tests covered revision changes and separate viewing and export rights. Workspace 4e1835f passed a synthetic browser check of the guide bytes and six exported rows."]
+
+[[capabilities]]
+id = "market-monitor-exploration-access"
+requirements = ["market-monitor-exploration/requirements.md:1.1-1.4", "market-monitor-exploration/requirements.md:7.1-7.5"]
+planned_checks = ["Repeat normal and developer sign-in on the pinned candidate", "Verify signed live investigations in the seven installed Apps"]
+test_paths = ["tests/quality/test_exploration_inventory.py", "tests/delivery/test_exploration.py", "tests/delivery/test_exploration_local.py", "verification/market-monitor/exploration.test.mjs", "verification/market-monitor/exploration.mjs", "verification/market-monitor/dev-login.test.mjs", "verification/market-monitor/dev-login.browser.mjs"]
+status = "partial"
+evidence = ["docs/reference/market-monitor-exploration-baseline.json records ordinary login, anonymous denial and upstream counts before session reuse.", ".kiro/specs/market-monitor-exploration/tasks.md records separate disposable launches and the first-frame Chromium regression. Candidate checks remain open."]
+
+[[capabilities]]
+id = "market-monitor-exploration-editor"
+requirements = ["market-monitor-exploration/requirements.md:2.1-2.4", "market-monitor-exploration/requirements.md:3.1-3.4", "market-monitor-exploration/requirements.md:4.1-4.8"]
+planned_checks = ["Filter and reset the chart and source rows together", "Check time ranges, chart navigation, linked observations, comparisons and personal copies across the seven Apps"]
+test_paths = ["vendor/workspace/terminalpro/tests/unit/exploration/fixtures.test.ts", "vendor/workspace/terminalpro/tests/unit/exploration/selection.test.ts", "vendor/workspace/terminalpro/tests/unit/exploration/editor.test.tsx"]
+status = "partial"
+evidence = [".kiro/specs/market-monitor-exploration/tasks.md records synthetic selection and editor checks in Workspace 6e7cbf2 and be93692. Live App integration remains open."]
+
+[[capabilities]]
+id = "market-monitor-exploration-data"
+requirements = ["market-monitor-exploration/requirements.md:5.1-5.5", "market-monitor-exploration/requirements.md:6.1-6.5"]
+planned_checks = ["Measure provider reads on warm navigation, refresh, scope change and expiry", "Check topic and listing changes, stale replies and publication times in related news"]
+test_paths = []
+status = "planned"
+evidence = []

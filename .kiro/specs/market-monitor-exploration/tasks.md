@@ -80,7 +80,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Boundary: Existing editor and storage_
   - _Requirements: 4.1, 4.2, 4.5, 4.6_
 
-- [ ] 3.3 Connect selection and filtering to the editor
+- [x] 3.3 Connect selection and filtering to the editor
   - Synchronize table filters, chart selections, excluded counts and inspector. Preserve exact input identities through aggregation and reject unsupported reductions.
   - Remove one row, inspect the changed plot and reset to the original subset. Announce exclusion of an inspected row.
   - Verify Selection and editor integration against the 400/300/50 production limits.
@@ -401,3 +401,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 2.2 Independent review passed after a first-frame visibility regression. Six tests passed. A live disposable launch verified automatic sign-in, logout, denial after controlled expiry and zero remaining Pro sessions. Headless checks found no disposable credential in helper or browser arguments and environment, launcher output or service logs.
 - 3.1 Workspace `8a672dc` passed independent re-review after a regression caught inspector loss across consecutive edits. All 14 exploration tests, focused strict TypeScript, Biome and 373-file complexity checks passed.
 - 3.2 Workspace `be93692` passed independent review. An isolated Chromium run with synthetic prices exercised the real grid and canvas, changed family and field, checked shortcut isolation, restored focus and reopened the original. All 15 exploration tests and 15 inventory checks passed. Changed-file TypeScript and Biome passed with 376 files checked for complexity. The selection guard in `6e7cbf2` also passed independent review in both TypeScript modes. Unrelated fork diagnostics remain.
+- 3.3 Workspace `aea6f83` passed independent re-review after correcting a false row exclusion for unsupported aggregation. Chromium verified a pointer selection, row ID, reverse sort, one and zero matching rows, plotted values and reset on synthetic inputs. Linked line, grouped bar and grouped column retain source identities. Other families require explicit projections. Passed 17 exploration tests, 41 receipt and inventory checks, targeted TypeScript, Biome and complexity across 383 files.
