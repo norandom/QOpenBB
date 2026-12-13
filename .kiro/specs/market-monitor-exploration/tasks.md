@@ -270,7 +270,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Depends: 4.3, 6.7_
   - _Requirements: 3.1, 3.3, 4.4, 4.6, 4.7_
 
-- [ ] 7.2 (P) Connect Company Research peer selections
+- [x] 7.2 (P) Connect Company Research peer selections
   - Open a selected peer set in the editor. Own only peer observation components and focused tests. Preserve the listing, metric, eligibility and date.
   - Change the peer set, inspect the contributing observation and return to the original company. Explain incompatible periods.
   - Verify Company Research adapter against the 400/300/50 production limits.
@@ -428,3 +428,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 6.7 Workspace `147afb8` links the annual chart to the fiscal source selector in both directions. Independent review, six tests, compiler checks and the combined audit passed.
 - 6.7 Workspace `338551f` extracts unchanged peer observation detail for the bounded comparison adapter. Independent review, ten tests, compiler checks and the combined audit passed.
 - 7.1 Workspace `a9d4346` passed independent review, six tests, typed checks and a 493-file audit. Isolated Chromium opened the archived SAP deferred tax series, selected FY2023, confirmed the parent at index zero and the signed EUR 1,952 million difference and opened all six contributing rows in the editor. Filtering is an editor action.
+- 7.2 Workspace `ff0ba50` passed independent re-review, 34 tests, scoped compiler and Biome checks and the combined audit. The isolated live META and GOOGL journey opened both 2024-12-31 gross margin observations, excluded META, inspected GOOGL and restored focus and choices. The numeric adapter preserves parsed values and original strings when supplied. Explicit identity conflicts and unavailable saved choices block the action.
