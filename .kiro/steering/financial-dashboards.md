@@ -27,6 +27,14 @@ Reuse the shared [Workspace styles](../../vendor/workspace/terminalpro/src/compo
 
 Start a desktop chart and source pair at 25 and 15 of 40 columns with aligned tops. Below 720 px of available panel width stack the pair in reading order. Give a wide matrix its own keyboard-scrollable viewport. Keep units, controls and evidence accessible. Respect [Workspace behavior](workspace-experience.md) and [verification policy](testing.md).
 
+## Make the observations available for exploration
+
+Use the existing Workspace chart editor, gallery, linked tables and compatible research widgets across dashboards. Apply the dashboard palette and density through shared theme settings and scoped styles. Preserve the controls, keyboard behavior and selection events. Where a compact mark cannot host the controls, expose the same actions from its row. Avoid building a second chart editor or drawing a static substitute for a supported chart.
+
+Let the analyst select observations, filter a range, change fields, add a comparison and follow the selection into a compatible widget. Show which rows are included and which are missing. Preserve source, units, basis, dates, cutoff and revision across handoffs. Explain any required change of basis before applying it. Make return and reset explicit. Keep exploration temporary until the analyst chooses to save a personal copy.
+
+Verify the full interaction in Workspace. Change a selection, check the exact plotted rows and linked calculations, inspect the source and restore the original view. A chart that renders correctly can still fail this journey.
+
 ## Prove the join in the running product
 
 - Test the generated catalog against installed widget IDs, parameters, groups, defaults, endpoints, source columns and chart field order. Confirm that plotted values and the adjacent table use the same filtered response and date order.
