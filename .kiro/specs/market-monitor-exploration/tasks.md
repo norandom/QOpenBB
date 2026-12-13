@@ -25,7 +25,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 | 7.4 | `General/Table/AgGridTable.tsx` after 4.1 | `exploreTables.test.tsx` |
 
 - [ ] 1. Establish the development and evidence baseline
-- [ ] 1.1 Verify the toolchain and maintained scope
+- [x] 1.1 Verify the toolchain and maintained scope
   - Restore the locked Python, Node, Bun, browser and Dagger environments and both source pins. Extend the existing checker inventories for exploration.
   - Show a clean baseline and failures for a missing fork manifest, an unlisted change and an over-limit fixture.
   - Verify Quality inventory against the 400/300/50 production limits.
@@ -391,3 +391,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Boundary: Final evidence integration_
   - _Depends: 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9, 8.10_
   - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
+
+## Implementation Notes
+
+- 1.1 Independent review passed. The pinned checkout measured 1168 files with zero errors or violations. Quality tests passed 241 with one skip and the Node checker passed 15. The isolated audit omitted unrelated local tool output.

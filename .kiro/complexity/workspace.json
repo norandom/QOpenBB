@@ -7,6 +7,30 @@
   "mode": "changed",
   "owners": [
     {
+      "spec": "market-monitor-exploration",
+      "include": [
+        "backend-api/backend/api/monitor_session.py",
+        "terminalpro/src/components/General/Table/Chart/Explore.tsx",
+        "terminalpro/src/components/General/Table/Chart/ExploreTable.tsx",
+        "terminalpro/src/components/General/Table/Chart/explore.css",
+        "terminalpro/src/lib/exploration/alignment.ts",
+        "terminalpro/src/lib/exploration/exportRows.ts",
+        "terminalpro/src/lib/exploration/recipe.ts",
+        "terminalpro/src/lib/exploration/selection.ts"
+      ],
+      "patterns": [
+        "backend-api/backend/api/monitor_session.py",
+        "terminalpro/src/components/General/Table/Chart/Explore.tsx",
+        "terminalpro/src/components/General/Table/Chart/ExploreTable.tsx",
+        "terminalpro/src/components/General/Table/Chart/explore.css",
+        "terminalpro/src/lib/exploration/alignment.ts",
+        "terminalpro/src/lib/exploration/exportRows.ts",
+        "terminalpro/src/lib/exploration/recipe.ts",
+        "terminalpro/src/lib/exploration/selection.ts"
+      ],
+      "files": []
+    },
+    {
       "spec": "market-monitor",
       "include": ["terminalpro/src/lib/monitor/**", "terminalpro/src/components/Widgets/Monitor/**"],
       "patterns": ["terminalpro/src/lib/monitor/*.ts", "terminalpro/src/components/Widgets/Monitor/*.ts", "terminalpro/src/components/Widgets/Monitor/*.tsx", "terminalpro/src/components/Widgets/Monitor/*.css"],
