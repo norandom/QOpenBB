@@ -103,7 +103,7 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
   - _Depends: 3.3_
   - _Requirements: 3.2, 3.3, 4.7_
 
-- [ ] 3.6 Align secondary series and compatible plots
+- [x] 3.6 Align secondary series and compatible plots
   - Add and remove series. Offer eligible overlays, matched-date scatter plots and compatible heatmaps using the existing gallery.
   - Inspect both source rows for a pair. Demonstrate unmatched counts, blank gaps, differing units and refusal of unverified rebasing or aggregation.
   - Verify Selection and linked actions against the 400/300/50 production limits.
@@ -404,3 +404,4 @@ Paths are relative to `vendor/workspace/terminalpro/src/components/`. Each lane 
 - 3.3 Workspace `aea6f83` passed independent re-review after correcting a false row exclusion for unsupported aggregation. Chromium verified a pointer selection, row ID, reverse sort, one and zero matching rows, plotted values and reset on synthetic inputs. Linked line, grouped bar and grouped column retain source identities. Other families require explicit projections. Passed 17 exploration tests, 41 receipt and inventory checks, targeted TypeScript, Biome and complexity across 383 files.
 - 3.4 Workspace `51cb60b` passed independent review. Chromium verified attribution, zoom, pan, reset, point inspection and focus in the native canvas with synthetic data. Checked light and dark themes and widths of 390, 1024 and 1440 pixels. At 390 pixels the plot occupies the full width above the gallery. Passed 66 exploration, host and lifecycle tests, 23 inventory checks, targeted TypeScript, Biome and complexity across 391 files.
 - 3.5 Workspace `c6c5d6d` passed independent review. Chromium verified matching row IDs and amounts for pointer, table, Enter and Space with synthetic observations after descending sort, switching to grouped columns and zooming. Passed 28 focused tests, 25 inventory checks, targeted TypeScript, Biome and complexity across 396 files.
+- 3.6 Workspace `c4e3287` passed independent re-review after fixing a collision in numeric formatting. Headless Chromium verified exact source decimals in painted labels, tooltips and keyboard descriptions, add and remove, two separate scales, two paired dates, one unmatched date per side, both source IDs, refusal of incompatible units and six heatmap values with two blanks. Synthetic observations only. Controller reran 141 tests and 28 inventory checks. Independent checks included 356 renderer tests. Targeted TypeScript, Biome and complexity across 408 files passed.
