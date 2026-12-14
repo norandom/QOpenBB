@@ -28,7 +28,7 @@ Each child is a 1–3 hour work unit. The controller freezes shared contracts in
   - _Boundary: Transfer and mappings_
   - _Depends: 1.2_
   - _Requirements: 1.2, 1.3, 1.4, 3.1, 3.2, 3.3_
-- [ ] 2.2 (P) Retain ancestry and view state
+- [x] 2.2 (P) Retain ancestry and view state
   - Exercise parent, preferred child, sibling, breadcrumb, active step and snapshot transitions. Back to Income then open Ratios and recover the original revenue chart and selection.
   - Check History reducer changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
   - _Boundary: History reducer_
