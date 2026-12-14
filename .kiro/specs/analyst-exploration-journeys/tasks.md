@@ -1,0 +1,110 @@
+# Analyst exploration implementation tasks
+
+Each child is a 1–3 hour work unit. The controller freezes shared contracts in 1.2 and owns shared test files and integration commits. Only 2.1 and 2.2 run concurrently, with separate module tests. Join after their independent reviews. Run one heavy verification suite at a time.
+
+- [ ] 1. Prepare the Workspace integration
+- [ ] 1.1 Register the maintained fork scope
+  - Record fork revision, maintained paths and exclusions in the existing inventory. Run the combined checker from docs/complexity.md and record baseline violations and ownership.
+  - Check Complexity inventory changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
+  - _Boundary: Complexity inventory and checker_
+  - _Requirements: 1.5_
+- [ ] 1.2 Freeze shared contracts and test inputs
+  - Agree typed selection, plan, stamp, step, follow event and saved tree interfaces from the design. Compile consuming examples against fixtures for two listings, dated FRED rows, fiscal observations and delayed or revoked results.
+  - Check Shared journey types changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
+  - _Boundary: Shared journey types and test fixtures_
+  - _Depends: 1.1_
+  - _Requirements: 1.1, 2.2, 4.2, 5.1_
+- [ ] 1.3 Probe the private storage round trip
+  - Round-trip a synthetic permitted tree through the private record transport in an isolated profile. Verify existing version 1 copies still open. Record effective payload limits or establish tested application bounds.
+  - Check Private storage verification fixtures changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
+  - _Boundary: Private storage verification fixtures_
+  - _Depends: 1.2_
+  - _Requirements: 5.1, 5.3_
+
+- [ ] 2. Resolve the analyst’s selection
+- [ ] 2.1 (P) Resolve catalog destinations and preview inputs
+  - Intersect installed definitions with supported mappings and access. Test both Historical IDs, news coverage, fiscal periods, provider defaults and explicit macro proxy choice. Cancellation and incompatibility issue zero queries.
+  - Check Transfer changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
+  - _Boundary: Transfer and mappings_
+  - _Depends: 1.2_
+  - _Requirements: 1.2, 1.3, 1.4, 3.1, 3.2, 3.3_
+- [ ] 2.2 (P) Retain ancestry and view state
+  - Exercise parent, preferred child, sibling, breadcrumb, active step and snapshot transitions. Back to Income then open Ratios and recover the original revenue chart and selection.
+  - Check History reducer changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
+  - _Boundary: History reducer_
+  - _Depends: 1.2_
+  - _Requirements: 2.3, 4.1, 4.2, 4.3_
+- [ ] 2.3 Capture selection at native entry points
+  - Capture watchlist and table rows, chart marks and ranges with stable identity, provenance, source window and return focus. Verify each adapter with real selection shapes.
+  - Check Monitor changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
+  - _Boundary: Monitor and table selection adapters_
+  - _Depends: 1.2_
+  - _Requirements: 1.1, 4.4_
+- [ ] 2.4 Verify evidence before display
+  - Check identity, revisions, historical cutoff and row contributors before rendering or restoring. Show unmatched dates and incompatible units. Distinguish missing, denied, changed and retryable states. Verify consent before replacement or opening a separate current view.
+  - Check Evidence validation changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
+  - _Boundary: Evidence validation_
+  - _Depends: 2.1_
+  - _Requirements: 3.4, 3.5, 3.6, 4.6_
+
+- [ ] 3. Open existing widgets and revisit branches
+- [ ] 3.1 Open a temporary investigation from Market Monitor
+  - Mount the companion area and keyboard-searchable discovery menu. Preview and confirm a plan, or cancel and restore focus. Verify discovery and cancellation preserve dashboard configuration.
+  - Check Integration of JourneyHost, JourneyMenu changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
+  - _Boundary: Integration of JourneyHost, JourneyMenu and ExploreEntry_
+  - _Depends: 2.1, 2.2, 2.3_
+  - _Requirements: 1.1, 1.2, 1.3, 1.4, 4.5_
+- [ ] 3.2 Render installed widgets with temporary controls
+  - Revalidate the grant, source stamp, catalog schema and effective defaults at open. A changed plan blocks acquisition until reconfirmed. Disable native exports until they use the checked delivery path. Bind confirmed inputs to native widget query and rendering paths in isolated instances. Exercise Income and Ratios controls, price, news and FRED definitions. Instrument source dashboard sync and verify zero writes. Apply 2.4 before displaying every response.
+  - Check JourneyDestination changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
+  - _Boundary: JourneyDestination and table context override_
+  - _Depends: 3.1, 2.4_
+  - _Requirements: 1.5, 2.3, 3.1_
+- [ ] 3.3 Traverse, minimize and return from investigations
+  - Wire editor transactions and chart or evidence selections into the tree. Keyboard through Income, revenue and evidence, revisit Ratios, then minimize and return. Restore scroll, window and focus only where later source edits permit.
+  - Check Integration of History, Explore editor changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
+  - _Boundary: Integration of History, Explore editor and JourneyHost_
+  - _Depends: 3.2_
+  - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5_
+
+- [ ] 4. Follow the monitor and protect evidence
+- [ ] 4.1 Synchronize and detach linked native views
+  - On return, logout or origin removal, dispose subscriptions and invalidate pending responses. List participating inputs and publish confirmed listing changes through validated company bindings. Delay MSFT until after AAPL and detach a pending view. Verify headings, rows and last confirmed selection, and that the parked MSFT branch survives.
+  - Check Follow changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
+  - _Boundary: Follow and companion integration_
+  - _Depends: 3.3, 2.4_
+  - _Requirements: 2.1, 2.2, 2.3, 2.4_
+- [ ] 4.2 Enforce export scope at delivery
+  - Verify current redistribution permission, revision and row subset at download. Exercise both native controls and Explore export. Assert the exact rows exported and refuse a stale selection or revoked permission.
+  - Check ExploreExport changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
+  - _Boundary: ExploreExport and evidence integration_
+  - _Depends: 2.4_
+  - _Requirements: 3.4, 5.5_
+
+- [ ] 5. Save and reopen a personal investigation
+- [ ] 5.1 Validate a versioned tree recipe
+  - Round-trip active step, preferred children, settings and permitted selection keys. Reject excess size, cycles, broken references, credentials, raw provider rows and unknown fields.
+  - Check JourneyRecipe changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
+  - _Boundary: JourneyRecipe_
+  - _Depends: 1.2, 2.2_
+  - _Requirements: 5.1, 5.2_
+- [ ] 5.2 Save and reopen through private personal storage
+  - Enable the dual-version reader before enabling version 2 writes. Check a denied parent with independently authorized and source-dependent descendants. Save explicitly, verify private owner readback and keep failed saves editable. Reopen version 1 and version 2 copies in a fresh session. Reacquire eligible evidence, mark changed coverage and preserve an authorized sibling after revocation or widget removal.
+  - Check Personal, ExploreCopy changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
+  - _Boundary: Personal, ExploreCopy and ExploreEntry integration_
+  - _Depends: 1.3, 4.1, 5.1, 2.4_
+  - _Requirements: 4.6, 5.1, 5.2, 5.3, 5.4_
+
+- [ ] 6. Verify the complete analyst workflow
+- [ ] 6.1 Verify the dashboard-to-evidence journey in a browser
+  - Run the design’s MSFT and AAPL scenario in a candidate image. While requests are pending, return, log out or remove the origin and assert late responses cannot render. Record linked responses, keyboard focus, branch settings, replay and zero implicit source writes. Exercise existing Explore regressions and identify fixtures versus verified provider coverage.
+  - Test fixtures and evidence records are outside production caps. Verify the combined production scope report before acceptance.
+  - _Boundary: Isolated Playwright journey and request observations_
+  - _Depends: 3.3, 4.1, 4.2, 5.2_
+  - _Requirements: 1.5, 2.2, 2.3, 4.1, 4.2, 4.3, 4.4, 4.5, 5.3_
+- [ ] 6.2 Record verified capability coverage
+  - Reconcile every criterion with executed checks and revision-specific evidence, review remaining failures, and update the breadth inventory and affected status checklists only for verified behavior.
+  - Test fixtures and evidence records are outside production caps. Verify the combined production scope report before acceptance.
+  - _Boundary: Breadth inventory and acceptance evidence_
+  - _Depends: 6.1_
+  - _Requirements: 3.6, 4.6, 5.4, 5.5_
