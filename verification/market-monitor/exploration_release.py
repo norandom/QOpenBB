@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from exploration_candidate import FORKS, ROOT, InvalidReceipt, exact_fields, read_json, require
+from exploration_candidate import ROOT, InvalidReceipt, exact_fields, read_json, require
 from exploration_candidate import validate as validate_candidate
 
 REFERENCE = ROOT / "docs/reference"
@@ -40,8 +40,8 @@ def canonical(value):
 
 def check_identity(value):
     candidate = read_json(REFERENCE / "market-monitor-exploration-candidate.json")
-    lock = read_json(ROOT / "sources.lock.json")
-    validate_candidate(candidate, pins={name: lock[name]["revision"] for name in FORKS})
+    # The observed build digest below authenticates the archived fork pins across later releases.
+    validate_candidate(candidate)
     identity = {key: candidate[key] for key in ("revision", "images", "pins")}
     require(hashlib.sha256(canonical(identity)).hexdigest() == BUILD_IDENTITY_SHA256, "observed build")
     for key, expected in identity.items():
