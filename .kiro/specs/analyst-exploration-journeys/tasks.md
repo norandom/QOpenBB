@@ -22,7 +22,7 @@ Each child is a 1–3 hour work unit. The controller freezes shared contracts in
   - _Requirements: 5.1, 5.3_
 
 - [ ] 2. Resolve the analyst’s selection
-- [ ] 2.1 (P) Resolve catalog destinations and preview inputs
+- [x] 2.1 (P) Resolve catalog destinations and preview inputs
   - Intersect installed definitions with supported mappings and access. Test both Historical IDs, news coverage, fiscal periods, provider defaults and explicit macro proxy choice. Cancellation and incompatibility issue zero queries.
   - Check Transfer changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
   - _Boundary: Transfer and mappings_
