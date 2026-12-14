@@ -76,6 +76,68 @@
         "passed": 43,
         "failed_assertion": "writes one exact compatible group and preserves an independent FRED group"
       }
+    },
+    "workspace_unit": {
+      "revision": "5bb05a1373333315a51e1b40915ecf153826ae1b",
+      "run": "vitest run --maxWorkers=4 --shard=N/3 tests/unit",
+      "result": "NO-GO",
+      "shards": [
+        {
+          "shard": "1/3",
+          "log_sha256": "c755ca7e604018d70497a89ade62ffded16d90188a0215a3dff33c95e481cacc",
+          "files": {
+            "failed": 3,
+            "passed": 248
+          },
+          "tests": {
+            "failed": 1,
+            "passed": 3315
+          },
+          "exit_code": 1
+        },
+        {
+          "shard": "2/3",
+          "log_sha256": "c81743417cebfa6793466500ca15f3a305c871d79e03c9bb16babef19c2bffb0",
+          "files": {
+            "failed": 4,
+            "passed": 247
+          },
+          "tests": {
+            "failed": 2,
+            "passed": 2704
+          },
+          "exit_code": 1
+        },
+        {
+          "shard": "3/3",
+          "log_sha256": "cccbfe58a9c4bf108bd626abc4a70f0da502d4f5e09d57fb50acf41e24a59a85",
+          "files": {
+            "failed": 1,
+            "passed": 249
+          },
+          "tests": {
+            "passed": 3242,
+            "skipped": 4
+          },
+          "exit_code": 1
+        }
+      ],
+      "total": {
+        "files": {
+          "failed": 8,
+          "passed": 744
+        },
+        "tests": {
+          "failed": 3,
+          "passed": 9261,
+          "skipped": 4
+        }
+      },
+      "normal_node_runner": {
+        "files": 6,
+        "passed": 38
+      },
+      "baseline": "d6110f7e41fff322be602448988ad398a7f164f2"
     }
   }
 }
