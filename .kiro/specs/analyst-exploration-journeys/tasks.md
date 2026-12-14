@@ -96,7 +96,7 @@ Each child is a 1–3 hour work unit. The controller freezes shared contracts in
   - _Requirements: 4.6, 5.1, 5.2, 5.3, 5.4_
 
 - [ ] 6. Verify the complete analyst workflow
-- [ ] 6.1 Verify the dashboard-to-evidence journey in a browser
+- [x] 6.1 Verify the dashboard-to-evidence journey in a browser
   - Run the design’s MSFT and AAPL scenario in a candidate image. While requests are pending, return, log out or remove the origin and assert late responses cannot render. Record linked responses, keyboard focus, branch settings, replay and zero implicit source writes. Exercise existing Explore regressions and identify fixtures versus verified provider coverage.
   - Test fixtures and evidence records are outside production caps. Verify the combined production scope report before acceptance.
   - _Boundary: Isolated Playwright journey and request observations_
