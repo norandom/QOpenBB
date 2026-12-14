@@ -2036,3 +2036,18 @@ evidence = [
   "artifacts/reviewed/analyst-exploration-journeys/native-chart-flow/receipt.json records the native chart work area in both themes, compatible and incompatible measures, branch replay and the development dashboard smoke check.",
   "artifacts/reviewed/analyst-exploration-journeys/browser.json binds Workspace 5bb05a1, the Chromium scenario, and screenshot hashes. Real catalog and private storage, synthetic provider inputs, seven deliberate source syncs, zero implicit dashboard writes, one private save and fresh replay.",
 ]
+
+[[capabilities]]
+id = "workspace-visual-consistency"
+requirements = ["workspace-visual-consistency/requirements.md:1.1-1.4", "workspace-visual-consistency/requirements.md:2.1-2.4", "workspace-visual-consistency/requirements.md:3.1-3.4", "workspace-visual-consistency/requirements.md:4.1-4.4", "workspace-visual-consistency/requirements.md:5.1-5.3"]
+planned_checks = ["matched dark and light views across seven bundled Apps", "sidebar states and keyboard return on desktop and narrow screens", "financial color roles and contrast", "native Explore journey and saved customization on reopen"]
+test_paths = [
+  "vendor/workspace/terminalpro/tests/unit/components/LayoutAuth/SidebarNavigation.test.tsx",
+  "vendor/workspace/terminalpro/tests/unit/components/LayoutAuth/WorkspaceReflow.test.tsx",
+  "vendor/workspace/terminalpro/tests/unit/workspaceGridChartColors.test.ts",
+  "vendor/workspace/terminalpro/tests/unit/exploreAnnual.test.tsx",
+  "vendor/workspace/terminalpro/tests/unit/exploration/journey-picker.test.tsx",
+  "verification/market-monitor/journeys.mjs",
+]
+status = "partial"
+evidence = [".kiro/specs/workspace-visual-consistency/release-baseline.md records the matched release views, MSFT journey, focus and retained AAPL copy.", ".kiro/specs/workspace-visual-consistency/pilot-review.md records the installed sidebar, Annual Review, chart journey, responsive layout and saved AAPL checks.", "artifacts/workspace-visual-consistency/packaged/run.json records the packaged synthetic journey, appearance switches, private save and replay. Owner review and catalog rollout are pending."]

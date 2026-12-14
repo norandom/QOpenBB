@@ -8,14 +8,14 @@ Each numbered task is a 1–3 hour work unit. The controller owns shared contrac
   - Screenshot and fixture evidence only. Production complexity limits do not apply.
   - _Requirements: 1.4, 4.4, 5.1, 5.2, 5.3_
 
-- [ ] 2. Establish the measured styling scope and shared theme roles
+- [x] 2. Establish the measured styling scope and shared theme roles
   - First register maintained fork paths in the existing inventory and run the checker. Identify oversized legacy files before edits. Use scoped styles or cohesive extraction and obtain path-specific review for any outstanding exception.
   - Define the approved dark/light pairs in workspace-surfaces.css, bind shell and work-area aliases and verify the existing appearance setting reaches a frame and a portaled menu together. Reopen to check persistence. Freeze the role names before consumer work.
-  - Check the inventory, stylesheet entry point and token bindings against the production limits.
+  - Workspace `71663ec` passed source review and the combined scope check. On port 44201, Ctrl+M changed the open menu and widget frame together in both modes. Reload restored the choice after Workspace saved it. [Installed appearance check](../../../artifacts/local/visual-pilot/appearance.json)
   - _Depends: 1_
   - _Requirements: 1.1, 1.2, 1.3, 3.4_
 
-- [ ] 3. (P) Align desktop and mobile navigation
+- [x] 3. (P) Align desktop and mobile navigation
   - Distinguish current destination, hover, keyboard focus and drop target. Verify accessible current state, real dashboard and folder names, compact labels on focus and hover, dashboard tabs, Enter/Space disclosures with announced expanded state and saved width, expansion and tree position after collapsing and reopening.
   - At 390 px verify access to Search, Apps, available library entries and personal dashboards. Dismiss the drawer and verify focus returns to Menu.
   - Check changed sidebar, tree and mobile navigation components against the production limits.
@@ -23,32 +23,33 @@ Each numbered task is a 1–3 hour work unit. The controller owns shared contrac
   - _Depends: 2_
   - _Requirements: 2.1, 2.2, 2.3, 3.1, 4.1_
 
-- [ ] 4. (P) Apply financial roles to Annual Review and Market Monitor
+- [x] 4. (P) Apply financial roles to Annual Review and Market Monitor
   - Bind feature surfaces, controls and Annual Review chart options to the shared roles. With the same issuer and period, verify stage, provider and evidence cues, signed and flat movements, and specific stale, missing, withheld and failed messages. Preserve accounting signs and compare units, period and series across plot, legend and inspector.
   - Check both widgets' maintained styles and chart options against the production limits.
   - _Boundary: EquityAnalysis and Monitor widget directories_
   - _Depends: 2_
   - _Requirements: 1.1, 1.2, 1.3, 3.1, 3.2, 3.3, 4.1_
 
-- [ ] 5. Align native grid and chart defaults
+- [x] 5. Align native grid and chart defaults
   - Apply roles through the active AG Grid theme and native chart default composition. Inspect mounted headers, hovered rows and focused cells. Verify comparable figures align and retain signs, units and scale. Confirm explicit palettes and series colors survive a theme switch.
   - Check shared table and chart-default modules against the production limits.
   - _Depends: 2_
   - _Requirements: 1.1, 1.4, 3.3, 3.4, 4.1_
 
-- [ ] 6. Preserve the investigation during chart-panel reflow
+- [x] 6. Preserve the investigation during chart-panel reflow
   - Keep the existing chart editor, source and branch mounted or restore the same origin-keyed session across shell layout changes. Verify the 25:15 split at 720 px of available panel width and reading-order stacking at 719 px. Resize the sidebar at a fixed viewport and cross the 800-to-700 px shell transition with an open branch. Verify internal matrix scrolling, visible focus, breadcrumb, selected row and return to origin.
   - Check investigation layout and any common session owner against the production limits.
   - _Depends: 3, 5_
   - _Requirements: 2.1, 2.4, 4.2, 4.3_
 
-- [ ] 7. Align Add data results with native chart controls
+- [x] 7. Align Add data results with native chart controls
   - Place the outcome or disabled reason beside each result. Exercise native ranking, keyboard navigation, preview and compatible-series checks. Change appearance with the picker open and verify the selected rows, plotted result and branch history survive.
   - Check picker and investigation styles against the production limits.
   - _Depends: 6_
   - _Requirements: 1.3, 2.4, 4.1, 4.2_
 
 - [ ] 8. Review the installed sidebar, Annual Review and Monitor investigation
+  - [Installed pilot and comparison captures](pilot-review.md)
   - Compare both modes against task 1. Measure composited normal text at 4.5:1 and large text, focus and essential boundaries at 3:1 or above on their adjacent surfaces. Follow Monitor → Explore, switch native grouped columns to horizontal bars, inspect plotted orientation, open Income through Add data and return to the same observation and originating control. Record the owner’s visual review before extending treatments.
   - Evidence only. Production complexity limits do not apply.
   - _Depends: 3, 4, 5, 6, 7_

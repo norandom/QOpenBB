@@ -13,6 +13,7 @@ import {
   choose,
   checkDashboardWidgetMenu,
   checkOpening,
+  switchPickerTheme,
   visiblePlot,
   tabTo,
   keyboardButton,
@@ -175,6 +176,7 @@ async function addFiscalSeries(dialog, page, capture) {
   );
   const gross = dialog.getByRole("button", { name: /^gross_profit ·/ });
   await expect(gross).toHaveAccessibleDescription("Add series to chart");
+  await switchPickerTheme(dialog, gross);
   await keyboardButton(gross);
   const alignment = dialog.getByRole("region", { name: "Series alignment" });
   await expect(alignment).toContainText("2 matched");

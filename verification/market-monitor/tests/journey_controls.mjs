@@ -50,6 +50,47 @@ export async function choose(page, query, limit) {
   await keyboardButton(confirm);
 }
 
+export async function switchPickerTheme(dialog, result) {
+  const page = dialog.page();
+  const picker = dialog.getByRole("region", { name: "Widget search" });
+  const search = picker.getByRole("searchbox", { name: "Search destinations" });
+  const crumbs = dialog.getByRole("list", { name: "Breadcrumbs" });
+  const branches = dialog.getByRole("combobox", { name: "Branches" });
+  const trail = await crumbs.innerText();
+  const options = await branches.locator("option").allTextContents();
+  const branch = await branches.inputValue();
+  const dark = () => page.locator("html").evaluate((el) => el.classList.contains("dark"));
+  const initial = await dark();
+  await search.fill("gross profit");
+  await search.press("ArrowDown");
+  await expect(result).toBeFocused();
+  for (const mode of [!initial, initial]) {
+    await result.press("Control+m");
+    await expect.poll(dark).toBe(mode);
+    await expect(picker).toHaveCSS(
+      "background-color",
+      mode ? "rgb(14, 21, 29)" : "rgb(248, 250, 252)",
+    );
+    await expect(search).toHaveValue("gross profit");
+    await expect(result).toBeFocused();
+    await expect(crumbs).toHaveText(trail, { useInnerText: true });
+    await expect(branches).toHaveValue(branch);
+    await expect(branches.locator("option")).toHaveText(options);
+    const gap = await result.evaluate((el) => {
+      const description = document.getElementById(el.getAttribute("aria-describedby"));
+      return description.getBoundingClientRect().left - el.getBoundingClientRect().right;
+    });
+    assert.ok(gap >= 0 && gap <= 12, "Picker outcome must sit beside its name");
+  }
+  await result.press("Escape");
+  await expect(
+    dialog.locator('.ag-row[aria-selected="true"] [col-id="period"]'),
+  ).toHaveText("2025-06-30");
+  await expect(button(dialog, "Grouped Bar. Selected")).toBeVisible();
+  await visiblePlot(dialog);
+  await keyboardButton(button(dialog, "Add data"));
+}
+
 function paintedPlot(canvas) {
   const { width, height } = canvas;
   if (!width || !height) return { samples: 0 };
