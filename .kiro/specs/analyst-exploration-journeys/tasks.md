@@ -54,7 +54,7 @@ Each child is a 1–3 hour work unit. The controller freezes shared contracts in
   - _Boundary: Integration of JourneyHost, JourneyMenu and ExploreEntry_
   - _Depends: 2.1, 2.2, 2.3_
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 4.5_
-- [ ] 3.2 Render installed widgets with temporary controls
+- [x] 3.2 Render installed widgets with temporary controls
   - Revalidate the grant, source stamp, catalog schema and effective defaults at open. A changed plan blocks acquisition until reconfirmed. Disable native exports until they use the checked delivery path. Bind confirmed inputs to native widget query and rendering paths in isolated instances. Exercise Income and Ratios controls, price, news and FRED definitions. Instrument source dashboard sync and verify zero writes. Apply 2.4 before displaying every response.
   - Check JourneyDestination changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
   - _Boundary: JourneyDestination and table context override_

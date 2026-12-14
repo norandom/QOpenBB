@@ -162,7 +162,7 @@ interface Transfer {
   preview(input: Selection, choice: Choice, edits: Inputs): Result<Plan>
 }
 interface Destination {
-  open(plan: ConfirmedPlan, signal: AbortSignal): Promise<Result<SelectionView>>
+  open(plan: ConfirmedPlan, signal: AbortSignal): Promise<Result<DestinationReceipt>>
 }
 interface Evidence {
   verify(expected: Stamp, current: SelectionView): Result<Stamp>
@@ -173,6 +173,8 @@ interface JourneyRecipe {
   decode(input: unknown): Result<SavedTree>
 }
 ```
+
+A DestinationReceipt carries either a verified numeric SelectionView with its source stamp or the native Company News document projection with its revision. The acquisition binds each receipt to the confirmed query, verified subject and current grant. Numeric chart and comparison actions require the numeric variant. News views retain their native document controls.
 
 ### Transfer and Destination
 
