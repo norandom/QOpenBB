@@ -67,14 +67,14 @@ Each child is a 1–3 hour work unit. The controller freezes shared contracts in
   - _Depends: 3.2_
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5_
 
-- [ ] 4. Follow the monitor and protect evidence
+- [x] 4. Follow the monitor and protect evidence
 - [x] 4.1 Synchronize and detach linked native views
   - On return, logout or origin removal, dispose subscriptions and invalidate pending responses. List participating inputs and publish confirmed listing changes through validated company bindings. Delay MSFT until after AAPL and detach a pending view. Verify headings, rows and last confirmed selection, and that the parked MSFT branch survives.
   - Check Follow changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
   - _Boundary: Follow and companion integration_
   - _Depends: 3.3, 2.4_
   - _Requirements: 2.1, 2.2, 2.3, 2.4_
-- [ ] 4.2 Enforce export scope at delivery
+- [x] 4.2 Enforce export scope at delivery
   - Verify current redistribution permission, revision and row subset at download. Exercise both native controls and Explore export. Assert the exact rows exported and refuse a stale selection or revoked permission.
   - Check ExploreExport changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
   - _Boundary: ExploreExport and evidence integration_
