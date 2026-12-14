@@ -47,7 +47,7 @@ Each child is a 1–3 hour work unit. The controller freezes shared contracts in
   - _Depends: 2.1_
   - _Requirements: 3.4, 3.5, 3.6, 4.6_
 
-- [ ] 3. Open existing widgets and revisit branches
+- [x] 3. Open existing widgets and revisit branches
 - [x] 3.1 Open a temporary investigation from Market Monitor
   - Mount the companion area and keyboard-searchable discovery menu. Preview and confirm a plan, or cancel and restore focus. Verify discovery and cancellation preserve dashboard configuration.
   - Check Integration of JourneyHost, JourneyMenu changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
@@ -60,7 +60,7 @@ Each child is a 1–3 hour work unit. The controller freezes shared contracts in
   - _Boundary: JourneyDestination and table context override_
   - _Depends: 3.1, 2.4_
   - _Requirements: 1.5, 2.3, 3.1_
-- [ ] 3.3 Traverse, minimize and return from investigations
+- [x] 3.3 Traverse, minimize and return from investigations
   - Wire editor transactions and chart or evidence selections into the tree. Keyboard through Income, revenue and evidence, revisit Ratios, then minimize and return. Restore scroll, window and focus only where later source edits permit.
   - Check Integration of History, Explore editor changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
   - _Boundary: Integration of History, Explore editor and JourneyHost_
