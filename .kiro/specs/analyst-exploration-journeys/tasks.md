@@ -8,7 +8,7 @@ Each child is a 1–3 hour work unit. The controller freezes shared contracts in
   - Check Complexity inventory changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
   - _Boundary: Complexity inventory and checker_
   - _Requirements: 1.5_
-- [ ] 1.2 Freeze shared contracts and test inputs
+- [x] 1.2 Freeze shared contracts and test inputs
   - Agree typed selection, plan, stamp, step, follow event and saved tree interfaces from the design. Compile consuming examples against fixtures for two listings, dated FRED rows, fiscal observations and delayed or revoked results.
   - Check Shared journey types changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
   - _Boundary: Shared journey types and test fixtures_
