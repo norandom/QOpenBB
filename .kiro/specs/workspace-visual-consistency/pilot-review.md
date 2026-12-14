@@ -2,7 +2,7 @@
 
 The pilot applies one appearance setting to the native sidebar, Annual Review, Market Monitor, grid frames and investigations. Chart palettes and series settings still belong to the saved chart. Review the [v1.1 comparison set](release-baseline.md) at the same issuer, period, viewport and selection.
 
-The existing [development dashboard](http://127.0.0.1:44201/app/69730eed-2171-5266-8da8-e507c39460e0) serves the frontend from image `sha256:5b3227c84e1f75e619e95a583c5b3fe885946c484db0ead2a0b514adbfb9d8ef`. Its mounted index SHA-256 is `d02349c5091548932877d2cdbb16aeb9cc2344be4d0b548a73b768cc085de29a`. [Local installation receipt](../../../artifacts/local/visual-pilot/install.json)
+At the first pilot review, the [development dashboard](http://127.0.0.1:44201/app/69730eed-2171-5266-8da8-e507c39460e0) served the frontend from image `sha256:5b3227c84e1f75e619e95a583c5b3fe885946c484db0ead2a0b514adbfb9d8ef`. Its mounted index SHA-256 was `d02349c5091548932877d2cdbb16aeb9cc2344be4d0b548a73b768cc085de29a`. [Local installation receipt](../../../artifacts/local/visual-pilot/install.json)
 
 ## Compare the pilot
 
@@ -38,4 +38,14 @@ The reviewed Workspace revision is `7720b1a0167d4efdf5c3e84db3a9285581f5b009`. T
 
 The size audit measured all 57 changed Workspace production files and both maintained QOpenBB verification scripts within the 400/300/50 limits. The combined checker measured 447 files and exited 2 because 18 existing Workspace exceptions refer to the prior release. All eight file blobs covered by those exceptions match their reviewed versions. The scoped TypeScript comparison reported the same 365 dependency and project diagnostics on the release and the candidate. [Size measurements](../../../artifacts/workspace-visual-consistency/joined/size-touched-no-exceptions.json) · [Global gate result](../../../artifacts/workspace-visual-consistency/joined/size-global-summary.json) · [TypeScript comparison](../../../artifacts/workspace-visual-consistency/preflight/type-comparison.json)
 
-Owner visual disposition is pending.
+## Owner review
+
+The owner rejected the visual consistency of the sidebar in pilot `7720b1a`. Both appearances must remain selectable. The first pilot's isolated contrast and interaction checks did not establish consistency between equivalent controls. The original Market Monitor navigation overrode native dashboard tabs with bold 15 px monospace type, custom padding and a different selected surface. The shared sidebar used 13 px rows.
+
+The installed screenshot check switched the shared development profile to light. Dark was restored through Workspace and confirmed in a fresh browser context. Run paired appearance captures with preference writes isolated from the development profile. Exercise persistence on a disposable installation.
+
+Task 8 remains open. Review equivalent rows and tabs in both appearances against the corrected installation before extending the design across the catalog.
+
+## Corrected local pilot
+
+Workspace revision `1a797cc6079e` is installed on port 44201. In each appearance the selected sidebar row and selected Monitor tab now share Inter at 13 px with an 18 px line height, weight 600, 32 px height and 8 px horizontal padding. They share selected and hover fills and a 2 px keyboard focus ring. The sidebar carries its 3 px marker on the leading edge and the tab carries it underneath. The selected sidebar row also matched across Annual Review, FRED and Market Monitor. Annual Review's live listing controls used the same type scale. Browser captures isolated display preference writes. The full catalog still requires review. [Dark screenshot](../../../artifacts/local/visual-pilot/sidebar-correction/after-dark.png) · [Light screenshot](../../../artifacts/local/visual-pilot/sidebar-correction/after-light.png) · [Rendered comparisons](../../../artifacts/local/visual-pilot/sidebar-correction/after.json) · [Three-dashboard measurements](../../../artifacts/local/visual-pilot/sidebar-correction/cross-dashboard.json) · [Installation](../../../artifacts/local/visual-pilot/sidebar-correction/install.json)

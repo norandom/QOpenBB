@@ -2047,7 +2047,8 @@ test_paths = [
   "vendor/workspace/terminalpro/tests/unit/workspaceGridChartColors.test.ts",
   "vendor/workspace/terminalpro/tests/unit/exploreAnnual.test.tsx",
   "vendor/workspace/terminalpro/tests/unit/exploration/journey-picker.test.tsx",
+  "vendor/workspace/terminalpro/tests/unit/components/Widgets/ListingSearch.test.tsx",
   "verification/market-monitor/journeys.mjs",
 ]
 status = "partial"
-evidence = [".kiro/specs/workspace-visual-consistency/release-baseline.md records the matched release views, MSFT journey, focus and retained AAPL copy.", ".kiro/specs/workspace-visual-consistency/pilot-review.md records the installed sidebar, Annual Review, chart journey, responsive layout and saved AAPL checks.", "artifacts/workspace-visual-consistency/packaged/run.json records the packaged synthetic journey, appearance switches, private save and replay. Owner review and catalog rollout are pending."]
+evidence = [".kiro/specs/workspace-visual-consistency/release-baseline.md records the matched release views, MSFT journey, focus and retained AAPL copy.", ".kiro/specs/workspace-visual-consistency/pilot-review.md records the installed sidebar, Annual Review, chart journey, responsive layout and saved AAPL checks.", "artifacts/workspace-visual-consistency/packaged/run.json records the packaged synthetic journey, appearance switches, private save and replay. The owner rejected the first sidebar treatment. Installed revision 1a797cc shares navigation measurements in both appearances across Market Monitor, Annual Review and FRED. Owner review of this correction precedes catalog rollout."]
