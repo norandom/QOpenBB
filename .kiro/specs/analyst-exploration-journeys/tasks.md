@@ -34,7 +34,7 @@ Each child is a 1–3 hour work unit. The controller freezes shared contracts in
   - _Boundary: History reducer_
   - _Depends: 1.2_
   - _Requirements: 2.3, 4.1, 4.2, 4.3_
-- [ ] 2.3 Capture selection at native entry points
+- [x] 2.3 Capture selection at native entry points
   - Capture watchlist and table rows, chart marks and ranges with stable identity, provenance, source window and return focus. Verify each adapter with real selection shapes.
   - Check Monitor changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
   - _Boundary: Monitor and table selection adapters_
