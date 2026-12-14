@@ -1,7 +1,7 @@
 {
   "id": "workspace",
   "repository": "https://github.com/norandom/openbb-workspace.git",
-  "revision": "7b9605a0e4afab9b8967fc8f3e62540765ab5d7f",
+  "revision": "1a797cc6079e1a671d9b6fbfcb1be42a24adedba",
   "source_lock_key": "workspace",
   "root": "vendor/workspace",
   "mode": "changed",
