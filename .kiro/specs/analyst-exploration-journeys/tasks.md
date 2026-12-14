@@ -81,14 +81,14 @@ Each child is a 1–3 hour work unit. The controller freezes shared contracts in
   - _Depends: 2.4_
   - _Requirements: 3.4, 5.5_
 
-- [ ] 5. Save and reopen a personal investigation
+- [x] 5. Save and reopen a personal investigation
 - [x] 5.1 Validate a versioned tree recipe
   - Round-trip active step, preferred children, settings and permitted selection keys. Reject excess size, cycles, broken references, credentials, raw provider rows and unknown fields.
   - Check JourneyRecipe changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
   - _Boundary: JourneyRecipe_
   - _Depends: 1.2, 2.2_
   - _Requirements: 5.1, 5.2_
-- [ ] 5.2 Save and reopen through private personal storage
+- [x] 5.2 Save and reopen through private personal storage
   - Enable the dual-version reader before enabling version 2 writes. Check a denied parent with independently authorized and source-dependent descendants. Save explicitly, verify private owner readback and keep failed saves editable. Reopen version 1 and version 2 copies in a fresh session. Reacquire eligible evidence, mark changed coverage and preserve an authorized sibling after revocation or widget removal.
   - Check Personal, ExploreCopy changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
   - _Boundary: Personal, ExploreCopy and ExploreEntry integration_
