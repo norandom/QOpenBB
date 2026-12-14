@@ -56,7 +56,7 @@ const saved = {
   period: income.period, stamp: { source: fiscal.source, dataset: fiscal.dataset, revision: fiscal.revision,
     coverage: income.period, cutoff: null, availableAsOf: null }, snapshot,
 } satisfies SavedStep;
-const savedTree = {
+export const savedTree = {
   version: 2, rootId: step.id, activeId: chart.id, steps: [
     saved, { ...saved, id: chart.id, destination: chart.destination, parentId: step.id, preferredChildId: null },
   ],

@@ -2,7 +2,7 @@
 
 Each child is a 1–3 hour work unit. The controller freezes shared contracts in 1.2 and owns shared test files and integration commits. Only 2.1 and 2.2 run concurrently, with separate module tests. Join after their independent reviews. Run one heavy verification suite at a time.
 
-- [ ] 1. Prepare the Workspace integration
+- [x] 1. Prepare the Workspace integration
 - [x] 1.1 Register the maintained fork scope
   - Record fork revision, maintained paths and exclusions in the existing inventory. Run the combined checker from docs/complexity.md and record baseline violations and ownership.
   - Check Complexity inventory changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
@@ -14,7 +14,7 @@ Each child is a 1–3 hour work unit. The controller freezes shared contracts in
   - _Boundary: Shared journey types and test fixtures_
   - _Depends: 1.1_
   - _Requirements: 1.1, 2.2, 4.2, 5.1_
-- [ ] 1.3 Probe the private storage round trip
+- [x] 1.3 Probe the private storage round trip
   - Round-trip a synthetic permitted tree through the private record transport in an isolated profile. Verify existing version 1 copies still open. Record effective payload limits or establish tested application bounds.
   - Check Private storage verification fixtures changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
   - _Boundary: Private storage verification fixtures_
