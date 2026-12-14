@@ -12,6 +12,14 @@
 4. Use **Research widgets** to inspect compatible evidence. For comparisons, check the matched dates and each side’s unmatched count. Missing observations stay missing. A matched-date scatter plot describes association only. If units, dates or rights prevent a view, inspect the reason and the underlying rows.
 5. Choose **Return** to resume the original selection. **Save as personal copy** saves permitted controls and source choices. Reopening reacquires data and may require review of changed coverage. Verify the edition again before citing a result. Export requires separate rights and a matching current source.
 
+### Follow a listing or keep a separate investigation
+
+From the selected Equities row, open **Explore**, search for **Income**, review the fiscal period and count, then choose **Confirm and open**. If the widget cannot honor the monitor cutoff, **Open separate current-data view** starts a separate step. Its figures use the newly acquired edition.
+
+In Income, choose **Explore measure**, open **Chart editor**, select the annual revenue row and open **Dated evidence** to inspect its period and source. **Back** restores the chart. Return to Income and open **Ratios** to keep both branches. **Monitor companions** lets Historical and Company News follow subsequent listing changes while the Income branch keeps its opening listing. **Detach Company News** keeps the last confirmed listing.
+
+Use **Save personal investigation** to retain the branches and selected settings. Open the personal copy and choose **Reopen investigation** to reacquire the evidence. Review a changed edition before using the replacement values. The packaged example used synthetic financial inputs. [Acceptance and screenshots](../.kiro/specs/analyst-exploration-journeys/acceptance.md)
+
 ### Read related news
 
 Check the listing above the FMP headlines. For a macro or commodity topic, select, change or remove a related listing. A labeled proxy supplies company news only. Check publication timing, the effective news window and any uncertain timezone before linking an article to a move. Earlier cutoffs can exclude recent or undated reports. An empty panel establishes no conclusion about market activity. Headlines never enter the calculations.

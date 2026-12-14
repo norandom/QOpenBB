@@ -1,0 +1,41 @@
+{
+  "chromium": "156.0.8078.4",
+  "workers": 1,
+  "fixture": "synthetic gateway and native provider envelopes",
+  "implicitDashboardWrites": 0,
+  "explicitPrivateSaves": 1,
+  "freshReplay": true,
+  "returnedDuringPendingResponses": true,
+  "unmountedOriginDuringPendingResponses": true,
+  "logoutDuringPendingResponses": true,
+  "explicitSourceSyncs": 7,
+  "nativeReads": {
+    "company/MSFT": 6,
+    "income/MSFT": 6,
+    "ratios/MSFT": 1,
+    "historical/MSFT": 3,
+    "company/AAPL": 4,
+    "historical/AAPL": 2
+  },
+  "image": "sha256:b6ce07ce8d3387c1301b28733519faead57b5535d397420f07869ccae795d724",
+  "workspace": "5bb05a1373333315a51e1b40915ecf153826ae1b",
+  "exitCode": 0,
+  "command": "PUBLIC_URL=http://127.0.0.1:42387 JOURNEY_EVIDENCE_DIR=artifacts/analyst-exploration-journeys/task-6.1 ~/.nvm/versions/node/v24.22.1/bin/node verification/market-monitor/journeys.mjs http://127.0.0.1:42387 /tmp/qopenbb-explore-axkaiwup",
+  "scenarioSHA256": {
+    "verification/market-monitor/journeys.mjs": "a6753d59fb404477b630c1d62aff64fca21b2fc41f927a69899c548eb7954632",
+    "verification/market-monitor/tests/journey_companions.mjs": "a6b5e7f414bebefa9bf647204e6e017f740b5f96db9b67e00fa977db15a3574e",
+    "verification/market-monitor/tests/journey_controls.mjs": "ef650899b659ee5ef9879afdecd6c77df24b297b308719e3140bfd93f0fc9cd8",
+    "verification/market-monitor/tests/journey_monitor.py": "986a7073324421de48f50cacfbb2e0d077c87223ba18318b774ab1e8f222914a",
+    "verification/market-monitor/tests/journey_personal.mjs": "4aae0c692dd7edb0114ad202e40e6fdad5a21cdc0d082f26c3083ac27b4bee62",
+    "verification/market-monitor/tests/journey_routes.mjs": "a9b2b0712ef90e905c3d3f04649d5b29f15b16e04240f73e36c1eb3ce6532fd0",
+    "verification/market-monitor/tests/journey_widgets.mjs": "ce610a571a370921f91ed435e2ad5e705e8f2d21c668cc2a5523bfd48e26149b",
+    "verification/market-monitor/tests/journey_writes.mjs": "d70c49bbeb3f4195aca5062adeb313fedb1e3aa0166ddcb9cb86d308d1c3382d"
+  },
+  "screenshotsSHA256": {
+    "artifacts/analyst-exploration-journeys/task-6.1/selected-revenue.png": "f4662a3ea7c5e54b4b9b59086e59d957d884463346609d96903a7c7460358ac9",
+    "artifacts/analyst-exploration-journeys/task-6.1/apple-news.png": "3b38f8c23eba6f44e573a899535902bdb6bcc8af37ae95a1456bec3b5594731d",
+    "artifacts/analyst-exploration-journeys/task-6.1/apple-price.png": "c803d9c7a7e19940e0af77fb7017febedadfc17bc10d440f943cd5d096d0748f"
+  },
+  "keyboard": "Tab and Enter from the selected watchlist row through Income, chart family, source-table focus, selected annual revenue, Dated evidence and Back. Return restores the source trigger. Separate pointer-driven filter edit persisted through fresh replay.",
+  "coverage": "Production packaged Workspace, installed native widget definitions, same-origin private owner API and production monitor evaluator with synthetic provider inputs. No live FMP data."
+}

@@ -1,0 +1,13 @@
+Dashboard opened
+Equities mounted
+Source window applied
+Revenue, evidence and Ratios sibling verified
+Explicit save and private owner readback verified
+MSFT companion receipts held
+AAPL price and filing verified
+AAPL retained after detach
+Journey CDP events []
+Late receipt after removal of originating widget discarded
+Outstanding Historical request disposed across logout
+Fresh context replay
+{"chromium":"156.0.8078.4","workers":1,"fixture":"synthetic gateway and native provider envelopes","implicitDashboardWrites":0,"explicitPrivateSaves":1,"freshReplay":true,"returnedDuringPendingResponses":true,"unmountedOriginDuringPendingResponses":true,"logoutDuringPendingResponses":true,"explicitSourceSyncs":7,"nativeReads":{"company/MSFT":6,"income/MSFT":6,"ratios/MSFT":1,"historical/MSFT":3,"company/AAPL":4,"historical/AAPL":2},"image":"sha256:b6ce07ce8d3387c1301b28733519faead57b5535d397420f07869ccae795d724"}

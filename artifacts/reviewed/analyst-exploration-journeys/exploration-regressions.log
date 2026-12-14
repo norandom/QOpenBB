@@ -1,0 +1,9 @@
+
+ RUN  v4.1.11 /home/mc/Source/QOpenBB/vendor/workspace/terminalpro
+
+
+ Test Files  38 passed (38)
+      Tests  270 passed (270)
+   Start at  13:33:46
+   Duration  159.25s (transform 6.61s, setup 6.57s, import 40.48s, tests 69.32s, environment 35.50s)
+

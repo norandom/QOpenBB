@@ -1,0 +1,81 @@
+{
+  "workspace": "5bb05a1373333315a51e1b40915ecf153826ae1b",
+  "browser_receipt_sha256": "056300f24240166958da5acd76cbd4ba13d0ec16fa58e4893609928b4a614511",
+  "checks": {
+    "complexity": {
+      "source_log": "artifacts/analyst-exploration-journeys/task-6.1/combined.json",
+      "source_sha256": "1a163f57d08149e3aa655ce2468e2c8817ced1247f5649fb7bb0e694fcba25f9",
+      "result": {
+        "files": 466,
+        "errors": 0,
+        "violations": 0,
+        "caps": {
+          "physical": 400,
+          "logical": 300,
+          "function": 50
+        }
+      }
+    },
+    "workspace_integration": {
+      "source_log": "artifacts/analyst-exploration-journeys/image-5bb05a137333/workspace-integration.log",
+      "source_sha256": "b7ff2afff156852541870720ab944897310dabfbaeb2b1ab7b11f20fea153a17",
+      "result": {
+        "passed": 60,
+        "files": 5
+      }
+    },
+    "development_entry": {
+      "source_log": "artifacts/analyst-exploration-journeys/image-5bb05a137333/dev-smoke.log",
+      "source_sha256": "8c12f3245024a9a98112cd746d6ac2c72ca7ea3e6b3370b4863ae4a412665f5b",
+      "result": {
+        "origin": "http://127.0.0.1:44201",
+        "loginFormRequests": 0,
+        "choices": [
+          "Fred Series",
+          "Income",
+          "Ratios",
+          "Historical",
+          "Company",
+          "Chart editor",
+          "Research chart",
+          "Dated evidence"
+        ],
+        "implicitWrites": 0
+      }
+    },
+    "focused_node": {
+      "source_log": "/tmp/qopenbb-journey-regression-preflight.log",
+      "source_sha256": "5464df3580b73ff8f3dc568b4871aebfb5da81ef8bcf9baa2981a25cc7254b5b",
+      "result": {
+        "passed": 20
+      }
+    },
+    "infrastructure": {
+      "source_log": "/tmp/qopenbb-journey-regression-deploy.log",
+      "source_sha256": "9f7f5a6b3e871a306bf710164208aa90ecc87c6da000eff3c1e91820463deb47",
+      "result": {
+        "passed": 126
+      }
+    },
+    "pre_feature_host": {
+      "source_log": "/tmp/qopenbb-prejourney-queryparams.log",
+      "source_sha256": "09e37026ceb2824a87e03f30ad79ac11c16402d2acc2dc1461b5ec0caf3e4c2f",
+      "result": {
+        "workspace": "d6110f7e41fff322be602448988ad398a7f164f2",
+        "failed": 1,
+        "passed": 30,
+        "failed_assertion": "writes exactly one compatible group before the origin compound update"
+      }
+    },
+    "pre_feature_group_hook": {
+      "source_log": "/tmp/qopenbb-prejourney-bindings.log",
+      "source_sha256": "abab6c9cc9c11c467f399ad5482779d3873bac32dd320f759f13caeee9fc5fad",
+      "result": {
+        "workspace": "d6110f7e41fff322be602448988ad398a7f164f2",
+        "failed": 2,
+        "passed": 43,
+        "failed_assertion": "writes one exact compatible group and preserves an independent FRED group"
+      }
+    }
+  }
+}
