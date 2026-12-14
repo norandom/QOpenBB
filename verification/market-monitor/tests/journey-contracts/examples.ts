@@ -52,12 +52,15 @@ const chart = { ...step, id: "chart", parentId: step.id, preferredChildId: null,
 const tree = { rootId: step.id, activeId: chart.id, steps: new Map<string, Step>([[step.id, step], [chart.id, chart]]) } satisfies Tree;
 const saved = {
   id: step.id, parentId: null, preferredChildId: chart.id, destination: step.destination,
-  subject: microsoft, field: fiscal.field, inputs: income.inputs, selectionKeys: [fiscal.rowId],
+  selectionOrigin: income.origin, subject: microsoft, field: fiscal.field, inputs: income.inputs, selectionKeys: [fiscal.rowId],
   period: income.period, stamp: { source: fiscal.source, dataset: fiscal.dataset, revision: fiscal.revision,
-    coverage: income.period, cutoff: null, availableAsOf: null }, snapshot,
+    coverage: income.period, cutoff: null, availableAsOf: null, digest: "a".repeat(64) }, snapshot,
 } satisfies SavedStep;
 export const savedTree = {
-  version: 2, rootId: step.id, activeId: chart.id, steps: [
+  version: 2, rootId: step.id, activeId: chart.id,
+  origin: { dashboard: "c920734a-09ff-426f-991f-11daf4c60724", tab: "Equity", widget: "income" },
+  source: { widget: step.destination, symbol: microsoft.symbol, field: fiscal.field, edition: "live", start: fiscal.period, end: fiscal.period, cutoff: fiscal.period },
+  steps: [
     saved, { ...saved, id: chart.id, destination: chart.destination, parentId: step.id, preferredChildId: null },
   ],
 } satisfies SavedTree;
@@ -98,7 +101,7 @@ export async function inspect(destination: Destination, evidence: Evidence, acce
 }
 
 export function copies(codec: JourneyRecipe) {
-  return [codec.encode(tree), codec.decode(savedTree)];
+  return [codec.encode(tree, { ...savedTree, digests: new Map(savedTree.steps.map(s => [s.id, s.stamp.digest])) }), codec.decode(savedTree)];
 }
 
 export function invalid(destination: Destination, plan: Plan, signal: AbortSignal) {
