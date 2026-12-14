@@ -12,7 +12,11 @@ UNLISTED = {
 
 def check_snapshot(tmp_path, edits, source=""):
     roots, changes = {}, {}
-    for repo in load_inventory(ROOT)["repositories"]:
+    config = load_inventory(ROOT)
+    # These synthetic manifests exercise path ownership and size against the
+    # reviewed fork head. The comparison base can predate that review.
+    reviewed = {entry["repository"]: entry["revision"] for entry in config["exceptions"]}
+    for repo in config["repositories"]:
         key = repo["id"]
         root = roots[key] = tmp_path / key
         root.mkdir(parents=True)
@@ -32,7 +36,7 @@ def check_snapshot(tmp_path, edits, source=""):
         if repo["mode"] == "changed":
             changes[key] = {
                 "repository": repo["repository"], "base": repo["revision"],
-                "head": repo["revision"], "changes": entries,
+                "head": reviewed.get(key, repo["revision"]), "changes": entries,
             }
     return inventory(ROOT, repository_roots=roots, changes=changes)
 
