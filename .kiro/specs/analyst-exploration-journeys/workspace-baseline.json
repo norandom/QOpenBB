@@ -1,0 +1,51 @@
+{
+  "repository": "https://github.com/norandom/openbb-workspace.git",
+  "base": "a0571207215df1cc578ac5a5d87710350d4916c4",
+  "head": "d6110f7e41fff322be602448988ad398a7f164f2",
+  "changes": [
+    {
+      "status": "M",
+      "path": "backend-api/backend/main.py"
+    },
+    {
+      "status": "A",
+      "path": "backend-api/backend/routers/development.py"
+    },
+    {
+      "status": "A",
+      "path": "backend-api/backend/tests_sqlite/test_development.py"
+    },
+    {
+      "status": "M",
+      "path": "lite/entrypoint.sh"
+    },
+    {
+      "status": "M",
+      "path": "lite/nginx.conf.template"
+    },
+    {
+      "status": "M",
+      "path": "lite/qopenbb-routes.conf.template"
+    },
+    {
+      "status": "A",
+      "path": "lite/test_development.py"
+    },
+    {
+      "status": "M",
+      "path": "terminalpro/src/router.tsx"
+    },
+    {
+      "status": "A",
+      "path": "terminalpro/src/routes/DevelopmentRoot.tsx"
+    },
+    {
+      "status": "A",
+      "path": "terminalpro/tests/unit/developmentRoot.test.tsx"
+    },
+    {
+      "status": "A",
+      "path": "lite/__pycache__/bootstrap.cpython-313.pyc"
+    }
+  ]
+}

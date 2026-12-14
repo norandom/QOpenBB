@@ -7,6 +7,12 @@
   "mode": "changed",
   "owners": [
     {
+      "spec": "analyst-exploration-journeys",
+      "include": ["terminalpro/src/lib/exploration/journey/*.ts", "terminalpro/src/components/General/Table/Chart/Journey*.tsx"],
+      "patterns": ["terminalpro/src/lib/exploration/journey/*.ts", "terminalpro/src/components/General/Table/Chart/JourneyHost.tsx", "terminalpro/src/components/General/Table/Chart/JourneyMenu.tsx", "terminalpro/src/components/General/Table/Chart/JourneyDestination.tsx"],
+      "files": []
+    },
+    {
       "spec": "workspace-dev-mode",
       "include": ["backend-api/backend/routers/development.py", "terminalpro/src/routes/DevelopmentRoot.tsx"],
       "files": ["backend-api/backend/routers/development.py", "terminalpro/src/routes/DevelopmentRoot.tsx"]

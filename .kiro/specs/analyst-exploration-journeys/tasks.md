@@ -3,7 +3,7 @@
 Each child is a 1–3 hour work unit. The controller freezes shared contracts in 1.2 and owns shared test files and integration commits. Only 2.1 and 2.2 run concurrently, with separate module tests. Join after their independent reviews. Run one heavy verification suite at a time.
 
 - [ ] 1. Prepare the Workspace integration
-- [ ] 1.1 Register the maintained fork scope
+- [x] 1.1 Register the maintained fork scope
   - Record fork revision, maintained paths and exclusions in the existing inventory. Run the combined checker from docs/complexity.md and record baseline violations and ownership.
   - Check Complexity inventory changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
   - _Boundary: Complexity inventory and checker_
