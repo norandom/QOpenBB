@@ -48,7 +48,7 @@ Each child is a 1–3 hour work unit. The controller freezes shared contracts in
   - _Requirements: 3.4, 3.5, 3.6, 4.6_
 
 - [ ] 3. Open existing widgets and revisit branches
-- [ ] 3.1 Open a temporary investigation from Market Monitor
+- [x] 3.1 Open a temporary investigation from Market Monitor
   - Mount the companion area and keyboard-searchable discovery menu. Preview and confirm a plan, or cancel and restore focus. Verify discovery and cancellation preserve dashboard configuration.
   - Check Integration of JourneyHost, JourneyMenu changes against the 400 physical lines/file, 300 logical units/file and 50/function caps for maintained production code.
   - _Boundary: Integration of JourneyHost, JourneyMenu and ExploreEntry_

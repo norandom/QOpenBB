@@ -8,8 +8,8 @@
   "owners": [
     {
       "spec": "analyst-exploration-journeys",
-      "include": ["terminalpro/src/lib/exploration/journey/*.ts", "terminalpro/src/components/General/Table/Chart/Journey*.tsx", "terminalpro/src/components/General/Table/Chart/Journey*.ts"],
-      "patterns": ["terminalpro/src/lib/exploration/journey/*.ts", "terminalpro/src/components/General/Table/Chart/Journey*.tsx", "terminalpro/src/components/General/Table/Chart/Journey*.ts"],
+      "include": ["terminalpro/src/lib/exploration/journey/*.ts", "terminalpro/src/components/General/Table/Chart/Journey*.tsx", "terminalpro/src/components/General/Table/Chart/Journey*.ts", "terminalpro/src/components/General/Table/Chart/journey.css"],
+      "patterns": ["terminalpro/src/lib/exploration/journey/*.ts", "terminalpro/src/components/General/Table/Chart/Journey*.tsx", "terminalpro/src/components/General/Table/Chart/Journey*.ts", "terminalpro/src/components/General/Table/Chart/journey.css"],
       "files": []
     },
     {
