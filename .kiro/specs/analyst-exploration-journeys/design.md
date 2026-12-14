@@ -1,5 +1,7 @@
 # Analyst exploration journeys
 
+Market Monitor opens a selected observation in the main chart work area. The [chart exploration design](native-chart-flow.md) specifies how the Workspace chart controls, widget search and temporary branches fit together.
+
 ## Overview
 
 An analyst can scan listings with price and news following the monitor, park a separate MSFT income investigation and return to the exact revenue observations after looking at AAPL.

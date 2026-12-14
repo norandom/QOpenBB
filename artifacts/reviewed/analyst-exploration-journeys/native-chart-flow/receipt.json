@@ -1,0 +1,146 @@
+{
+  "chromium": "156.0.8078.4",
+  "workers": 1,
+  "fixture": "synthetic gateway and native provider envelopes",
+  "implicitDashboardWrites": 0,
+  "explicitPrivateSaves": 1,
+  "freshReplay": true,
+  "nativeEditorThemes": 2,
+  "themeGeometry": {
+    "dark": {
+      "family": "Grouped Column. Selected",
+      "initial": {
+        "canvas": {
+          "x": 288.03125,
+          "y": 322.421875,
+          "width": 547,
+          "height": 658
+        },
+        "paint": {
+          "samples": 37164,
+          "left": 0.23217550274223034,
+          "top": 0.20972644376899696,
+          "right": 0.8244972577696527,
+          "bottom": 0.8996960486322189
+        },
+        "gallery": {
+          "visible": 724,
+          "total": 1358
+        }
+      },
+      "groupedBar": {
+        "canvas": {
+          "x": 288.03125,
+          "y": 322.421875,
+          "width": 547,
+          "height": 658
+        },
+        "paint": {
+          "samples": 34713,
+          "left": 0.170018281535649,
+          "top": 0.17933130699088146,
+          "right": 0.7915904936014625,
+          "bottom": 0.7933130699088146
+        },
+        "gallery": {
+          "visible": 724,
+          "total": 1358
+        }
+      }
+    },
+    "light": {
+      "family": "Grouped Column. Selected",
+      "initial": {
+        "canvas": {
+          "x": 288.03125,
+          "y": 322.421875,
+          "width": 547,
+          "height": 658
+        },
+        "paint": {
+          "samples": 37164,
+          "left": 0.23217550274223034,
+          "top": 0.20972644376899696,
+          "right": 0.8244972577696527,
+          "bottom": 0.8996960486322189
+        },
+        "gallery": {
+          "visible": 724,
+          "total": 1358
+        }
+      },
+      "groupedBar": {
+        "canvas": {
+          "x": 288.03125,
+          "y": 322.421875,
+          "width": 547,
+          "height": 658
+        },
+        "paint": {
+          "samples": 34713,
+          "left": 0.170018281535649,
+          "top": 0.17933130699088146,
+          "right": 0.7915904936014625,
+          "bottom": 0.7933130699088146
+        },
+        "gallery": {
+          "visible": 724,
+          "total": 1358
+        }
+      }
+    }
+  },
+  "compatibleSeries": [
+    "revenue",
+    "gross_profit"
+  ],
+  "blockedSeries": "basic_earnings_per_share",
+  "returnedDuringPendingResponses": true,
+  "unmountedOriginDuringPendingResponses": true,
+  "logoutDuringPendingResponses": true,
+  "explicitSourceSyncs": 7,
+  "nativeReads": {
+    "company/MSFT": 7,
+    "company/AAPL": 5,
+    "income/MSFT": 6,
+    "ratios/MSFT": 1,
+    "historical/MSFT": 3,
+    "historical/AAPL": 2
+  },
+  "image": "sha256:e3b415036d94bfa51430ba4f353a214367e85d78b7b0a227337b1fe319dc5fec",
+  "workspace": "cf585f92d26d8cb5c90393f02c79a89c6934e494",
+  "devSmoke": {
+    "origin": "http://127.0.0.1:44201",
+    "path": "/app/69730eed-2171-5266-8da8-e507c39460e0",
+    "widths": {
+      "surface": 1331.96875,
+      "workarea": 1331.96875
+    },
+    "loginFormRequests": 0,
+    "implicitWrites": 0,
+    "chartFirst": true,
+    "search": "Income",
+    "returnFocus": true
+  },
+  "scenarioSHA256": {
+    "verification/market-monitor/journeys.mjs": "0e08b29978a181df5d4d0641378d87d1b8645a965e2dac4970ddedb88ff9a7a3",
+    "verification/market-monitor/tests/journey_companions.mjs": "a6b5e7f414bebefa9bf647204e6e017f740b5f96db9b67e00fa977db15a3574e",
+    "verification/market-monitor/tests/journey_controls.mjs": "693b2431ab8168bbf0f7433310a2f2e9a6b4c6fe55a0659f4cdad2e10d29ae66",
+    "verification/market-monitor/tests/journey_monitor.py": "986a7073324421de48f50cacfbb2e0d077c87223ba18318b774ab1e8f222914a",
+    "verification/market-monitor/tests/journey_personal.mjs": "648d1921c676ce83092d06c4671b669e9debfe062c123fe30b5ce20a28d94626",
+    "verification/market-monitor/tests/journey_routes.mjs": "a9b2b0712ef90e905c3d3f04649d5b29f15b16e04240f73e36c1eb3ce6532fd0",
+    "verification/market-monitor/tests/journey_widgets.mjs": "fe668044365fb83181aad4a54a21fc50438c71e3dc7ccd4c20992cc598e767cb",
+    "verification/market-monitor/tests/journey_writes.mjs": "d70c49bbeb3f4195aca5062adeb313fedb1e3aa0166ddcb9cb86d308d1c3382d"
+  },
+  "screenshotSHA256": {
+    "source-opening-dark.png": "9e267f459e5b9a12264deb0c5dd3fbe7d1646852f6e6d3aa00330a29feec183d",
+    "source-opening-light.png": "c3be3134a3898473c9fea208c4393c639106732b2aae27d884d0b974bea32e6f",
+    "source-chart-dark.png": "7e954edfb75e0abfa3d765ea8ad6bde25b8c7f3432dda3c51564893ffb5540ad",
+    "source-chart-light.png": "7f152374d553c81795c3d749750bbd2b2485cb1a7a3a0944348da14c5c549391",
+    "add-data-light.png": "31922b06ea2f20ec4c5399e0a8e0564956edbb13ea64780a2007572509a3879c",
+    "two-fiscal-series.png": "cbb3fa9eab607c7c0d9b827f16522792694b3cb8b325385fbda74d537377ad07"
+  },
+  "explorationUnitResults": "278 passed in 41 files",
+  "testedWorkspace": "7b9605a0e4afab9b8967fc8f3e62540765ab5d7f",
+  "installedIndexSHA256": "005bcd02998124b6dd69f972bb17a03ac0b9fac0dbc77462d586bc8aa67643af"
+}

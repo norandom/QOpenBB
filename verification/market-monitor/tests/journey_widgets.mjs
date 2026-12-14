@@ -38,6 +38,10 @@ export function nativeResponse(url) {
           symbol,
           [dateField]: day,
           [field]: amounts[i],
+          ...(name === "income" && {
+            gross_profit: [4, 2][i],
+            basic_earnings_per_share: [0.7, 0.3][i],
+          }),
         },
   );
   const metadata = {
@@ -67,7 +71,18 @@ export function nativeResponse(url) {
       completeness: "unknown",
     },
   };
-  if (name === "income")
+  if (name === "income") {
+    const revenue = metadata.fields.revenue;
+    revenue.currency = "USD";
+    for (const [field, unit] of [
+      ["gross_profit", "USD"],
+      ["basic_earnings_per_share", "USD/share"],
+    ])
+      metadata.fields[field] = {
+        ...revenue,
+        definition: "Synthetic " + field,
+        unit,
+      };
     metadata.statement_provenance = {
       version: 1,
       rows: dates.map((day, i) => ({
@@ -77,8 +92,17 @@ export function nativeResponse(url) {
         fiscal_year: Number(day.slice(0, 4)),
         fiscal_period: "FY",
         requested_frequency: query.period,
+        flow_coverage: "annual",
+        coverage_status: "supported",
+        conventions: [
+          {
+            flow_coverage: "annual",
+            documentation: "https://example.org/fixtures/annual-statement",
+          },
+        ],
       })),
     };
+  }
   return {
     results,
     extra: { results_metadata: { __qopenbb_financial__: metadata } },

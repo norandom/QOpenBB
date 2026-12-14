@@ -42,6 +42,10 @@ export async function saveCopy(dialog, { mutations, reads }) {
   assert.equal(dated.parentId, active.id);
   assert.equal(active.subject.symbol, "MSFT");
   assert.equal(active.snapshot.chart, "groupedBar");
+  assert.deepEqual(
+    active.snapshot.axes.y.map((key) => JSON.parse(key)[3]),
+    ["revenue", "gross_profit"],
+  );
   assert.equal(active.snapshot.window.start, "2020-01-01");
   assert.ok(
     active.snapshot.filters.some(
@@ -82,7 +86,11 @@ export async function replay(
   await expect(button(panel, "Grouped Bar. Selected")).toBeVisible();
   await expect(panel.locator('[role="gridcell"][col-id="period"]')).toHaveText([
     "2025-06-30",
+    "2025-06-30",
   ]);
+  await expect(
+    panel.getByRole("region", { name: "Series alignment" }),
+  ).toContainText("1 matched");
   assert.ok(
     natives
       .slice(count)

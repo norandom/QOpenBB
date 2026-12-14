@@ -2021,12 +2021,18 @@ test_paths = [
   "vendor/workspace/terminalpro/tests/unit/exploration/journey-grid-focus.test.tsx",
   "vendor/workspace/terminalpro/tests/unit/exploration/journey-recipe.test.ts",
   "vendor/workspace/terminalpro/tests/unit/exploreExport.test.tsx",
+  "vendor/workspace/terminalpro/tests/unit/chart-application/callerHorizontalBars.test.ts",
+  "vendor/workspace/terminalpro/tests/unit/exploration/journey-picker.test.tsx",
+  "vendor/workspace/terminalpro/tests/unit/exploration/journey-series.test.ts",
   "verification/market-monitor/journeys.mjs",
+  "verification/market-monitor/tests/journey_controls.mjs",
+  "verification/market-monitor/tests/journey_widgets.mjs",
   "verification/market-monitor/tests/journey_companions.mjs",
   "verification/market-monitor/tests/journey_personal.mjs",
 ]
 status = "passed"
 evidence = [
   ".kiro/specs/analyst-exploration-journeys/acceptance.md maps all 26 criteria to executed synthetic fixture checks and the packaged journey. The separate canonical Workspace unit gate has upstream failures.",
+  "artifacts/reviewed/analyst-exploration-journeys/native-chart-flow/receipt.json records the native chart work area in both themes, compatible and incompatible measures, branch replay and the development dashboard smoke check.",
   "artifacts/reviewed/analyst-exploration-journeys/browser.json binds Workspace 5bb05a1, the Chromium scenario, and screenshot hashes. Real catalog and private storage, synthetic provider inputs, seven deliberate source syncs, zero implicit dashboard writes, one private save and fresh replay.",
 ]

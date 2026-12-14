@@ -4,6 +4,8 @@ On 14 December 2026 the packaged journey passed with Chromium 156.0.8078.4 and o
 
 The browser observed seven deliberate source synchronizations, zero implicit dashboard writes and one explicit private save. A fresh context reopened the saved deep link and reacquired Income. Return, origin removal and logout discarded pending responses. The original browser receipt has SHA-256 `056300f24240166958da5acd76cbd4ba13d0ec16fa58e4893609928b4a614511`. Its screenshot hashes identify these byte-for-byte copies. [Selected MSFT revenue, USD 7 for FY ending 30 June 2025][revenue] · [AAPL closing price, 37 currency units per share on 10 December 2026][price] · [AAPL news metadata, 10 December 2026][news] · [Mirror manifest](../../../artifacts/reviewed/sync-manifest.json)
 
+The later [chart exploration walkthrough](native-chart-flow.md#verified-in-chromium) covers the chart-first work area, plotting a compatible second measure and reopening both series.
+
 ## Requirements and executed checks
 
 The Workspace checks refer to the local fork tests listed in the [test index](#workspace-test-index). The focused run passed 66 checks in seven files, and the exploration regression run passed 270 in 38 files. Browser, companion and personal links identify the scenarios exercised in the packaged receipt. The two test counts overlap. [Requirements](requirements.md) · [Focused results][focused] · [Exploration regression results][regression]

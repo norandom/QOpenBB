@@ -14,11 +14,11 @@
 
 ### Follow a listing or keep a separate investigation
 
-From the selected Equities row, open **Explore**, search for **Income**, review the fiscal period and count, then choose **Confirm and open**. If the widget cannot honor the monitor cutoff, **Open separate current-data view** starts a separate step. Its figures use the newly acquired edition.
+From an Equities row, **Explore** opens the selected observations in the main work area. Use **Chart**, **Set Up** and **Customize** in the chart editor, or select a row in **Source observations**. Expand the series name to inspect its full instrument ID and revision. Choose **Add data** to search the installed widgets. Choose **Income**, review the fiscal period and count, then **Confirm and open**. If the widget cannot honor the monitor cutoff, **Open separate current-data view** starts a branch with its own edition.
 
-In Income, choose **Explore measure**, open **Chart editor**, select the annual revenue row and open **Dated evidence** to inspect its period and source. **Back** restores the chart. Return to Income and open **Ratios** to keep both branches. **Monitor companions** lets Historical and Company News follow subsequent listing changes while the Income branch keeps its opening listing. **Detach Company News** keeps the last confirmed listing.
+In Income, select a measure and choose **Open chart editor**. **Add data** offers other fields from that statement when their dates, units, currency, scale and reporting basis support comparison. Select a row to open **Dated evidence**. Use the breadcrumb to return to Income and open **Ratios**. **Branches** restores a previous chart with its selection and filters. **Monitor companions** links Historical and Company News to the watchlist while the Income investigation keeps its original listing.
 
-Use **Save personal investigation** to retain the branches and selected settings. Open the personal copy and choose **Reopen investigation** to reacquire the evidence. Review a changed edition before using the replacement values. The packaged example used synthetic financial inputs. [Acceptance and screenshots](../.kiro/specs/analyst-exploration-journeys/acceptance.md)
+Use **Save personal investigation** to retain the branches and selected settings. Open the personal copy and choose **Reopen investigation** to reacquire the evidence. Review a changed edition before using the replacement values. The packaged example used synthetic financial inputs. [Chart walkthrough and screenshots](../.kiro/specs/analyst-exploration-journeys/native-chart-flow.md)
 
 ### Read related news
 

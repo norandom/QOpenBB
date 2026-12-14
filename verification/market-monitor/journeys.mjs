@@ -11,6 +11,9 @@ import { expectedSourceWrite } from "./tests/journey_writes.mjs";
 import {
   press,
   choose,
+  checkDashboardWidgetMenu,
+  checkOpening,
+  visiblePlot,
   tabTo,
   keyboardButton,
 } from "./tests/journey_controls.mjs";
@@ -161,12 +164,74 @@ async function enterShell(target) {
   );
   await dashboard.waitFor();
 }
+async function addFiscalSeries(dialog, page, capture) {
+  await keyboardButton(button(dialog, "Add data"));
+  const incompatible = dialog.getByRole("button", {
+    name: /^basic_earnings_per_share ·/,
+  });
+  await expect(incompatible).toBeDisabled();
+  await expect(incompatible).toHaveAccessibleDescription(
+    /units, currency, scale or reporting basis differ/,
+  );
+  const gross = dialog.getByRole("button", { name: /^gross_profit ·/ });
+  await expect(gross).toHaveAccessibleDescription("Add series to chart");
+  await keyboardButton(gross);
+  const alignment = dialog.getByRole("region", { name: "Series alignment" });
+  await expect(alignment).toContainText("2 matched");
+  const plotted = dialog.getByRole("region", { name: "Series sources" });
+  await expect(plotted.locator("summary strong")).toHaveText([
+    "MSFT · revenue",
+    "MSFT · gross_profit",
+  ]);
+  const fiscalRows = dialog
+    .locator(".ag-row")
+    .filter({ has: dialog.page().locator("[role=gridcell][col-id=period]") });
+  for (const [day, revenue, profit] of [
+    ["2025-06-30", "7", "4"],
+    ["2024-06-30", "3", "2"],
+  ]) {
+    const sameDate = fiscalRows.filter({
+      has: page.getByRole("gridcell", { name: day, exact: true }),
+    });
+    await expect(
+      sameDate
+        .locator('[col-id*="gross_profit"]')
+        .filter({ hasText: new RegExp("^" + profit + "$") }),
+    ).toHaveCount(1);
+    await expect(
+      sameDate
+        .locator('[col-id*="revenue"]')
+        .filter({ hasText: new RegExp("^" + revenue + "$") }),
+    ).toHaveCount(1);
+  }
+  await visiblePlot(dialog);
+  await capture(dialog, "two-fiscal-series");
+  return alignment;
+}
+
+async function revisitRevenue(dialog, alignment) {
+  const path = dialog.getByRole("list", { name: "Breadcrumbs" });
+  await expect(path).toContainText("Market Monitor");
+  await expect(path).toContainText("MSFT");
+  await expect(path).toContainText("revenue");
+  await keyboardButton(
+    path.getByRole("button", { name: /^Income · Current data$/ }),
+  );
+  await choose(page, "ratios");
+  await expect(dialog.getByRole("grid")).toBeVisible();
+  const branches = dialog.getByRole("combobox", { name: "Branches" });
+  await expect(branches).toContainText(/revenue/);
+  await expect(branches).toContainText(/Ratios/);
+  await tabTo(branches);
+  await branches.press("ArrowDown");
+  await expect(alignment).toContainText("1 matched");
+}
+
 async function revenueBranch() {
   await choose(page, "Income", "5");
   await keyboardButton(button(page, "Open separate current-data view"));
   const dialog = page.getByRole("dialog", { name: "Temporary investigation" });
   await expect(dialog.getByRole("grid")).toBeVisible();
-  await keyboardButton(button(dialog, "Explore measure"));
   await choose(page, "chart-editor");
   await keyboardButton(button(dialog, "Grouped Bar"));
   await expect(button(dialog, "Grouped Bar. Selected")).toBeVisible();
@@ -177,7 +242,7 @@ async function revenueBranch() {
   await keyboardButton(button(dialog, "Source table"));
   await expect(periods.first()).toBeFocused();
   await page.keyboard.press("Enter");
-  const exploreRows = button(dialog, "Explore selected observations");
+  const exploreRows = button(dialog, "Add data");
   await tabTo(exploreRows);
   const chartScroll = await dialog.evaluate((el) => el.scrollTop);
   await exploreRows.press("Enter");
@@ -197,11 +262,12 @@ async function revenueBranch() {
   );
   await keyboardButton(button(dialog, "Back"));
   await expect(start).toHaveValue("2020-01-01");
-  await expect(button(dialog, "Explore selected observations")).toBeFocused();
+  await expect(button(dialog, "Add data")).toBeFocused();
   assert.equal(await dialog.evaluate((el) => el.scrollTop), chartScroll);
   await expect(
     dialog.locator('.ag-row[aria-selected="true"] [col-id="period"]'),
   ).toHaveText("2025-06-30");
+  const alignment = await addFiscalSeries(dialog, page, capture);
   // Check the installed filter popup separately after completing the keyboard-only
   // watchlist → income → revenue → selected evidence → back traversal.
   await button(dialog, "Filter Period").click();
@@ -209,15 +275,9 @@ async function revenueBranch() {
     .getByLabel("Filter Value", { exact: true })
     .first()
     .fill("2025-06-30");
-  await expect(periods).toHaveText(["2025-06-30"]);
+  await expect(periods).toHaveText(["2025-06-30", "2025-06-30"]);
   await periods.first().click();
-  await keyboardButton(button(dialog, "Back"));
-  await keyboardButton(button(dialog, "Explore measure"));
-  await choose(page, "ratios");
-  await expect(dialog.getByRole("grid")).toBeVisible();
-  await keyboardButton(
-    dialog.getByRole("button", { name: /Switch to Chart editor/ }),
-  );
+  await revisitRevenue(dialog, alignment);
   await expect(start).toHaveValue("2020-01-01");
   await expect(button(dialog, "Grouped Bar. Selected")).toBeVisible();
   return dialog;
@@ -258,18 +318,16 @@ try {
       .locator(".monitor-table,.monitor-body")
       .evaluateAll((nodes) => nodes.map((el) => [el.scrollTop, el.scrollLeft]));
   const sourceScroll = await scroll();
+  await checkDashboardWidgetMenu(page);
   await keyboardButton(trigger);
-  const menu = page.getByRole("searchbox", { name: "Search destinations" });
-  await expect(menu).toBeFocused();
-  await menu.press("Escape");
-  await expect(trigger).toBeFocused();
-  assert.deepEqual(await scroll(), sourceScroll);
-  await keyboardButton(trigger);
-  await expect(menu).toBeFocused();
-  await keyboardButton(button(page, "Return to source"));
-  await expect(trigger).toBeFocused();
-  assert.deepEqual(await scroll(), sourceScroll);
-  await keyboardButton(trigger);
+  const themeGeometry = await checkOpening(
+    page,
+    trigger,
+    capture,
+    scroll,
+    sourceScroll,
+    listings.MSFT,
+  );
   const dialog = await revenueBranch();
   console.log("Revenue, evidence and Ratios sibling verified");
   assert.equal(mutations.length, baseline);
@@ -307,6 +365,10 @@ try {
       implicitDashboardWrites: 0,
       explicitPrivateSaves: 1,
       freshReplay: true,
+      nativeEditorThemes: 2,
+      themeGeometry,
+      compatibleSeries: ["revenue", "gross_profit"],
+      blockedSeries: "basic_earnings_per_share",
       returnedDuringPendingResponses: true,
       unmountedOriginDuringPendingResponses: true,
       logoutDuringPendingResponses: true,
